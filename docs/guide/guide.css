@@ -420,3 +420,87 @@ a { color: #1f6b8a; }
   .hub-hero { background: #fff !important; color: var(--ink) !important; padding: 0 0 1rem; text-align: left; }
   .hub-hero p, .hub-eyebrow { color: var(--ink) !important; background: none !important; padding: 0; }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   The generated cards (tools/build-guide-cards.mjs): the path chip, Edusim Stages block colours,
+   the typed-code box, model strips, the three paths on the hub, and printing one lesson plan.
+   --------------------------------------------------------------------------------------------- */
+.blocks .math { background: #3fae5a; }
+.path-chip { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.55rem; padding: 0.25rem 0.75rem; border-radius: 999px; border: 2px solid var(--pc); color: var(--pc); background: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none; }
+.path-chip:hover { background: var(--pc); color: #fff; }
+.tut-head .path-chip { margin: 0.2rem 0 0.4rem; }
+
+.s-motion { background: #4c97ff !important; } .s-looks { background: #9966ff !important; }
+.s-sound { background: #cf63cf !important; } .s-events { background: #ffbf00 !important; color: #3d2c00 !important; }
+.s-control { background: #ffab19 !important; } .s-sensing { background: #5cb1d6 !important; }
+.s-operators { background: #3fae5a !important; } .s-variables { background: #ff8c1a !important; }
+.s-pen { background: #0fbd8c !important; }
+.sblocks .s-hat { border-top-left-radius: 22px; border-top-right-radius: 22px; padding-top: 0.55rem; }
+.sblocks.mini li { font-size: 0.82rem; }
+.slegend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; list-style: none; padding: 0; }
+.stage-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.2rem; align-items: start; margin-bottom: 1rem; }
+.stage-intro .stage-pic { margin: 0; }
+.stage-lead { font-size: 1.02rem; }
+.stage-uses { line-height: 2; }
+@media (max-width: 760px) { .stage-intro { grid-template-columns: 1fr; } }
+
+.typed { margin-top: 0.6rem; border: 2px dashed #b9dcc2; border-radius: 12px; padding: 0.45rem 0.8rem; background: #f4fbf6; }
+.typed summary { cursor: pointer; font-weight: 800; color: #2f8a46; }
+.typed-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.5rem; }
+.typed-level { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #2f8a46; }
+.typed-code { margin: 0.2rem 0 0; background: #1f2433; color: #e8f2ff; border-radius: 8px; padding: 0.55rem 0.7rem; font: 600 0.85rem/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
+.typed-note { font-size: 0.85rem; margin: 0.45rem 0 0.1rem; }
+@media (max-width: 640px) { .typed-cols { grid-template-columns: 1fr; } }
+
+.build-steps { margin: 0.4rem 0 0.2rem 1.1rem; }
+.build-steps li { margin: 0.25rem 0; }
+.teacher-link { margin-top: 1rem; font-weight: 700; }
+.script-who { font-weight: 800; margin: 0.9rem 0 0.2rem; }
+.tut-before { background: #fff8e8; border-left: 4px solid var(--accent); padding: 0.5rem 0.8rem; border-radius: 6px; }
+.tut-group-head { font-size: 1.7rem; margin: 2.4rem 0 0.3rem; }
+.toc-sub { font-size: 1.05rem; margin: 1.1rem 0 0.5rem; }
+.mstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.5rem; }
+.mstrip-item { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--ink); text-decoration: none; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 0.3rem; }
+.mstrip-item img { width: 100%; height: auto; border-radius: 6px; }
+.mstrip-fig h4 { margin: 0 0 0.4rem; }
+
+.paths { margin: 2.2rem 0; }
+.path-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.path-col { background: #fff; border: 3px solid var(--pc); border-radius: 16px; padding: 1rem 1.1rem; scroll-margin-top: 80px; }
+.path-col h3 { margin: 0 0 0.3rem; color: var(--pc); }
+.path-col ul { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+.path-col li { display: flex; justify-content: space-between; gap: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.3rem; }
+.path-col li span { font-size: 0.78rem; color: var(--muted, #6b6f7a); white-space: nowrap; }
+.path-col li a { font-weight: 700; }
+
+.plan-toc { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 1.2rem 1.5rem; margin: 0 0 2rem; }
+.plan-toc-cols { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.plan-toc h3 { font-size: 1rem; margin: 0.4rem 0; }
+.plan-toc ul { margin: 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.plans-head { font-size: 1.8rem; margin: 2.6rem 0 1rem; scroll-margin-top: 80px; }
+.lesson { scroll-margin-top: 80px; }
+.lesson-head .printone { margin-left: auto; font-size: 0.8rem; padding: 0.25rem 0.7rem; }
+
+@media print {
+  .typed { break-inside: avoid; }
+  .typed:not([open]) { display: none; }
+  .s-motion, .s-looks, .s-sound, .s-events, .s-control, .s-sensing, .s-operators, .s-variables, .s-pen, .typed-code {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* "Print this plan": only the chosen section goes to paper. */
+  body.print-one .lessons .wrap > *:not(.printing) { display: none !important; }
+  body.print-one .hub-hero { display: none !important; }
+  .plan-toc { display: none !important; }
+}
+/* The challenge numbers count the challenges, not the blocks listed inside them (a nested
+   .blocks list was advancing the counter, so the second challenge read 5). */
+.more .blocks li { counter-increment: none; }
+/* A value inside a Stages block: a white pill, as in the app. A reporter is its own colour. */
+.sv { display: inline-block; min-width: 1.1em; padding: 0 0.42em; margin: 0 0.1em; border-radius: 999px; background: #fff; color: #3d3d4d; font-weight: 700; line-height: 1.45; text-align: center; }
+.sv.sr, .sv.sb { color: #fff; border: 1px solid rgba(0, 0, 0, 0.15); }
+.sv.sb { border-radius: 6px; }
+.sv .sv { font-size: 0.95em; }
+.tut-code { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 0.8rem 1rem 1rem; }
+.tut-code h4 { margin: 0 0 0.2rem; }
+.tut-code .script-who:first-of-type { margin-top: 0.3rem; }
+.hub-hero.teachers a { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.6); }

@@ -529,6 +529,19 @@ alternative, phrased per world from `inMenu`. The guide hub's "How to use a worl
 `MENU_WORLDS` has to come back through these eight files**, since they are static HTML with
 no build step and nothing will fail if they drift.
 
+**Twenty-two world cards, fifteen Edusim Stages cards, fifteen more tutorials and a lesson plan for each are
+GENERATED** (per Rich, 2026-11-28) by `node tools/build-guide-cards.mjs` from `tools/guide-cards/` (`worlds`, `stages`,
+`tutorials`, `extra`). It writes `docs/guide/<slug>.html` and `stage-<slug>.html`, and the regions between
+`<!-- BEGIN generated:NAME -->` markers in `guide/index.html`, `tutorials.html` and `teachers.html`; the rest of those pages
+is hand-written. A world card's quick starts are READ from the world's own boards in
+`EdusimWorldDatabase/seed/worlds/<key>.json`, so re-run it after a world's boards change. Every block sequence is compiled
+as Basic Beginner (the card prints the typed version), every Stages script by the Stages Text view's parser, and model and
+project ids are looked up: a failure stops the build. Every new card and tutorial carries a `path` (building, blocks,
+typing) tying it to one of the home page's three "Pick a path" tracks, which link to the hub's `#path-<name>` lists.
+`node tools/guide-world-shots.mjs` (dev server on 5199) photographs a world's arrival and its first two boards into
+`docs/guide/shots/<slug>_1..3.jpg`: look at them, and write the captions in `worlds.mjs`. **The object menu has had no
+Size or Move rows since August** (resizing and moving are blocks now), so no card may tell a student to use them.
+
 **A link on a printable page needs the address written out.** These cards have a Print
 button, and `@media print` hides `.gfoot` — which is where the typed url lived — so a
 printed card would have named no way into the world at all. `.print-only` carries
