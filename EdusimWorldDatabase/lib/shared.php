@@ -215,6 +215,47 @@ function ewd_shared_unshare(array $in): array
     return ['ok' => true];
 }
 
+/**
+ * MY SHARED LINKS (my-links.php): the state of the links this browser made. Each item must carry
+ * the key the browser was given, so the opens count goes only to whoever made the link. Nothing
+ * new is learned about the student: the list itself never leaves their browser except as these
+ * id/key pairs, and none of it is stored.
+ */
+function ewd_shared_mine(array $in): array
+{
+    $items = $in['items'] ?? null;
+    if (!is_array($items)) {
+        return ['ok' => false, 'error' => 'items', 'status' => 400];
+    }
+    $out = [];
+    foreach (array_slice($items, 0, 50) as $item) {
+        $id = (string)($item['id'] ?? '');
+        $key = (string)($item['key'] ?? '');
+        if (!preg_match(EWD_SHARED_ID, $id)) {
+            continue;
+        }
+        $row = ewd_shared_find($id);
+        if (!$row) {
+            $out[] = ['id' => $id, 'state' => 'gone'];
+            continue;
+        }
+        if (!preg_match('/^[a-f0-9]{32}$/', $key) || !hash_equals($row['key_hash'], hash('sha256', $key))) {
+            $out[] = ['id' => $id, 'state' => 'key'];
+            continue;
+        }
+        $out[] = [
+            'id'      => $id,
+            'state'   => 'live',
+            'edition' => $row['edition'],
+            'title'   => $row['title'],
+            'created' => $row['created_at'],
+            'opens'   => (int)$row['opens'],
+            'picture' => (bool)$row['has_picture'],
+        ];
+    }
+    return ['ok' => true, 'items' => $out];
+}
+
 /** Anyone viewing the page can report it; Inventorium Lab is emailed and can take it down. */
 function ewd_shared_report(array $in): array
 {

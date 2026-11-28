@@ -266,6 +266,12 @@ Instagram with an "ask a parent or teacher first" line, since both networks are 
   the key the student's browser keeps in localStorage `edusim.shares`; only its sha256 is stored) and
   `report` (emailed to Inventorium Lab). `admin.php?view=shared` lists links, reported first, and
   takes one down. Pages and files say `noindex`; nothing lists them.
+- **My shared links** (`/worlds/my-links.php`, per Rich, 2026-11-28) is the student's portfolio: every link
+  this browser made, from all three apps, with Open, Copy link and Stop sharing (two presses). It reads the
+  same localStorage list, which only works because the page is on the apps' origin, and asks the server
+  only for each link's state with POST `mine` ({id, key} pairs; the opens count goes only to the key's
+  holder). The share dialog links to it in a new tab, and so do both galleries' footers.
+  `noindex`, and it renders no student content server-side.
 - **Opening a link**: `?shared=<id>` on `/app/`, `/hifi/` or `/stages/` is stripped from the address
   first and fetched before anything is replaced. The 3D apps replace without asking, as `?world=`
   does; Stages asks if the student has work open, as `?project=` does.

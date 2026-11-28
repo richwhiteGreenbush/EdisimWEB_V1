@@ -22,6 +22,11 @@ export const SHARED_PARAM = 'shared';
 // so it is same-origin from all three (the WORLD_LINK_BASE rule).
 export const SHARE_ENDPOINT = '/worlds/shared.php';
 
+// MY SHARED LINKS: every link this browser made, from all three apps, on one gallery page. Same
+// origin, so it reads the same localStorage list. It opens in a new tab, so the world stays open.
+export const MY_LINKS_URL = '/worlds/my-links.php';
+const MY_LINKS_A = `<a class="sh-all" href="${MY_LINKS_URL}" target="_blank" rel="noopener">See all my shared links</a>`;
+
 function readShares() {
   try {
     const list = JSON.parse(localStorage.getItem(STORE) || '[]');
@@ -135,6 +140,8 @@ const CSS = `
 .sh-mine { margin-top: 14px; border-top: 2px dashed #d9dfe8; padding-top: 10px; font-size: 0.92rem; }
 .sh-mine li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 4px 0; }
 .sh-mine ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.sh-all { color: #4c4fd6; font-weight: 800; }
+.sh-mine-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 `;
 
 function injectCss() {
@@ -212,10 +219,14 @@ export function openShareDialog({ what, edition, defaultTitle = '', getData, get
 
   function renderMine(container) {
     const list = mine();
-    if (!list.length) return;
+    if (!list.length) {
+      // Shared from another app (a stage, seen from the 3D app): no list here, but the page has it.
+      if (readShares().length) container.insertAdjacentHTML('beforeend', `<p class="sh-note">${MY_LINKS_A}</p>`);
+      return;
+    }
     const box = document.createElement('div');
     box.className = 'sh-mine';
-    box.innerHTML = `<strong>Your shared ${noun}s</strong><ul></ul>`;
+    box.innerHTML = `<div class="sh-mine-head"><strong>Your shared ${noun}s</strong>${MY_LINKS_A}</div><ul></ul>`;
     const ul = box.querySelector('ul');
     for (const s of list) {
       const li = document.createElement('li');
@@ -277,7 +288,7 @@ export function openShareDialog({ what, edition, defaultTitle = '', getData, get
       </div>
       <p class="sh-msg" aria-live="polite"></p>
       <p class="sh-safe">👋 Ask a parent or teacher before you post on social media. Facebook and Instagram are for people 13 and older.</p>
-      <p class="sh-note">Changed your mind? <button type="button" class="sh-link" data-stop>Stop sharing this link</button>. Changes you make from now on are not in this link: share again to make a new one.</p>`;
+      <p class="sh-note">Changed your mind? <button type="button" class="sh-link" data-stop>Stop sharing this link</button>. Changes you make from now on are not in this link: share again to make a new one. ${MY_LINKS_A}.</p>`;
     const input = body.querySelector('input');
     input.value = url;
     input.addEventListener('focus', () => input.select());

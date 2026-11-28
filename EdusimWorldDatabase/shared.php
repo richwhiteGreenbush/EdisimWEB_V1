@@ -7,6 +7,7 @@ declare(strict_types=1);
  *   POST application/json {action: 'share', edition, title, data, picture}  -> {ok, id, key}
  *   POST application/json {action: 'unshare', id, key}                       -> {ok}
  *   POST application/json {action: 'report', id, reason}                    -> {ok}
+ *   POST application/json {action: 'mine', items: [{id, key}]}              -> {ok, items} (my-links.php)
  *   GET  ?id=<id>            the page a shared link opens: a picture and an Open button
  *   GET  ?id=<id>&raw=1      the file itself, for /app/, /hifi/ or /stages/ ?shared=<id>
  *   GET  ?id=<id>&pic=1      the picture, also the link's preview on Facebook
@@ -47,6 +48,7 @@ if ($method === 'POST') {
             'share' => ewd_shared_create($in),
             'unshare' => ewd_shared_unshare($in),
             'report' => ewd_shared_report($in),
+            'mine' => ewd_shared_mine($in),
             default => ['ok' => false, 'error' => 'action', 'status' => 400],
         };
     } catch (Throwable $e) {

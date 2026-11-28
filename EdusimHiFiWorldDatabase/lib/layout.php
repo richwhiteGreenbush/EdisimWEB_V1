@@ -166,6 +166,7 @@ function ewd_footer(): void
       <ul class="footer-links">
         <li><a href="index.php">Browse worlds</a></li>
         <li><a href="share.php">Share your world</a></li>
+        <li><a href="../worlds/my-links.php">My shared links</a></li>
         <li><a href="<?= e(EWD_APP_URL) ?>" target="_blank" rel="noopener noreferrer">Open Edusim HiFi</a></li>
         <li><a href="<?= e(EWD_GUIDE_URL) ?>" target="_blank" rel="noopener noreferrer">Hands-On Guide</a></li>
         <li><a href="<?= e(EWD_SITE_URL) ?>" target="_blank" rel="noopener noreferrer">Main site</a></li>
