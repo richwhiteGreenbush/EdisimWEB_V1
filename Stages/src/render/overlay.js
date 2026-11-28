@@ -148,6 +148,9 @@ export function drawAsk(ctx, question) {
     ctx.fillStyle = '#575e75';
     ctx.font = '700 13px system-ui, "Segoe UI", sans-serif';
     ctx.textBaseline = 'top';
+    // drawMonitor leaves textAlign at 'center'; left unset here, a question drawn while a monitor
+    // shows is centred on x = 20 and its first half runs off the stage.
+    ctx.textAlign = 'left';
     ctx.fillText(question, 20, top + 8, STAGE_W - 40);
   }
   ctx.restore();

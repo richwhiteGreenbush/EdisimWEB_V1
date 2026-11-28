@@ -9,7 +9,10 @@ import physical from './physical.js';
 import math from './math.js';
 import humanities from './humanities.js';
 import coding from './coding.js';
+import grades35 from './grades35.js';
+import grades68 from './grades68.js';
+import grades912 from './grades912.js';
 
-export const LEARNING_SPECS = [...featured, ...earth, ...life, ...physical, ...math, ...humanities, ...coding];
+export const LEARNING_SPECS = [...featured, ...earth, ...life, ...physical, ...math, ...humanities, ...coding, ...grades35, ...grades68, ...grades912];
 export const LEARNING = LEARNING_SPECS.map(galleryEntry);
 export { SUBJECTS } from './kit.js';

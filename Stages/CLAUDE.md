@@ -68,8 +68,10 @@ npm run build                     # Stages/dist, deployed by ../deploy.sh stages
 
 ## The learning projects and the Project Database
 
-Per Rich (2026-11-28): the official projects grew from eleven to a hundred and eleven with **a hundred
-learning projects for grades 3 to 12** (fifty, then fifty more with high school given its full share),
+Per Rich (2026-11-28): the official projects grew from eleven to a hundred and forty-one with **a hundred
+and thirty learning projects for grades 3 to 12** (fifty, then fifty more with high school given its full
+share, then thirty spread evenly over the three grade bands, one file per band: `grades35`, `grades68`,
+`grades912`),
 focused on learning and meant to be colourful, fun and engaging. The
 Projects button opens **the Edusim Stages Project Database** (`src/ui/Gallery.js`): search, grade-band
 chips (3-5, 6-8, 9-12) and subject chips, learning projects first. The website has the same list at
@@ -98,6 +100,8 @@ chips (3-5, 6-8, 9-12) and subject chips, learning projects first. The website h
   check server (`--bypass-lock` with the no-HMR config) and its OWN scratch folder. In round 2 the helpers
   shared one scratch folder, generic names (`part1.js`, `splice.py`) collided, and one helper's script
   rewrote another's subject file; it was caught by checking every file's subjects and ids afterwards.
+  Round 3 gave each helper its own folder and none collided, but two still chose the same topic (a golden
+  spiral) and the id clash was caught by the check: give each helper the list of existing ids and titles.
 - Lessons the helpers found: a 2-line caption reaches about y = -107 (keep things above it); a large
   monitor shows no name; setting a variable counts as a screen change, so each loop pass that sets one
   takes a frame; `stamp` on a hidden sprite draws nothing; a `picture` plan cannot click, so a project
@@ -151,7 +155,7 @@ student path through the real DOM, on PRODUCTION builds served together on one o
 node Stages/tools/check-blocks.mjs       # the runtime, in node: timing, every category, a file round trip
 node Stages/tools/check-text.mjs         # the Text view: every block round-trips, mistakes get good messages
 node Stages/tools/check-templates.mjs    # the original eleven projects, run in Chrome on a virtual clock (dev server on 5193)
-node Stages/tools/check-learning.mjs     # the hundred learning projects (--only id,id --file earth --shots dir)
+node Stages/tools/check-learning.mjs     # the learning projects (--only id,id --file earth --shots dir)
 node Stages/tools/gallery-pictures.mjs   # re-render the project pictures (then node tools/build-stages-page.mjs)
 node Stages/tools/shot.mjs out.png [--steps script.mjs] [--eval js]   # look at it
 ```
