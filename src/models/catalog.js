@@ -36,6 +36,8 @@
 // `realSize`: a card a teacher reads aloud is the last place to invent a number. The rule the
 // research library keeps applies here too: when a model simplifies, its card says so.
 
+import { LAB_BUILDING_MODELS, LAB_EQUIPMENT_MODELS } from './catalogLab.js';
+
 export const MODEL_CATEGORIES = [
   { key: 'body', label: 'Human Body', icon: '🫀', accent: '#e4577a' },
   { key: 'life', label: 'Plants & Animals', icon: '🦖', accent: '#5fae57' },
@@ -4661,6 +4663,9 @@ export const MODELS = [
     realSize: '40 feet square', shownAt: 'Life size',
     tryThis: 'Where in your future city would heavy rain run to? Put the plaza there, and explain where the water goes.',
   },
+  // The Laboratory's building and equipment (catalogLab.js).
+  ...LAB_BUILDING_MODELS,
+  ...LAB_EQUIPMENT_MODELS,
 ];
 
 export const MODEL_BY_ID = new Map(MODELS.map((model) => [model.id, model]));

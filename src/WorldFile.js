@@ -32,10 +32,15 @@ function deserializeRecord(record) {
   return { ...record, files };
 }
 
-export async function exportWorldToFile(records) {
+// The world file's TEXT: what Save World downloads and what Share My World uploads, so the two
+// can never disagree about what a world file is.
+export async function worldPayloadText(records) {
   const serialized = await Promise.all(records.map(serializeRecord));
-  const payload = { format: 'edusim-world', version: 1, exportedAt: Date.now(), records: serialized };
-  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  return JSON.stringify({ format: 'edusim-world', version: 1, exportedAt: Date.now(), records: serialized });
+}
+
+export async function exportWorldToFile(records) {
+  const blob = new Blob([await worldPayloadText(records)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   try {
     const a = document.createElement('a');

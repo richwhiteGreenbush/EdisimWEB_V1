@@ -77,22 +77,25 @@
         Edusim is a web page. A student opens it and is immediately building &mdash; there
         is no sign-up step, because there is no account system to sign up to. Their work
         is saved by the browser, on their own device, in the same way a browser remembers
-        the settings of any website. It is never uploaded anywhere, and nobody else can
-        reach it.
+        the settings of any website. It is never uploaded anywhere unless the student
+        presses <strong>Share My World</strong> or <strong>Share My Stage</strong> to make a
+        link, described below, and nobody else can reach it.
       </p>
       <p>
         <strong>This is an architectural fact, not a policy choice.</strong> Edusim has no
-        server that stores student work, no user table, and no way to associate anything a
-        student does with a person. A promise not to collect data can be changed by
-        editing a document; a product with nowhere to put the data cannot.
+        accounts, no user table, and no way to associate anything a student does with a
+        person. The one way a student&rsquo;s work reaches our server is a share link the
+        student chooses to make, and it carries no name and no account. A promise not to
+        collect data can be changed by editing a document; a product with nowhere to put
+        the data cannot.
       </p>
     </div>
 
     <ul class="qa">
       <li><b>Does a student need an account?</b><span>No. There is no account system at all &mdash; not for students, not for teachers, not optionally.</span></li>
       <li><b>Do you ask for a name, email address or age?</b><span>Not in the app. The Edusim app has no field anywhere that asks a child for anything about themselves. This website has one optional feedback form, meant for teachers and parents, described below.</span></li>
-      <li><b>Where is a student&rsquo;s work stored?</b><span>In their own browser, on their own device, using the browser&rsquo;s built-in storage (IndexedDB). It never leaves the machine unless the student chooses to export a file.</span></li>
-      <li><b>Can a teacher see what a student built?</b><span>Only if the student hands it to them. <strong>Save World</strong> exports a file the student can email, drop in a shared folder, or hand in however your school already hands work in.</span></li>
+      <li><b>Where is a student&rsquo;s work stored?</b><span>In their own browser, on their own device, using the browser&rsquo;s built-in storage (IndexedDB). It never leaves the machine unless the student chooses to export a file or to make a share link.</span></li>
+      <li><b>Can a teacher see what a student built?</b><span>Only if the student hands it to them. <strong>Save World</strong> exports a file the student can email, drop in a shared folder, or hand in however your school already hands work in, and <strong>Share My World</strong> makes a link they can send instead.</span></li>
       <li><b>Is there chat, messaging or any way to contact another user?</b><span>No. There are no other users. Edusim is single-player by design and there is nothing in it that connects one child to another.</span></li>
       <li><b>Are there advertisements?</b><span>None, anywhere, ever. There is no advertising network on this site or in the app, and no plan for one.</span></li>
       <li><b>Is anything sold, shared or licensed to a third party?</b><span>Nothing is collected, so there is nothing that could be. There is no data-sharing arrangement with anyone.</span></li>
@@ -188,6 +191,50 @@
       <p>
         To have a message you sent deleted, tell us and it will be removed. Nothing about this form
         changes anything on the rest of this page: the app still asks nothing of anyone.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="dsection" id="sharing">
+  <div class="wrap">
+    <div class="col">
+      <h2>Share My World and Share My Stage</h2>
+      <p>
+        A student can make a link to a world they built in Edusim or Edusim&nbsp;HiFi, or to a
+        project they made in Edusim Stages, to send to friends, family or a teacher.
+        <strong>Nothing is uploaded until the student presses &ldquo;Create my link&rdquo;.</strong>
+        Then, and only then, our server keeps:
+      </p>
+      <ul>
+        <li>the same file the app&rsquo;s Save button would have downloaded;</li>
+        <li>the name the student typed for it, if any, and a picture of the world or stage;</li>
+        <li>the time it was shared, the same one-way IP hash used to stop a script flooding the gallery, and a scrambled copy of a key that lets the student&rsquo;s own browser stop sharing it.</li>
+      </ul>
+      <p>
+        There is no name field, no email, no account and no IP address in the clear. Before a
+        student shares, the app tells them not to use their full name or put their address, school
+        or other personal information in what they share.
+      </p>
+      <p>
+        <strong>Anyone with the link can open it.</strong> The link is an unguessable
+        12-character code. It is not listed in the World Database, the Stages Project Database or
+        anywhere else, and search engines are told not to index it. The student can press
+        <strong>Stop sharing</strong> at any time, from the same browser, and the file and picture
+        are deleted. Anyone who opens a shared link can press <strong>Report a problem</strong>; a
+        report is emailed to Inventorium Lab, and we can take any link down.
+      </p>
+      <p>
+        The share dialog offers <strong>Copy link</strong>, <strong>Share on Facebook</strong> and
+        <strong>Share on Instagram</strong>. Neither network&rsquo;s code is loaded: the Facebook button
+        is a plain link to Facebook&rsquo;s own share page, and the Instagram button copies the link
+        (or opens a phone&rsquo;s own share menu). Because both networks are for people 13 and older,
+        the dialog tells students to ask a parent or teacher before posting on social media.
+      </p>
+      <p>
+        A school that does not want students making share links can block
+        <span class="mono">edusim3dweb.com/worlds/shared.php</span> in its web filter. Everything else
+        in Edusim works without it.
       </p>
     </div>
   </div>
@@ -312,7 +359,7 @@
       <p>
         Edusim: Web Edition is made at the Greenbush Southeast Kansas Education Service
         Center. Write to
-        <a href="mailto:rich.white@greenbush.org">rich.white@greenbush.org</a> with anything
+        <a href="mailto:inventoriumlab@gmail.com">inventoriumlab@gmail.com</a> with anything
         at all &mdash; a privacy review question, a district form that needs completing, or a
         world you would like removed from the gallery.
       </p>

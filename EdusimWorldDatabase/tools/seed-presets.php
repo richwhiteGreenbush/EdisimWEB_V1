@@ -994,6 +994,22 @@ $WORLDS = [
             . "nothing, and fix the beam that has no answer. A printable student lesson guide and a teacher "
             . "lesson card are further down this page.",
     ],
+    'laboratory' => [
+        'title' => 'The Laboratory',
+        'creator' => 'Marie Curie',
+        'tags'  => 'science, chemistry, physics, coding, official',
+        'description' =>
+            "A bright, colourful school science laboratory you can walk into: island benches with sinks and gas "
+            . "taps, shelves of coloured bottles, a periodic table, a fume hood, a safety shower and a "
+            . "demonstration bench at the front.\n\n"
+            . "Chemistry on one side: a Bunsen burner over a tripod, a rack of test tubes in indicator colours, a "
+            . "titration dripping into its flask and a hot plate stirring a beaker. Physics on the other: a "
+            . "centrifuge that spins up with its lid shut, an electromagnet holding paper clips, a spring and "
+            . "masses for Hooke's law, a ripple tank making interference patterns, an air track, and an "
+            . "oscilloscope drawing a sine wave. The bench tools are shown bigger than life so they can be seen.\n\n"
+            . "Two coding activities outside: spin the centrifuge, and make the test tubes flash the colours of an "
+            . "indicator. Every piece of equipment is also in the Model Database, to place in any world.",
+    ],
 ];
 
 // ---------------------------------------------------------------------------

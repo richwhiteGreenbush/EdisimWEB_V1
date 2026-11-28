@@ -4,6 +4,8 @@ import * as Optics from './OpticsProps.js';
 import * as Atom from './AtomProps.js';
 import * as EarthSky from './EarthSkyProps.js';
 import * as Common from './CommonProps.js';
+import { LAB_EQUIPMENT } from './LabEquipmentProps.js';
+import { LAB_BUILDING } from './LabBuildingProps.js';
 import * as Museum from './MuseumProps.js';
 import * as Library from './LibraryProps.js';
 import * as Moon from './MoonProps.js';
@@ -856,6 +858,9 @@ export const PROP_BUILDERS = {
   'xmas-snow-path': Xmas.snowPath,
   'xmas-snow-mound': Xmas.snowMound,
   'xmas-falling-snow': Xmas.fallingSnow,
+  // The Laboratory (LabEquipmentProps.js, LabBuildingProps.js).
+  ...LAB_EQUIPMENT,
+  ...LAB_BUILDING,
 };
 
 // Rebuilds a preset prop from its saved record. Throws on an unknown name rather than

@@ -136,6 +136,12 @@ function ewd_teaching_table(): array
             'standards' => 'NGSS HS-PS1-1, HS-PS1-3, MS-PS1-1, MS-PS1-4 · CSTA 2-AP-11, 2-AP-12',
             'lesson' => null, 'card' => null, 'lesson_card' => 'atom-hall',
         ],
+        'the-laboratory' => [
+            'band' => 'Grades 3–12',
+            'objective' => "Name common laboratory equipment and what each piece is for, follow lab safety, and explore chemistry (heating, indicators, titration, stirring) and physics (forces, springs, magnetism, waves, collisions) by looking closely and changing the equipment's programs in block code.",
+            'standards' => 'NGSS MS-PS1-2, MS-PS2-2, MS-PS2-3, HS-PS4-1 · CSTA 1B-AP-10',
+            'lesson' => null, 'card' => null, 'lesson_card' => null,
+        ],
         'the-hall-of-light' => [
             'band' => 'Grades 7–12',
             'objective' => "Use working ray models in block code to predict reflection and refraction, apply the law of reflection and Snell's law, explain total internal reflection and the critical angle, explain dispersion as each colour having its own refractive index, and find the focus of a converging lens.",

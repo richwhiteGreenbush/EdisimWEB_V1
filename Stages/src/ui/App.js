@@ -26,6 +26,7 @@ import { chooseBackdrop, chooseSound, chooseSprite } from './Library.js';
 import { CostumeEditor, drawThumb } from './CostumeEditor.js';
 import { SoundsPanel } from './SoundsPanel.js';
 import { ask, el, escapeHtml, modal, promptText, toast } from './dialogs.js';
+import { openShareDialog, pictureFrom, takeSharedId, fetchShared } from '../../../src/share/ShareDialog.js';
 
 const CHANGED_KEY = 'edusim-stages.changed';
 const LINK_KEY = 'edusim-stages.link';
@@ -71,6 +72,7 @@ export class App {
               <button type="button" data-act="save">Save to your computer</button>
               <button type="button" data-act="video">Export a video…</button>
               <button type="button" data-act="to3d">Convert to 3D World…</button>
+              <button type="button" data-act="share">Share My Stage…</button>
             </div>
           </div>
           <button type="button" class="menu-btn" data-act="gallery" title="The Stages Project Database: projects for grades 3 to 12">🗂️ Projects</button>
@@ -118,6 +120,7 @@ export class App {
             <button type="button" class="flag" title="Green flag: start" aria-label="Start">⚑</button>
             <button type="button" class="stop" title="Stop" aria-label="Stop">⬣</button>
             <button type="button" class="to3d" data-act="to3d" title="Convert to 3D World: walk into your project in Edusim">🌍 3D</button>
+            <button type="button" class="to3d share-btn" data-act="share" title="Share My Stage: make a link anyone can open">🔗 Share</button>
             <span class="stage-warn" role="status"></span>
             <div class="stage-sizes">
               <button type="button" data-size="small" title="Small stage" aria-label="Small stage">▫</button>
@@ -198,6 +201,7 @@ export class App {
     if (act === 'save') this.saveFile();
     if (act === 'video') import('../export/VideoExport.js').then((m) => m.openExportDialog(this));
     if (act === 'to3d') import('../export/To3D.js').then((m) => m.openTo3DDialog(this));
+    if (act === 'share') this.shareStage();
     if (act === 'back3d') this.backTo3D();
     if (act === 'gallery') import('./Gallery.js').then((m) => m.openGallery(this));
     if (act === 'tutorials') import('./Tutorials.js').then((m) => m.openTutorials(this));
@@ -362,6 +366,27 @@ export class App {
       }
     }
     this.setLink(this.readLink());
+    // Share My Stage's ?shared=<id>: a project another student shared by link. Fetched and checked
+    // before anything is replaced, and the student is asked first if they have work open.
+    const sharedId = takeSharedId();
+    if (sharedId) {
+      try {
+        const incoming = fromFileText(await fetchShared(sharedId));
+        const choice = !project || !this.hasChanges() ? 'replace' : await ask('Open this shared stage?',
+          `"${incoming.title || 'A shared stage'}" will replace the project you have open. Save yours to your computer first if you want to keep it.`,
+          [['replace', 'Open it', true], ['save', 'Save mine first'], ['keep', 'Keep mine']]);
+        if (choice === 'save') await this.saveFile();
+        if (choice === true || choice === 'replace' || choice === 'save') {
+          this.setLink(null);
+          await this.setProject(incoming, { fresh: true });
+          toast('Opened a shared stage. Press the green flag to start, then look inside!', { ms: 6000 });
+          if (play) this.setPlayer(true);
+          return;
+        }
+      } catch (err) {
+        toast(err.message, { kind: 'error', ms: 6000 });
+      }
+    }
     if (linked) {
       const { GALLERY } = await import('../templates/index.js');
       const entry = GALLERY.find((g) => g.id === linked);
@@ -382,6 +407,25 @@ export class App {
     if (!project) project = await this.defaultProject();
     await this.setProject(project, { fresh: !!linked });
     if (play) this.setPlayer(true);
+  }
+
+  // Share My Stage (../../src/share/ShareDialog.js, shared with the 3D apps): the project file Save
+  // would download, uploaded only when the student presses Create my link, with a picture of the stage.
+  shareStage() {
+    openShareDialog({
+      what: 'stage',
+      edition: 'stages',
+      defaultTitle: this.project.title,
+      getData: () => toFileText(this.project, this.runtime.drawOrder),
+      getPicture: () => {
+        this.draw();
+        const c = document.createElement('canvas');
+        c.width = STAGE_W * 2;
+        c.height = STAGE_H * 2;
+        this.renderer.compositeTo(c.getContext('2d'), 0, 0, c.width, c.height);
+        return pictureFrom(c, { label: '🎭 Made in Edusim Stages', fit: 'contain' });
+      },
+    });
   }
 
   async defaultProject() {

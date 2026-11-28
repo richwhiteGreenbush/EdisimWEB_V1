@@ -28,7 +28,8 @@ import { ImportManager } from '../../src/ImportManager.js';
 import { DrawTool } from '../../src/DrawTool.js';
 import { WorldStore } from '../../src/WorldStore.js';
 import { ObjectMenu } from '../../src/ObjectMenu.js';
-import { exportWorldToFile, readWorldFile, parseWorldPayload } from '../../src/WorldFile.js';
+import { exportWorldToFile, readWorldFile, parseWorldPayload, worldPayloadText } from '../../src/WorldFile.js';
+import { openShareDialog, pictureFrom, takeSharedId, fetchShared } from '../../src/share/ShareDialog.js';
 import { TouchNav } from '../../src/TouchNav.js';
 import { ProgramManager } from '../../src/ProgramManager.js';
 import { ProgramEditor } from '../../src/ProgramEditor.js';
@@ -164,7 +165,15 @@ async function loadPresetWorld(name, { except = [] } = {}) {
 // The main app's openGalleryWorld, against this edition's gallery. See the notes there. A
 // ?still=1 screenshot wants the arrival frame, not the flight to it, as with a preset.
 async function openGalleryWorld(id) {
-  const records = await fetchLinkedWorld(id);
+  await arriveInWorld(await fetchLinkedWorld(id));
+}
+
+// Share My World's ?shared=<id>, as in the main app.
+async function openSharedWorld(id) {
+  await arriveInWorld(parseWorldPayload(await fetchShared(id)));
+}
+
+async function arriveInWorld(records) {
   cinema.release();
   buildGizmo.deactivate();
   objectMenu.close();
@@ -246,6 +255,20 @@ const menuActions = {
   },
   modelDatabase: () => { menu.setCollapsed(true); modelDatabase.open(); },
   worldDatabase: () => { menu.setCollapsed(true); worldDatabase.open(); },
+  // Share My World, as in the main app. The picture is a Babylon frame rendered in the same task,
+  // since the engine keeps no drawing buffer.
+  shareWorld: () => {
+    if (registry.count === 0) { menu.toast('Build something first, then share it.'); return; }
+    openShareDialog({
+      what: 'world',
+      edition: 'hifi',
+      getData: () => worldPayloadText([...registry.items.values()].map((item) => item.record).filter(Boolean)),
+      getPicture: () => {
+        bscene.render();
+        return pictureFrom(canvas, { label: '✦ Made in Edusim HiFi' });
+      },
+    });
+  },
   saveWorld: async () => {
     if (registry.count === 0) { menu.toast('Nothing to save yet.'); return false; }
     try {
@@ -322,6 +345,7 @@ const menu = new Menu({
   onModelDatabaseClick: menuActions.modelDatabase,
   onWorldDatabaseClick: menuActions.worldDatabase,
   onSaveWorldClick: menuActions.saveWorld,
+  onShareWorldClick: menuActions.shareWorld,
   onLoadWorldClick: menuActions.loadWorldFile,
   onLoadPresetClick: menuActions.loadPreset,
   onPhotoClick: menuActions.photo,
@@ -447,6 +471,7 @@ environment.onChange = () => { lights.setNight(environment.lampAmount); natives.
 
 // ---- boot ---------------------------------------------------------------------------------------------
 const linkedWorldId = takeLinkedWorldId();
+const sharedWorldId = linkedWorldId ? null : takeSharedId();
 // An Edusim Stages project converted to a 3D world (?from-stages=<token>), as in the main app.
 const stagesToken = takeStagesToken();
 configureStages3D({ camera, cinema, domElement: canvas, menu, registry });
@@ -475,12 +500,18 @@ worldStore.rehydrateAll()
       menu.toast('Shared world opened — this replaced what was here before.', { tone: 'success' });
       return;
     }
+    if (sharedWorldId) {
+      menu.toast('Opening the shared world…');
+      await openSharedWorld(sharedWorldId);
+      menu.toast('Shared world opened — this replaced what was here before.', { tone: 'success' });
+      return;
+    }
     if (presetParam) return loadPresetWorld(presetParam);
     if (registry.count === 0) return loadPresetWorld(BOOT_WORLD);
   })
   .catch(async (err) => {
     console.error('World initialization failed:', err);
-    if (linkedWorldId) menu.toast(err?.message || 'Could not open that world.', { tone: 'error' });
+    if (linkedWorldId || sharedWorldId) menu.toast(err?.message || 'Could not open that world.', { tone: 'error' });
     if (registry.count === 0) await loadPresetWorld(BOOT_WORLD).catch(() => {});
   })
   .finally(() => {

@@ -245,6 +245,34 @@ frame from `main.js`'s animate loop to drive per-frame updates (currently just
 animated-GIF canvas redraws); `remove()`/`clear()` dispose geometry/material/texture
 and call each item's `tick.dispose()`.
 
+### Share My World and Share My Stage, and a student's work by link
+
+Per Rich (2026-11-28): **Share My World** (the menu, after the file pair, in the 3D app and HiFi) and
+**Share My Stage** (Stages' File menu and its 🔗 Share button) make a link to the student's own work that
+ANYONE can open. Rich chose "anyone with the link" (unlisted) and all three of Copy link / Facebook /
+Instagram with an "ask a parent or teacher first" line, since both networks are 13+.
+
+- **`src/share/ShareDialog.js` is the one dialog for all three apps** (DOM with its own injected styles).
+  It uploads the same text Save would download (`worldPayloadText` in WorldFile.js, `toFileText` in
+  Stages) plus a 1200 x 630 picture (Facebook's size), only when the student presses Create my link.
+  The picture is drawn from a frame rendered in the same task (no drawing buffer is kept); a browser
+  panel is DOM over the canvas, so it shows as a black rectangle in a world's picture.
+- **`EdusimWorldDatabase/shared.php` + `lib/shared.php`**, at `/worlds/shared.php`, root-relative and
+  same-origin from `/app/`, `/hifi/` and `/stages/`: a FOURTH SQLite file (`data/shared.sqlite`) and
+  `data/shared/<id>.json|.jpg`. **`deploy.sh` excludes both from `--delete`; a new deploy path must too,
+  or every shared link dies.** The id is 12 letters and digits, checked by pattern, never an address
+  (the `?world=` rule). GET `?id=` is the public page (preview picture, Open button, Copy / Facebook /
+  Instagram, Report), `&raw=1` the file, `&pic=1` the picture. POST JSON: `share`, `unshare` (needs
+  the key the student's browser keeps in localStorage `edusim.shares`; only its sha256 is stored) and
+  `report` (emailed to Inventorium Lab). `admin.php?view=shared` lists links, reported first, and
+  takes one down. Pages and files say `noindex`; nothing lists them.
+- **Opening a link**: `?shared=<id>` on `/app/`, `/hifi/` or `/stages/` is stripped from the address
+  first and fetched before anything is replaced. The 3D apps replace without asking, as `?world=`
+  does; Stages asks if the student has work open, as `?project=` does.
+- **The privacy page (`#sharing`) and the IT brief say all of this**, including that a school can block
+  `/worlds/shared.php` in its filter to turn sharing off. They promised student work never reached the
+  server; that promise now has this one stated exception. Change them with `lib/shared.php`.
+
 ### Opening a shared world from a link
 
 `?world=24` on the app's own address loads world 24 straight out of the gallery — no
@@ -580,7 +608,7 @@ sky back to daylight instead of inheriting it.
 
 ### Prebuilt worlds: Park / Museum / Library / Moon / Mars / Dinosaur Island / Fantastic Voyage / the curriculum set / My World / (New York, Under the Sea)
 
-The menu reads **Save World → Load World File → World Database → Model Database → Create
+The menu reads **Save World → Load World File → Share My World → World Database → Model Database → Create
 Stage → Create Model → Look Around → Clear World → VR Headset View → Settings**, in that order: keep this
 world, open a file, the two databases side by side (per Rich), then how am I building, how am
 I looking at it, and the whole-session actions. **Create Stage** (per Rich, 2026-11-28) opens
@@ -4117,6 +4145,37 @@ world file. Per prop: fireplace ~120k triangles, hero tree ~125k, 55 spruces ~45
 (near ones within 55ft at full detail with snow caps, the rest at about a third). **Not yet measured on an
 i5/i7 Chromebook**, and 1.40M is near the top of the envelope. Not seeded into the HiFi gallery, and its
 additive glows and flame cards have not been looked at in HiFi.
+
+### The Laboratory, a walk-in lab whose equipment is also in the Model Database
+
+`LabBuildingProps.js` + `LabEquipmentProps.js` + `laboratoryLayout()`, per Rich (2026-11-28). A gallery
+world (key `laboratory`, creator "Marie Curie"), not in any menu: a 90 x 60ft school science lab you walk
+into, with chemistry apparatus on the west islands and physics on the east, and outside a welcome board,
+a web panel and two block-code activities (spin the centrifuge; flash the test tubes red and purple like
+an indicator). Built by two helpers in parallel, one for the building and one for the twelve tools.
+
+- **Every piece is a PROP_BUILDERS key AND a Model Database card**: the world places `lab-*` props, and
+  `src/models/catalogLab.js` (spread into MODELS) gives each a `prop:` card, so a student can place more
+  anywhere. Cards: `school-laboratory`, `bunsen-burner`, `test-tube-rack`, `titration-setup`,
+  `hot-plate-stirrer`, `benchtop-centrifuge`, `fume-hood`, `air-track`, `hookes-law-spring`,
+  `oscilloscope`, `ripple-tank`, `electromagnet`, `lab-safety-station`. Keys and ids are persisted.
+- **The building exports `LAB_SPOTS`** (bench-top height, 22 bench spots, 6 floor spots, the door, the
+  inside box) and the layout places by those labels, so the two cannot drift apart.
+- **Bench tools are true size in their builders and enlarged in the world** by the record's scale (2 to
+  2.5x for the small ones); the welcome board says so. The front-row islands are left clear for building.
+- **The `laboratory` theme is flat to 100ft**, because the player walks on terrain and terrain rising
+  under the 0.1ft floor shows through it. **`blendRadius` is an absolute radius, not a width**: set
+  below `flatRadius` it reverses the smoothstep and raises hills INSIDE the flat zone, which is how the
+  first pass buried the lab's floor under 0.4 to 0.8ft of grass.
+- Moving parts (the centrifuge's lid-interlocked spin cycle, the titration drip, the stirrer, the air
+  track's elastic exchange, the oscilloscope's sine, the ripple tank's interference) run on inner groups
+  under `userData.tick` and honour `reducedMotion()`. The building can carry up to 6 point lights
+  (`options.lights`); the world uses 3, its card none.
+
+**Measured on the development Mac, at the spawn**: 30 records / 84 draw calls / 227k triangles drawn.
+**NOT YET MEASURED ON AN i5/i7 CHROMEBOOK**, not looked at in HiFi, and not seeded into the HiFi gallery.
+Facts on the cards were partly web-checked by the helpers (Hooke 1678, fume hood face velocity,
+indicator colours) and partly from standard teaching, so **a teacher should still read them.**
 
 ### Sunflower, and the arithmetic of an ARRIVAL FRAME
 

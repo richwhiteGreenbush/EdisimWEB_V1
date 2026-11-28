@@ -7,7 +7,8 @@ import { ImportManager } from './ImportManager.js';
 import { DrawTool } from './DrawTool.js';
 import { WorldStore } from './WorldStore.js';
 import { ObjectMenu } from './ObjectMenu.js';
-import { exportWorldToFile, readWorldFile } from './WorldFile.js';
+import { exportWorldToFile, readWorldFile, worldPayloadText, parseWorldPayload } from './WorldFile.js';
+import { openShareDialog, pictureFrom, takeSharedId, fetchShared } from './share/ShareDialog.js';
 import { TouchNav } from './TouchNav.js';
 import { ProgramManager } from './ProgramManager.js';
 import { ProgramEditor } from './ProgramEditor.js';
@@ -133,12 +134,23 @@ async function loadPresetWorld(name, { except = [] } = {}) {
 // a build gizmo, a floating menu, a sun dragged to dusk, an ant's-eye view) carries across.
 async function openGalleryWorld(id) {
   const records = await fetchLinkedWorld(id);
+  await arriveInWorld(records, `gallery:${id}`);
+}
+
+// A world a student shared with Share My World (?shared=<id>): the same arrival, from the share
+// endpoint. The fetch and the parse both happen before anything is wiped.
+async function openSharedWorld(id) {
+  const records = parseWorldPayload(await fetchShared(id));
+  await arriveInWorld(records, 'shared');
+}
+
+async function arriveInWorld(records, statsLabel) {
   cinema.release();
   buildGizmo.deactivate();
   objectMenu.close();
   primitiveMenu.close();
   const spawn = await worldStore.loadFromRecords(records);
-  setStatsWorld(`gallery:${id}`);
+  setStatsWorld(statsLabel);
   setSunPhase(null);
   lastSunPhase = null;
   menu.resetSunSlider();
@@ -255,6 +267,25 @@ const menuActions = {
     menu.setCollapsed(true);
     worldDatabase.open();
   },
+  // Share My World (src/share/ShareDialog.js): the file Save World would download, uploaded only
+  // when the student presses Create my link, plus a picture of what they are looking at.
+  shareWorld: () => {
+    if (registry.count === 0) {
+      menu.toast('Build something first, then share it.');
+      return;
+    }
+    openShareDialog({
+      what: 'world',
+      edition: 'app',
+      getData: () => worldPayloadText([...registry.items.values()].map((item) => item.record).filter(Boolean)),
+      // The renderer keeps no drawing buffer, so the picture is drawn from a frame rendered in the
+      // same task (PhotoMode's rule).
+      getPicture: () => {
+        renderer.render(scene, camera);
+        return pictureFrom(renderer.domElement, { label: '🌍 Made in Edusim' });
+      },
+    });
+  },
   saveWorld: async () => {
     if (registry.count === 0) {
       menu.toast('Nothing to save yet.');
@@ -367,6 +398,7 @@ const menu = new Menu({
   onModelDatabaseClick: menuActions.modelDatabase,
   onWorldDatabaseClick: menuActions.worldDatabase,
   onSaveWorldClick: menuActions.saveWorld,
+  onShareWorldClick: menuActions.shareWorld,
   onLoadWorldClick: menuActions.loadWorldFile,
   onLoadPresetClick: menuActions.loadPreset,
   onPhotoClick: menuActions.photo,
@@ -508,6 +540,7 @@ programManager.onProgramWarning = (id, message) => menu.toast(message, { tone: '
 // from the url -- BEFORE anything is built, so the boot world is never built just to be
 // thrown away a moment later, and so a refresh cannot replay the link. See WorldLink.js.
 const linkedWorldId = studioMode || inspectModelId ? null : takeLinkedWorldId();
+const sharedWorldId = studioMode || inspectModelId || linkedWorldId ? null : takeSharedId();
 
 // Edusim Stages: a project converted to a 3D world arrives as /app/?from-stages=<token>, read and
 // stripped here for the same reason as ?world= above. The stage itself is src/stages3d/.
@@ -580,6 +613,12 @@ if (!studioMode && !inspectModelId) worldStore
       menu.toast('Shared world opened — this replaced what was here before.', { tone: 'success' });
       return;
     }
+    if (sharedWorldId) {
+      menu.toast('Opening the shared world…');
+      await openSharedWorld(sharedWorldId);
+      menu.toast('Shared world opened — this replaced what was here before.', { tone: 'success' });
+      return;
+    }
     // First visit (or a cleared/evicted IndexedDB) drops the student straight into the
     // Park. The check is "nothing came back at all", not "no startup-* records came
     // back": every preset world is built from `preset-prop` records, so the narrower
@@ -595,7 +634,7 @@ if (!studioMode && !inspectModelId) worldStore
   })
   .catch(async (err) => {
     console.error('World initialization failed:', err);
-    if (linkedWorldId) {
+    if (linkedWorldId || sharedWorldId) {
       // The link is the only thing that failed. Leave the student somewhere rather than
       // on an empty plane: whatever was already saved has survived, because the failure
       // happened before loadFromRecords wiped anything.

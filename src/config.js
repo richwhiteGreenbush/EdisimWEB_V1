@@ -1679,6 +1679,29 @@ export const WORLD_THEMES = {
     sunPosition: [70, 165, 175],
     stars: false,
   },
+  // The Laboratory (per Rich, 2026-11-28): the default daylight, flat for 100ft round the origin so
+  // the 90 x 60ft walk-in building and its apron stand on level ground (the player walks on the
+  // terrain, and terrain rising under a 0.1ft floor shows through it), with the fog pushed back so
+  // the whole facade reads from the spawn.
+  laboratory: {
+    sky: 0x87ceeb,
+    fogNear: 120,
+    fogFar: 360,
+    groundLow: 0x3d6b30,
+    groundHigh: 0x7fae52,
+    amplitude: 2.5,
+    flatRadius: 100,
+    // An absolute RADIUS where the hills reach full height, not the width of the rise: below
+    // flatRadius it reverses smoothstep and puts hills inside the flat zone.
+    blendRadius: 140,
+    hemiSky: 0xbfd9ff,
+    hemiGround: 0x6b6a5a,
+    hemiIntensity: 1.25,
+    sunColor: 0xfff2d6,
+    sunIntensity: 2.2,
+    sunPosition: [60, 90, 70],
+    stars: false,
+  },
   christmas: {
     // Twilight on Christmas Eve in a snowy spruce forest. Deep enough blue that the warm
     // windows of the cabin and the coloured lights on its eaves are the brightest things

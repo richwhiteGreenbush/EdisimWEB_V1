@@ -12,6 +12,7 @@ export class Menu {
     onWorldDatabaseClick,
     onClearClick,
     onSaveWorldClick,
+    onShareWorldClick,
     onLoadWorldClick,
     onLoadPresetClick,
     onVRClick,
@@ -174,6 +175,20 @@ export class Menu {
       onSaveWorldClick?.();
     });
 
+    // SHARE MY WORLD, per Rich (2026-11-28): straight after the file pair, because it is the same
+    // job done with a link instead of a file. It opens src/share/ShareDialog.js, and nothing leaves
+    // the computer until the student presses "Create my link" there.
+    const shareWorldBtn = this._button(
+      'Share My World',
+      'Make a link to this world that anyone can open: friends, your teacher, anyone'
+    );
+    shareWorldBtn.classList.add('menu-btn-share');
+    shareWorldBtn.addEventListener('click', () => {
+      this.closeGroups();
+      this.setCollapsed(true);
+      onShareWorldClick?.();
+    });
+
     const loadWorldFileBtn = this._button(
       'Load World File',
       'Open a world file you saved earlier, or one someone sent you — this replaces everything currently placed'
@@ -293,6 +308,7 @@ export class Menu {
     this.panel.append(
       saveWorldBtn,
       loadWorldFileBtn,
+      shareWorldBtn,
       worldDatabaseBtn,
       modelDatabaseBtn,
       createStageBtn,

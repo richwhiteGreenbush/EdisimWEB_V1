@@ -1287,6 +1287,17 @@ body.vr-active #toast-host {
   background: rgba(45, 178, 196, 0.3);
 }
 
+/* Share My World, after the file pair: a warm pink, the one button that sends a world out by link. */
+.menu-btn-share {
+  background: rgba(224, 69, 95, 0.18);
+  border-color: rgba(224, 69, 95, 0.6);
+  color: #ffc4cf;
+}
+
+.menu-btn-share:hover {
+  background: rgba(224, 69, 95, 0.32);
+}
+
 /* Create Stage, above Create Model: Edusim Stages' own blue, so it reads as a door to the other app. */
 .menu-btn-stage {
   background: rgba(76, 151, 255, 0.16);

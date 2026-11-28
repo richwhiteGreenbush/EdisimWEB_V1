@@ -18,6 +18,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/layout.php';
 require_once __DIR__ . '/lib/admin.php';
+require_once __DIR__ . '/lib/shared.php';
 require_once __DIR__ . '/lib/feedback.php';
 
 $action = (string)($_POST['action'] ?? '');
@@ -209,6 +210,67 @@ if ($action === 'feedback_delete') {
     ewd_redirect('admin.php?view=feedback');
 }
 
+// ---------------------------------------------------------------------------
+// Shared links (lib/shared.php): every world and stage a student shared with Share My World or
+// Share My Stage, reported ones first. Taking one down deletes its file and picture for good.
+// ---------------------------------------------------------------------------
+
+if ($action === 'shared_delete') {
+    if (!ewd_csrf_ok()) {
+        ewd_flash('error', 'That request expired. Try again.');
+        ewd_redirect('admin.php?view=shared');
+    }
+    $sid = (string)($_POST['id'] ?? '');
+    if (preg_match(EWD_SHARED_ID, $sid)) {
+        ewd_shared_delete($sid);
+    }
+    ewd_flash('success', 'That link has been taken down.');
+    ewd_redirect('admin.php?view=shared');
+}
+
+if ((string)($_GET['view'] ?? '') === 'shared') {
+    $links = ewd_shared_recent(300);
+    ewd_header(['title' => 'Shared links']);
+    ?>
+    <main class="section">
+      <div class="wrap">
+        <div class="admin-bar">
+          <h1 style="margin:0;font-size:1.6rem;">Shared links</h1>
+          <a class="chip" href="admin.php">← Worlds</a>
+          <span class="hint" style="margin:0;">Worlds and stages students shared by link. Not listed anywhere. Reported ones first; each report is also emailed to <?= e(EWD_FEEDBACK_TO) ?>.</span>
+        </div>
+        <?php if (!$links): ?>
+          <div class="empty">
+            <span class="icon" aria-hidden="true">🔗</span>
+            <h3>Nothing shared yet</h3>
+            <p>Worlds and stages shared with Share My World and Share My Stage will appear here.</p>
+          </div>
+        <?php else: ?>
+          <?php foreach ($links as $l): ?>
+            <article class="side-card" style="margin:0 0 14px;padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              <?php if ((int)$l['has_picture']): ?><img src="<?= e('shared.php?id=' . $l['id'] . '&pic=1') ?>" alt="" width="190" height="100" style="border-radius:8px;object-fit:cover;" /><?php endif; ?>
+              <div style="flex:1;min-width:220px;">
+                <strong><?= e($l['title'] !== '' ? $l['title'] : '(no title)') ?></strong>
+                <p class="hint" style="margin:4px 0;"><?= e(EWD_SHARED_EDITIONS[$l['edition']]['name'] ?? $l['edition']) ?> · <?= e($l['created_at']) ?> UTC · <?= e(ewd_bytes((int)$l['bytes'])) ?> · opened <?= (int)$l['opens'] ?> times
+                  <?php if ((int)$l['reports']): ?> · <strong style="color:#a3324a;">reported <?= (int)$l['reports'] ?> times</strong><?php endif; ?></p>
+                <a href="<?= e('shared.php?id=' . $l['id']) ?>" target="_blank" rel="noopener">Open its page ↗</a>
+              </div>
+              <form method="post" action="admin.php" onsubmit="return confirm('Take this link down for good? Its file and picture are deleted.');">
+                <?= ewd_csrf_field() ?>
+                <input type="hidden" name="action" value="shared_delete" />
+                <input type="hidden" name="id" value="<?= e($l['id']) ?>" />
+                <button class="btn btn-danger btn-sm" type="submit">Take down</button>
+              </form>
+            </article>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </div>
+    </main>
+    <?php
+    ewd_footer();
+    exit;
+}
+
 if ((string)($_GET['view'] ?? '') === 'feedback') {
     $messages = ewd_feedback_recent(300);
     ewd_header(['title' => 'Website feedback']);
@@ -297,6 +359,7 @@ ewd_header(['title' => 'Teacher tools']);
       <?php endforeach; ?>
 
       <a class="chip" href="admin.php?view=feedback">💬 Website feedback</a>
+      <a class="chip" href="admin.php?view=shared">🔗 Shared links</a>
 
       <form class="spacer" method="post" action="admin.php">
         <?= ewd_csrf_field() ?>

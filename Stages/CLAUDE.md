@@ -103,6 +103,13 @@ chips (3-5, 6-8, 9-12) and subject chips, learning projects first. The website h
   takes a frame; `stamp` on a hidden sprite draws nothing; a `picture` plan cannot click, so a project
   should do something visible on its own after the flag.
 
+## Share My Stage
+
+File, then Share My Stage, or the 🔗 Share button, opens the main app's `../src/share/ShareDialog.js`
+(one dialog for all three apps; root CLAUDE.md has the whole design): the project file Save would
+download plus a picture of the stage, uploaded to `/worlds/shared.php` only when the student presses
+Create my link. `?shared=<id>` opens a shared stage, asking first if the student has work open.
+
 ## Convert to 3D World, and the code the 3D apps share
 
 `src/export/To3D.js` is the dialog (layout, size, where, a preview picture) and the handoff; the main

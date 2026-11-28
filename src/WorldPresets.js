@@ -3,6 +3,7 @@ import { applyWorldTheme } from './SceneSetup.js';
 import { WEB_BROWSER_DEFAULT_URL } from './config.js';
 import { youtubeEmbedUrl } from './WebUrl.js';
 import { createBlockInstance } from './BlockDefs.js';
+import { LAB_SPOTS } from './props/LabBuildingProps.js';
 import { BEACON_DECK_Y } from './props/JsBasicsProps.js';
 import { PERCH } from './props/WonderProps.js';
 import { FLOWERS as GARDEN_FLOWERS, SPECIES_ORDER as BUTTERFLY_SPECIES } from './props/ButterflyProps.js';
@@ -12447,7 +12448,101 @@ function christmasLayout() {
 }
 
 
+// ---------------------------------------------------------------------------
+// The Laboratory (per Rich, 2026-11-28)
+// ---------------------------------------------------------------------------
+
+// A walk-in school science laboratory (src/props/LabBuildingProps.js) with chemistry and physics
+// apparatus on its benches and floor (src/props/LabEquipmentProps.js). Every piece of equipment is
+// also a Model Database card (src/models/catalogLab.js), so a student can place more of it anywhere.
+//
+// The building stands at the origin facing +Z; the spawn is 74ft out on its axis, where the whole
+// 90ft facade and the open door sit inside the ~51 degree half-frame (the building helper measured
+// it). Bench tools are a few inches tall at true size, so they stand on the back-row islands
+// enlarged by the record's scale, and the welcome board says so; the front-row islands are left
+// clear for a student's own experiments. Positions come from the building's own LAB_SPOTS.
+function laboratoryLayout() {
+  const items = [];
+  const SP = { x: 0, z: 74 };
+  const B = LAB_SPOTS;
+  const at = (label) => B.bench.find((s) => s.label === label) || B.floor.find((s) => s.label === label);
+  const onBench = (name, label, scale, extra = {}) => {
+    const s = at(label);
+    items.push(prop(name, s.x, s.z, { y: B.benchTop, rotY: s.yaw, scale, ...extra }));
+  };
+  const onFloor = (name, label, scale = 1, extra = {}) => {
+    const s = at(label);
+    items.push(prop(name, s.x, s.z, { rotY: s.yaw, scale, ...extra }));
+  };
+
+  items.push(prop('lab-building', 0, 0, { options: { seed: 31, lights: 3 } }));
+
+  // Chemistry on the west islands, physics on the east ones.
+  onBench('lab-bunsen-burner', 'island back row far west, middle', 2.5);
+  onBench('lab-test-tube-rack', 'island back row far west, aisle end', 2.5, { objectName: 'tubes' });
+  onBench('lab-titration-stand', 'island back row west, middle', 1.5);
+  onBench('lab-hot-plate-stirrer', 'island back row west, aisle end', 2);
+  onBench('lab-centrifuge', 'island back row east, middle', 1.6, { objectName: 'centrifuge' });
+  onBench('lab-electromagnet', 'island back row east, aisle end', 2.5);
+  onBench('lab-hookes-law', 'island back row far east, middle', 1.5);
+  onBench('lab-ripple-tank', 'island back row far east, aisle end', 1);
+  // The air track is 7ft long, so it runs along the east wall bench between that bench's two spots.
+  const e1 = at('east wall bench, back');
+  const e2 = at('east wall bench, front');
+  items.push(prop('lab-air-track', e1.x, (e1.z + e2.z) / 2, { y: B.benchTop, rotY: e1.yaw }));
+  onFloor('lab-fume-hood', 'against the east wall, back corner (a fume hood)');
+  onFloor('lab-safety-station', 'against the east wall, by the door (a safety station)');
+  onFloor('lab-oscilloscope', 'open floor, east, near the door');
+
+  // One placard per island, in the aisle in front of it.
+  const placard = (x, eyebrow, title, body, accent) => items.push(prop('info-placard', x, -6.8, { rotY: 0, options: { eyebrow, title, body, accent } }));
+  placard(-26.5, 'Chemistry', 'Heat and colour',
+    'A Bunsen burner heats the beaker on the tripod: open its air hole for a hotter, blue flame. The test tubes hold an indicator, red in acid and purple in alkali.', '#e0455f');
+  placard(-9.5, 'Chemistry', 'Drop by drop',
+    'In a titration the burette adds liquid one drop at a time until the colour changes. The hot plate stirs its beaker with a spinning magnet that never touches the liquid.', '#f2a541');
+  placard(9.5, 'Physics', 'Spin and attract',
+    'A centrifuge spins tubes so the denser part settles to the bottom, and its lid stays shut while it spins. An electromagnet is a coil of wire round iron: switch on the current and it picks up paper clips.', '#3d8bf2');
+  placard(26.5, 'Physics', 'Forces and waves',
+    'Double the weight on the spring and it stretches twice as far: Hooke\'s law. In the ripple tank two sets of waves overlap into a pattern: interference.', '#8a5cf5');
+
+  // Outside: the welcome board and the web panel flank the approach, the two coding challenges stand
+  // further out, and trees frame the building without hiding it.
+  items.push(prop('welcome-board', -15, 47, {
+    rotY: facing(-15, 47, SP.x, SP.z),
+    options: {
+      eyebrow: '🧪  THE LABORATORY',
+      lead: 'Step inside and explore',
+      lines: ['Chemistry and', 'physics experiments!'],
+      footnote: 'The bench tools are shown bigger than life so you can see them. Click any of them to program it.',
+    },
+  }));
+  items.push(...browserStation(15, 56, { faceX: SP.x, faceZ: SP.z }));
+  items.push(activity(-44, 42, {
+    number: 1, title: 'Spin the centrifuge', target: 'The centrifuge, inside on the east islands',
+    steps: [ctrlStep('forever'), moveStep('rotate 15 degrees', 1)],
+    tip: 'Click the centrifuge, press Program and snap these together. A real centrifuge spins thousands of times a minute.',
+    rotY: facing(-44, 42, SP.x, SP.z), accent: '#3d8bf2',
+  }));
+  items.push(activity(44, 42, {
+    number: 2, title: 'Indicator colours', target: 'The test tube rack, inside on the west islands',
+    steps: [ctrlStep('repeat 3 times'), lookStep('change color to red', 1), ctrlStep('wait 1 seconds', 1), lookStep('change color to purple', 1), ctrlStep('wait 1 seconds', 1)],
+    tip: 'Red for acid, purple for alkali: that is what universal indicator does. Can you add green for neutral?',
+    rotY: facing(44, 42, SP.x, SP.z), accent: '#e0455f',
+  }));
+  for (const [kind, x, z, height, seed] of [
+    ['shade-tree', -72, 30, 24, 3], ['flowering-tree', -66, 62, 16, 5], ['conifer-tree', -80, -24, 26, 7],
+    ['shade-tree', 74, 24, 22, 9], ['flowering-tree', 66, 60, 15, 11], ['conifer-tree', 82, -30, 25, 13],
+  ]) items.push(prop(kind, x, z, { options: { height, seed } }));
+
+  return { theme: 'laboratory', spawn: { ...SP, yaw: 0 }, items };
+}
+
 export const PRESET_WORLDS = {
+  laboratory: {
+    label: 'The Laboratory',
+    hint: 'A walk-in school science lab with chemistry and physics experiments on its benches: a Bunsen burner, a titration, a centrifuge, an air track, a ripple tank and more',
+    build: laboratoryLayout,
+  },
   christmas: {
     label: 'A Cabin Christmas',
     hint: 'Christmas Eve in a log cabin in the snowy woods -- a fire, a tree full of lights, a toy train already running, and a snowman waiting to dance',

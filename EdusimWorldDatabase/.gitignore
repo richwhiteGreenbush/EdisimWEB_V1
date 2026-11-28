@@ -20,6 +20,13 @@ data/feedback.sqlite-shm
 data/worlds/*.json
 uploads/screenshots/*
 
+# Share My World / Share My Stage (lib/shared.php): a FOURTH database file and one folder of
+# students' shared files. Live data; deploy.sh excludes both from --delete.
+data/shared.sqlite
+data/shared.sqlite-wal
+data/shared.sqlite-shm
+data/shared/
+
 lib/config.local.php
 
 # .htaccess files are written at runtime by ewd_ensure_dirs() if they are missing, and

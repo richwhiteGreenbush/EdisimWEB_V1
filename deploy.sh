@@ -156,6 +156,8 @@ fi
 #   data/stats.sqlite*    the page counters (a SECOND database, see lib/stats.php)
 #   data/worlds/*.json    one shared world file each
 #   uploads/screenshots/* the pictures that go with them
+#   data/shared.sqlite*   Share My World / Share My Stage links (lib/shared.php)
+#   data/shared/*         one file and one picture per shared link
 #   lib/config.local.php  this deployment's admin password hash and IP salt
 if [ "$WHAT" = "all" ] || [ "$WHAT" = "db" ]; then
   say "World database  ->  $REMOTE_HOST:$REMOTE_DB"
@@ -169,6 +171,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "db" ]; then
     --exclude 'data/feedback.sqlite*' \
     --exclude 'data/worlds/*.json' \
     --exclude 'uploads/screenshots/*' \
+    --exclude 'data/shared.sqlite*' \
+    --exclude 'data/shared/' \
     --exclude 'lib/config.local.php' \
     -e "ssh $SSH_OPTS" \
     "$HERE/EdusimWorldDatabase/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DB/"
@@ -176,7 +180,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "db" ]; then
   if [ -z "$DRY" ]; then
     say "Making data/ and uploads/ writable by the web server"
     ssh $SSH_OPTS "$REMOTE_USER@$REMOTE_HOST" \
-      "cd '$REMOTE_DB' && mkdir -p data/worlds uploads/screenshots && chmod -R 775 data uploads"
+      "cd '$REMOTE_DB' && mkdir -p data/worlds data/shared uploads/screenshots && chmod -R 775 data uploads"
   fi
 fi
 
