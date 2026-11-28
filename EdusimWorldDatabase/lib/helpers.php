@@ -321,6 +321,7 @@ function ewd_theme_labels(): array
         'smallchange' => 'Small Change',
         'atomhall' => 'Atom Hall',
         'standonearth' => 'Stand on the Earth',
+        'laboratory' => 'The Laboratory',
     ];
 }
 
@@ -345,6 +346,7 @@ function ewd_theme_emoji(string $theme): string
         'smallchange' => '🪙',
         'atomhall' => '⚛️',
         'standonearth' => '🌓',
+        'laboratory' => '🧪',
     ][$theme] ?? '🌍';
 }
 

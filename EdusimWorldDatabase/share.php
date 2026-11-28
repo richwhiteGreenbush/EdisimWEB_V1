@@ -93,6 +93,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' || ewd_post_exceeded_limit(
         }
 
         $tags = ewd_parse_tags($values['tags']);
+        // `official` is the tag the app's World Database shows (catalog.php: Edusim's own worlds only),
+        // and `hifi` marks the HiFi edition's rows. Only the seeder and the teacher tools may set
+        // them: a public upload carrying either would put an unreviewed world in front of a class.
+        $tags = array_values(array_diff($tags, ['official', 'hifi']));
 
         // ---- the world file ----------------------------------------------
         $worldRaw = null;
