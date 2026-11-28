@@ -1846,4 +1846,2186 @@ when I receive "next":
     { click: 'Pathos' }, { frames: 40 }, { click: 'Ethos' }, { frames: 40 }, { click: 'Logos' }, { frames: 60 }, { expect: { score: 5, round: 7 } }],
 };
 
-export default [hieroglyphs, silkRoad, longitude, melody, colourWheel, seurat, sentence, haiku, persuasion];
+
+// =================================================================================================
+// ROUND 2 (per Rich, 2026-11-28): ten more.
+//   History & Geography: Treasure Island Map Skills (3-5), Build a Roman Aqueduct (6-8),
+//                        Checks and Balances (9-12), Eight Billion People (9-12)
+//   Art & Music:         The Beat Maker (3-5), One-Point Perspective (6-8), The Maths of a Scale (9-12)
+//   Language Arts:       ABC Order Detectives (3-5), The Plot Mountain (6-8), Greek and Latin Roots (9-12)
+// =================================================================================================
+
+const EMOJI_FACE = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+const px2 = (x) => (x + 240) * 2;   // stage x to backdrop pixels
+const py2 = (y) => (180 - y) * 2;   // stage y to backdrop pixels
+
+function emojiAt(ctx, ch, x, y, px) {
+  ctx.font = `${px}px ${EMOJI_FACE}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK;
+  ctx.fillText(ch, x, y);
+}
+
+function outlined(ctx, s, x, y, px, fill = '#ffffff', align = 'center') {
+  ctx.font = `700 ${px}px ${FONT}`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = px / 5; ctx.strokeStyle = INK;
+  ctx.strokeText(s, x, y);
+  ctx.fillStyle = fill; ctx.fillText(s, x, y);
+}
+
+// A round button with a letter or a short word on it.
+function roundButton(word, fill, r = 26, px = 30) {
+  return paint(r * 2 + 8, r * 2 + 8, (ctx, w, h) => {
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    text(ctx, word, w / 2, h / 2 + 2, px);
+  });
+}
+
+// =================================================================================================
+// 10. TREASURE ISLAND MAP SKILLS (History & Geography, 3-5)
+// =================================================================================================
+
+// The grid: column c (A..H) and row r (1..5) is the square centred on stage (-160 + 40c, -50 + 40r).
+const cellX = (c) => -160 + 40 * c;
+const cellY = (r) => -50 + 40 * r;
+
+function islandBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#6fd0f5', '#3a9be0', '#2470c0']);
+  ctx.fillRect(0, 0, w, h);
+  const rnd = seeded(21);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 46; i++) { const x = rnd() * w; const y = rnd() * h; ctx.beginPath(); ctx.arc(x, y, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+  // The island: a sandy beach round a green middle.
+  const blob = (s) => {
+    const pts = [];
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const r = s * (1 + 0.05 * Math.sin(a * 5 + 1) + 0.035 * Math.cos(a * 3));
+      pts.push([430 + Math.cos(a) * 400 * r, 300 + Math.sin(a) * 252 * r]);
+    }
+    return pts;
+  };
+  ctx.lineJoin = 'round';
+  shape(ctx, blob(1.04), '#bfe8ff', null);
+  shape(ctx, blob(1), '#f4dd9a', '#c8a050', 5);
+  shape(ctx, blob(0.88), '#8fd06a', '#5aa040', 4);
+  ctx.fillStyle = '#6fbf52';
+  for (let i = 0; i < 60; i++) { const a = rnd() * Math.PI * 2; const r = Math.sqrt(rnd()) * 0.8; ctx.beginPath(); ctx.arc(430 + Math.cos(a) * 400 * r, 300 + Math.sin(a) * 252 * r, 6 + rnd() * 8, 0, Math.PI * 2); ctx.fill(); }
+  // A lake at E3, and the treasure's X at G2.
+  ctx.fillStyle = '#4fa8e8'; ctx.beginPath(); ctx.ellipse(px2(cellX(4)), py2(cellY(2)), 52, 32, 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#2f6db5'; ctx.stroke();
+  const tx = px2(cellX(6)); const ty = py2(cellY(1));
+  rope(ctx, () => { ctx.beginPath(); ctx.moveTo(tx - 22, ty - 22); ctx.lineTo(tx + 22, ty + 22); ctx.moveTo(tx + 22, ty - 22); ctx.lineTo(tx - 22, ty + 22); }, '#e02a2a', 9);
+  // The grid, its letters and numbers.
+  ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2;
+  for (let c = 0; c <= 8; c++) { ctx.beginPath(); ctx.moveTo(120 + c * 80, 100); ctx.lineTo(120 + c * 80, 500); ctx.stroke(); }
+  for (let r = 0; r <= 5; r++) { ctx.beginPath(); ctx.moveTo(120, 100 + r * 80); ctx.lineTo(760, 100 + r * 80); ctx.stroke(); }
+  ctx.setLineDash([]);
+  'ABCDEFGH'.split('').forEach((l, c) => outlined(ctx, l, 160 + c * 80, 84, 26));
+  for (let r = 0; r < 5; r++) outlined(ctx, String(r + 1), 100, 460 - r * 80, 26);
+  outlined(ctx, 'TREASURE ISLAND', 300, 34, 36, '#ffe14a');
+  // The side panel: compass rose, map key and scale.
+  ctx.fillStyle = '#fff4d6'; ctx.beginPath(); ctx.roundRect(778, 26, 172, 496, 18); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#8a5a2a'; ctx.stroke();
+  const cx = px2(193); const cy = py2(105);
+  ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fillStyle = '#ffe8b0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#8a5a2a'; ctx.stroke();
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 - Math.PI / 2;
+    const tip = [cx + Math.cos(a) * 56, cy + Math.sin(a) * 56];
+    const l = [cx + Math.cos(a - Math.PI / 2) * 13, cy + Math.sin(a - Math.PI / 2) * 13];
+    const r = [cx + Math.cos(a + Math.PI / 2) * 13, cy + Math.sin(a + Math.PI / 2) * 13];
+    shape(ctx, [tip, l, [cx, cy], r], i === 0 ? '#e0402a' : '#3a5a8a', INK, 3);
+  }
+  text(ctx, 'COMPASS ROSE', cx, 254, 14, '#6b3f12');
+  text(ctx, 'MAP KEY', cx, 280, 22, '#6b3f12');
+  const keyRows = [['⚓', 'Dock'], ['🌲', 'Forest'], ['🏠', 'Village'], ['⛰️', 'Mountain'], ['lake', 'Lake'], ['x', 'Treasure']];
+  keyRows.forEach(([ch, word], i) => {
+    const y = 308 + i * 27;
+    if (ch === 'lake') { ctx.fillStyle = '#4fa8e8'; ctx.beginPath(); ctx.ellipse(808, y, 15, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#2f6db5'; ctx.stroke(); }
+    else if (ch === 'x') rope(ctx, () => { ctx.beginPath(); ctx.moveTo(799, y - 9); ctx.lineTo(817, y + 9); ctx.moveTo(817, y - 9); ctx.lineTo(799, y + 9); }, '#e02a2a', 4);
+    else emojiAt(ctx, ch, 808, y + 1, 24);
+    text(ctx, word, 832, y, 20, INK, 600, 'left');
+  });
+  text(ctx, 'SCALE', cx, 476, 18, '#6b3f12');
+  ctx.fillStyle = INK; ctx.fillRect(826, 490, 40, 10); ctx.fillStyle = '#ffffff'; ctx.fillRect(866, 490, 40, 10);
+  ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.strokeRect(826, 490, 80, 10);
+  text(ctx, '1 square = 1 mile', cx, 510, 15, INK, 600);
+}
+
+function dirScript(axis, d, cond, key) {
+  const move = `
+    start sound "pop"
+    if ((moving) = 0) then:
+        if (${cond}) then:
+            change "${axis}" by ${d}
+            change "miles" by 1
+            broadcast "step"
+        else:
+            say "That's the edge of the map!" for 1.5 seconds`;
+  return `
+when this sprite clicked:${move}
+
+when "${key}" key pressed:${move}
+`;
+}
+
+const mapSkills = {
+  id: 'map-skills', title: 'Treasure Island Map Skills', kind: 'Game', grades: [3, 5], subject: 'History & Geography',
+  blurb: 'Read the compass rose, the map key and the scale to walk an explorer across Treasure Island to the X.',
+  learn: 'The parts of a map: a compass rose shows the directions north, south, east and west, a map key (legend) explains the symbols, a scale turns squares into real distance, and grid squares like G2 name a place.',
+  backdrops: [{ name: 'Treasure Island', paint: islandBackdrop }],
+  variables: { gx: 0, gy: 0, mission: 1, miles: 0, score: 0, tx: 0, ty: 3, moving: 0, best: 0 },
+  monitors: [['miles', 'normal', 250, 6], ['score', 'normal', 325, 6]],
+  sounds: ['tune-playful', 'coin', 'win'],
+  sprites: [
+    { name: 'Dock', costumes: [['dock', emoji('⚓', 90)]], x: cellX(0), y: cellY(0), size: 62 },
+    { name: 'Forest', costumes: [['forest', emoji('🌲', 90)]], x: cellX(0), y: cellY(3), size: 66 },
+    { name: 'Village', costumes: [['village', emoji('🏠', 90)]], x: cellX(3), y: cellY(3), size: 62 },
+    { name: 'Mountain', costumes: [['mountain', emoji('⛰️', 90)]], x: cellX(6), y: cellY(4), size: 70 },
+    { name: 'Treasure', costumes: [['treasure', emoji('💰', 90)]], x: cellX(6) + 16, y: cellY(1) - 4, size: 60, visible: false },
+    { name: 'Ship', costumes: [['ship', emoji('⛵', 80)]], x: -218, y: -70, size: 60, rotationStyle: 'left-right' },
+    { name: 'Explorer', lib: 'toon-riley', use: ['idle', 'walk0', 'talk', 'cheer0', 'think'], x: cellX(0), y: cellY(0), size: 34 },
+    { name: 'North', costumes: [['n', roundButton('N', '#ff8a7a', 22, 26)]], x: 193, y: 140, sounds: ['pop'] },
+    { name: 'South', costumes: [['s', roundButton('S', '#8fc8ff', 22, 26)]], x: 193, y: 70, sounds: ['pop'] },
+    { name: 'East', costumes: [['e', roundButton('E', '#8fc8ff', 22, 26)]], x: 229, y: 105, sounds: ['pop'] },
+    { name: 'West', costumes: [['w', roundButton('W', '#8fc8ff', 22, 26)]], x: 157, y: 105, sounds: ['pop'] },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "gx" to 0
+    set "gy" to 0
+    set "mission" to 0
+    set "miles" to 0
+    set "score" to 0
+    set "tx" to 0
+    set "ty" to 3
+    set "moving" to 0
+    start sound "tune-playful"
+    show caption "A map shows a place from above. The COMPASS ROSE shows directions, the MAP KEY shows symbols, the SCALE shows distance."
+    wait 5 seconds
+    set "mission" to 1
+    broadcast "mission"
+
+when I receive "arrived":
+    if ((((gx) = (tx)) and ((gy) = (ty))) and (((mission) > 0) and ((mission) < 4))) then:
+        start sound "coin"
+        change "mission" by 1
+        broadcast "mission"
+
+when I receive "mission":
+    if ((mission) = 1) then:
+        show caption "You are at the DOCK, square A1. The Forest is 3 squares NORTH. Click N on the compass rose (or press the up arrow) 3 times."
+    if ((mission) = 2) then:
+        set "tx" to 3
+        set "ty" to 3
+        show caption "You reached the Forest, square A4! Find the VILLAGE in the map key, then walk there. Which direction is it?"
+    if ((mission) = 3) then:
+        set "tx" to 6
+        set "ty" to 1
+        show caption "The Village is in square D4. The treasure X is 3 squares EAST and 2 squares SOUTH of it. Go and dig it up!"
+    if ((mission) = 4) then:
+        broadcast "found"
+
+when I receive "found":
+    start sound "win"
+    set "best" to ((("abs" of (0 - 0)) + ("abs" of (3 - 0))) + ((("abs" of (3 - 0)) + ("abs" of (3 - 3))) + (("abs" of (6 - 3)) + ("abs" of (1 - 3)))))
+    show caption (join (join (join "Treasure in square G2! You walked " (miles)) " miles. 1 square = 1 mile, so the shortest trip was ") (join (best) " miles."))
+    wait 5 seconds
+    ask "Look at the SCALE: 1 square = 1 mile. How many miles is it from the Dock straight north to the Forest?" and wait
+    if ((answer) = 3) then:
+        change "score" by 1
+        show caption "Yes! 3 squares, and each square is 1 mile: 3 miles."
+    else:
+        show caption "It is 3 squares, and each square stands for 1 mile, so 3 miles."
+    ask "On a compass rose, which direction is opposite EAST?" and wait
+    if ((answer) contains "west" ?) then:
+        change "score" by 1
+        show caption "Right! East and west are opposites, and so are north and south."
+    else:
+        show caption "WEST is opposite east, just as south is opposite north."
+    ask "Which part of a map tells you what each symbol means? (It has two names.)" and wait
+    if (((answer) contains "key" ?) or ((answer) contains "legend" ?)) then:
+        change "score" by 1
+        show caption "Yes: the map KEY, also called the LEGEND."
+    else:
+        show caption "The map KEY, also called the LEGEND, explains the symbols."
+    wait 3 seconds
+    show caption (join (join "You scored " (score)) " out of 3. Now draw a map of your own room, with a key and a compass rose!")
+`,
+    Explorer: `
+when flag clicked:
+    go to x: ${cellX(0)} y: ${cellY(0)}
+    go to "front" layer
+    switch costume to "talk"
+    say "I'm ready to explore! Help me read the map." for 4 seconds
+    switch costume to "idle"
+
+when I receive "step":
+    set "moving" to 1
+    switch costume to "walk0"
+    glide 0.3 secs to x: (-160 + ((gx) * 40)) y: (-50 + ((gy) * 40))
+    switch costume to "idle"
+    set "moving" to 0
+    broadcast "arrived"
+
+when I receive "found":
+    go to "front" layer
+    switch costume to "cheer0"
+    say "I found the treasure!" for 3 seconds
+    switch costume to "think"
+`,
+    North: dirScript('gy', 1, '(gy) < 4', 'up arrow'),
+    South: dirScript('gy', -1, '(gy) > 0', 'down arrow'),
+    East: dirScript('gx', 1, '(gx) < 7', 'right arrow'),
+    West: dirScript('gx', -1, '(gx) > 0', 'left arrow'),
+    Treasure: `
+when flag clicked:
+    hide
+    set size to 60 %
+
+when I receive "found":
+    show
+    repeat 4:
+        change size by 10
+        wait 0.08 seconds
+        change size by -10
+        wait 0.08 seconds
+`,
+    Ship: `
+when flag clicked:
+    go to x: -218 y: -70
+    forever:
+        glide 7 secs to x: -218 y: 120
+        point in direction -90
+        wait 1 seconds
+        glide 7 secs to x: -218 y: -70
+        point in direction 90
+        wait 1 seconds
+`,
+  },
+  picture: [[150]],
+  check: [{ frames: 330 }, { click: 'North' }, { frames: 25 }, { click: 'North' }, { frames: 25 }, { click: 'North' }, { frames: 40 }, { expect: { mission: 2 } },
+    { click: 'East' }, { frames: 25 }, { click: 'East' }, { frames: 25 }, { click: 'East' }, { frames: 40 }, { expect: { mission: 3 } },
+    { click: 'East' }, { frames: 25 }, { press: 'right arrow' }, { frames: 25 }, { click: 'East' }, { frames: 25 }, { click: 'South' }, { frames: 25 }, { click: 'South' }, { frames: 360 },
+    { answer: '3' }, { frames: 30 }, { answer: 'west' }, { frames: 30 }, { answer: 'the map key' }, { frames: 60 }, { expect: { score: 3, miles: 11, best: 11, mission: 4 } }],
+};
+
+
+
+// =================================================================================================
+// 11. BUILD A ROMAN AQUEDUCT (History & Geography, 6-8)
+// =================================================================================================
+
+// The valley's ground height at stage x: a hill with the spring on the left, a lower hill with the
+// city on the right, and a deep valley the aqueduct has to cross on arches.
+const valley = (x) => -60 + 120 * Math.exp(-(((x + 215) / 55) ** 2)) + 85 * Math.exp(-(((x - 215) / 50) ** 2));
+const AQ_PIERS = [-135, -70, -5, 60, 125];   // x of each pier; the channel's height there is 4 × its level
+const AQ_SPRING = [-200, 16];                 // x, level
+const AQ_CITY = [190, 4];
+const AQ_START = [14, 15, 9, 10, 5];          // a badly built channel, to start with
+
+function aqueductBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#8ccfff', '#cdeaff', '#fff0d0']);
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(820, 80, 40, 0, Math.PI * 2); ctx.fill();
+  // Far blue hills, then the valley itself.
+  ctx.fillStyle = '#a8c8a0';
+  ctx.beginPath(); ctx.moveTo(0, 330);
+  for (let x = 0; x <= w; x += 20) ctx.lineTo(x, 300 + Math.sin(x / 90) * 30 + Math.cos(x / 41) * 12);
+  ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, h);
+  for (let x = -240; x <= 240; x += 4) ctx.lineTo(px2(x), py2(valley(x)));
+  ctx.lineTo(w, h); ctx.closePath();
+  ctx.fillStyle = gradient(ctx, 0, 200, 0, h, ['#7cc05a', '#5a9a40', '#4a7a32']); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#3f6a2a'; ctx.stroke();
+  // A stream in the valley bottom, and cypress trees.
+  ctx.fillStyle = '#5aa8e8'; ctx.beginPath(); ctx.ellipse(px2(-5), py2(-62), 90, 8, 0, 0, Math.PI * 2); ctx.fill();
+  for (const x of [-232, -175, 150, 232]) {
+    const gx = px2(x); const gy = py2(valley(x));
+    ctx.fillStyle = '#2f6a2c'; ctx.beginPath(); ctx.ellipse(gx, gy - 34, 11, 36, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // The spring: a pool in the rocks on the left hilltop.
+  const sx = px2(AQ_SPRING[0]); const sy = py2(AQ_SPRING[1] * 4);
+  ctx.fillStyle = '#9a8a70'; ctx.beginPath(); ctx.ellipse(sx - 22, sy + 8, 40, 22, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4fa8e8'; ctx.beginPath(); ctx.ellipse(sx - 22, sy + 4, 28, 11, 0, 0, Math.PI * 2); ctx.fill();
+  text(ctx, 'SPRING', sx + 4, sy - 30, 18, '#1f4a7a');
+  text(ctx, 'BUILD A ROMAN AQUEDUCT', 230, 26, 26, '#7a3f12');
+  // The notch ruler, so a level can be read off the screen.
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.7)'; ctx.beginPath(); ctx.roundRect(px2(-238), py2(80) - 8, 30, py2(0) - py2(80) + 16, 6); ctx.fill();
+  for (let l = 0; l <= 20; l++) {
+    const y = py2(l * 4);
+    ctx.strokeStyle = INK; ctx.lineWidth = l % 4 ? 1.5 : 3;
+    ctx.beginPath(); ctx.moveTo(px2(-238), y); ctx.lineTo(px2(-238) + (l % 4 ? 8 : 16), y); ctx.stroke();
+    if (l % 4 === 0) text(ctx, String(l), px2(-238) + 23, y, 12, INK, 700);
+  }
+}
+
+// One stone cap per pier: click its top half to raise the channel a notch, its bottom half to lower it.
+function capStone() {
+  return paint(48, 64, (ctx) => {
+    ctx.fillStyle = '#e8d6a8'; ctx.beginPath(); ctx.roundRect(4, 4, 40, 56, 8); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, 32); ctx.lineTo(42, 32); ctx.lineWidth = 2; ctx.stroke();
+    shape(ctx, [[24, 10], [36, 26], [12, 26]], '#3fa04a', INK, 2);
+    shape(ctx, [[24, 54], [36, 38], [12, 38]], '#e0503a', INK, 2);
+  });
+}
+
+function pierScript(i) {
+  return `
+when this sprite clicked:
+    start sound "click"
+    if ((mouse y) > (y position)) then:
+        if ((L${i}) < 18) then:
+            change "L${i}" by 1
+    else:
+        if ((L${i}) > 2) then:
+            change "L${i}" by -1
+    broadcast "draw"
+
+when I receive "draw":
+    set y to (((L${i}) * 4) + 18)
+`;
+}
+
+// The channel and its arches, drawn with the pen whenever a level changes.
+function aqueductDraw() {
+  const lines = ['when I receive "draw":', '    erase all', '    pen up', '    set pen color to "#cdb98a"', '    set pen size to 14'];
+  AQ_PIERS.forEach((x, i) => lines.push(`    go to x: ${x} y: ${Math.round(valley(x))}`, '    pen down', `    go to x: ${x} y: (((L${i + 1}) * 4) - 6)`, '    pen up'));
+  lines.push('    set pen size to 8', '    set pen color to "#a8905e"');
+  for (let i = 1; i < AQ_PIERS.length; i++) {
+    const mx = (AQ_PIERS[i - 1] + AQ_PIERS[i]) / 2;
+    const r = 25;
+    lines.push(`    set "cy" to ((L${i}) * 4)`, `    if ((L${i + 1}) < (L${i})) then:`, `        set "cy" to ((L${i + 1}) * 4)`, `    change "cy" by -${12 + r}`);
+    for (let k = 0; k <= 8; k++) {
+      const a = Math.PI - (k * Math.PI) / 8;
+      lines.push(`    go to x: ${(mx + r * Math.cos(a)).toFixed(1)} y: ((cy) + ${(r * Math.sin(a)).toFixed(1)})`);
+      if (k === 0) lines.push('    pen down');
+    }
+    lines.push('    pen up');
+  }
+  // The channel itself: from the spring, over each pier, to the city.
+  lines.push('    set pen size to 10', '    set pen color to "#8a6a42"', `    go to x: ${AQ_SPRING[0]} y: ${AQ_SPRING[1] * 4}`, '    pen down');
+  AQ_PIERS.forEach((x, i) => lines.push(`    go to x: ${x} y: ((L${i + 1}) * 4)`));
+  lines.push(`    go to x: ${AQ_CITY[0]} y: ${AQ_CITY[1] * 4}`, '    pen up');
+  return lines.join('\n');
+}
+
+// Test every span in order: each must drop 1 to 3 notches.
+function aqueductTest() {
+  const lv = ['16', 'L1', 'L2', 'L3', 'L4', 'L5', '4'].map((v) => (/^\d+$/.test(v) ? v : `(${v})`));
+  const pts = [...AQ_PIERS.map((x, i) => [x, `((L${i + 1}) * 4)`]), [AQ_CITY[0], AQ_CITY[1] * 4]];
+  const checks = [];
+  for (let s = 1; s <= 6; s++) {
+    checks.push(`    if ((bad) = 0) then:
+        if ((${lv[s - 1]} - ${lv[s]}) < 1) then:
+            set "bad" to ${s}
+            set "why" to "uphill"
+        else:
+            if ((${lv[s - 1]} - ${lv[s]}) > 3) then:
+                set "bad" to ${s}
+                set "why" to "steep"`);
+  }
+  const flow = pts.map(([x, y], i) => `    if (((bad) = 0) or ((bad) > ${i + 1})) then:
+        glide 0.45 secs to x: ${x} y: ${y}`).join('\n');
+  return `
+when I receive "test":
+    set "flowed" to 0
+    set "bad" to 0
+    set "why" to ""
+${checks.join('\n')}
+    go to x: ${AQ_SPRING[0]} y: ${AQ_SPRING[1] * 4}
+    show
+    start sound "splash"
+    set pen color to "#3fa8ff"
+    set pen size to 5
+    pen down
+${flow}
+    pen up
+    if ((bad) = 0) then:
+        set "flowed" to 1
+        start sound "win"
+        hide
+        show caption "Water reaches the city! The channel drops 12 notches over 6 spans: a gentle, steady slope all the way, carried by gravity."
+    else:
+        start sound "hit"
+        if ((why) = "uphill") then:
+            show caption (join (join "Span " (bad)) " goes UPHILL or stays flat. Water only flows DOWNHILL. Click a stone: green half raises it, red half lowers it.")
+        else:
+            show caption (join (join "Span " (bad)) " drops too fast. Racing water wears the channel away. Each span should drop 1 to 3 notches.")
+        repeat 3:
+            change y by 4
+            wait 0.1 seconds
+            change y by -4
+            wait 0.1 seconds
+`;
+}
+
+const aqueduct = {
+  id: 'roman-aqueduct', title: 'Build a Roman Aqueduct', kind: 'Simulation', grades: [6, 8], subject: 'History & Geography',
+  blurb: 'Set the height of each arch so water runs downhill from the spring to the city, the way Roman engineers did.',
+  learn: 'Roman aqueducts carried water using only gravity, so the channel had to slope gently downhill the whole way, crossing valleys on rows of arches; and how dividing the total drop by the number of spans gives an even slope.',
+  backdrops: [{ name: 'Valley', paint: aqueductBackdrop }],
+  variables: { L1: 14, L2: 15, L3: 9, L4: 10, L5: 5, bad: 0, why: '', flowed: 0, drop: 0 },
+  sounds: ['tune-wonder', 'win', 'hit', 'splash'],
+  sprites: [
+    { name: 'Builder', costumes: [['dot', circle(3, '#8a6a42', null)]], x: 0, y: 0, visible: false, variables: { cy: 0 } },
+    ...AQ_PIERS.map((x, i) => ({ name: `Pier ${i + 1}`, costumes: [['stone', capStone()]], x, y: AQ_START[i] * 4 + 18, size: 70, sounds: ['click'] })),
+    { name: 'Water', costumes: [['drop', emoji('💧', 60)]], x: AQ_SPRING[0], y: AQ_SPRING[1] * 4, size: 45, visible: false, sounds: ['splash', 'win', 'hit'] },
+    { name: 'City', costumes: [['city', emoji('🏛️', 100)]], x: 212, y: 34, size: 72 },
+    { name: 'Test', costumes: [['button', label('Test the water', '#8fd0ff', INK, 22)]], x: -20, y: 148, sounds: ['click'] },
+    { name: 'Chorobates', costumes: [['button', label('Use a chorobates', '#ffc93c', INK, 22)]], x: 140, y: 148, sounds: ['click'] },
+    { name: 'Engineer', lib: 'toon-leo', use: ['idle', 'talk', 'think', 'cheer0'], x: -102, y: -48, size: 32 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+${AQ_START.map((l, i) => `    set "L${i + 1}" to ${l}`).join('\n')}
+    set "flowed" to 0
+    set "drop" to 0
+    broadcast "draw"
+    start sound "tune-wonder"
+    show caption "Romans brought fresh water to their cities in AQUEDUCTS: channels that use only GRAVITY, so they must slope DOWNHILL all the way."
+    wait 5 seconds
+    show caption "Our builders got it wrong! Let's test it: does the water reach the city?"
+    wait 2 seconds
+    broadcast "test" and wait
+    wait 3 seconds
+    show caption "Click the green half of a stone to raise that arch a notch, the red half to lower it. Or ask the engineer's level, the chorobates."
+`,
+    Builder: aqueductDraw(),
+    Water: `
+when flag clicked:
+    hide
+${aqueductTest()}`,
+    ...Object.fromEntries(AQ_PIERS.map((x, i) => [`Pier ${i + 1}`, pierScript(i + 1)])),
+    Test: `
+when this sprite clicked:
+    start sound "click"
+    broadcast "test"
+`,
+    Chorobates: `
+when this sprite clicked:
+    start sound "click"
+    set "drop" to ((16 - 4) / 6)
+${AQ_PIERS.map((x, i) => `    set "L${i + 1}" to (16 - ((drop) * ${i + 1}))`).join('\n')}
+    broadcast "draw"
+    show caption (join (join "Spring at 16, city at 4: a drop of 12 notches over 6 spans, so each span drops 12 ÷ 6 = " (drop)) " notches. Now test it!")
+`,
+    Engineer: `
+when flag clicked:
+    switch costume to "talk"
+    say "Rome's first aqueduct, the Aqua Appia, was built in 312 BCE." for 4 seconds
+    say "By the early 200s CE, eleven aqueducts brought water to the city of Rome." for 4 seconds
+    switch costume to "think"
+
+when I receive "test":
+    switch costume to "think"
+    wait 3.5 seconds
+    if ((flowed) = 1) then:
+        switch costume to "cheer0"
+        say "The Pont du Gard in France is about 49 m tall. Its channel drops only about 2.5 cm in 456 m!" for 6 seconds
+        say "Our slope is far steeper than a real one, so you can see it." for 4 seconds
+        switch costume to "idle"
+    else:
+        switch costume to "talk"
+        say "Arches carry the weight down into the piers, and use far less stone than a solid wall." for 5 seconds
+        switch costume to "think"
+`,
+  },
+  picture: [[480]],
+  check: [{ frames: 620 }, { expect: { flowed: 0, bad: 2 } }, { click: 'Pier 2' }, { frames: 10 }, { expect: { L2: 14 } },
+    { click: 'Chorobates' }, { frames: 20 }, { expect: { drop: 2, L3: 10, L5: 6 } }, { click: 'Test' }, { frames: 360 }, { expect: { flowed: 1, bad: 0 } }],
+};
+
+
+// =================================================================================================
+// 12. CHECKS AND BALANCES (History & Geography, 9-12)
+// =================================================================================================
+
+const BRANCH_BOX = [
+  ['HOUSE', '435 members', '🏛️', '#ffd6a0', -179],
+  ['SENATE', '100 members', '🏛️', '#ffe6a0', -63],
+  ['PRESIDENT', 'signs or vetoes', '🖋️', '#c8e6ff', 57],
+  ['SUPREME COURT', '9 justices', '⚖️', '#e0d0ff', 177],
+];
+
+function capitolBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#dff1ff', '#f6f0ff', '#fff6e6']);
+  ctx.fillRect(0, 0, w, h);
+  // Stars along the bottom, and a soft floor.
+  ctx.fillStyle = '#e8dcc8'; ctx.fillRect(0, 560, w, 160);
+  const rnd = seeded(7);
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * w; const y = 580 + rnd() * 130;
+    ctx.fillStyle = i % 2 ? 'rgba(200, 60, 60, 0.18)' : 'rgba(40, 80, 160, 0.18)';
+    ctx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 6 : 15; const a = (k * Math.PI) / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.fill();
+  }
+  // The three branches.
+  const head = (s, x0, x1, fill) => {
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(px2(x0), 8, px2(x1) - px2(x0), 30, 15); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    text(ctx, s, (px2(x0) + px2(x1)) / 2, 24, 17, '#ffffff');
+  };
+  head('LEGISLATIVE: CONGRESS makes laws', -234, -8, '#c0503a');
+  head('EXECUTIVE', 2, 112, '#2f6db5');
+  head('JUDICIAL', 120, 234, '#6a3fb0');
+  BRANCH_BOX.forEach(([name, sub, ch, fill, x]) => {
+    const cx = px2(x);
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(cx - 108, 50, 216, 150, 18); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    emojiAt(ctx, ch, cx, 96, 52);
+    text(ctx, name, cx, 148, name.length > 10 ? 20 : 24);
+    text(ctx, sub, cx, 176, 17, '#3a3a5a', 600);
+  });
+  // What the court does, written in its box's footer.
+  ctx.fillStyle = '#f4eeff'; ctx.beginPath(); ctx.roundRect(px2(177) - 108, 210, 216, 70, 14); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  text(ctx, 'can rule that a law', px2(177), 232, 16, '#3a2a6a', 600);
+  text(ctx, 'breaks the Constitution', px2(177), 256, 16, '#3a2a6a', 600);
+  // The path a bill takes.
+  ctx.setLineDash([10, 8]); ctx.strokeStyle = '#8a7a6a'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(px2(-121) - 6, 125); ctx.lineTo(px2(-121) + 6, 125); ctx.moveTo(px2(-3) - 6, 125); ctx.lineTo(px2(-3) + 6, 125); ctx.stroke();
+  ctx.setLineDash([]);
+  text(ctx, 'House votes', px2(-179), 300, 16, '#5a4a3a', 600);
+  text(ctx, 'Senate votes', px2(-63), 300, 16, '#5a4a3a', 600);
+}
+
+const checks = {
+  id: 'checks-and-balances', title: 'Checks and Balances', kind: 'Simulation', grades: [9, 12], subject: 'History & Geography',
+  blurb: 'Set the votes in the House and Senate and the President\'s choice, then send a made-up bill through and see if it becomes law.',
+  learn: 'How a bill becomes a federal law in the United States: majorities in the House and Senate, the President\'s signature or veto, a two-thirds vote of both houses to override a veto, and judicial review by the Supreme Court.',
+  backdrops: [{ name: 'Three branches', paint: capitolBackdrop }],
+  variables: { houseYes: 250, senateYes: 55, sign: 1, law: 0, override: 0, result: 'not sent yet', hMaj: 0, sMaj: 0, hTwo: 0, sTwo: 0, busy: 0, sOK: 0, score: 0 },
+  monitors: [['houseYes', 'normal', 22, 160], ['senateYes', 'normal', 136, 160], ['result', 'normal', 8, 250], ['score', 'normal', 400, 250]],
+  sounds: ['tune-chill', 'win', 'hit', 'chime'],
+  sprites: [
+    { name: 'House minus', costumes: [['b', roundButton('-10', '#ffb0a0', 20, 18)]], x: -210, y: 46, sounds: ['click'] },
+    { name: 'House plus', costumes: [['b', roundButton('+10', '#a8e8a0', 20, 18)]], x: -148, y: 46, sounds: ['click'] },
+    { name: 'Senate minus', costumes: [['b', roundButton('-5', '#ffb0a0', 20, 20)]], x: -94, y: 46, sounds: ['click'] },
+    { name: 'Senate plus', costumes: [['b', roundButton('+5', '#a8e8a0', 20, 20)]], x: -32, y: 46, sounds: ['click'] },
+    { name: 'President', costumes: [['sign', label('will SIGN', '#a8e8a0', INK, 20)], ['veto', label('will VETO', '#ff9a8a', INK, 20)]], x: 57, y: 46, sounds: ['click'] },
+    { name: 'Send', costumes: [['button', label('Send the bill', '#ffc93c', INK, 24)]], x: -120, y: -20, sounds: ['click'] },
+    { name: 'Bill', costumes: [['bill', emoji('📜', 70)]], x: -215, y: -20, size: 70 },
+    { name: 'Stamp', costumes: [['law', label('IT IS A LAW!', '#5ccf5c', INK, 28)], ['dead', label('NOT A LAW', '#ff7a6a', INK, 28)]], x: 50, y: -22, visible: false, sounds: ['win', 'hit'] },
+    { name: 'Clerk', lib: 'toon-maya', use: ['idle', 'talk', 'think', 'cheer0'], x: 198, y: -40, size: 34 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "houseYes" to 250
+    set "senateYes" to 55
+    set "sign" to 1
+    set "law" to 0
+    set "override" to 0
+    set "busy" to 0
+    set "score" to 0
+    set "result" to "not sent yet"
+    set "hMaj" to (("floor" of (435 / 2)) + 1)
+    set "sMaj" to (("floor" of (100 / 2)) + 1)
+    set "hTwo" to ("ceiling" of ((435 * 2) / 3))
+    set "sTwo" to ("ceiling" of ((100 * 2) / 3))
+    start sound "tune-chill"
+    show caption "The US Constitution splits power into three branches, and each one can CHECK the others. Let's send a made-up bill through."
+    wait 5 seconds
+    broadcast "run"
+
+when I receive "run":
+    set "busy" to 1
+    set "law" to 0
+    set "override" to 0
+    set "result" to "voting..."
+    broadcast "hide stamp"
+    broadcast "to house" and wait
+    show caption (join (join (join "HOUSE: " (houseYes)) (join " yes, " (435 - (houseYes)))) (join " no. If all 435 vote, a majority is " (join (hMaj) ".")))
+    wait 3 seconds
+    if ((houseYes) < (hMaj)) then:
+        set "result" to "failed in the House"
+        show caption "Not enough yes votes. The bill dies in the House."
+    else:
+        broadcast "to senate" and wait
+        show caption (join (join (join "SENATE: " (senateYes)) (join " yes, " (100 - (senateYes)))) (join " no. If all 100 vote, a majority is " (join (sMaj) ".")))
+        wait 3 seconds
+        set "sOK" to 0
+        if ((senateYes) > 50) then:
+            set "sOK" to 1
+        if ((senateYes) = 50) then:
+            set "sOK" to 1
+            show caption "A 50-50 tie! The Vice President, as President of the Senate, can break a tie. In this run, they vote yes."
+            wait 4 seconds
+        if ((sOK) = 0) then:
+            set "result" to "failed in the Senate"
+            show caption "Not enough yes votes. The bill dies in the Senate."
+        else:
+            broadcast "to president" and wait
+            if ((sign) = 1) then:
+                set "law" to 1
+                set "result" to "signed into law"
+                show caption "The President SIGNS the bill, and it becomes a law. That is the EXECUTIVE branch's part."
+            else:
+                show caption "The President VETOES the bill and sends it back. That is the President's check on Congress."
+                wait 3 seconds
+                show caption (join (join "Congress can OVERRIDE a veto with TWO-THIRDS of each house: " (hTwo)) (join " of 435 and " (join (sTwo) " of 100.")))
+                broadcast "to house" and wait
+                wait 2 seconds
+                if (((houseYes) > ((hTwo) - 1)) and ((senateYes) > ((sTwo) - 1))) then:
+                    set "law" to 1
+                    set "override" to 1
+                    set "result" to "veto overridden"
+                    show caption "Both houses reach two-thirds: the veto is OVERRIDDEN and the bill becomes a law anyway. Congress checks the President."
+                else:
+                    set "result" to "veto stands"
+                    show caption "Not two-thirds in both houses, so the veto stands. The bill does not become a law."
+    wait 3 seconds
+    broadcast "stamp" and wait
+    wait 3 seconds
+    show caption "One more check: the Supreme Court can rule that a law breaks the Constitution. That is JUDICIAL REVIEW (Marbury v. Madison, 1803)."
+    broadcast "home"
+    set "busy" to 0
+
+when "q" key pressed:
+    set "score" to 0
+    ask "The President vetoes a bill. What fraction of EACH house must vote to override the veto?" and wait
+    if ((((answer) contains "2/3" ?) or ((answer) contains "two thirds" ?)) or ((answer) contains "two-thirds" ?)) then:
+        change "score" by 1
+        show caption "Yes: two-thirds of each house."
+    else:
+        show caption "Two-thirds (2/3) of each house."
+    ask "How many senators make two-thirds of 100? (Round up: you can't have part of a senator.)" and wait
+    if ((answer) = (sTwo)) then:
+        change "score" by 1
+        show caption "Right: 200 ÷ 3 = 66.67, so it takes 67."
+    else:
+        show caption (join (sTwo) ": 2/3 of 100 is 66.67, and you need at least that many, so 67.")
+    ask "Which branch can rule that a law breaks the Constitution?" and wait
+    if (((answer) contains "court" ?) or ((answer) contains "judicial" ?)) then:
+        change "score" by 1
+        show caption "Yes: the JUDICIAL branch, led by the Supreme Court."
+    else:
+        show caption "The JUDICIAL branch: the Supreme Court and the other federal courts."
+    wait 2 seconds
+    show caption (join (join "You scored " (score)) " out of 3. Each branch can stop the others from taking too much power.")
+`,
+    'House minus': `
+when this sprite clicked:
+    start sound "click"
+    if ((houseYes) > 0) then:
+        change "houseYes" by -10
+        if ((houseYes) < 0) then:
+            set "houseYes" to 0
+`,
+    'House plus': `
+when this sprite clicked:
+    start sound "click"
+    change "houseYes" by 10
+    if ((houseYes) > 435) then:
+        set "houseYes" to 435
+`,
+    'Senate minus': `
+when this sprite clicked:
+    start sound "click"
+    if ((senateYes) > 0) then:
+        change "senateYes" by -5
+`,
+    'Senate plus': `
+when this sprite clicked:
+    start sound "click"
+    if ((senateYes) < 100) then:
+        change "senateYes" by 5
+`,
+    President: `
+when flag clicked:
+    switch costume to "sign"
+
+when this sprite clicked:
+    start sound "click"
+    if ((sign) = 1) then:
+        set "sign" to 0
+        switch costume to "veto"
+    else:
+        set "sign" to 1
+        switch costume to "sign"
+`,
+    Send: `
+when this sprite clicked:
+    start sound "click"
+    if ((busy) = 0) then:
+        broadcast "run"
+    else:
+        say "Wait for this bill to finish!" for 1.5 seconds
+`,
+    Bill: `
+when flag clicked:
+    go to x: -215 y: -20
+    go to "front" layer
+
+when I receive "to house":
+    glide 1 secs to x: -179 y: 112
+
+when I receive "to senate":
+    glide 1 secs to x: -63 y: 112
+
+when I receive "to president":
+    glide 1 secs to x: 57 y: 112
+
+when I receive "home":
+    glide 1 secs to x: -215 y: -20
+`,
+    Stamp: `
+when flag clicked:
+    hide
+
+when I receive "hide stamp":
+    hide
+
+when I receive "stamp":
+    go to "front" layer
+    if ((law) = 1) then:
+        switch costume to "law"
+        start sound "win"
+    else:
+        switch costume to "dead"
+        start sound "hit"
+    set size to 160 %
+    show
+    repeat 6:
+        change size by -10
+`,
+    Clerk: `
+when flag clicked:
+    switch costume to "talk"
+    say "I'm the clerk. Set the votes with the buttons, then click Send the bill." for 5 seconds
+    say "If the President does nothing for 10 days (not counting Sundays) while Congress is meeting, the bill becomes law anyway." for 6 seconds
+    say "Try a veto, and see how many votes an override needs. Press Q for a quiz." for 5 seconds
+    switch costume to "idle"
+`,
+  },
+  picture: [[700]],
+  check: [{ frames: 1300 }, { expect: { law: 1, result: 'signed into law', hMaj: 218, sMaj: 51, hTwo: 290, sTwo: 67 } },
+    { click: 'House plus' }, { click: 'House plus' }, { click: 'House plus' }, { click: 'House plus' }, { click: 'House plus' },
+    { click: 'Senate plus' }, { click: 'Senate plus' }, { click: 'Senate plus' }, { click: 'President' }, { click: 'Send' }, { frames: 1500 },
+    { expect: { houseYes: 300, senateYes: 70, sign: 0, law: 1, override: 1 } },
+    { click: 'House minus' }, { click: 'House minus' }, { click: 'Send' }, { frames: 1500 }, { expect: { law: 0, result: 'veto stands' } },
+    { press: 'q' }, { frames: 10 }, { answer: 'two-thirds' }, { frames: 30 }, { answer: '67' }, { frames: 30 }, { answer: 'the courts' }, { frames: 30 }, { expect: { score: 3 } }],
+};
+
+
+// =================================================================================================
+// 13. EIGHT BILLION PEOPLE (History & Geography, 9-12)
+// =================================================================================================
+
+// The years the world reached each billion, as the UN estimates them (all rounded: nobody counted).
+const BILLIONS = [[1804, 1], [1927, 2], [1960, 3], [1974, 4], [1987, 5], [1999, 6], [2011, 7], [2022, 8]];
+const yearX = (yr) => -215 + (yr - 1800) * 1.1;
+const billionY = (b) => -60 + 18 * b;
+
+function populationBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, w, h, ['#16224a', '#2a2f6a', '#3a2a5a']);
+  ctx.fillRect(0, 0, w, h);
+  // The chart's paper.
+  ctx.fillStyle = '#fbf8f0'; ctx.beginPath(); ctx.roundRect(8, 14, 726, 530, 18); ctx.fill();
+  ctx.strokeStyle = '#a8a0c8'; ctx.lineWidth = 1.5;
+  for (let yr = 1850; yr <= 2100; yr += 50) { ctx.beginPath(); ctx.moveTo(px2(yearX(yr)), py2(billionY(0))); ctx.lineTo(px2(yearX(yr)), py2(billionY(11))); ctx.stroke(); }
+  for (let b = 2; b <= 10; b += 2) { ctx.beginPath(); ctx.moveTo(px2(yearX(1800)), py2(billionY(b))); ctx.lineTo(px2(yearX(2100)), py2(billionY(b))); ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(px2(yearX(1800)), py2(billionY(11.2))); ctx.lineTo(px2(yearX(1800)), py2(billionY(0))); ctx.lineTo(px2(yearX(2100)) + 10, py2(billionY(0))); ctx.stroke();
+  for (let yr = 1800; yr <= 2100; yr += 50) text(ctx, String(yr), px2(yearX(yr)), py2(billionY(0)) + 18, 16, INK, 600);
+  for (let b = 0; b <= 10; b += 2) text(ctx, String(b), px2(yearX(1800)) - 16, py2(billionY(b)), 16, INK, 600);
+  ctx.save(); ctx.translate(16, py2(billionY(5.5))); ctx.rotate(-Math.PI / 2); text(ctx, 'billions of people', 0, 0, 16, '#5a4a8a', 700); ctx.restore();
+  text(ctx, 'WORLD POPULATION', px2(yearX(1880)), 42, 28, '#3a2a7a');
+  // The UN's 2024 projection, dashed: a peak of about 10.3 billion in the mid-2080s.
+  ctx.setLineDash([10, 8]); ctx.strokeStyle = '#9a7ad8'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(px2(yearX(2022)), py2(billionY(8)));
+  ctx.quadraticCurveTo(px2(yearX(2060)), py2(billionY(10.3)), px2(yearX(2085)), py2(billionY(10.3)));
+  ctx.lineTo(px2(yearX(2100)), py2(billionY(10.2))); ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, 'UN projection (2024)', px2(yearX(2058)), py2(billionY(10.9)), 14, '#6a4ab0', 700);
+  // The doubling-time calculator.
+  ctx.fillStyle = '#fff4d6'; ctx.beginPath(); ctx.roundRect(744, 14, 208, 530, 18); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#c89a3a'; ctx.stroke();
+  text(ctx, 'DOUBLING TIME', 845, 42, 22, '#7a4a12');
+  text(ctx, 'growth % a year', 845, 72, 15, INK, 600);
+  text(ctx, 'Rule of 70: years to double', 845, 284, 14, INK, 700);
+  text(ctx, '= 70 ÷ growth %', 845, 306, 15, INK, 600);
+}
+
+const population = {
+  id: 'world-population', title: 'Eight Billion People', kind: 'Simulation', grades: [9, 12], subject: 'History & Geography',
+  blurb: 'Plot how the world got from one billion people to eight, then use the Rule of 70 to see how fast a growing population doubles.',
+  learn: 'How world population grew from about 1 billion around 1804 to about 8 billion in 2022, why growth at a steady percentage is exponential, and how to estimate a doubling time with the Rule of 70 (70 ÷ growth rate).',
+  backdrops: [{ name: 'Chart', paint: populationBackdrop }],
+  variables: { gap: 0, prev: 0, rate: 2, rule70: 35, exact: 35, simyears: 0, pop: 100, busy: 0, score: 0 },
+  monitors: [['rate', 'normal', 392, 44], ['rule70', 'normal', 384, 166], ['exact', 'normal', 384, 190], ['simyears', 'normal', 384, 214], ['score', 'normal', 300, 8]],
+  sounds: ['tune-wonder', 'chime', 'coin'],
+  sprites: [
+    { name: 'Plotter', costumes: [['dot', circle(7, '#ff6a3d', INK, 3)]], x: yearX(1804), y: billionY(1), visible: false, variables: { b: 0 }, sounds: ['coin'] },
+    { name: 'Slower', costumes: [['b', roundButton('-', '#ffb0a0', 20, 30)]], x: 162, y: 98, sounds: ['click'] },
+    { name: 'Faster', costumes: [['b', roundButton('+', '#a8e8a0', 20, 30)]], x: 222, y: 98, sounds: ['click'] },
+    { name: 'Grow', costumes: [['button', label('Grow it!', '#ffc93c', INK, 22)]], x: 192, y: 66, sounds: ['click'] },
+    { name: 'People', costumes: [['people', emoji('👫', 80)]], x: 192, y: -70, size: 50, sounds: ['chime'] },
+    { name: 'Demographer', lib: 'toon-sam', use: ['idle', 'talk', 'think', 'cheer0'], x: -150, y: 80, size: 34 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "rate" to 2
+    set "score" to 0
+    set "busy" to 0
+    broadcast "calc"
+    start sound "tune-wonder"
+    show caption "For almost all of history there were fewer than 1 billion people. Watch the next 200 years."
+
+when I receive "calc":
+    set "rule70" to (round (70 / (rate)))
+    set "exact" to ((round ((("ln" of 2) / ("ln" of (1 + ((rate) / 100)))) * 10)) / 10)
+
+when "q" key pressed:
+    set "score" to 0
+    ask "Growth of 1% a year, every year. Use the Rule of 70: about how many years to double?" and wait
+    if (((answer) > 65) and ((answer) < 75)) then:
+        change "score" by 1
+        show caption "Yes: 70 ÷ 1 = 70 years."
+    else:
+        show caption "70 ÷ 1 = about 70 years."
+    ask "From 1 billion (1804) to 2 billion (1927): how many years did it take?" and wait
+    if ((answer) = (1927 - 1804)) then:
+        change "score" by 1
+        show caption "Right: 1927 - 1804 = 123 years."
+    else:
+        show caption "1927 - 1804 = 123 years."
+    ask "Growth peaked in the 1960s. Today it is under 1% a year. Does the population still grow? (yes or no)" and wait
+    if ((answer) contains "yes" ?) then:
+        change "score" by 1
+        show caption "Yes: a smaller percentage of a much bigger number still adds many people each year."
+    else:
+        show caption "It still grows: less than 1% of 8 billion is still tens of millions of people a year."
+    wait 3 seconds
+    show caption (join (join "You scored " (score)) " out of 3.")
+`,
+    Plotter: `
+when flag clicked:
+    hide
+    erase all
+    pen up
+    set "prev" to 0
+    set pen color to "#ff6a3d"
+    set pen size to 5
+    wait 3 seconds
+${BILLIONS.map(([yr, b], i) => `    pen up
+    ${i ? 'pen down\n    ' : ''}glide ${i ? 0.9 : 0.1} secs to x: ${yearX(yr).toFixed(1)} y: ${billionY(b)}
+    pen up
+    show
+    stamp
+    hide
+    start sound "coin"
+    set "b" to ${b}
+${i ? `    set "gap" to (${yr} - (prev))
+    show caption (join (join (join "${b} billion people in about ${yr}: " (gap)) " years after ") (join (${b} - 1) " billion."))` : `    show caption "About 1 billion people in about 1804."`}
+    set "prev" to ${yr}
+    wait ${i ? 2.2 : 2} seconds`).join('\n')}
+    show caption "1 to 2 billion took about 123 years; 7 to 8 billion took about 11. The UN expects a peak of about 10.3 billion in the mid-2080s."
+    wait 6 seconds
+    show caption "Growth peaked at a little over 2% a year in the early 1960s, and has been under 1% since about 2019. Try the calculator: click Grow it!"
+    broadcast "chart done"
+`,
+    Demographer: `
+when flag clicked:
+    switch costume to "talk"
+    say "A demographer studies populations." for 3 seconds
+    switch costume to "think"
+
+when I receive "chart done":
+    switch costume to "talk"
+    say "Growing by the same PERCENT each year means growing by more PEOPLE each year: that's exponential." for 6 seconds
+    say "Press Q for a quiz!" for 3 seconds
+    switch costume to "idle"
+`,
+    Slower: `
+when this sprite clicked:
+    start sound "click"
+    if ((rate) > 0.5) then:
+        change "rate" by -0.5
+    broadcast "calc"
+`,
+    Faster: `
+when this sprite clicked:
+    start sound "click"
+    if ((rate) < 4) then:
+        change "rate" by 0.5
+    broadcast "calc"
+`,
+    Grow: `
+when this sprite clicked:
+    start sound "click"
+    if ((busy) = 0) then:
+        broadcast "grow"
+`,
+    People: `
+when flag clicked:
+    set size to 50 %
+
+when I receive "grow":
+    set "busy" to 1
+    set "pop" to 100
+    set "simyears" to 0
+    set size to 50 %
+    repeat until ((pop) > 199.999):
+        set "pop" to ((pop) * (1 + ((rate) / 100)))
+        change "simyears" by 1
+        set size to ((pop) / 2) %
+    start sound "chime"
+    show caption (join (join (join "At " (rate)) (join "% a year the people doubled after " (simyears))) (join (join " years. Rule of 70: " (rule70)) (join ". Exact: " (exact))))
+    set "busy" to 0
+`,
+  },
+  picture: [[830]],
+  check: [{ frames: 1300 }, { expect: { gap: 11, prev: 2022, rate: 2, rule70: 35, exact: 35 } }, { click: 'Grow' }, { frames: 80 },
+    { expect: { simyears: 36 } }, { click: 'Slower' }, { frames: 5 }, { click: 'Slower' }, { frames: 5 }, { expect: { rate: 1, rule70: 70, exact: 69.7 } },
+    { click: 'Grow' }, { frames: 120 }, { expect: { simyears: 70 } },
+    { press: 'q' }, { frames: 10 }, { answer: '70' }, { frames: 30 }, { answer: '123' }, { frames: 30 }, { answer: 'yes' }, { frames: 30 }, { expect: { score: 3 } }],
+};
+
+
+// =================================================================================================
+// 14. THE BEAT MAKER (Art & Music, 3-5)
+// =================================================================================================
+
+const DRUMS = [['kick', 'KICK', '#ff6a5a'], ['snare', 'SNARE', '#ffc93c'], ['hihat', 'HI-HAT', '#5ac8ff']];
+const padX = (c) => -190 + c * 40;   // column 1..8
+const padY = (r) => -50 + r * 40;    // row 1 (kick) .. 3 (hi-hat)
+
+function beatBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, w, h, ['#3a1a6a', '#6a2a8a', '#2a2a7a']);
+  ctx.fillRect(0, 0, w, h);
+  // Disco lights.
+  const rnd = seeded(9);
+  for (let i = 0; i < 18; i++) {
+    const g = ctx.createRadialGradient(rnd() * w, rnd() * h, 2, 0, 0, 1);
+    ctx.fillStyle = ['rgba(255,120,200,0.18)', 'rgba(120,220,255,0.18)', 'rgba(255,230,120,0.18)'][i % 3];
+    ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, 30 + rnd() * 50, 0, Math.PI * 2); ctx.fill();
+  }
+  outlined(ctx, 'THE BEAT MAKER', 480, 36, 40, '#ffe14a');
+  // The drum machine's panel, with each BEAT shaded as one pair of columns.
+  ctx.fillStyle = '#1a1030'; ctx.beginPath(); ctx.roundRect(px2(-235), py2(128), px2(152) - px2(-235), py2(-40) - py2(128), 22); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#ffb0e0'; ctx.stroke();
+  for (let b = 0; b < 4; b++) {
+    ctx.fillStyle = b % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.roundRect(px2(padX(1 + b * 2) - 19), py2(122), 160, py2(-37) - py2(122), 12); ctx.fill();
+  }
+  const counts = ['1', '&', '2', '&', '3', '&', '4', '&'];
+  counts.forEach((c, i) => text(ctx, c, px2(padX(i + 1)), py2(108), c === '&' ? 24 : 32, c === '&' ? '#c8b0ff' : '#ffffff'));
+  DRUMS.forEach(([, name, col], i) => text(ctx, name, px2(-212), py2(padY(i + 1)), 19, col, 700));
+  text(ctx, 'beat 1', px2(padX(1) + 20), py2(-32), 14, '#c8b0ff', 600);
+  text(ctx, 'beat 2', px2(padX(3) + 20), py2(-32), 14, '#c8b0ff', 600);
+  text(ctx, 'beat 3', px2(padX(5) + 20), py2(-32), 14, '#c8b0ff', 600);
+  text(ctx, 'beat 4', px2(padX(7) + 20), py2(-32), 14, '#c8b0ff', 600);
+  // A stage floor for the dancer.
+  ctx.fillStyle = '#2a1a4a'; ctx.beginPath(); ctx.ellipse(px2(200), py2(-12), 70, 16, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+function pad(fill) {
+  return paint(68, 68, (ctx) => {
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(4, 4, 60, 60, 12); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0a0618'; ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.roundRect(12, 10, 34, 12, 6); ctx.fill();
+  });
+}
+
+const padLook = `
+    if ((on) = 0) then:
+        switch costume to "off"
+    else:
+${DRUMS.map(([id], i) => `        if ((row) = ${i + 1}) then:
+            switch costume to "${id}"`).join('\n')}`;
+
+const beatMaker = {
+  id: 'beat-maker', title: 'The Beat Maker', kind: 'Game', grades: [3, 5], subject: 'Art & Music',
+  blurb: 'A drum machine with 8 steps in a bar: click pads to make a beat, and hear the difference between quarter notes and eighth notes.',
+  learn: 'The beat is music\'s steady pulse; in 4/4 time a bar has 4 beats; a quarter note lasts 1 beat and an eighth note half a beat, so you count eighth notes "1 and 2 and 3 and 4 and"; and tempo is how fast the beats go.',
+  backdrops: [{ name: 'Disco', paint: beatBackdrop }],
+  variables: { bpm: 100, pattern: 1, step: 0, playing: 0, hats: 0, score: 0 },
+  monitors: [['bpm', 'normal', 8, 8], ['hats', 'normal', 8, 32]],
+  sprites: [
+    { name: 'Pad', costumes: [['off', pad('#4a3a6a')], ...DRUMS.map(([id, , col]) => [id, pad(col)])], x: padX(1), y: padY(1), visible: false,
+      variables: { row: 0, col: 0, on: 0, isClone: 0 }, sounds: ['kick', 'snare', 'hihat'] },
+    { name: 'Playhead', costumes: [['arrow', paint(40, 34, (ctx) => shape(ctx, [[4, 4], [36, 4], [20, 30]], '#ffe14a', INK, 3))]], x: padX(1), y: 92 },
+    { name: 'Rock beat', costumes: [['b', label('Rock beat', '#ff9ad5', INK, 21)]], x: -172, y: -57, sounds: ['click'] },
+    { name: 'Quarter notes', costumes: [['b', label('Quarter notes', '#8fd0ff', INK, 21)]], x: -62, y: -57, sounds: ['click'] },
+    { name: 'Eighth notes', costumes: [['b', label('Eighth notes', '#a8e8a0', INK, 21)]], x: 52, y: -57, sounds: ['click'] },
+    { name: 'Clear', costumes: [['b', label('Clear', '#ffffff', INK, 21)]], x: 150, y: -57, sounds: ['click'] },
+    { name: 'Dancer', lib: 'toon-zed', use: ['cheer0', 'cheer1', 'idle'], x: 200, y: 34, size: 52 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "bpm" to 100
+    set "pattern" to 1
+    set "step" to 0
+    set "playing" to 0
+    set "score" to 0
+    show caption "A BEAT is the steady pulse you tap your foot to. In 4/4 time each BAR has 4 beats: count 1, 2, 3, 4."
+    wait 1 seconds
+    set "playing" to 1
+    forever:
+        if ((playing) = 1) then:
+            change "step" by 1
+            if ((step) > 8) then:
+                set "step" to 1
+            broadcast "tick"
+            wait (30 / (bpm)) seconds
+        else:
+            wait 0.1 seconds
+
+when flag clicked:
+    wait 6 seconds
+    show caption "The hi-hat plays EIGHTH NOTES: two in every beat. Count along: 1 and 2 and 3 and 4 and."
+    wait 6 seconds
+    show caption "Click pads to make your own beat. SPACE starts and stops. The up and down arrows change the TEMPO. Press Q for a quiz."
+
+when "space" key pressed:
+    if ((playing) = 1) then:
+        set "playing" to 0
+    else:
+        set "playing" to 1
+
+when "up arrow" key pressed:
+    if ((bpm) < 160) then:
+        change "bpm" by 10
+    show caption (join (join "TEMPO: " (bpm)) " beats per minute. Faster!")
+
+when "down arrow" key pressed:
+    if ((bpm) > 60) then:
+        change "bpm" by -10
+    show caption (join (join "TEMPO: " (bpm)) " beats per minute. Slower.")
+
+when "q" key pressed:
+    set "score" to 0
+    ask "How many EIGHTH notes fit in ONE beat?" and wait
+    if ((answer) = 2) then:
+        change "score" by 1
+        show caption "Yes! Two eighth notes: 1 and."
+    else:
+        show caption "Two: an eighth note lasts half a beat. Count 1 and."
+    ask "In 4/4 time, how many QUARTER notes fill one bar?" and wait
+    if ((answer) = 4) then:
+        change "score" by 1
+        show caption "Right! 4 quarter notes, one on each beat."
+    else:
+        show caption "4: one quarter note on each of the 4 beats."
+    ask "A HALF note lasts twice as long as a quarter note. How many beats is that?" and wait
+    if ((answer) = 2) then:
+        change "score" by 1
+        show caption "Yes, 2 beats!"
+    else:
+        show caption "2 beats: 1 + 1."
+    wait 2 seconds
+    show caption (join (join "You scored " (score)) " out of 3!")
+`,
+    Pad: `
+when flag clicked:
+    hide
+    set "isClone" to 0
+    set "hats" to 0
+    set "row" to 0
+    repeat 3:
+        change "row" by 1
+        set "col" to 0
+        repeat 8:
+            change "col" by 1
+            go to x: (-190 + ((col) * 40)) y: (-50 + ((row) * 40))
+            create clone of "myself"
+    broadcast "preset"
+
+when I start as a clone:
+    set "isClone" to 1
+    set "on" to 0
+    switch costume to "off"
+    show
+
+when I receive "preset":
+    if ((isClone) = 1) then:
+        set "on" to 0
+        if ((pattern) = 1) then:
+            if (((row) = 1) and (((col) = 1) or ((col) = 5))) then:
+                set "on" to 1
+            if (((row) = 2) and (((col) = 3) or ((col) = 7))) then:
+                set "on" to 1
+            if ((row) = 3) then:
+                set "on" to 1
+        if ((pattern) = 2) then:
+            if (((row) = 3) and (((col) mod 2) = 1)) then:
+                set "on" to 1
+        if ((pattern) = 3) then:
+            if ((row) = 3) then:
+                set "on" to 1
+        if (((row) = 3) and ((on) = 1)) then:
+            change "hats" by 1
+${padLook.split('\n').map((l) => (l ? `    ${l}` : l)).join('\n')}
+
+when this sprite clicked:
+    if ((on) = 1) then:
+        set "on" to 0
+        if ((row) = 3) then:
+            change "hats" by -1
+    else:
+        set "on" to 1
+        if ((row) = 3) then:
+            change "hats" by 1
+        broadcast "dummy"
+${DRUMS.map(([id], i) => `        if ((row) = ${i + 1}) then:
+            start sound "${id}"`).join('\n')}
+${padLook}
+
+when I receive "tick":
+    if ((isClone) = 1) then:
+        if ((col) = (step)) then:
+            set "brightness" effect to 25
+            if ((on) = 1) then:
+${DRUMS.map(([id], i) => `                if ((row) = ${i + 1}) then:
+                    start sound "${id}"`).join('\n')}
+                set size to 118 %
+            wait 0.1 seconds
+            set size to 100 %
+            clear graphic effects
+`,
+    Playhead: `
+when I receive "tick":
+    set x to (-190 + ((step) * 40))
+`,
+    Dancer: `
+when flag clicked:
+    switch costume to "idle"
+
+when I receive "tick":
+    if (((step) mod 2) = 1) then:
+        if ((costume "number") = 1) then:
+            switch costume to "cheer1"
+        else:
+            switch costume to "cheer0"
+
+when I receive "dummy":
+    say "Nice!" for 0.6 seconds
+`,
+    'Rock beat': `
+when this sprite clicked:
+    start sound "click"
+    set "pattern" to 1
+    set "hats" to 0
+    broadcast "preset"
+    show caption "A classic ROCK BEAT: the kick drum on beats 1 and 3, the snare on beats 2 and 4, and the hi-hat in eighth notes."
+`,
+    'Quarter notes': `
+when this sprite clicked:
+    start sound "click"
+    set "pattern" to 2
+    set "hats" to 0
+    broadcast "preset"
+    show caption "QUARTER NOTES: one hi-hat on every beat, 4 in a bar. Each one lasts 1 beat."
+`,
+    'Eighth notes': `
+when this sprite clicked:
+    start sound "click"
+    set "pattern" to 3
+    set "hats" to 0
+    broadcast "preset"
+    show caption "EIGHTH NOTES: two hi-hats in every beat, 8 in a bar. Each lasts HALF a beat. Hear how they feel twice as busy?"
+`,
+    Clear: `
+when this sprite clicked:
+    start sound "click"
+    set "pattern" to 4
+    set "hats" to 0
+    broadcast "preset"
+    show caption "All clear! Click the pads to build a beat of your own. Try the snare on beats 2 and 4."
+`,
+  },
+  picture: [[200]],
+  check: [{ frames: 200 }, { expect: { hats: 8, playing: 1 } }, { click: 'Quarter notes' }, { frames: 10 }, { expect: { hats: 4, pattern: 2 } },
+    { click: 'Eighth notes' }, { frames: 10 }, { expect: { hats: 8 } }, { press: 'up arrow' }, { frames: 60 }, { expect: { bpm: 110 } },
+    { press: 'q' }, { frames: 10 }, { answer: '2' }, { frames: 30 }, { answer: '4' }, { frames: 30 }, { answer: '2' }, { frames: 30 },
+    { expect: { score: 3 } }, { press: 'space' }, { frames: 10 }, { expect: { playing: 0 } }],
+};
+
+
+// =================================================================================================
+// 15. ONE-POINT PERSPECTIVE (Art & Music, 6-8)
+// =================================================================================================
+
+// Every box's front face is fixed; its back face is the front pulled VP_K of the way towards the
+// vanishing point (vx, vy), which is all one-point perspective is. The scene is drawn with the pen,
+// one straight unrolled script, so a redraw takes a single frame.
+const VP_K = 0.55;
+const VP_BOXES = [
+  { x1: -225, y1: -75, x2: -135, y2: 105, k: 0.6, front: '#ff8a5c', side: '#c95a34', top: '#ffc2a0', windows: true },
+  { x1: 135, y1: -75, x2: 225, y2: 125, k: 0.6, front: '#5c9dff', side: '#3566c0', top: '#a8ccff', windows: true },
+  { x1: -62, y1: -80, x2: -12, y2: -42, front: '#ffd23f', side: '#c89a18', top: '#fff0a0', k: 0.85 },
+  { x1: 25, y1: 118, x2: 95, y2: 152, front: '#c78aff', side: '#8a52c8', top: '#e4c8ff', k: 0.8 },
+];
+let boxK = VP_K;
+const vbx = (X) => `((vx) + ((${X} - (vx)) * ${boxK}))`;
+const vby = (Y) => `((vy) + ((${Y} - (vy)) * ${boxK}))`;
+const num = (n) => String(+n.toFixed(1));
+const seg = (ax, ay, bx, by) => [`go to x: ${ax} y: ${ay}`, 'pen down', `go to x: ${bx} y: ${by}`, 'pen up'];
+const block = (lines, depth) => lines.map((l) => ' '.repeat(4 * depth) + l).join('\n');
+
+function vpBox({ x1, y1, x2, y2, front, side, top, windows, k = VP_K }) {
+  boxK = k;
+  const N = 24;
+  const W = x2 - x1;
+  const H = y2 - y1;
+  const out = [];
+  // Construction lines from each front corner to the vanishing point.
+  out.push(block(['set pen color to "#9a88c8"', 'set pen size to 1', ...[[x1, y1], [x2, y1], [x1, y2], [x2, y2]].flatMap(([x, y]) => seg(x, y, '(vx)', '(vy)'))], 1));
+  const sideFace = (cond, col, size, from, to, back) => {
+    const lines = [`set pen color to "${col}"`, `set pen size to ${num(size)}`];
+    for (let i = 0; i <= N; i++) lines.push(...seg(...from(i / N), ...to(i / N)));
+    lines.push('set pen color to "#1e2a3a"', 'set pen size to 2', ...back);
+    out.push(`    if (${cond}) then:\n${block(lines, 2)}`);
+  };
+  // Right side shows when the box is left of the vanishing point; left side, when it is right of it.
+  sideFace(`${x2} < (vx)`, side, H / N + 2, (t) => [x2, num(y1 + H * t)], (t) => [vbx(x2), vby(num(y1 + H * t))],
+    [...seg(vbx(x2), vby(y1), vbx(x2), vby(y2)), ...seg(x2, y1, vbx(x2), vby(y1)), ...seg(x2, y2, vbx(x2), vby(y2))]);
+  sideFace(`${x1} > (vx)`, side, H / N + 2, (t) => [x1, num(y1 + H * t)], (t) => [vbx(x1), vby(num(y1 + H * t))],
+    [...seg(vbx(x1), vby(y1), vbx(x1), vby(y2)), ...seg(x1, y1, vbx(x1), vby(y1)), ...seg(x1, y2, vbx(x1), vby(y2))]);
+  // The top shows when the box is below eye level; the bottom, when it is above.
+  sideFace(`${y2} < (vy)`, top, W / N + 2, (t) => [num(x1 + W * t), y2], (t) => [vbx(num(x1 + W * t)), vby(y2)],
+    [...seg(vbx(x1), vby(y2), vbx(x2), vby(y2)), ...seg(x1, y2, vbx(x1), vby(y2)), ...seg(x2, y2, vbx(x2), vby(y2))]);
+  sideFace(`${y1} > (vy)`, side, W / N + 2, (t) => [num(x1 + W * t), y1], (t) => [vbx(num(x1 + W * t)), vby(y1)],
+    [...seg(vbx(x1), vby(y1), vbx(x2), vby(y1)), ...seg(x1, y1, vbx(x1), vby(y1)), ...seg(x2, y1, vbx(x2), vby(y1))]);
+  // The front face never changes: fill it with thick strokes inset by half the pen, then outline it.
+  const ps = Math.min(H / 10 + 3, W - 2);
+  const fill = [`set pen color to "${front}"`, `set pen size to ${num(ps)}`];
+  const rows = Math.ceil((H - ps) / (ps - 3)) + 1;
+  for (let i = 0; i < rows; i++) {
+    const y = num(y1 + ps / 2 + ((H - ps) * i) / Math.max(1, rows - 1));
+    fill.push(...seg(num(x1 + ps / 2), y, num(x2 - ps / 2), y));
+  }
+  if (windows) {
+    fill.push('set pen color to "#fff3a8"', 'set pen size to 9');
+    for (let y = y1 + 22; y < y2 - 12; y += 28) for (let x = x1 + 18; x < x2 - 10; x += 27) fill.push(...seg(x, y, x + 5, y));
+  }
+  fill.push('set pen color to "#1e2a3a"', 'set pen size to 3', `go to x: ${x1} y: ${y1}`, 'pen down', `go to x: ${x2} y: ${y1}`, `go to x: ${x2} y: ${y2}`, `go to x: ${x1} y: ${y2}`, `go to x: ${x1} y: ${y1}`, 'pen up');
+  out.push(block(fill, 1));
+  return out.join('\n');
+}
+
+function vpScene() {
+  const sky = ['#7ec8ff', '#8fd0ff', '#a0d8ff', '#b2e0ff', '#c4e8ff', '#d4eeff', '#e2f4ff', '#f0f8ff'];
+  const ground = ['#a8dc78', '#9cd46c', '#90cc62', '#84c458', '#78bc4e', '#6cb444', '#62ac3c', '#58a434'];
+  const lines = ['erase all', 'pen up'];
+  lines.push('set pen size to (((180 - (vy)) / 8) + 4)');
+  sky.forEach((c, i) => lines.push(`set pen color to "${c}"`, ...seg(-240, `(180 - ((180 - (vy)) * ${(i + 0.5) / 8}))`, 240, `(180 - ((180 - (vy)) * ${(i + 0.5) / 8}))`)));
+  lines.push('set pen size to ((((vy) + 180) / 8) + 4)');
+  ground.forEach((c, i) => lines.push(`set pen color to "${c}"`, ...seg(-240, `((vy) - (((vy) + 180) * ${(i + 0.5) / 8}))`, 240, `((vy) - (((vy) + 180) * ${(i + 0.5) / 8}))`)));
+  lines.push('set pen color to "#5a4a8a"', 'set pen size to 2', ...seg(-240, '(vy)', 240, '(vy)'));
+  // The road: a fan of grey strokes to the vanishing point, white edges, and dashes that shrink.
+  lines.push('set pen color to "#7a7a88"', 'set pen size to 22');
+  for (let x = -100; x <= 100; x += 20) lines.push(...seg(x, -125, '(vx)', '(vy)'));
+  lines.push('set pen color to "#ffffff"', 'set pen size to 3', ...seg(-112, -125, '(vx)', '(vy)'), ...seg(112, -125, '(vx)', '(vy)'));
+  const along = (k, X, Y) => [`((vx) + ((${X} - (vx)) * ${k}))`, `((vy) + ((${Y} - (vy)) * ${k}))`];
+  for (const [a, b] of [[1, 0.86], [0.72, 0.62], [0.52, 0.45], [0.38, 0.33], [0.28, 0.25]]) {
+    lines.push('set pen color to "#ffe14a"', `set pen size to ${num(1 + 5 * a)}`, ...seg(...along(a, 0, -125), ...along(b, 0, -125)));
+  }
+  return block(lines, 1);
+}
+
+function vpPoles() {
+  const lines = [];
+  for (const k of [1, 0.75, 0.56, 0.42, 0.32, 0.25]) {
+    const [bx, by] = [`((vx) + ((122 - (vx)) * ${k}))`, `((vy) + ((-110 - (vy)) * ${k}))`];
+    lines.push('set pen color to "#7a4a22"', `set pen size to ${num(2 + 6 * k)}`, ...seg(bx, by, bx, `(${by} + ${num(120 * k)})`));
+    lines.push(`set pen size to ${num(1 + 3 * k)}`, ...seg(`(${bx} - ${num(16 * k)})`, `(${by} + ${num(108 * k)})`, `(${bx} + ${num(16 * k)})`, `(${by} + ${num(108 * k)})`));
+  }
+  return block(lines, 1);
+}
+
+const perspective = {
+  id: 'one-point-perspective', title: 'One-Point Perspective', kind: 'Art', grades: [6, 8], subject: 'Art & Music',
+  blurb: 'Move the vanishing point and watch a whole street redraw itself in perspective: roads narrow, poles shrink, and boxes show their sides.',
+  learn: 'Linear perspective, the Renaissance method for drawing depth: lines going straight away from the viewer meet at a vanishing point on the horizon line, which is at the viewer\'s eye level, and things further away look smaller.',
+  backdrops: [{ name: 'Paper', paint: (ctx, w, h) => { ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, w, h); } }],
+  variables: { vx: 0, vy: 30, score: 0 },
+  monitors: [['vx', 'normal', 8, 8], ['vy', 'normal', 8, 32]],
+  sounds: ['tune-chill'],
+  sprites: [
+    { name: 'Pencil', costumes: [['dot', circle(3, INK, null)]], x: 0, y: 0, visible: false },
+    { name: 'VP', costumes: [['vp', paint(64, 40, (ctx) => {
+      ctx.beginPath(); ctx.arc(14, 20, 10, 0, Math.PI * 2); ctx.fillStyle = '#ff3a3a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.font = `700 20px ${FONT}`; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.strokeText('VP', 28, 21); ctx.fillStyle = '#c0102a'; ctx.fillText('VP', 28, 21);
+    })]], x: 9, y: 30, sounds: ['pop'] },
+    { name: 'Artist', lib: 'toon-maya', use: ['idle', 'talk', 'think', 'cheer0'], x: -196, y: -64, size: 30 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "vx" to 0
+    set "vy" to 30
+    set "score" to 0
+    broadcast "draw"
+    start sound "tune-chill"
+    show caption "LINEAR PERSPECTIVE: lines going straight away from you seem to meet at one point on the horizon, the VANISHING POINT (VP)."
+    wait 4 seconds
+    set "vx" to -110
+    broadcast "draw"
+    wait 2 seconds
+    set "vx" to 110
+    broadcast "draw"
+    wait 2 seconds
+    set "vx" to 0
+    broadcast "draw"
+    show caption "Watch the road narrow and the poles shrink: far-away things look SMALLER. Same size, further away."
+    wait 5 seconds
+    show caption "The HORIZON LINE is at your EYE LEVEL. Below it you see the tops of things; above it, their bottoms."
+    wait 5 seconds
+    show caption "Click anywhere to move the vanishing point, or use the arrow keys. Press Q for a quiz."
+
+when stage clicked:
+    set "vx" to (round (mouse x))
+    set "vy" to (round (mouse y))
+    broadcast "move"
+
+when "right arrow" key pressed:
+    change "vx" by 20
+    broadcast "move"
+
+when "left arrow" key pressed:
+    change "vx" by -20
+    broadcast "move"
+
+when "up arrow" key pressed:
+    change "vy" by 20
+    broadcast "move"
+    show caption "Higher eye level: like standing on a ladder. You look DOWN on more things, and see more of their tops."
+
+when "down arrow" key pressed:
+    change "vy" by -20
+    broadcast "move"
+    show caption "Lower eye level: like lying on the grass. Things above the horizon show you their undersides."
+
+when I receive "move":
+    if ((vx) > 160) then:
+        set "vx" to 160
+    if ((vx) < -160) then:
+        set "vx" to -160
+    if ((vy) > 110) then:
+        set "vy" to 110
+    if ((vy) < -30) then:
+        set "vy" to -30
+    broadcast "draw"
+
+when "q" key pressed:
+    set "score" to 0
+    ask "Lines going straight away from you seem to meet at one point. What is it called?" and wait
+    if ((answer) contains "vanishing" ?) then:
+        change "score" by 1
+        show caption "Yes: the vanishing point."
+    else:
+        show caption "The VANISHING POINT."
+    ask "The horizon line is always at the viewer's ... ? (two words)" and wait
+    if ((answer) contains "eye" ?) then:
+        change "score" by 1
+        show caption "Right: eye level."
+    else:
+        show caption "Eye level: raise your eyes and the horizon rises with them."
+    ask "Two poles are the same size, but one is further away. Does it look bigger or smaller?" and wait
+    if ((answer) contains "small" ?) then:
+        change "score" by 1
+        show caption "Yes, smaller!"
+    else:
+        show caption "Smaller: the further away, the smaller it looks."
+    wait 2 seconds
+    show caption (join (join "You scored " (score)) " out of 3. Now draw your own street with a ruler and one vanishing point!")
+`,
+    Pencil: `
+when I receive "draw":
+${vpScene()}
+${VP_BOXES.map(vpBox).join('\n')}
+${vpPoles()}
+`,
+    VP: `
+when I receive "draw":
+    go to x: ((vx) + 9) y: (vy)
+    go to "front" layer
+`,
+    Artist: `
+when flag clicked:
+    go to "front" layer
+    switch costume to "talk"
+    say "In Florence, around 1420, Filippo Brunelleschi showed how perspective works." for 5 seconds
+    say "In 1435 Leon Battista Alberti wrote the rules down for painters." for 4 seconds
+    switch costume to "idle"
+`,
+  },
+  picture: [[110]],
+  check: [{ frames: 1300 }, { press: 'right arrow' }, { frames: 5 }, { press: 'right arrow' }, { frames: 5 }, { expect: { vx: 40, vy: 30 } },
+    { press: 'up arrow' }, { frames: 5 }, { press: 'up arrow' }, { frames: 5 }, { press: 'up arrow' }, { frames: 5 }, { press: 'up arrow' }, { frames: 5 }, { expect: { vy: 110 } },
+    { press: 'q' }, { frames: 10 }, { answer: 'the vanishing point' }, { frames: 30 }, { answer: 'eye level' }, { frames: 30 }, { answer: 'smaller' }, { frames: 30 },
+    { expect: { score: 3 } }],
+};
+
+
+// =================================================================================================
+// 16. THE MATHS OF A SCALE (Art & Music, 9-12)
+// =================================================================================================
+
+// One octave of a keyboard, middle C to the C above: [name, MIDI note, computer key, x, black?].
+const CHROMATIC = [
+  ['C', 60, 'a', -168, false], ['C#', 61, 'w', -144, true], ['D', 62, 's', -120, false], ['D#', 63, 'e', -96, true],
+  ['E', 64, 'd', -72, false], ['F', 65, 'f', -24, false], ['F#', 66, 't', 0, true], ['G', 67, 'g', 24, false],
+  ['G#', 68, 'y', 48, true], ['A', 69, 'h', 72, false], ['A#', 70, 'u', 96, true], ['B', 71, 'j', 120, false],
+  ['High C', 72, 'k', 168, false],
+];
+
+function scaleBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#0f1a3a', '#1f2a5a', '#3a1f4a']);
+  ctx.fillRect(0, 0, w, h);
+  // The oscilloscope panel.
+  ctx.fillStyle = '#06121f'; ctx.beginPath(); ctx.roundRect(14, py2(150), 932, py2(56) - py2(150), 18); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#3fd0a0'; ctx.stroke();
+  ctx.strokeStyle = 'rgba(63, 208, 160, 0.18)'; ctx.lineWidth = 1.5;
+  for (let x = px2(-150); x <= px2(210); x += 30) { ctx.beginPath(); ctx.moveTo(x, py2(148)); ctx.lineTo(x, py2(58)); ctx.stroke(); }
+  for (const y of [122, 80]) { ctx.beginPath(); ctx.moveTo(px2(-150), py2(y)); ctx.lineTo(px2(210), py2(y)); ctx.stroke(); }
+  text(ctx, 'middle C', px2(-185), py2(126), 18, '#7fd0ff', 700);
+  text(ctx, '261.63 Hz', px2(-185), py2(112), 15, '#7fd0ff', 600);
+  text(ctx, 'your note', px2(-185), py2(80), 18, '#ffb35c', 700);
+  // A wooden case for the keyboard.
+  ctx.fillStyle = gradient(ctx, 0, py2(58), 0, py2(-62), ['#6a3a1a', '#3a1f0a']);
+  ctx.beginPath(); ctx.roundRect(px2(-200), py2(58), px2(200) - px2(-200), py2(-62) - py2(58), 16); ctx.fill();
+}
+
+function whiteKey(name, kb) {
+  return paint(92, 204, (ctx) => {
+    ctx.fillStyle = '#fffdf6'; ctx.beginPath(); ctx.roundRect(3, 3, 86, 198, [4, 4, 14, 14]); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    text(ctx, name === 'High C' ? 'C' : name, 46, 168, 28);
+    text(ctx, kb.toUpperCase(), 46, 136, 16, '#8a7aa8', 700);
+  });
+}
+
+function blackKey(name, kb) {
+  return paint(56, 124, (ctx) => {
+    ctx.fillStyle = '#1a1622'; ctx.beginPath(); ctx.roundRect(3, 3, 50, 118, [3, 3, 9, 9]); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#000000'; ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'; ctx.fillRect(10, 8, 8, 80);
+    text(ctx, name, 28, 98, 15, '#ffffff');
+    text(ctx, kb.toUpperCase(), 28, 76, 13, '#b8a8e8', 700);
+  });
+}
+
+function scaleKeyScript([name, note, kb, x, black]) {
+  const play = `
+    set "n" to ${note}
+    broadcast "note"
+    change y by -3
+    set "brightness" effect to ${black ? 45 : -25}
+    play note ${note} for 0.5 beats
+    clear graphic effects
+    change y by 3`;
+  return `
+when flag clicked:
+    set instrument to "piano"
+
+when this sprite clicked:${play}
+
+when "${kb}" key pressed:${play}
+`;
+}
+
+const INTERVAL_CAPTIONS = [
+  [60, '"Middle C: 261.63 hertz, or vibrations per second. Every other note is measured against it."'],
+  [64, '(join (join "C to E is 4 semitones, a MAJOR THIRD. The ratio is " (ratio)) ", close to the simple fraction 5 : 4 = 1.25.")'],
+  [65, '(join (join "C to F is 5 semitones, a PERFECT FOURTH. The ratio is " (ratio)) ", close to 4 : 3 = 1.3333.")'],
+  [67, '(join (join "C to G is 7 semitones, a PERFECT FIFTH. The ratio is " (ratio)) ", very close to 3 : 2. See 3 waves of G for every 2 of C!")'],
+  [69, '(join (join "A = " (freq)) " Hz: the note orchestras tune to. The A above it is 880 Hz, and the one below 220 Hz.")'],
+  [72, '(join (join "C to C is 12 semitones, an OCTAVE. The frequency exactly DOUBLES: ratio " (ratio)) ". That is why the two notes sound so alike.")'],
+];
+
+const scaleMaths = {
+  id: 'scale-maths', title: 'The Maths of a Scale', kind: 'Simulation', grades: [9, 12], subject: 'Art & Music',
+  blurb: 'Play a keyboard that shows each note\'s frequency and draws its sound wave, and find the maths behind octaves, fifths and the twelve semitones.',
+  learn: 'Pitch is frequency; an octave doubles it; equal temperament splits the octave into 12 semitones that each multiply the frequency by the twelfth root of 2 (about 1.0595), f = 440 × 2^((n − 69) / 12); and why a fifth, at a ratio close to 3 : 2, sounds so smooth.',
+  backdrops: [{ name: 'Studio', paint: scaleBackdrop }],
+  variables: { n: 60, freq: 261.63, cfreq: 261.63, ratio: 1, semitones: 0, step: 0, scale: 0, score: 0 },
+  monitors: [['freq', 'normal', 8, 6], ['ratio', 'normal', 116, 6], ['semitones', 'normal', 214, 6]],
+  sounds: ['chime'],
+  sprites: [
+    ...CHROMATIC.filter((k) => !k[4]).map(([name, , kb, x]) => ({ name, costumes: [['key', whiteKey(name, kb)]], x, y: 0, sounds: [] })),
+    ...CHROMATIC.filter((k) => k[4]).map(([name, , kb, x]) => ({ name, costumes: [['key', blackKey(name, kb)]], x, y: 20, sounds: [] })),
+    { name: 'C wave', costumes: [['dot', circle(3, '#7fd0ff', null)]], x: -150, y: 122, visible: false, variables: { t: 0 } },
+    { name: 'Note wave', costumes: [['dot', circle(3, '#ffb35c', null)]], x: -150, y: 80, visible: false, variables: { t: 0 } },
+    { name: 'Play the scale', costumes: [['button', label('Play the scale', '#ffc93c', INK, 20)]], x: 178, y: 164, sounds: ['click'] },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "score" to 0
+    set "scale" to 0
+    set "cfreq" to ((round ((440 * ("e ^" of ((("ln" of 2) * (60 - 69)) / 12))) * 100)) / 100)
+    set "step" to ((round (("e ^" of (("ln" of 2) / 12)) * 10000)) / 10000)
+    set "n" to 60
+    broadcast "note"
+    show caption "A note's PITCH is its FREQUENCY: how many times a second the air vibrates, in hertz (Hz). Click the keys, or type A to K."
+    wait 6 seconds
+    show caption (join (join "Each SEMITONE (one key to the next, black or white) multiplies the frequency by " (step)) ", the twelfth root of 2.")
+    wait 6 seconds
+    show caption "Over 2,000 years ago, Greek thinkers found that strings with simple length ratios like 2 : 1 and 3 : 2 sound good together."
+    wait 6 seconds
+    show caption "Pianos today use EQUAL TEMPERAMENT: 12 equal steps, so a fifth is a tiny bit off 3 : 2. Click G and compare the waves. Q for a quiz!"
+
+when I receive "note":
+    set "freq" to ((round ((440 * ("e ^" of ((("ln" of 2) * ((n) - 69)) / 12))) * 100)) / 100)
+    set "ratio" to ((round (((freq) / (cfreq)) * 10000)) / 10000)
+    set "semitones" to ((n) - 60)
+    if ((scale) = 0) then:
+        broadcast "wave"
+${INTERVAL_CAPTIONS.map(([note, cap]) => `    if ((n) = ${note}) then:
+        show caption ${cap}`).join('\n')}
+    if (not ((((n) = 60) or ((n) = 64)) or ((((n) = 65) or ((n) = 67)) or (((n) = 69) or ((n) = 72))))) then:
+        show caption (join (join (join "Up " (semitones)) (join " semitones: " (freq))) (join " Hz. That is 261.63 × " (join (step) (join " multiplied " (join (semitones) " times.")))))
+
+when "q" key pressed:
+    set "score" to 0
+    ask "A4 is 440 Hz. What is the frequency of A5, one octave higher?" and wait
+    if ((answer) = (440 * 2)) then:
+        change "score" by 1
+        show caption "Yes: an octave doubles the frequency. 2 × 440 = 880 Hz."
+    else:
+        show caption "880 Hz: going up an octave doubles the frequency."
+    ask "How many semitones are in one octave?" and wait
+    if ((answer) = 12) then:
+        change "score" by 1
+        show caption "Right: 12, so 1.0595 multiplied by itself 12 times is 2."
+    else:
+        show caption "12: count every key, black and white, from C up to the next C."
+    ask "A perfect fifth has a frequency ratio of about 3 : ?" and wait
+    if ((answer) = 2) then:
+        change "score" by 1
+        show caption "Yes: 3 : 2. G vibrates about 3 times for every 2 vibrations of C."
+    else:
+        show caption "3 : 2, a ratio of 1.5."
+    wait 2 seconds
+    show caption (join (join "You scored " (score)) " out of 3!")
+`,
+    ...Object.fromEntries(CHROMATIC.map((k) => [k[0], scaleKeyScript(k)])),
+    'C wave': `
+when I receive "wave":
+    erase all
+    broadcast "wave 2"
+    set pen color to "#7fd0ff"
+    set pen size to 3
+    pen up
+    set "t" to 0
+    go to x: -150 y: 122
+    pen down
+    repeat 72:
+        change "t" by 5
+        go to x: (-150 + (t)) y: (122 + (16 * ("sin" of ((t) * 2))))
+    pen up
+`,
+    'Note wave': `
+when I receive "wave 2":
+    set pen color to "#ffb35c"
+    set pen size to 3
+    pen up
+    set "t" to 0
+    go to x: -150 y: 80
+    pen down
+    repeat 72:
+        change "t" by 5
+        go to x: (-150 + (t)) y: (80 + (16 * ("sin" of (((t) * 2) * (ratio)))))
+    pen up
+`,
+    'Play the scale': `
+when this sprite clicked:
+    start sound "click"
+    set "scale" to 1
+    set instrument to "piano"
+    set "n" to 59
+    repeat 13:
+        change "n" by 1
+        broadcast "note" and wait
+        play note (n) for 0.4 beats
+    set "scale" to 0
+    broadcast "wave"
+    show caption "All 12 semitones of the octave. Twelve equal steps, each × 1.0595, take you from 261.63 Hz to 523.25 Hz: exactly double."
+`,
+  },
+  picture: [[90]],
+  check: [{ frames: 60 }, { expect: { cfreq: 261.63, step: 1.0595, freq: 261.63 } }, { click: 'G' }, { frames: 20 }, { expect: { freq: 392, ratio: 1.4983, semitones: 7 } },
+    { press: 'h' }, { frames: 10 }, { expect: { freq: 440 } }, { click: 'F#' }, { frames: 10 }, { expect: { n: 66, freq: 369.99 } },
+    { click: 'Play the scale' }, { frames: 420 }, { expect: { n: 72, freq: 523.25, ratio: 2 } },
+    { press: 'q' }, { frames: 10 }, { answer: '880' }, { frames: 30 }, { answer: '12' }, { frames: 30 }, { answer: '2' }, { frames: 30 }, { expect: { score: 3 } }],
+};
+
+
+// =================================================================================================
+// 17. ABC ORDER DETECTIVES (Language Arts, 3-5)
+// =================================================================================================
+
+// Three rounds of five word cards. Each card has a word per round: [word, emoji, its place in ABC
+// order]. The letter that decides the order is drawn in red.
+const ABC_ROUNDS = [
+  { look: 0, words: [['cat', '🐱', 3], ['apple', '🍎', 1], ['egg', '🥚', 5], ['bear', '🐻', 2], ['dog', '🐶', 4]] },
+  { look: 1, words: [['star', '⭐', 4], ['sun', '☀️', 5], ['ship', '🚢', 1], ['sock', '🧦', 3], ['snake', '🐍', 2]] },
+  { look: 2, words: [['bat', '🦇', 4], ['bag', '👜', 1], ['bath', '🛁', 5], ['banana', '🍌', 3], ['ball', '⚽', 2]] },
+];
+const ABC_START = [[-170, -12], [-85, -6], [0, -16], [85, -8], [170, -14]];
+
+function abcCard(word, ch, look, edge) {
+  return paint(156, 176, (ctx) => {
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(4, 4, 148, 168, 18); ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = edge; ctx.stroke();
+    emojiAt(ctx, ch, 78, 66, 74);
+    ctx.font = `700 34px ${FONT}`;
+    const widths = word.split('').map((l) => ctx.measureText(l).width);
+    let x = 78 - widths.reduce((a, b) => a + b, 0) / 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    word.split('').forEach((l, i) => {
+      ctx.fillStyle = i === look ? '#e0202a' : INK;
+      ctx.fillText(l, x, 140);
+      if (i === look) { ctx.fillRect(x, 158, widths[i], 4); }
+      x += widths[i];
+    });
+  });
+}
+
+function abcBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#ffe6a8', '#ffd0dc', '#d6ecff']);
+  ctx.fillRect(0, 0, w, h);
+  // Bookshelves along the bottom.
+  const rnd = seeded(4);
+  ctx.fillStyle = '#8a5a2a'; ctx.fillRect(0, 610, w, 110);
+  for (let x = 6; x < w; x += 22 + rnd() * 10) {
+    const bh = 60 + rnd() * 34;
+    ctx.fillStyle = ['#e0503a', '#3a8ae0', '#3fae5a', '#f0b030', '#9a5ad8'][Math.floor(rnd() * 5)];
+    ctx.fillRect(x, 700 - bh, 18 + rnd() * 6, bh);
+  }
+  // The five numbered slots the words go into.
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.beginPath(); ctx.roundRect(40, 58, 880, 200, 24); ctx.fill();
+  for (let i = 0; i < 5; i++) {
+    const cx = px2(-180 + i * 90); const cy = py2(112);
+    ctx.setLineDash([10, 8]); ctx.lineWidth = 4; ctx.strokeStyle = '#a07ac8';
+    ctx.beginPath(); ctx.roundRect(cx - 80, cy - 90, 160, 180, 18); ctx.stroke(); ctx.setLineDash([]);
+    text(ctx, String(i + 1), cx, cy, 64, 'rgba(160, 122, 200, 0.35)');
+  }
+  text(ctx, 'ABC ORDER DETECTIVES', 480, 30, 30, '#7a3a8a');
+  text(ctx, 'a b c d e f g h i j k l m n o p q r s t u v w x y z', 480, 274, 24, '#5a4a8a', 700);
+}
+
+function abcCardScript(i) {
+  const [sx, sy] = ABC_START[i];
+  const ranks = ABC_ROUNDS.map((r) => r.words[i][2]);
+  return `
+when flag clicked:
+    set "done" to 0
+    switch costume to "r1"
+    go to x: ${sx} y: ${sy}
+    set size to 85 %
+
+when I receive "round":
+    set "done" to 0
+    if ((round) = 2) then:
+        switch costume to "r2"
+    if ((round) = 3) then:
+        switch costume to "r3"
+    glide 0.5 secs to x: ${sx} y: ${sy}
+
+when this sprite clicked:
+    if (((done) = 0) and ((ready) = 1)) then:
+${ranks.map((r, k) => `        if ((round) = ${k + 1}) then:
+            set "rank" to ${r}`).join('\n')}
+        if ((rank) = (next)) then:
+            set "done" to 1
+            set "slot" to (next)
+            change "next" by 1
+            start sound "coin"
+            go to "front" layer
+            glide 0.4 secs to x: (-270 + ((slot) * 90)) y: 112
+            if ((slot) = 5) then:
+                broadcast "sorted"
+        else:
+            set "missed" to 1
+            start sound "hit"
+            repeat 3:
+                change x by 5
+                wait 0.04 seconds
+                change x by -5
+                wait 0.04 seconds
+            broadcast "hint"
+`;
+}
+
+const abcOrder = {
+  id: 'abc-order', title: 'ABC Order Detectives', kind: 'Game', grades: [3, 5], subject: 'Language Arts',
+  blurb: 'Put word cards in alphabetical order, first by the first letter, then the second, then the third, and use guide words like a dictionary.',
+  learn: 'How to put words in alphabetical order by comparing the first letter, and the next letter when the first ones match; that a shorter word comes first when it is the start of a longer one (bat, bath); and how a dictionary\'s guide words show which words are on a page.',
+  backdrops: [{ name: 'Library', paint: abcBackdrop }],
+  variables: { round: 1, next: 1, ready: 0, missed: 0, rounds: 0, quiz: 0 },
+  monitors: [['rounds', 'normal', 392, 238], ['quiz', 'normal', 392, 262]],
+  sounds: ['tune-playful', 'win', 'chime'],
+  sprites: [
+    ...ABC_START.map((p, i) => ({
+      name: `Card ${i + 1}`,
+      costumes: ABC_ROUNDS.map((r, k) => [`r${k + 1}`, abcCard(r.words[i][0], r.words[i][1], r.look, ['#ff8a5c', '#5c9dff', '#3fae5a'][k])]),
+      x: p[0], y: p[1], size: 85, variables: { done: 0, rank: 0, slot: 0 }, sounds: ['coin', 'hit'],
+    })),
+    { name: 'Guide words', costumes: [['page', label('guide words:  frog ... fun', '#fff3c4', INK, 24)]], x: 40, y: -66, visible: false },
+    { name: 'Detective', lib: 'toon-sam', use: ['idle', 'talk', 'think', 'cheer0'], x: -212, y: -60, size: 34 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "round" to 1
+    set "next" to 1
+    set "ready" to 0
+    set "rounds" to 0
+    set "quiz" to 0
+    set "missed" to 0
+    start sound "tune-playful"
+    show caption "Dictionaries and indexes put words in ALPHABETICAL (ABC) ORDER, so you can find them fast."
+    wait 4 seconds
+    set "ready" to 1
+    show caption "Click the word that comes FIRST in the alphabet, then the next one. Look at the FIRST letter (in red)."
+
+when I receive "hint":
+    if ((round) = 1) then:
+        show caption "Not that one yet! Find the red first letter that comes earliest in a, b, c, d, e..."
+    if ((round) = 2) then:
+        show caption "They all start with S, so look at the SECOND letter: h comes before n, o, t and u."
+    if ((round) = 3) then:
+        show caption "They all start with BA. Look at the THIRD letter. If one word runs out of letters first, it goes first."
+
+when I receive "sorted":
+    set "ready" to 0
+    if ((missed) = 0) then:
+        start sound "chime"
+    change "rounds" by 1
+    set "missed" to 0
+    if ((round) = 1) then:
+        show caption "apple, bear, cat, dog, egg: sorted by their FIRST letters!"
+    if ((round) = 2) then:
+        show caption "ship, snake, sock, star, sun: same first letter, so the SECOND letter decides."
+    if ((round) = 3) then:
+        show caption "bag, ball, banana, bat, bath. BAT comes before BATH: when one word runs out of letters, the shorter word comes first."
+    wait 4 seconds
+    if ((round) < 3) then:
+        change "round" by 1
+        set "next" to 1
+        broadcast "round" and wait
+        set "ready" to 1
+        if ((round) = 2) then:
+            show caption "Round 2: every word starts with S! Look at the SECOND letter."
+        if ((round) = 3) then:
+            show caption "Round 3: every word starts with BA. Look at the THIRD letter."
+    else:
+        start sound "win"
+        broadcast "quiz"
+
+when I receive "quiz":
+    show caption "A dictionary prints two GUIDE WORDS at the top of each page: the first and last words on that page."
+    wait 4 seconds
+    ask "This page's guide words are FROG and FUN. Is the word FRUIT on this page? (yes or no)" and wait
+    if ((answer) contains "yes" ?) then:
+        change "quiz" by 1
+        show caption "Yes! fro- then fru-: o comes before u. And fr- comes before fu-. So fruit fits between."
+    else:
+        show caption "It is! frog, fruit, fun: fruit fits between them."
+    ask "Is FISH on the page between FROG and FUN? (yes or no)" and wait
+    if ((answer) contains "no" ?) then:
+        change "quiz" by 1
+        show caption "Right! fi- comes before fr-, so fish is on an earlier page."
+    else:
+        show caption "No: fi- comes before fr-, so fish is on an earlier page."
+    ask "Is FULL on the page between FROG and FUN? (yes or no)" and wait
+    if ((answer) contains "yes" ?) then:
+        change "quiz" by 1
+        show caption "Yes! ful- comes before fun-, because l comes before n."
+    else:
+        show caption "It is: ful- comes before fun-, because l comes before n."
+    wait 3 seconds
+    show caption (join (join "Detective work done! Quiz: " (quiz)) " out of 3. Try putting your friends' names in ABC order.")
+`,
+    ...Object.fromEntries(ABC_START.map((p, i) => [`Card ${i + 1}`, abcCardScript(i)])),
+    'Guide words': `
+when flag clicked:
+    hide
+
+when I receive "quiz":
+    show
+`,
+    Detective: `
+when flag clicked:
+    switch costume to "talk"
+    say "Detectives look closely, one letter at a time!" for 4 seconds
+    switch costume to "think"
+
+when I receive "sorted":
+    switch costume to "cheer0"
+    wait 2 seconds
+    switch costume to "think"
+`,
+  },
+  picture: [[300]],
+  check: [{ frames: 260 },
+    { click: 'Card 2' }, { frames: 30 }, { click: 'Card 1' }, { frames: 20 }, { expect: { next: 2, missed: 1 } }, { click: 'Card 4' }, { frames: 30 },
+    { click: 'Card 1' }, { frames: 30 }, { click: 'Card 5' }, { frames: 30 }, { click: 'Card 3' }, { frames: 330 }, { expect: { round: 2, rounds: 1 } },
+    { click: 'Card 3' }, { frames: 30 }, { click: 'Card 5' }, { frames: 30 }, { click: 'Card 4' }, { frames: 30 }, { click: 'Card 1' }, { frames: 30 }, { click: 'Card 2' }, { frames: 330 },
+    { expect: { round: 3, rounds: 2 } },
+    { click: 'Card 2' }, { frames: 30 }, { click: 'Card 5' }, { frames: 30 }, { click: 'Card 4' }, { frames: 30 }, { click: 'Card 1' }, { frames: 30 }, { click: 'Card 3' }, { frames: 600 },
+    { answer: 'yes' }, { frames: 30 }, { answer: 'no' }, { frames: 30 }, { answer: 'yes' }, { frames: 30 }, { expect: { rounds: 3, quiz: 3 } }],
+};
+
+
+// =================================================================================================
+// 18. THE PLOT MOUNTAIN (Language Arts, 6-8)
+// =================================================================================================
+
+// The five parts of a plot: [sign, station x, y, emoji, what it is, this story's scene].
+const PLOT = [
+  ['Exposition', -185, -36, '🏠', 'EXPOSITION: the beginning. It introduces the characters, the setting (where and when) and how things normally are.',
+    'Mia lives by the sea with her grandpa,\nwho keeps the old lighthouse.'],
+  ['Rising action', -96, 36, '⛈️', 'RISING ACTION: a problem appears and things get harder. The tension builds, scene by scene.',
+    'A storm blows in. Grandpa hurts his ankle,\nand the lighthouse lamp goes out.'],
+  ['Climax', 0, 108, '🔥', 'CLIMAX: the turning point, the most exciting moment, when the main character faces the problem head on.',
+    'In the dark, Mia climbs the tower and relights\nthe lamp just as a boat nears the rocks.'],
+  ['Falling action', 96, 36, '⛵', 'FALLING ACTION: what happens because of the climax. The tension eases and loose ends start to tie up.',
+    'The fishing boat sees the light, turns,\nand sails safely into the harbour.'],
+  ['Resolution', 185, -36, '🎉', 'RESOLUTION: the ending. The problem is solved and we see how life has changed.',
+    'The village thanks Mia, and Grandpa says\nshe will make a fine lighthouse keeper.'],
+];
+const PLOT_ORDER = [3, 1, 5, 2, 4];   // the scenes are shown mixed up, in this order
+
+function plotBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#ffb88a', '#ffd8a8', '#bfe4ff']);
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+  for (const [x, y, r] of [[120, 90, 34], [160, 80, 44], [205, 92, 30], [760, 120, 36], [805, 108, 46], [850, 122, 30]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  // The sea in the distance and the mountain.
+  ctx.fillStyle = '#5aa8e8'; ctx.fillRect(0, py2(-30), w, h);
+  shape(ctx, [[px2(-250), py2(-62)], [px2(-120), py2(60)], [px2(0), py2(128)], [px2(120), py2(60)], [px2(250), py2(-62)]], '#7fbf5a', '#3f6a2a', 5);
+  shape(ctx, [[px2(-38), py2(98)], [px2(0), py2(128)], [px2(38), py2(98)], [px2(16), py2(104)], [px2(0), py2(94)], [px2(-16), py2(104)]], '#ffffff', null);
+  ctx.fillStyle = '#6aaf4a';
+  const rnd = seeded(14);
+  for (let i = 0; i < 30; i++) { const x = px2(-200 + rnd() * 400); const y = py2(-50 + rnd() * 60); ctx.beginPath(); ctx.arc(x, y, 6 + rnd() * 8, 0, Math.PI * 2); ctx.fill(); }
+  // The trail, and a flag at each of the five stations.
+  ctx.setLineDash([12, 10]);
+  rope(ctx, () => { ctx.beginPath(); PLOT.forEach(([, x, y], i) => (i ? ctx.lineTo(px2(x), py2(y)) : ctx.moveTo(px2(x), py2(y)))); }, '#fff3c4', 5);
+  ctx.setLineDash([]);
+  PLOT.forEach(([, x, y], i) => {
+    const fx = px2(x) + 26; const fy = py2(y);
+    ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 52); ctx.stroke();
+    shape(ctx, [[fx, fy - 52], [fx + 30, fy - 42], [fx, fy - 32]], ['#ff6a5a', '#ffb33a', '#e0202a', '#3a8ae0', '#3fae5a'][i], INK, 3);
+    text(ctx, String(i + 1), fx + 11, fy - 42, 15, '#ffffff');
+  });
+  outlined(ctx, 'THE PLOT MOUNTAIN', 480, 34, 34, '#ffe14a');
+}
+
+function plotSignScript(k) {
+  const pick = `
+    if ((ready) = 1) then:
+        if ((part) = ${k}) then:
+            set "ready" to 0
+            if ((missed) = 0) then:
+                change "score" by 1
+            change "placed" by 1
+            start sound "coin"
+            show caption "${PLOT[k - 1][4]}"
+            broadcast "placed"
+            wait 5 seconds
+            broadcast "next"
+        else:
+            set "missed" to 1
+            start sound "hit"
+            show caption "Not quite. Is this scene the START, the BUILD-UP, the PEAK, the WIND-DOWN or the ENDING?"`;
+  return `
+when this sprite clicked:${pick}
+
+when "${k}" key pressed:${pick}
+`;
+}
+
+const plotMountain = {
+  id: 'plot-mountain', title: 'The Plot Mountain', kind: 'Story', grades: [6, 8], subject: 'Language Arts',
+  blurb: 'A story\'s five scenes arrive mixed up. Put each on the plot mountain, from exposition to resolution, then climb it and hear the story in order.',
+  learn: 'The five parts of a plot (exposition, rising action, climax, falling action and resolution), how tension rises to a turning point and then eases, and Freytag\'s pyramid, the "plot mountain" drawn by Gustav Freytag in 1863.',
+  backdrops: [{ name: 'Mountain', paint: plotBackdrop }],
+  variables: { card: 0, part: 0, ready: 0, missed: 0, placed: 0, score: 0 },
+  monitors: [['score', 'normal', 8, 8]],
+  sounds: ['tune-wonder', 'win'],
+  sprites: [
+    ...PLOT.map(([name, x, y, ch], i) => ({ name: `Icon ${i + 1}`, costumes: [['icon', emoji(ch, 80)]], x: x - 20, y: y + 12, size: 75, visible: false })),
+    { name: 'Climber', lib: 'toon-riley', use: ['idle', 'walk0', 'climb0', 'cheer0', 'think'], x: -150, y: -32, size: 30, sounds: ['win'] },
+    { name: 'Scene', costumes: PLOT.map((p, i) => [`s${i + 1}`, label(p[5], '#fffaf0', INK, 21)]), x: 0, y: 4, visible: false, sounds: ['whoosh'] },
+    ...PLOT.map(([name], i) => ({ name, costumes: [['sign', label(name, ['#ff9a8a', '#ffc96a', '#ff6a7a', '#8fc8ff', '#9ae0a0'][i], INK, 18)]], x: [-196, -101, -12, 82, 186][i], y: -64, sounds: ['coin', 'hit'] })),
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "card" to 0
+    set "ready" to 0
+    set "placed" to 0
+    set "score" to 0
+    start sound "tune-wonder"
+    show caption "Most stories have a shape called a PLOT. Draw it as a mountain: the tension climbs to a peak, then falls."
+    wait 5 seconds
+    show caption "Here come the 5 scenes of a story, all mixed up. Read each one, then click the part of the plot it belongs to."
+    wait 4 seconds
+    broadcast "next"
+
+when I receive "next":
+    change "card" by 1
+    set "missed" to 0
+${PLOT_ORDER.map((p, i) => `    if ((card) = ${i + 1}) then:
+        set "part" to ${p}`).join('\n')}
+    if ((card) < 6) then:
+        broadcast "show scene"
+    else:
+        broadcast "retell"
+`,
+    Scene: `
+when flag clicked:
+    hide
+
+when I receive "show scene":
+    go to x: 0 y: 4
+    set size to 100 %
+${PLOT.map((p, i) => `    if ((part) = ${i + 1}) then:
+        switch costume to "s${i + 1}"`).join('\n')}
+    go to "front" layer
+    set "ghost" effect to 100
+    show
+    start sound "whoosh"
+    repeat 10:
+        change "ghost" effect by -10
+    set "ready" to 1
+
+when I receive "placed":
+${PLOT.map(([, x, y], i) => `    if ((part) = ${i + 1}) then:
+        glide 0.5 secs to x: ${x} y: ${y + 10}`).join('\n')}
+    hide
+`,
+    ...Object.fromEntries(PLOT.map((p, i) => [`Icon ${i + 1}`, `
+when flag clicked:
+    hide
+
+when I receive "placed":
+    if ((part) = ${i + 1}) then:
+        wait 0.5 seconds
+        show
+        repeat 3:
+            change size by 12
+            wait 0.06 seconds
+            change size by -12
+`])),
+    ...Object.fromEntries(PLOT.map((p, i) => [p[0], plotSignScript(i + 1)])),
+    Climber: `
+when flag clicked:
+    go to x: -150 y: -32
+    switch costume to "think"
+
+when I receive "retell":
+    start sound "win"
+    show caption (join (join "All five placed! You got " (score)) " right first time. Now let's climb the mountain and hear the story in order.")
+    wait 4 seconds
+${PLOT.map(([name, x, y], i) => `    switch costume to "${i < 2 ? 'climb0' : i === 2 ? 'cheer0' : 'walk0'}"
+    glide 1 secs to x: ${x} y: ${y + 18}
+    show caption "${name.toUpperCase()}: ${p5(PLOT[i][5])}"
+    wait 3.5 seconds`).join('\n')}
+    switch costume to "cheer0"
+    show caption "Gustav Freytag drew this 'pyramid' in 1863 after studying ancient Greek plays and Shakespeare. Many stories bend the shape: watch for it!"
+`,
+  },
+  picture: [[620]],
+  check: [{ frames: 580 }, { click: 'Exposition' }, { frames: 10 }, { expect: { missed: 1, part: 3 } }, { click: 'Climax' }, { frames: 340 },
+    { click: 'Exposition' }, { frames: 340 }, { press: '5' }, { frames: 340 }, { click: 'Rising action' }, { frames: 340 }, { click: 'Falling action' }, { frames: 400 },
+    { expect: { score: 4, placed: 5, card: 6 } }, { frames: 900 }],
+};
+function p5(s) { return s.replace('\n', ' '); }
+
+
+// =================================================================================================
+// 19. GREEK AND LATIN ROOTS (Language Arts, 9-12)
+// =================================================================================================
+
+const ROOT_A = [['tele', 'far'], ['micro', 'small'], ['bio', 'life'], ['geo', 'earth'], ['thermo', 'heat'], ['chrono', 'time']];
+const ROOT_B = [['graph', 'write, draw'], ['scope', 'look at'], ['logy', 'study of'], ['phone', 'sound, voice'], ['meter', 'measure']];
+// The combinations that are common English words, and what each one means.
+const ROOT_WORDS = [
+  ['telegraph', 'a machine that sends written messages far away by wire'],
+  ['telescope', 'an instrument for looking at faraway things'],
+  ['telephone', 'a device that carries a voice far away'],
+  ['microscope', 'an instrument for looking at very small things'],
+  ['microphone', 'a device that picks up sound so it can be recorded or made louder'],
+  ['micrometer', 'a tool for measuring very small distances'],
+  ['biography', 'the written story of a person\'s life'],
+  ['biology', 'the study of living things'],
+  ['geography', 'the study of the Earth\'s surface, its places and its people'],
+  ['geology', 'the study of the Earth\'s rocks and how they formed'],
+  ['thermometer', 'an instrument for measuring temperature'],
+  ['chronology', 'the order in which events happened in time'],
+  ['chronometer', 'a very accurate clock, once used at sea to find longitude'],
+  ['chronograph', 'a watch that can also time events, like a stopwatch'],
+];
+
+function rootsBackdrop(ctx, w, h) {
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, h, ['#2a3a6a', '#4a3a7a', '#7a4a6a']);
+  ctx.fillRect(0, 0, w, h);
+  // Scrolls and stars.
+  const rnd = seeded(31);
+  ctx.fillStyle = 'rgba(255, 240, 200, 0.12)';
+  for (let i = 0; i < 40; i++) { ctx.font = `700 ${18 + rnd() * 20}px Georgia, serif`; ctx.fillText('αβγδεζηθλμπσφω'[i % 14], rnd() * w, rnd() * h); }
+  // The parchment the roots are joined on.
+  ctx.fillStyle = '#f6e8c4'; ctx.beginPath(); ctx.roundRect(24, 66, 912, 300, 22); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#a07a3a'; ctx.stroke();
+  outlined(ctx, 'GREEK AND LATIN ROOTS', 600, 34, 34, '#ffd36a');
+  text(ctx, '+', px2(-98), py2(100), 60, '#a0502a');
+  text(ctx, '=', px2(38), py2(100), 60, '#a0502a');
+  text(ctx, 'Greek root', px2(-168), py2(140), 18, '#7a4a12', 700);
+  text(ctx, 'Greek root', px2(-30), py2(140), 18, '#7a4a12', 700);
+  text(ctx, 'English word', px2(140), py2(140), 18, '#7a4a12', 700);
+  text(ctx, 'click a root card to change it', px2(-100), py2(55), 16, '#7a5a3a', 600);
+  text(ctx, 'gold = a real, common word', px2(140), py2(55), 16, '#7a5a3a', 600);
+  // Latin roots work the same way.
+  ctx.fillStyle = 'rgba(255, 248, 225, 0.92)'; ctx.beginPath(); ctx.roundRect(60, 392, 620, 112, 18); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#c0392b'; ctx.stroke();
+  text(ctx, 'LATIN ROOTS work the same way', 370, 416, 20, '#a0301a');
+  text(ctx, 'port = carry (transport)     scrib = write (describe)', 370, 450, 18, INK, 600);
+  text(ctx, 'dict = say (predict)     spect = look (inspect)', 370, 480, 18, INK, 600);
+}
+
+function rootCard(root, meaning, prefix) {
+  return label(prefix ? `${root.toUpperCase()}-\n${meaning}` : `-${root.toUpperCase()}\n${meaning}`, prefix ? '#ffe4a8' : '#c8e4ff', INK, 26);
+}
+
+const roots = {
+  id: 'word-roots', title: 'Greek and Latin Roots', kind: 'Game', grades: [9, 12], subject: 'Language Arts',
+  blurb: 'Snap Greek roots together to build words like telescope and chronometer, then decode hard words like anachronism from their parts.',
+  learn: 'Etymology: many English words, especially in science, are built from Greek and Latin roots, so knowing a root like chrono (time), graph (write) or bene (well) lets you work out the meaning of a word you have never seen.',
+  backdrops: [{ name: 'Scriptorium', paint: rootsBackdrop }],
+  variables: { word: '', meaning: '', found: 0, foundList: '|', real: 0, m1: '', m2: '', score: 0 },
+  monitors: [['found', 'normal', 8, 6], ['score', 'normal', 100, 6], ['meaning', 'normal', 150, 146]],
+  sounds: ['tune-chill', 'chime', 'pop'],
+  sprites: [
+    { name: 'First root', costumes: ROOT_A.map(([r, m]) => [r, rootCard(r, m, true)]), x: -168, y: 100, sounds: ['pop'] },
+    { name: 'Second root', costumes: ROOT_B.map(([r, m]) => [r, rootCard(r, m, false)]), x: -30, y: 100, sounds: ['pop'] },
+    { name: 'Word', costumes: ROOT_A.flatMap(([a]) => ROOT_B.map(([b]) => [a + b, label(a + b, ROOT_WORDS.some(([wd]) => wd === a + b) ? '#ffd23f' : '#e4e0f0', INK, 30)])), x: 140, y: 100 },
+    { name: 'Scholar', lib: 'toon-maya', use: ['idle', 'talk', 'think', 'cheer0'], x: 195, y: -40, size: 34 },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "found" to 0
+    set "foundList" to "|"
+    set "score" to 0
+    broadcast "combine"
+    start sound "tune-chill"
+    show caption "Many English words are built from Greek and Latin ROOTS, like bricks. TELE means far and GRAPH means write: a telegraph writes far away."
+
+when I receive "combine":
+    set "word" to (join ("costume name" of "First root") ("costume name" of "Second root"))
+${ROOT_A.map(([r, m]) => `    if (("costume name" of "First root") = "${r}") then:
+        set "m1" to "${m}"`).join('\n')}
+${ROOT_B.map(([r, m]) => `    if (("costume name" of "Second root") = "${r}") then:
+        set "m2" to "${m}"`).join('\n')}
+    set "meaning" to (join (join (m1) " + ") (m2))
+    set "real" to 0
+${ROOT_WORDS.map(([wd, def]) => `    if ((word) = "${wd}") then:
+        set "real" to 1
+        show caption "${wd.toUpperCase()}: ${def}."`).join('\n')}
+    if ((real) = 1) then:
+        if (not ((foundList) contains (join "|" (join (word) "|")) ?)) then:
+            change "found" by 1
+            set "foundList" to (join (foundList) (join (word) "|"))
+            start sound "chime"
+    else:
+        show caption (join (join "'" (word)) (join "' would mean " (join (join (m1) " + ") (join (m2) ". It isn't a common English word, but you can still decode it!"))))
+
+when "q" key pressed:
+    set "score" to 0
+    ask "ANACHRONISM: Greek ana (back, against) + chronos (time). An anachronism is something placed in the wrong ...?" and wait
+    if ((((answer) contains "time" ?) or ((answer) contains "period" ?)) or ((answer) contains "era" ?)) then:
+        change "score" by 1
+        show caption "Yes: something in the wrong TIME, like a wristwatch in a play about ancient Rome."
+    else:
+        show caption "The wrong TIME: like a wristwatch in a play about ancient Rome."
+    ask "PHILANTHROPIST: Greek philos (loving) + anthropos (human being). A philanthropist loves ...?" and wait
+    if ((((answer) contains "human" ?) or ((answer) contains "people" ?)) or (((answer) contains "mankind" ?) or ((answer) contains "humanity" ?))) then:
+        change "score" by 1
+        show caption "Right: people. A philanthropist gives time or money to help others."
+    else:
+        show caption "People, humanity: a philanthropist gives time or money to help others."
+    ask "BENEVOLENT: Latin bene (well) + volens (wishing). Is a benevolent ruler kind or cruel?" and wait
+    if ((answer) contains "kind" ?) then:
+        change "score" by 1
+        show caption "Yes, kind: wishing others well. Its opposite, MALEVOLENT, starts with Latin male (badly)."
+    else:
+        show caption "Kind: wishing others well. Its opposite, MALEVOLENT, starts with Latin male (badly)."
+    wait 3 seconds
+    show caption (join (join "You decoded " (score)) " of 3. Latin roots work the same way: PORT means carry (portable), SCRIB means write (scribble).")
+`,
+    'First root': `
+when flag clicked:
+    switch costume to "tele"
+
+when this sprite clicked:
+    start sound "pop"
+    next costume
+    broadcast "combine"
+
+when "left arrow" key pressed:
+    start sound "pop"
+    next costume
+    broadcast "combine"
+`,
+    'Second root': `
+when flag clicked:
+    switch costume to "graph"
+    wait 6 seconds
+    next costume
+    broadcast "combine"
+
+when this sprite clicked:
+    start sound "pop"
+    next costume
+    broadcast "combine"
+
+when "right arrow" key pressed:
+    start sound "pop"
+    next costume
+    broadcast "combine"
+`,
+    Word: `
+when I receive "combine":
+    switch costume to "telegraph"
+    repeat (((("costume #" of "First root") - 1) * 5) + (("costume #" of "Second root") - 1)):
+        next costume
+    if ((real) = 1) then:
+        repeat 2:
+            change size by 8
+            wait 0.05 seconds
+            change size by -8
+`,
+    Scholar: `
+when flag clicked:
+    switch costume to "talk"
+    say "Can you find all 14 real words? Click the cards, or use the left and right arrow keys." for 6 seconds
+    say "Press Q to decode three hard words." for 4 seconds
+    switch costume to "think"
+
+when I receive "combine":
+    if ((real) = 1) then:
+        switch costume to "cheer0"
+    else:
+        switch costume to "think"
+`,
+  },
+  picture: [[420]],
+  check: [{ frames: 420 }, { expect: { word: 'telescope', found: 2 } }, { click: 'Second root' }, { frames: 10 }, { expect: { word: 'telelogy', real: 0, found: 2 } },
+    { click: 'Second root' }, { frames: 10 }, { click: 'First root' }, { frames: 10 }, { expect: { word: 'microphone', found: 4, meaning: 'small + sound, voice' } },
+    { press: 'left arrow' }, { frames: 10 }, { press: 'right arrow' }, { frames: 10 }, { expect: { word: 'biometer' } },
+    { press: 'q' }, { frames: 10 }, { answer: 'time' }, { frames: 30 }, { answer: 'people' }, { frames: 30 }, { answer: 'kind' }, { frames: 30 }, { expect: { score: 3 } }],
+};
+
+export default [hieroglyphs, silkRoad, longitude, melody, colourWheel, seurat, sentence, haiku, persuasion, mapSkills, aqueduct, checks, population, beatMaker, perspective, scaleMaths, abcOrder, plotMountain, roots];

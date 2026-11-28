@@ -2077,4 +2077,1196 @@ when flag clicked:
     ...Array.from({ length: 10 }, () => ({ press: 'up arrow' })), { frames: 450 }, { expect: { gas: 10 } }],
 };
 
-export default [moonPhases, planetParade, rockCycle, seasons, plates, atmosphere, kepler, starLife, greenhouse];
+
+// =================================================================================================
+// ROUND 2 (2026-11-28): Eclipses, Drive a Mars Rover (grades 3-5); Tides and the Moon (6-8);
+// Find the Epicentre, Planet Hunting: the Transit Method (9-12).
+// =================================================================================================
+
+// =================================================================================================
+// 10. Eclipse! Shadows in Space (grades 3-5)
+// =================================================================================================
+
+// Earth sits at E, the Moon goes round it at radius ECL_R. Angle 0 is the far side from the Sun
+// (full moon), 180 is between the Sun and Earth (new moon).
+const ECL_E = [40, 30];
+const ECL_R = 90;
+
+function eclipseBackdrop(ctx, w, h) {
+  spaceSky(ctx, w, h, '#050822', '#121a4a', 190, 71);
+  // The Sun, mostly off the left edge, and its light.
+  glowBall(ctx, cx(-262), cy(30), 330, 'rgba(255,244,190,1)', 'rgba(255,196,60,0.6)');
+  ctx.fillStyle = '#ffd23a';
+  ctx.beginPath(); ctx.arc(cx(-262), cy(30), 150, 0, Math.PI * 2); ctx.fill();
+  text(ctx, 'SUN', cx(-222), cy(30), { px: 30, fill: '#7a3d00' });
+  for (const y of [-40, 0, 60, 100]) arrow(ctx, cx(-178), cy(y), cx(-138), cy(y), 'rgba(255,220,110,0.8)', 5, 16);
+  // Earth's shadow, pointing away from the Sun, narrowing as it goes.
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(cx(ECL_E[0]), cy(ECL_E[1] + 26));
+  ctx.lineTo(cx(240), cy(ECL_E[1] + 12));
+  ctx.lineTo(cx(240), cy(ECL_E[1] - 12));
+  ctx.lineTo(cx(ECL_E[0]), cy(ECL_E[1] - 26));
+  ctx.closePath();
+  ctx.fill();
+  text(ctx, "Earth's shadow", cx(196), cy(ECL_E[1] - 26), { px: 15, fill: '#aab6e0', weight: 600 });
+  // The Moon's orbit.
+  ctx.setLineDash([10, 12]);
+  ctx.strokeStyle = 'rgba(190,210,255,0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx(ECL_E[0]), cy(ECL_E[1]), ECL_R * 2, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  text(ctx, "The Moon's path round Earth (not to scale)", cx(ECL_E[0]), cy(ECL_E[1] + ECL_R + 14), { px: 15, fill: '#b9c8ff', weight: 600 });
+  // The sky-view panel, top right.
+  ctx.fillStyle = 'rgba(14,24,64,0.94)';
+  ctx.strokeStyle = '#8fb4ff';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(cx(128), cy(176), 208, 164, 18); ctx.fill(); ctx.stroke();
+}
+
+function eclipseEarth() {
+  return paint(122, 122, (ctx, w, h) => {
+    earthDisc(ctx, w / 2, h / 2, 52);
+    // The night side faces away from the Sun (right).
+    ctx.save();
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 52, -Math.PI / 2, Math.PI / 2); ctx.closePath();
+    ctx.fillStyle = 'rgba(4,8,30,0.6)'; ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#d9e6ff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 52, 0, Math.PI * 2); ctx.stroke();
+  });
+}
+
+// The Moon's own shadow, from the Moon to Earth's day side, during a solar eclipse.
+function moonShadow() {
+  return paint(132, 40, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 132, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0.75)');
+    g.addColorStop(1, 'rgba(0,0,0,0.5)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(132, 14); ctx.lineTo(132, 26); ctx.lineTo(0, 38); ctx.closePath(); ctx.fill();
+  });
+}
+
+function skySun(corona) {
+  return paint(110, 110, (ctx, w, h) => {
+    if (corona) {
+      glowBall(ctx, w / 2, h / 2, 54, 'rgba(255,255,255,0.95)', 'rgba(190,220,255,0.55)', 'rgba(120,160,255,0)');
+      ctx.fillStyle = '#0b0f24';
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 23, 0, Math.PI * 2); ctx.fill();
+    } else {
+      glowBall(ctx, w / 2, h / 2, 54, 'rgba(255,250,210,1)', 'rgba(255,200,60,0.6)');
+      ctx.fillStyle = '#ffd23a';
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 22, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+
+function skyMoon(kind) {
+  return paint(52, 52, (ctx, w, h) => {
+    const x = w / 2;
+    const y = h / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = kind === 'red' ? '#b5532d' : '#f2efe2';
+    ctx.fillRect(0, 0, w, h);
+    if (kind === 'partly') {
+      // Earth's round shadow biting into the Moon.
+      ctx.fillStyle = '#9a4a2c';
+      ctx.beginPath(); ctx.arc(x + 30, y - 4, 30, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = kind === 'red' ? '#5a1e0c' : '#7d7890';
+    for (const [dx, dy, rr] of [[-7, -5, 6], [6, -8, 4], [3, 6, 7], [-9, 8, 3]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, rr, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  });
+}
+
+function litMoon(red) {
+  return paint(30, 30, (ctx, w, h) => {
+    const x = w / 2;
+    const y = h / 2;
+    if (red) {
+      ctx.fillStyle = '#b5532d';
+      ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#2b2f45';
+      ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f3efe0';
+      ctx.beginPath(); ctx.arc(x, y, 12, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = '#c9cfe8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
+  });
+}
+
+const eclipses = {
+  id: 'eclipses', title: 'Eclipse! Shadows in Space', kind: 'Simulation', grades: [3, 5], subject: 'Earth & Space',
+  blurb: 'Watch the Moon circle the Earth. When the Sun, Moon and Earth line up, a shadow falls: a solar or a lunar eclipse.',
+  learn: 'A solar eclipse happens when the Moon passes between the Sun and Earth (at a new moon), a lunar eclipse when Earth\'s shadow falls on the Moon (at a full moon), why the eclipsed Moon looks red, and why eclipses do not happen every month.',
+  backdrops: [{ name: 'Sun, Earth and Moon', paint: eclipseBackdrop }],
+  variables: { angle: 150, moving: 1, push: 0, prev: 0, solar: 0, lunar: 0, score: 0 },
+  monitors: [['solar', 'normal', 8, 8], ['lunar', 'normal', 8, 36]],
+  sounds: ['magic', 'chime', 'win'],
+  sprites: [
+    { name: 'Earth', costumes: [['earth', eclipseEarth()]], x: ECL_E[0], y: ECL_E[1] },
+    { name: 'Moon Shadow', costumes: [['shadow', moonShadow()]], x: 0, y: ECL_E[1], visible: false },
+    { name: 'Moon', costumes: [['lit', litMoon(false)], ['red', litMoon(true)]], x: ECL_E[0] - 78, y: ECL_E[1] + 45 },
+    { name: 'Sky Label', costumes: [['wait', label('SKY VIEW', '#ffd34a', '#1e2a3a', 20)], ['day', label('DAYTIME SKY', '#9fd8ff', '#1e2a3a', 20)], ['night', label('NIGHT SKY', '#c9b6ff', '#1e2a3a', 20)]], x: 180, y: 157 },
+    { name: 'Sky Sun', costumes: [['sun', skySun(false)], ['corona', skySun(true)]], x: 180, y: 122, visible: false },
+    { name: 'Sky Moon', costumes: [['new', paint(52, 52, (ctx, w, h) => { ctx.fillStyle = '#0b0f24'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 23.5, 0, Math.PI * 2); ctx.fill(); })]], x: 180, y: 122, visible: false },
+    { name: 'Full Moon', costumes: [['full', skyMoon('full')], ['partly', skyMoon('partly')], ['red', skyMoon('red')]], x: 180, y: 122, visible: false },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    show caption "Watch the Moon travel round the Earth. When the Sun, Moon and Earth line up in a row, a shadow falls: an ECLIPSE!"
+    wait 7 seconds
+    show caption "SPACE stops and starts the Moon. The left and right arrows nudge it. Count the eclipses at the top."
+
+when I receive "solar eclipse":
+    start sound "magic"
+    show caption "SOLAR ECLIPSE! The Moon is between the Sun and Earth, and its shadow falls on Earth. That can only happen at a NEW moon."
+    wait 6 seconds
+    show caption "Where the shadow falls, day goes dark for a few minutes. Never look at the Sun, even then, without real eclipse glasses."
+
+when I receive "lunar eclipse":
+    start sound "chime"
+    show caption "LUNAR ECLIPSE! Now Earth is between the Sun and the Moon, and Earth's shadow falls on the Moon. Only at a FULL moon."
+    wait 6 seconds
+    show caption "The Moon turns a coppery red: a little sunlight bends through Earth's air onto it, the colour of every sunset at once."
+    wait 6 seconds
+    show caption "Why not every month? The Moon's path is tilted by about 5 degrees, so it usually passes just above or below the shadow."
+    wait 7 seconds
+    show caption "Not to scale: the real Moon is about 30 Earths away from us. Press Q for a quick quiz."
+
+when "q" key pressed:
+    set "score" to 0
+    ask "The Moon passes between the Sun and Earth. Is that a SOLAR or a LUNAR eclipse?" and wait
+    if ((answer) contains "solar" ?) then:
+        change "score" by 1
+        show caption "Yes! The Moon blocks the Sun: a solar eclipse."
+    else:
+        show caption "It's a solar eclipse: the Moon blocks the Sun."
+    ask "Earth's shadow falls on the Moon. SOLAR or LUNAR eclipse?" and wait
+    if ((answer) contains "lunar" ?) then:
+        change "score" by 1
+        show caption "Right, a lunar eclipse. Luna is Latin for the Moon."
+    else:
+        show caption "That one is a lunar eclipse. Luna is Latin for the Moon."
+    ask "Can a lunar eclipse happen at a NEW moon or a FULL moon?" and wait
+    if ((answer) contains "full" ?) then:
+        change "score" by 1
+        show caption "Correct: only at a full moon, when the Moon is on the far side of Earth."
+    else:
+        show caption "Only at a full moon, when the Moon is on the far side of Earth from the Sun."
+    if ((score) = 3) then:
+        start sound "win"
+    wait 3 seconds
+    show caption (join (join "You scored " (score)) " out of 3!")
+`,
+    Moon: `
+when flag clicked:
+    set "angle" to 150
+    set "moving" to 1
+    set "push" to 0
+    set "solar" to 0
+    set "lunar" to 0
+    forever:
+        set "prev" to (angle)
+        if ((moving) = 1) then:
+            # Slow down near a line-up, so there is time to see it.
+            if (((("abs" of ((angle) - 180)) < 16) or ((angle) < 16)) or ((angle) > 344)) then:
+                change "angle" by 0.4
+            else:
+                change "angle" by 1.2
+        change "angle" by (push)
+        set "push" to 0
+        if ((angle) > 360) then:
+            change "angle" by -360
+            change "lunar" by 1
+            broadcast "lunar eclipse"
+        if ((angle) < 0) then:
+            change "angle" by 360
+        if (((prev) < 180) and ((angle) > 179.99)) then:
+            change "solar" by 1
+            broadcast "solar eclipse"
+        go to x: (${ECL_E[0]} + (${ECL_R} * ("cos" of (angle)))) y: (${ECL_E[1]} + (${ECL_R} * ("sin" of (angle))))
+        # Deep in Earth's shadow the Moon goes red.
+        if (((angle) < 7) or ((angle) > 353)) then:
+            switch costume to "red"
+        else:
+            switch costume to "lit"
+
+when "space" key pressed:
+    set "moving" to (1 - (moving))
+
+when "right arrow" key pressed:
+    set "push" to 4
+
+when "left arrow" key pressed:
+    set "push" to -4
+`,
+    'Moon Shadow': `
+when flag clicked:
+    forever:
+        if (("abs" of ((angle) - 180)) < 6) then:
+            go to x: (("x position" of "Moon") + 33) y: ("y position" of "Moon")
+            show
+        else:
+            hide
+`,
+    'Sky Label': `
+when flag clicked:
+    forever:
+        if (("abs" of ((angle) - 180)) < 40) then:
+            switch costume to "day"
+        else:
+            if (("abs" of ((((angle) + 180) mod 360) - 180)) < 40) then:
+                switch costume to "night"
+            else:
+                switch costume to "wait"
+`,
+    'Sky Sun': `
+when flag clicked:
+    forever:
+        if (("abs" of ((angle) - 180)) < 40) then:
+            show
+            if (("abs" of ((angle) - 180)) < 1.2) then:
+                switch costume to "corona"
+            else:
+                switch costume to "sun"
+        else:
+            hide
+`,
+    'Sky Moon': `
+when flag clicked:
+    forever:
+        # Seen from Earth, the dark new Moon slides across the Sun.
+        if (("abs" of ((angle) - 180)) < 20) then:
+            set x to (180 + (((angle) - 180) * 2.4))
+            show
+        else:
+            hide
+`,
+    'Full Moon': `
+when flag clicked:
+    forever:
+        if (("abs" of ((((angle) + 180) mod 360) - 180)) < 40) then:
+            show
+            if (("abs" of ((((angle) + 180) mod 360) - 180)) < 7) then:
+                switch costume to "red"
+            else:
+                if (("abs" of ((((angle) + 180) mod 360) - 180)) < 13) then:
+                    switch costume to "partly"
+                else:
+                    switch costume to "full"
+        else:
+            hide
+`,
+  },
+  picture: [[78]],
+  check: [{ frames: 200 }, { expect: { solar: 1, lunar: 0 } }, { frames: 100 }, { expect: { lunar: 1 } }, { press: 'space' }, { frames: 20 }, { expect: { moving: 0 } },
+    { press: 'q' }, { frames: 5 }, { answer: 'solar' }, { frames: 5 }, { answer: 'a lunar eclipse' }, { frames: 5 }, { answer: 'Full' }, { frames: 5 }, { expect: { score: 3 } }],
+};
+
+// =================================================================================================
+// 11. Drive a Mars Rover (grades 3-5)
+// =================================================================================================
+
+// Where the six rock samples sit, and what each one teaches.
+const MARS_SITES = [
+  [-110, -22, 'Mars is red because its dusty soil is full of iron oxide. That is rust!'],
+  [-20, 22, 'Olympus Mons, on Mars, is the biggest volcano in the solar system: about 22 km high, two and a half times as tall as Mount Everest.'],
+  [90, -55, 'A day on Mars is called a SOL. It is about 40 minutes longer than a day on Earth.'],
+  [180, 12, 'Mars has white ice caps at its poles, made of frozen water and frozen carbon dioxide (dry ice).'],
+  [40, -15, 'Gravity on Mars is only about 38% of Earth\'s, so you would weigh less than half as much there.'],
+  [-180, 28, 'Mars has two small moons, called Phobos and Deimos.'],
+];
+
+function marsBackdrop(ctx, w, h) {
+  // A butterscotch sky, a far-off shield volcano, red rocky ground.
+  const sky = ctx.createLinearGradient(0, 0, 0, 330);
+  sky.addColorStop(0, '#e9b98d');
+  sky.addColorStop(1, '#f3d3ae');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, 330);
+  glowBall(ctx, 790, 90, 60, 'rgba(255,255,245,1)', 'rgba(255,240,210,0.6)');
+  // Olympus Mons: very wide and gently sloped.
+  blob(ctx, [[60, 300], [250, 222], [330, 206], [420, 206], [500, 222], [700, 300]], '#c9895f', null);
+  blob(ctx, [[330, 206], [420, 206], [400, 214], [350, 214]], '#a96c49', null);
+  text(ctx, 'Olympus Mons', 375, 186, { px: 18, fill: '#7a4026', weight: 700 });
+  blob(ctx, [[640, 300], [760, 262], [850, 276], [960, 250], [960, 310]], '#b9774f', null);
+  // The ground.
+  const g = ctx.createLinearGradient(0, 290, 0, h);
+  g.addColorStop(0, '#c4673a');
+  g.addColorStop(1, '#8c3b1f');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, 300);
+  ctx.bezierCurveTo(240, 284, 520, 312, 960, 292);
+  ctx.lineTo(960, 720); ctx.lineTo(0, 720); ctx.closePath();
+  ctx.fill();
+  // Craters and pebbles.
+  const rnd = seeded(83);
+  for (const [x, y, r] of [[160, 560, 60], [820, 640, 80], [600, 400, 34], [300, 420, 26]]) {
+    ctx.fillStyle = 'rgba(90,30,10,0.35)';
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,160,110,0.45)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(x, y - 3, r, r * 0.35, 0, Math.PI, Math.PI * 2); ctx.stroke();
+  }
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * w;
+    const y = 320 + rnd() * 400;
+    const r = 2 + rnd() * 6 * (y / 720);
+    ctx.fillStyle = rnd() < 0.5 ? '#7a3219' : '#d98a5c';
+    ctx.beginPath(); ctx.ellipse(x, y, r * 1.4, r, 0, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function roverPainter(frame) {
+  return paint(150, 112, (ctx) => {
+    // Mast and camera head.
+    ctx.fillStyle = '#e6e6e6'; ctx.strokeStyle = '#1e2a3a'; ctx.lineWidth = 3;
+    ctx.fillRect(92, 14, 8, 44); ctx.strokeRect(92, 14, 8, 44);
+    ctx.beginPath(); ctx.roundRect(80, 4, 34, 18, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2b2f45'; ctx.beginPath(); ctx.arc(108, 13, 4, 0, Math.PI * 2); ctx.fill();
+    // Body and solar deck.
+    ctx.fillStyle = '#f4f1ea';
+    ctx.beginPath(); ctx.roundRect(20, 50, 110, 28, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a5fa8';
+    ctx.beginPath(); ctx.roundRect(14, 44, 70, 10, 3); ctx.fill(); ctx.stroke();
+    // Robot arm.
+    ctx.strokeStyle = '#9aa0ad'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(130, 62); ctx.lineTo(144, 74); ctx.lineTo(140, 88); ctx.stroke();
+    // Rocker legs and six wheels (three show from the side).
+    ctx.strokeStyle = '#5c6270'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(30, 78); ctx.lineTo(28, 92); ctx.moveTo(75, 78); ctx.lineTo(75, 92); ctx.moveTo(120, 78); ctx.lineTo(122, 92); ctx.stroke();
+    for (const x of [28, 75, 122]) {
+      ctx.fillStyle = '#2b2f36';
+      ctx.beginPath(); ctx.arc(x, 96, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#8c93a3'; ctx.lineWidth = 3;
+      const a = frame ? Math.PI / 4 : 0;
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) { const t = a + (k * Math.PI) / 2; ctx.moveTo(x, 96); ctx.lineTo(x + Math.cos(t) * 10, 96 + Math.sin(t) * 10); }
+      ctx.stroke();
+    }
+  });
+}
+
+function sampleRock() {
+  return paint(70, 60, (ctx) => {
+    blob(ctx, [[6, 50], [12, 26], [30, 12], [52, 16], [64, 34], [62, 52]], '#7d4a33', '#3b1d10', 4);
+    blob(ctx, [[18, 28], [30, 18], [42, 22], [30, 30]], '#a5694b', null);
+    ctx.fillStyle = '#ffe14a'; ctx.strokeStyle = '#1e2a3a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(52, 14, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e2a3a'; ctx.font = '700 16px "Fredoka", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', 52, 15);
+  });
+}
+
+function helicopterPainter(frame) {
+  return paint(90, 70, (ctx) => {
+    ctx.strokeStyle = '#3c4150'; ctx.lineWidth = 3;
+    // Two rotors, drawn wide or narrow to look like they spin.
+    const half = frame ? 40 : 22;
+    ctx.beginPath(); ctx.moveTo(45 - half, 10); ctx.lineTo(45 + half, 10); ctx.moveTo(45 - half * 0.8, 18); ctx.lineTo(45 + half * 0.8, 18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45, 8); ctx.lineTo(45, 32); ctx.stroke();
+    ctx.fillStyle = '#d9d4c8';
+    ctx.beginPath(); ctx.roundRect(32, 30, 26, 20, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(34, 50); ctx.lineTo(22, 66); ctx.moveTo(56, 50); ctx.lineTo(68, 66); ctx.stroke();
+  });
+}
+
+const marsRover = {
+  id: 'mars-rover-mission', title: 'Drive a Mars Rover', kind: 'Game', grades: [3, 5], subject: 'Earth & Space',
+  blurb: 'Drive a rover across the red planet, study six mystery rocks, and find out what it is like to steer from millions of kilometres away.',
+  learn: 'Facts about Mars (why it is red, its giant volcano, its day, ice caps, gravity and moons) and why radio messages take minutes to reach Mars, so real rovers often drive themselves.',
+  backdrops: [{ name: 'Mars', paint: marsBackdrop }],
+  variables: { samples: 0, fact: 0, delay: 0 },
+  monitors: [['samples', 'normal', 8, 8]],
+  sounds: ['chime', 'win', 'click'],
+  sprites: [
+    { name: 'Sample', costumes: [['rock', sampleRock()]], x: 0, y: 0, visible: false, variables: { here: 0 } },
+    { name: 'Helicopter', costumes: [['a', helicopterPainter(0)], ['b', helicopterPainter(1)]], x: -60, y: 118, size: 70 },
+    { name: 'Dust', costumes: [['puff', circle(7, 'rgba(220,150,110,0.8)', null)]], x: 0, y: 0, visible: false },
+    { name: 'Rover', costumes: [['a', roverPainter(0)], ['b', roverPainter(1)]], x: -200, y: -20, size: 75, rotationStyle: 'left-right', sounds: ['click'] },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "samples" to 0
+    set "delay" to 0
+    show caption "You are a rover on Mars! Drive with the arrow keys to each rock marked ? and study it. Press D to drive from Earth."
+
+when I receive "sample":
+    start sound "chime"
+${MARS_SITES.map(([, , fact], i) => `    if ((fact) = ${i + 1}) then:\n        show caption "${fact}"`).join('\n')}
+    if ((samples) = ${MARS_SITES.length}) then:
+        wait 5 seconds
+        start sound "win"
+        show caption "All six samples! Rovers like Curiosity and Perseverance study Mars rocks to find out if tiny life ever lived there."
+
+when "d" key pressed:
+    set "delay" to (1 - (delay))
+    if ((delay) = 1) then:
+        show caption "EARTH CONTROL: each command now takes 3 seconds to arrive. The real trip takes between about 3 and 22 minutes!"
+    else:
+        show caption "Back to driving on the spot. Real rovers often drive themselves, because waiting for Earth is so slow."
+`,
+    Sample: `
+when flag clicked:
+    hide
+${MARS_SITES.map(([x, y], i) => `    set "here" to ${i + 1}\n    go to x: ${x} y: ${y}\n    create clone of "myself"`).join('\n')}
+
+when I start as a clone:
+    show
+    wait until (touching "Rover" ?)
+    set "fact" to (here)
+    change "samples" by 1
+    broadcast "sample"
+    delete this clone
+`,
+    Rover: `
+when flag clicked:
+    go to x: -200 y: -20
+    point in direction 90
+    go to "front" layer
+    forever:
+        if ((delay) = 0) then:
+            if (key "right arrow" pressed?) then:
+                point in direction 90
+                change x by 3
+                next costume
+            if (key "left arrow" pressed?) then:
+                point in direction -90
+                change x by -3
+                next costume
+            if (key "up arrow" pressed?) then:
+                change y by 2
+                next costume
+            if (key "down arrow" pressed?) then:
+                change y by -2
+                next costume
+        # Stay on the ground, and on the stage.
+        if ((y position) > 40) then:
+            set y to 40
+        if ((y position) < -75) then:
+            set y to -75
+        if ((x position) > 215) then:
+            set x to 215
+        if ((x position) < -215) then:
+            set x to -215
+
+when I receive "sample":
+    say "Zap! Studying the rock..." for 2 seconds
+
+when "right arrow" key pressed:
+    if ((delay) = 1) then:
+        say "Message on its way from Earth..." for 3 seconds
+        point in direction 90
+        repeat 15:
+            change x by 3
+            next costume
+
+when "left arrow" key pressed:
+    if ((delay) = 1) then:
+        say "Message on its way from Earth..." for 3 seconds
+        point in direction -90
+        repeat 15:
+            change x by -3
+            next costume
+
+when "up arrow" key pressed:
+    if ((delay) = 1) then:
+        say "Message on its way from Earth..." for 3 seconds
+        repeat 15:
+            change y by 2
+            next costume
+
+when "down arrow" key pressed:
+    if ((delay) = 1) then:
+        say "Message on its way from Earth..." for 3 seconds
+        repeat 15:
+            change y by -2
+            next costume
+`,
+    Dust: `
+when flag clicked:
+    hide
+    forever:
+        if ((key "right arrow" pressed?) or (key "left arrow" pressed?)) then:
+            create clone of "myself"
+        wait 0.15 seconds
+
+when I start as a clone:
+    go to x: (("x position" of "Rover") - (("direction" of "Rover") / 4)) y: (("y position" of "Rover") - 18)
+    set "ghost" effect to 30
+    show
+    repeat 10:
+        change y by 1
+        change size by 8
+        change "ghost" effect by 7
+    delete this clone
+`,
+    Helicopter: `
+when flag clicked:
+    forever:
+        next costume
+        change y by (("sin" of ((timer) * 120)) * 0.4)
+        wait 0.05 seconds
+
+when this sprite clicked:
+    show caption "Ingenuity was a small helicopter that flew on Mars from 2021. It was the first powered flight on another planet!"
+`,
+  },
+  picture: [[20], [40, ['right arrow']], [20]],
+  check: [{ frames: 20 }, { frames: 40, keys: ['right arrow'] }, { frames: 20 }, { expect: { samples: 1, fact: 1 } },
+    { press: 'd' }, { expect: { delay: 1 } }, { press: 'right arrow' }, { frames: 120 }, { press: 'd' }, { click: 'Helicopter' }, { frames: 30 }],
+};
+
+// =================================================================================================
+// 12. Tides and the Moon (grades 6-8)
+// =================================================================================================
+
+const TIDE_E = [-100, 10];
+const TIDE_R = 98;
+// The tide graph: 48 hours across, x from 44 to 231; sea level at y = 40.
+const TG = { x0: 44, perHour: 3.9, y0: 40, scale: 38 };
+
+function tidesBackdrop(ctx, w, h) {
+  spaceSky(ctx, w, h, '#050822', '#121a4a', 170, 91);
+  glowBall(ctx, cx(-272), cy(TIDE_E[1]), 230, 'rgba(255,244,190,1)', 'rgba(255,196,60,0.55)');
+  text(ctx, 'SUN', cx(-226), cy(TIDE_E[1] - 62), { px: 20, fill: '#ffd34a' });
+  arrow(ctx, cx(-234), cy(TIDE_E[1] - 46), cx(-208), cy(TIDE_E[1] - 46), 'rgba(255,220,110,0.9)', 4, 12);
+  ctx.setLineDash([10, 12]);
+  ctx.strokeStyle = 'rgba(190,210,255,0.5)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx(TIDE_E[0]), cy(TIDE_E[1]), TIDE_R * 2, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  text(ctx, 'Seen from above the North Pole (not to scale)', cx(TIDE_E[0]), cy(TIDE_E[1] - TIDE_R - 14), { px: 14, fill: '#b9c8ff', weight: 600 });
+  // The graph panel.
+  ctx.fillStyle = 'rgba(232,244,255,0.95)';
+  ctx.strokeStyle = '#8fb4ff';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(cx(34), cy(172), 404, 430, 18); ctx.fill(); ctx.stroke();
+  text(ctx, 'TIDE AT THE BEACH', cx(137), cy(158), { px: 22, fill: '#16406e' });
+  // Sea-level line and 6-hour ticks.
+  ctx.strokeStyle = '#7ea6d6'; ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(cx(TG.x0), cy(TG.y0)); ctx.lineTo(cx(TG.x0 + 48 * TG.perHour), cy(TG.y0)); ctx.stroke();
+  ctx.setLineDash([]);
+  for (let hr = 0; hr <= 48; hr += 6) {
+    const x = cx(TG.x0 + hr * TG.perHour);
+    ctx.strokeStyle = '#9bb7da'; ctx.lineWidth = hr % 24 === 0 ? 3 : 1.5;
+    ctx.beginPath(); ctx.moveTo(x, cy(110)); ctx.lineTo(x, cy(-28)); ctx.stroke();
+    if (hr % 12 === 0) text(ctx, `${hr} h`, x, cy(-38), { px: 15, fill: '#3d5f8a', weight: 600 });
+  }
+  text(ctx, 'high', cx(TG.x0 + 4), cy(TG.y0 + 62), { px: 14, fill: '#3d5f8a', align: 'left', weight: 600 });
+  text(ctx, 'low', cx(TG.x0 + 4), cy(TG.y0 - 62), { px: 14, fill: '#3d5f8a', align: 'left', weight: 600 });
+  text(ctx, '- - -  average sea level', cx(137), cy(140), { px: 14, fill: '#5f86b8', weight: 600 });
+}
+
+// The ocean bulge, long along x: costume direction 90 points it at the Moon.
+function bulgePainter() {
+  return paint(214, 158, (ctx, w, h) => {
+    ctx.fillStyle = 'rgba(80,170,255,0.75)';
+    ctx.strokeStyle = 'rgba(200,235,255,0.9)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 104, 76, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+}
+
+function nightHalf() {
+  return paint(150, 150, (ctx, w, h) => {
+    ctx.fillStyle = 'rgba(4,8,30,0.6)';
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 69, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+  });
+}
+
+const tides = {
+  id: 'tides', title: 'Tides and the Moon', kind: 'Simulation', grades: [6, 8], subject: 'Earth & Space',
+  blurb: 'Spin the Earth through the Moon\'s two water bulges and graph the tide at a beach, hour by hour. Then line up the Sun for spring tides.',
+  learn: 'How the Moon\'s gravity raises two tidal bulges, why most coasts get two high tides about 12 hours 25 minutes apart, and how the Sun makes big spring tides at new and full moon and small neap tides at the quarter moons.',
+  backdrops: [{ name: 'Tides', paint: tidesBackdrop }],
+  variables: { hours: 0, speed: 0.1, 'moon start': 0, town: 0, moon: 0, tide: 0, strength: 0, h1: 0, h2: 0, 'last high': -1, 'between highs': 0, clock: '0:00', 'tide type': '', 'moon phase': '' },
+  monitors: [['clock', 'normal', 8, 8], ['between highs', 'normal', 100, 8], ['tide type', 'normal', 8, 36], ['moon phase', 'normal', 180, 36]],
+  sounds: [],
+  sprites: [
+    { name: 'Bulge', costumes: [['water', bulgePainter()]], x: TIDE_E[0], y: TIDE_E[1] },
+    { name: 'Earth', costumes: [['earth', paint(144, 144, (ctx) => { earthDisc(ctx, 72, 72, 68); ctx.strokeStyle = '#d9e6ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(72, 72, 68, 0, Math.PI * 2); ctx.stroke(); })]], x: TIDE_E[0], y: TIDE_E[1] },
+    { name: 'Night', costumes: [['night', nightHalf()]], x: TIDE_E[0], y: TIDE_E[1] },
+    { name: 'Beach', costumes: [['beach', paint(30, 30, (ctx) => { ctx.fillStyle = '#ffd34a'; ctx.strokeStyle = '#1e2a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(15, 15, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); })]], x: 0, y: 0, sounds: ['waves'] },
+    { name: 'Moon', costumes: [['moon', halfLitMoon(16)]], x: TIDE_E[0] + TIDE_R, y: TIDE_E[1] },
+    { name: 'Graph', costumes: [['dot', circle(4, '#1f6fd1', null)]], x: TG.x0, y: TG.y0, visible: false },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "hours" to 0
+    set "speed" to 0.1
+    set "moon start" to 0
+    set "last high" to -1
+    set "between highs" to 0
+    show caption "The Moon's gravity pulls Earth's oceans into two BULGES: one facing the Moon, and one on the far side, which is pulled least."
+    wait 8 seconds
+    show caption "Earth spins through both bulges, so most beaches get two high tides a day, about 12 hours 25 minutes apart. Watch the graph!"
+    wait 8 seconds
+    show caption "Why not 12 hours exactly? While Earth spins, the Moon moves on along its orbit, so a beach needs about 24 hours 50 minutes to catch up."
+    wait 9 seconds
+    show caption "The Sun makes tides too, a little less than half as strong. Click the Moon to move it a quarter of the way round."
+    wait 8 seconds
+    show caption "Lined up (new or full moon): big SPRING tides. At right angles (half moons): small NEAP tides. Arrows change the speed of time."
+    wait 9 seconds
+    show caption "Simplified: real tides are also shaped by coastlines and the sea floor, and the gap between high tides wobbles a little."
+
+when "up arrow" key pressed:
+    if ((speed) < 0.4) then:
+        set "speed" to ((speed) * 2)
+
+when "down arrow" key pressed:
+    if ((speed) > 0.1) then:
+        set "speed" to ((speed) / 2)
+`,
+    Moon: `
+when flag clicked:
+    forever:
+        change "hours" by (speed)
+        # The beach turns 15 degrees an hour (360 in a day). Angle 180 faces the Sun: noon.
+        set "town" to (15 * (hours))
+        # The Moon goes round once a month (29.5 days) as seen from the Sun.
+        set "moon" to ((moon start) + ((360 * (hours)) / 708.7))
+        go to x: (${TIDE_E[0]} + (${TIDE_R} * ("cos" of (moon)))) y: (${TIDE_E[1]} + (${TIDE_R} * ("sin" of (moon))))
+        # The water at the beach: the Moon's two bulges plus the Sun's, 0.46 times as strong.
+        set "tide" to (("cos" of (2 * ((town) - (moon)))) + (0.46 * ("cos" of (2 * ((town) - 180)))))
+        set "strength" to ("sqrt" of (1.2116 + (0.92 * ("cos" of (2 * (moon))))))
+        # A high tide: the last reading was higher than this one and the one before.
+        if (((h1) > (tide)) and ((h1) > (h2))) then:
+            if ((last high) > -1) then:
+                set "between highs" to ((round ((((hours) - (speed)) - (last high)) * 10)) / 10)
+            set "last high" to ((hours) - (speed))
+            broadcast "high tide"
+        set "h2" to (h1)
+        set "h1" to (tide)
+        set "clock" to (join (join (("floor" of (hours)) mod 24) ":") (join ("floor" of (((hours) mod 1) * 6)) "0"))
+        if ((strength) > 1.15) then:
+            set "tide type" to "spring tide"
+        else:
+            if ((strength) < 0.85) then:
+                set "tide type" to "neap tide"
+            else:
+                set "tide type" to "in between"
+        if (("abs" of ((((moon) + 180) mod 360) - 180)) < 30) then:
+            set "moon phase" to "full moon"
+        else:
+            if (("abs" of (((moon) mod 360) - 180)) < 30) then:
+                set "moon phase" to "new moon"
+            else:
+                if (("abs" of (((moon) mod 360) - 90)) < 30) then:
+                    set "moon phase" to "third quarter"
+                else:
+                    if (("abs" of (((moon) mod 360) - 270)) < 30) then:
+                        set "moon phase" to "first quarter"
+                    else:
+                        if (((moon) mod 360) < 180) then:
+                            set "moon phase" to "waning"
+                        else:
+                            set "moon phase" to "waxing"
+
+when this sprite clicked:
+    change "moon start" by 90
+    set "last high" to -1
+`,
+    Bulge: `
+when flag clicked:
+    forever:
+        # Point the long axis at the Moon. Simplified: the Sun's part is shown only in the size.
+        point in direction (90 - (moon))
+        set size to (70 + (30 * (strength))) %
+`,
+    Earth: `
+when flag clicked:
+    forever:
+        point in direction (90 - (town))
+`,
+    Beach: `
+when flag clicked:
+    go to "front" layer
+    forever:
+        go to x: (${TIDE_E[0]} + (37 * ("cos" of (town)))) y: (${TIDE_E[1]} + (37 * ("sin" of (town))))
+
+when I receive "high tide":
+    start sound "waves"
+    say "High tide!" for 1 seconds
+`,
+    Graph: `
+when flag clicked:
+    erase all
+    set pen color to "#1f6fd1"
+    set pen size to 3
+    go to x: ${TG.x0} y: ${TG.y0 + TG.scale * 1.46}
+    forever:
+        if (((hours) mod 48) < (speed)) then:
+            pen up
+            erase all
+        go to x: (${TG.x0} + (((hours) mod 48) * ${TG.perHour})) y: (${TG.y0} + ((tide) * ${TG.scale}))
+        pen down
+`,
+  },
+  picture: [[420]],
+  check: [{ frames: 300 }, { expect: { 'tide type': 'spring tide', 'moon phase': 'full moon', 'between highs': 12.3 } }, { click: 'Moon' }, { frames: 100 }, { expect: { 'tide type': 'neap tide', 'moon phase': 'third quarter' } },
+    { press: 'up arrow' }, { frames: 30 }, { expect: { speed: 0.2 } }, { click: 'Moon' }, { frames: 20 }, { expect: { 'tide type': 'spring tide', 'moon phase': 'new moon' } }],
+};
+
+// =================================================================================================
+// 13. Find the Epicentre (grades 9-12)
+// =================================================================================================
+
+// 1 step on the map = 1 km. Three seismograph stations, and the first quake's hidden position.
+const QUAKE_STATIONS = [['A', -170, 62], ['B', 150, 72], ['C', 30, -52]];
+const FIRST_QUAKE = [-20, 25];
+// The seismogram strip at the top (Station A's record): y = 141, 4.5 steps per second.
+const TRACE = { x0: -226, y0: 140, perSec: 4.5 };
+
+function quakeMapBackdrop(ctx, w, h) {
+  // Sea, then land with hills, roads and towns, all seen from above.
+  ctx.fillStyle = '#7cc4e8';
+  ctx.fillRect(0, 0, w, h);
+  blob(ctx, [[0, 140], [960, 140], [960, 720], [700, 720], [640, 660], [520, 690], [380, 640], [250, 700], [0, 680]], '#cfe3a4', '#8aa865', 5);
+  const rnd = seeded(17);
+  for (let i = 0; i < 14; i++) {
+    const x = 60 + rnd() * 840;
+    const y = 200 + rnd() * 440;
+    ctx.fillStyle = rnd() < 0.5 ? 'rgba(130,170,90,0.45)' : 'rgba(190,170,110,0.4)';
+    ctx.beginPath(); ctx.ellipse(x, y, 40 + rnd() * 60, 22 + rnd() * 30, rnd() * 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // A faint 50 km grid.
+  ctx.strokeStyle = 'rgba(80,100,60,0.18)'; ctx.lineWidth = 2;
+  for (let x = -200; x <= 200; x += 50) { ctx.beginPath(); ctx.moveTo(cx(x), 150); ctx.lineTo(cx(x), 720); ctx.stroke(); }
+  for (let y = -150; y <= 100; y += 50) { ctx.beginPath(); ctx.moveTo(0, cy(y)); ctx.lineTo(w, cy(y)); ctx.stroke(); }
+  // Scale bar.
+  ctx.fillStyle = '#1e2a3a';
+  ctx.fillRect(cx(150), cy(-70), 100, 6);
+  text(ctx, '50 km', cx(175), cy(-80), { px: 16, fill: '#1e2a3a' });
+  // The seismogram paper.
+  ctx.fillStyle = '#fffdf5';
+  ctx.strokeStyle = '#1e2a3a'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(cx(-234), cy(174), 936, 124, 12); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(200,80,80,0.18)'; ctx.lineWidth = 1.5;
+  for (let s = 0; s <= 100; s += 10) { const x = cx(TRACE.x0 + s * TRACE.perSec); ctx.beginPath(); ctx.moveTo(x, cy(170)); ctx.lineTo(x, cy(115)); ctx.stroke(); }
+  text(ctx, 'SEISMOGRAM at Station A', cx(-230), cy(165), { px: 15, fill: '#9a3a3a', align: 'left' });
+  text(ctx, 'seconds after the quake: 0   10   20   30 ...', cx(232), cy(165), { px: 13, fill: '#9a3a3a', align: 'right', weight: 600 });
+}
+
+function stationPainter(letter) {
+  return paint(64, 64, (ctx) => {
+    blob(ctx, [[32, 6], [58, 52], [6, 52]], '#e8433a', '#1e2a3a', 4);
+    ctx.fillStyle = '#fff'; ctx.font = '700 24px "Fredoka", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(letter, 32, 36);
+  });
+}
+
+function stationScript(letter, x, y) {
+  return `
+when flag clicked:
+    go to x: ${x} y: ${y}
+
+when I receive "quake":
+    # How far is the quake really? (The station does not know this. Only the waves do.)
+    set "d" to ("sqrt" of ((((qx) - ${x}) * ((qx) - ${x})) + (((qy) - ${y}) * ((qy) - ${y}))))
+    # P waves travel at about 6 km/s, S waves at about 3.5 km/s. Times are read to a tenth of a second.
+    set "tp${letter}" to ((round (((d) / 6) * 10)) / 10)
+    set "ts${letter}" to ((round (((d) / 3.5) * 10)) / 10)
+    say ""
+    wait until ((secs) > (tp${letter}))
+    start sound "knock"
+    say "P!"
+    repeat 4:
+        change x by 2
+        wait 0.03 seconds
+        change x by -2
+        wait 0.03 seconds
+    wait until ((secs) > (ts${letter}))
+    start sound "hit"
+    say "S!"
+    repeat 8:
+        change x by 4
+        wait 0.03 seconds
+        change x by -4
+        wait 0.03 seconds
+    # The gap between the two arrivals gives the distance: 8.4 km for every second.
+    set "lag${letter}" to ((round (((ts${letter}) - (tp${letter})) * 10)) / 10)
+    set "d${letter}" to (round ((lag${letter}) * 8.4))
+    say (join (join (join "S-P " (lag${letter})) " s, so ") (join (d${letter}) " km"))
+    change "arrived" by 1
+`;
+}
+
+function ringPainter(colour) {
+  return paint(424, 424, (ctx, w, h) => {
+    ctx.strokeStyle = colour; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 200, 0, Math.PI * 2); ctx.stroke();
+  });
+}
+
+const epicentre = {
+  id: 'find-the-epicentre', title: 'Find the Epicentre', kind: 'Simulation', grades: [9, 12], subject: 'Earth & Space',
+  blurb: 'An earthquake strikes somewhere on the map. Read the P and S waves at three seismograph stations and pin down where it happened.',
+  learn: 'How P waves outrun S waves, how the S-P time gap at a seismograph gives the distance to a quake (about 8 km per second of gap, from the two wave speeds), and how circles from three stations meet at the epicentre (trilateration).',
+  backdrops: [{ name: 'Map', paint: quakeMapBackdrop }],
+  variables: {
+    qx: FIRST_QUAKE[0], qy: FIRST_QUAKE[1], secs: 0, arrived: 0, phase: 'waves', quakes: 0, gx: 0, gy: 0, guessed: 0, i: 0,
+    ...Object.fromEntries(QUAKE_STATIONS.flatMap(([l]) => [[`tp${l}`, 0], [`ts${l}`, 0], [`lag${l}`, 0], [`d${l}`, 0]])),
+  },
+  monitors: [['secs', 'normal', 8, 130]],
+  sounds: ['explosion'],
+  sprites: [
+    ...QUAKE_STATIONS.map(([l, x, y]) => ({ name: `Station ${l}`, costumes: [['station', stationPainter(l)]], x, y, size: 70, variables: { d: 0 }, sounds: ['knock', 'hit'] })),
+    { name: 'P Wave', costumes: [['ring', ringPainter('rgba(40,110,230,0.8)')]], x: 0, y: 0, visible: false },
+    { name: 'S Wave', costumes: [['ring', ringPainter('rgba(230,60,50,0.8)')]], x: 0, y: 0, visible: false },
+    { name: 'Trace', costumes: [['dot', circle(2, '#222', null)]], x: TRACE.x0, y: TRACE.y0, visible: false, variables: { wy: 0 } },
+    { name: 'Compass', costumes: [['dot', circle(3, '#5a2ca0', null)]], x: 0, y: 0, visible: false },
+    { name: 'Pin', costumes: [['pin', emoji('📍', 50)]], x: 0, y: 0, visible: false },
+    { name: 'Epicentre', costumes: [['star', emoji('💥', 70)]], x: FIRST_QUAKE[0], y: FIRST_QUAKE[1], visible: false, sounds: ['chime'] },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "qx" to ${FIRST_QUAKE[0]}
+    set "qy" to ${FIRST_QUAKE[1]}
+    set "quakes" to 0
+    broadcast "quake"
+
+when "space" key pressed:
+    if ((phase) = "done") then:
+        set "qx" to (pick random -130 to 110)
+        set "qy" to (pick random -35 to 55)
+        broadcast "quake"
+
+when I receive "quake":
+    change "quakes" by 1
+    set "phase" to "waves"
+    set "secs" to 0
+    set "arrived" to 0
+    set "guessed" to 0
+    erase all
+    start sound "explosion"
+    show caption "An earthquake! Its waves race out through the rock. Watch the three seismograph stations: who feels it first?"
+    # The clock: each frame is one second of real time.
+    repeat until ((arrived) = 3):
+        change "secs" by 1
+        if ((secs) = 12) then:
+            show caption "P waves (primary) come first: they squeeze and stretch the rock, at about 6 km per second in the crust."
+        if ((secs) = 30) then:
+            show caption "S waves (secondary) shake the rock side to side, more slowly, about 3.5 km per second. They cannot pass through liquid."
+    wait 2 seconds
+    show caption "The farther away, the longer the gap. Each km adds 1/3.5 - 1/6 = 0.119 s of gap, so distance is about 8.4 km per second of gap."
+    wait 5 seconds
+    set "phase" to "guess"
+    show caption "A station knows HOW FAR, but not which way, so it draws a circle. Click the map where you think all three meet!"
+    broadcast "circles" and wait
+    wait 3 seconds
+    broadcast "reveal"
+    set "phase" to "done"
+    wait 1 seconds
+    show caption "The circles meet at the EPICENTRE, the point on the surface above where the rock broke. The rings show the waves spreading out."
+    wait 7 seconds
+    show caption "Press SPACE for a new earthquake somewhere else on the map, and try to find it before the answer shows."
+    wait 6 seconds
+    show caption "S waves cannot cross Earth's liquid outer core, so stations on the far side of Earth get no S waves. That is how we know it is liquid."
+    wait 8 seconds
+    show caption "Simplified: a flat map, rock the same everywhere, and a quake at the surface. Real quakes start kilometres down, at the FOCUS."
+
+when stage clicked:
+    if ((phase) = "guess") then:
+        set "gx" to (mouse x)
+        set "gy" to (mouse y)
+        set "guessed" to 1
+        broadcast "pin"
+`,
+    ...Object.fromEntries(QUAKE_STATIONS.map(([l, x, y]) => [`Station ${l}`, stationScript(l, x, y)])),
+    'P Wave': `
+when I receive "quake":
+    hide
+
+when I receive "reveal":
+    # Replay: the P wave spreads 6 km every second, one second a frame.
+    go to x: (qx) y: (qy)
+    set size to 1 %
+    set "ghost" effect to 0
+    show
+    repeat 45:
+        change size by 6
+        change "ghost" effect by 2
+    hide
+`,
+    'S Wave': `
+when I receive "quake":
+    hide
+
+when I receive "reveal":
+    # The S wave is slower: 3.5 km every second.
+    go to x: (qx) y: (qy)
+    set size to 1 %
+    set "ghost" effect to 0
+    show
+    repeat 70:
+        change size by 3.5
+        change "ghost" effect by 1.3
+    hide
+`,
+    Trace: `
+when I receive "quake":
+    pen up
+    go to x: ${TRACE.x0} y: ${TRACE.y0}
+    set pen color to "#1e2a3a"
+    set pen size to 2
+    pen down
+    repeat until ((arrived) = 3):
+        if ((x position) < 226) then:
+            # Before the P wave: quiet. Then small P shaking, then big S shaking that dies away.
+            if ((secs) < (tpA)) then:
+                set "wy" to (${TRACE.y0} + (pick random -1 to 1))
+            else:
+                if ((secs) < (tsA)) then:
+                    set "wy" to (${TRACE.y0} + (pick random -6 to 6))
+                else:
+                    set "wy" to (${TRACE.y0} + ((pick random -20 to 20) / (1 + (((secs) - (tsA)) / 8))))
+            go to x: (${TRACE.x0} + ((secs) * ${TRACE.perSec})) y: (wy)
+    pen up
+`,
+    Compass: `
+when I receive "circles":
+    set pen size to 3
+${QUAKE_STATIONS.map(([l, x, y], k) => `    set pen color to "${['#c0392b', '#2471a3', '#7d3c98'][k]}"
+    pen up
+    go to x: (${x} + (d${l})) y: ${y}
+    pen down
+    set "i" to 0
+    repeat 72:
+        change "i" by 5
+        go to x: (${x} + ((d${l}) * ("cos" of (i)))) y: (${y} + ((d${l}) * ("sin" of (i))))
+    pen up`).join('\n')}
+`,
+    Pin: `
+when I receive "quake":
+    hide
+
+when I receive "pin":
+    go to x: (gx) y: ((gy) + 20)
+    show
+    go to "front" layer
+
+when I receive "reveal":
+    if ((guessed) = 1) then:
+        say (join (join "Your guess was " (round ("sqrt" of ((((gx) - (qx)) * ((gx) - (qx))) + (((gy) - (qy)) * ((gy) - (qy))))))) " km away!") for 5 seconds
+`,
+    Epicentre: `
+when I receive "quake":
+    hide
+
+when I receive "reveal":
+    go to x: (qx) y: (qy)
+    set size to 30 %
+    show
+    go to "front" layer
+    start sound "chime"
+    repeat 10:
+        change size by 8
+    say "Epicentre!" for 3 seconds
+`,
+  },
+  picture: [[420]],
+  check: [{ frames: 120 }, { expect: { dA: 155, dB: 176, dC: 92, arrived: 3 } }, { frames: 600 }, { expect: { phase: 'done' } }, { press: 'space' }, { frames: 750 }, { expect: { quakes: 2, phase: 'done' } }],
+};
+
+// =================================================================================================
+// 14. Planet Hunting: the Transit Method (grades 9-12)
+// =================================================================================================
+
+// The star (Sun-sized, 109 Earth radii) is drawn 70 steps across its radius, at STAR.
+const STAR = [0, 100, 70];
+// The light curve: 100% brightness at y = 0, 1% dimmer = 60 steps lower.
+const LC = { x0: -222, y0: 0, perPct: 60 };
+const PLANETS_T = [['Earth', 1, '#3d8fe0'], ['super-Earth', 2, '#5fb27a'], ['Neptune', 3.9, '#4a6cf0'], ['Jupiter', 11.2, '#d9a066']];
+
+function transitBackdrop(ctx, w, h) {
+  spaceSky(ctx, w, h, '#03051a', '#0b1238', 200, 29);
+  // The light-curve panel.
+  ctx.fillStyle = 'rgba(10,18,52,0.92)';
+  ctx.strokeStyle = '#8fb4ff'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(cx(-236), cy(22), 944, 210, 16); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(160,190,255,0.35)'; ctx.lineWidth = 2;
+  for (const [pct, lab] of [[0, '100%'], [0.5, '99.5%'], [1, '99%']]) {
+    const y = cy(LC.y0 - pct * LC.perPct);
+    ctx.setLineDash(pct ? [6, 8] : []);
+    ctx.beginPath(); ctx.moveTo(cx(LC.x0), y); ctx.lineTo(cx(232), y); ctx.stroke();
+    text(ctx, lab, cx(LC.x0 + 2), y - 12, { px: 13, fill: '#b9c8ff', align: 'left', weight: 600 });
+  }
+  ctx.setLineDash([]);
+  text(ctx, 'STARLIGHT WE MEASURE', cx(232), cy(13), { px: 15, fill: '#ffd34a', align: 'right' });
+  text(ctx, 'time →', cx(232), cy(-71), { px: 13, fill: '#b9c8ff', align: 'right', weight: 600 });
+}
+
+function transitStar() {
+  return paint(300, 300, (ctx, w, h) => {
+    glowBall(ctx, w / 2, h / 2, 150, 'rgba(255,240,200,0.55)', 'rgba(255,190,90,0.25)');
+    const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 140);
+    g.addColorStop(0, '#fff8d8');
+    g.addColorStop(0.7, '#ffd36a');
+    g.addColorStop(1, '#ff9a3a');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 140, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+// Each planet costume is a 50-step-radius disc, so size % = 2 x the radius in steps.
+function transitPlanet(fill) {
+  return paint(204, 204, (ctx, w, h) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 100, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.arc(w / 2 + 30, h / 2 + 10, 92, -1.2, 1.9); ctx.closePath(); ctx.fill();
+  });
+}
+
+const transit = {
+  id: 'exoplanet-transit', title: 'Planet Hunting: the Transit Method', kind: 'Simulation', grades: [9, 12], subject: 'Earth & Space',
+  blurb: 'A planet crosses its star and the starlight dips. Measure the dip to work out the planet\'s size, as space telescopes do.',
+  learn: 'How a transit dims a star by (planet radius / star radius) squared, how astronomers turn the depth of the dip back into a planet\'s size and the time between dips into its year, and why Earth-sized planets are so hard to find.',
+  backdrops: [{ name: 'Star and light curve', paint: transitBackdrop }],
+  variables: { pick: 4, planet: 'Jupiter', 'planet radius': 11.2, step: 1.8, phase: 0, rp: 0, d: 0, area: 0, brightness: 100, lowest: 100, 'dip %': 0, 'measured size': 0, 'days between dips': 200, gx: 0, score: 0 },
+  monitors: [['planet', 'normal', 8, 8], ['dip %', 'normal', 8, 36], ['measured size', 'normal', 8, 64], ['days between dips', 'normal', 8, 92]],
+  sounds: ['chime', 'win'],
+  sprites: [
+    { name: 'Star', costumes: [['star', transitStar()]], x: STAR[0], y: STAR[1] },
+    { name: 'Planet', costumes: PLANETS_T.map(([n, , c]) => [n, transitPlanet(c)]), x: -140, y: STAR[1] - 14 },
+    { name: 'Light', costumes: [['dot', circle(3, '#ffd34a', null)]], x: LC.x0, y: LC.y0, visible: false },
+  ],
+  scripts: {
+    Stage: `
+when flag clicked:
+    set "pick" to 4
+    broadcast "new planet"
+    show caption "A planet is far too small and dim to see. But when it passes in front of its star, the starlight dips a little: a TRANSIT."
+    wait 9 seconds
+    show caption "The dip gives the SIZE: dip = (planet radius / star radius) squared. Jupiter, 1/10 as wide as the Sun, blocks about 1% of it."
+    wait 9 seconds
+    show caption "Up and down arrows try other planets. Earth would dim the Sun by less than 0.01%: finding Earths needs a space telescope."
+    wait 9 seconds
+    show caption "The time between dips is the planet's YEAR, and Kepler's third law turns that into its distance. Left and right change the year."
+    wait 9 seconds
+    show caption "NASA's Kepler telescope found thousands of planets this way. More than 6,000 planets around other stars are now known. Q: quiz."
+    wait 9 seconds
+    show caption "Simplified: the star is equally bright all over (real stars are dimmer at the edges), and tiny planets are drawn a bit bigger."
+
+when "up arrow" key pressed:
+    if ((pick) < 4) then:
+        change "pick" by 1
+        broadcast "new planet"
+
+when "down arrow" key pressed:
+    if ((pick) > 1) then:
+        change "pick" by -1
+        broadcast "new planet"
+
+when "right arrow" key pressed:
+    if ((step) > 1.3) then:
+        set "step" to ((step) / 1.5)
+
+when "left arrow" key pressed:
+    if ((step) < 2.6) then:
+        set "step" to ((step) * 1.5)
+
+when I receive "new planet":
+${PLANETS_T.map(([n, r], i) => `    if ((pick) = ${i + 1}) then:\n        set "planet" to "${n}"\n        set "planet radius" to ${r}`).join('\n')}
+    set "lowest" to 100
+
+when "q" key pressed:
+    set "score" to 0
+    ask "A planet dims its star by 1%. What fraction of the star's radius is the planet's radius? (a decimal)" and wait
+    if (((answer) = 0.1) or (((answer) contains "1/10" ?) or ((answer) = "10%"))) then:
+        change "score" by 1
+        show caption "Yes: 0.1 x 0.1 = 0.01, which is 1%."
+    else:
+        show caption "It is 0.1, because 0.1 squared is 0.01, or 1%."
+    ask "A planet twice as wide crosses the same star. How many times deeper is the dip?" and wait
+    if ((answer) = 4) then:
+        change "score" by 1
+        show caption "Right: the dip goes with the AREA it covers, so 2 x 2 = 4 times deeper."
+    else:
+        show caption "4 times: the dip goes with the area covered, 2 x 2."
+    ask "The dips repeat every 365 days round a star like the Sun. How far is the planet from it, in AU?" and wait
+    if ((answer) = 1) then:
+        change "score" by 1
+        show caption "Correct: 1 AU, just like Earth. Kepler's third law: years squared = AU cubed."
+    else:
+        show caption "1 AU: Kepler's third law (years squared = AU cubed) gives 1 for a 1-year orbit."
+    if ((score) = 3) then:
+        start sound "win"
+    wait 3 seconds
+    show caption (join (join "You scored " (score)) " out of 3!")
+`,
+    Planet: `
+when I receive "new planet":
+${PLANETS_T.map(([n], i) => `    if ((pick) = ${i + 1}) then:\n        switch costume to "${n}"`).join('\n')}
+
+when flag clicked:
+    set "phase" to -60
+    forever:
+        change "phase" by (step)
+        set "days between dips" to (round (360 / (step)))
+        # The radius in steps: the star is 70 steps for 109 Earth radii.
+        set "rp" to ((planet radius) * (${STAR[2]} / 109))
+        set size to (2 * (rp)) %
+        # Seen almost edge-on, the orbit is a thin ellipse.
+        go to x: (140 * ("sin" of (phase))) y: (${STAR[1]} - (14 * ("cos" of (phase))))
+        if (("cos" of (phase)) > 0) then:
+            go to "front" layer
+        else:
+            go to "back" layer
+        # How much of the star's disc does the planet cover?
+        set "d" to ("sqrt" of (((x position) * (x position)) + (((y position) - ${STAR[1]}) * ((y position) - ${STAR[1]}))))
+        if (((d) > (${STAR[2]} + (rp))) or (("cos" of (phase)) < 0)) then:
+            set "area" to 0
+        else:
+            if ((d) < (${STAR[2]} - (rp))) then:
+                set "area" to ((rp) * (rp))
+            else:
+                # Partly on the edge: the overlap of two circles, divided by pi.
+                set "area" to ((((((rp) * (rp)) * ("acos" of (((((d) * (d)) + ((rp) * (rp))) - ${STAR[2] * STAR[2]}) / ((2 * (d)) * (rp))))) + (${STAR[2] * STAR[2]} * ("acos" of (((((d) * (d)) + ${STAR[2] * STAR[2]}) - ((rp) * (rp))) / ((2 * (d)) * ${STAR[2]}))))) / 180) - ((0.5 * ("sqrt" of ((((((rp) + ${STAR[2]}) - (d)) * (((d) + (rp)) - ${STAR[2]})) * (((d) - (rp)) + ${STAR[2]})) * (((d) + (rp)) + ${STAR[2]})))) / 3.14159))
+        set "brightness" to (100 - ((100 * (area)) / ${STAR[2] * STAR[2]}))
+        if ((brightness) < (lowest)) then:
+            set "lowest" to (brightness)
+        # When a transit ends, measure it: the size comes back out of the dip.
+        if ((("abs" of ((phase) - 40)) < (step)) and ((lowest) < 100)) then:
+            set "dip %" to ((round ((100 - (lowest)) * 1000)) / 1000)
+            set "measured size" to ((round ((109 * ("sqrt" of ((100 - (lowest)) / 100))) * 10)) / 10)
+            set "lowest" to 100
+        if ((phase) > 300) then:
+            change "phase" by -360
+`,
+    Light: `
+when flag clicked:
+    erase all
+    set pen color to "#ffd34a"
+    set pen size to 3
+    go to x: ${LC.x0} y: ${LC.y0}
+    pen down
+    forever:
+        change x by 1
+        if ((x position) > 230) then:
+            pen up
+            erase all
+            set x to ${LC.x0}
+        set y to (${LC.y0} - ((100 - (brightness)) * ${LC.perPct}))
+        pen down
+`,
+  },
+  picture: [[300]],
+  check: [{ frames: 300 }, { expect: { 'measured size': 11.2, 'dip %': 1.056 } }, { press: 'down arrow' }, { frames: 220 }, { expect: { planet: 'Neptune', 'measured size': 3.9, 'dip %': 0.128 } },
+    { press: 'left arrow' }, { frames: 10 }, { expect: { 'days between dips': 133 } },
+    { press: 'q' }, { frames: 5 }, { answer: '0.1' }, { frames: 5 }, { answer: '4' }, { frames: 5 }, { answer: '1' }, { frames: 5 }, { expect: { score: 3 } }],
+};
+
+export default [moonPhases, planetParade, rockCycle, seasons, plates, atmosphere, kepler, starLife, greenhouse, eclipses, marsRover, tides, epicentre, transit];

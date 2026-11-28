@@ -8,7 +8,8 @@ import life from './life.js';
 import physical from './physical.js';
 import math from './math.js';
 import humanities from './humanities.js';
+import coding from './coding.js';
 
-export const LEARNING_SPECS = [...featured, ...earth, ...life, ...physical, ...math, ...humanities];
+export const LEARNING_SPECS = [...featured, ...earth, ...life, ...physical, ...math, ...humanities, ...coding];
 export const LEARNING = LEARNING_SPECS.map(galleryEntry);
 export { SUBJECTS } from './kit.js';
