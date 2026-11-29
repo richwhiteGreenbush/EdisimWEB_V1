@@ -33,6 +33,7 @@ import { tickWind, uniforms as windUniforms, setWind } from './Wind.js';
 import { Cinema, arrivalRig, flyRig } from './Cinema.js';
 import { configureStages3D } from './stages3d/StageObject.js';
 import { installStagesLink, takeStagesToken } from './stages3d/link.js';
+import { isIntroRecord } from './stages3d/intros.js';
 import { PhotoMode } from './PhotoMode.js';
 import { SettingsPanel } from './SettingsPanel.js';
 import { EYE_HEIGHT, PALETTE_SWATCHES, DEFAULT_THEME, BOOT_WORLD, WORLD_GALLERY_URL } from './config.js';
@@ -104,10 +105,12 @@ const constructionManager = new ConstructionManager({
 // `except` names props to leave out: an Edusim Stages project converted into My World arrives
 // without My World's three building signboards, which are about a different activity and would
 // stand between the student and their stage (src/stages3d/link.js).
-async function loadPresetWorld(name, { except = [] } = {}) {
+async function loadPresetWorld(name, { except = [], intro = true } = {}) {
   const built = buildPresetWorldRecords(name, { groundHeightAt });
   const { spawn, label } = built;
-  const records = except.length ? built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop))) : built.records;
+  // `intro: false` leaves out the world's intro stage (src/stages3d/intros.js): a world built round a
+  // student's own converted project should have only their stage in it.
+  const records = built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop)) && (intro || !isIntroRecord(r)));
   await worldStore.loadFromRecords(records);
   setStatsWorld(`preset:${name}`);
   player.resetTo(spawn);

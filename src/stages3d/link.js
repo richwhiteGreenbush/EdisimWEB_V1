@@ -88,7 +88,7 @@ export function installStagesLink(deps) {
     }
     deps.beforeLoad?.();
     const preset = PRESET_WORLDS[payload.preset] ? payload.preset : 'empty';
-    await deps.loadPresetWorld(preset, { except: preset === 'empty' ? ['welcome-board', 'tutorial-board'] : [] });
+    await deps.loadPresetWorld(preset, { except: preset === 'empty' ? ['welcome-board', 'tutorial-board'] : [], intro: false });
     const layout = payload.layout === 'board' ? 'board' : 'set';
     const size = ['small', 'life', 'huge'].includes(payload.size) ? payload.size : 'life';
     const { camera, groundHeightAt } = deps;

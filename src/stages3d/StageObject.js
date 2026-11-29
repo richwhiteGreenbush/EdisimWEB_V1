@@ -30,6 +30,7 @@ import { AudioEngine } from '../../Stages/src/audio/AudioEngine.js';
 import { drawOverlay } from '../../Stages/src/render/overlay.js';
 import { PenLayer } from '../../Stages/src/render/penLayer.js';
 import { putHandoff } from '../../Stages/src/project/handoff.js';
+import { introUrl } from './intros.js';
 
 // Feet per stage step. Life size makes a 100-step character 5 ft tall, the student's own height
 // (EYE_HEIGHT), and the set 24 x 18 ft (decision C).
@@ -65,18 +66,31 @@ function canvasFromImage(img) {
 
 export async function buildStageObject(record) {
   const file = record.files?.[0];
-  if (!file?.data) throw new Error('This stage has no project inside it.');
-  const project = fromFileText(await file.data.text());
+  let text;
+  if (file?.data) {
+    text = await file.data.text();
+  } else if (record.intro) {
+    // A world's intro stage (src/stages3d/intros.js): the project lives beside the app, by key.
+    const res = await fetch(introUrl(record.intro));
+    if (!res.ok) throw new Error(`Could not load the intro for "${record.intro}" (${res.status}).`);
+    text = await res.text();
+  } else {
+    throw new Error('This stage has no project inside it.');
+  }
+  const project = fromFileText(text);
   await preloadProject(project);
-  const stage = new StageObject(record, project);
+  const stage = new StageObject(record, project, text);
   await stage.ready;
+  // Plays as soon as it stands in the world, without taking the camera or the keys.
+  if (record.autoplay) stage.play({ watch: false });
   return stage.root;
 }
 
 class StageObject {
-  constructor(record, project) {
+  constructor(record, project, projectText = '') {
     this.record = record;
     this.project = project;
+    this.projectText = projectText;
     this.layout = record.layout === 'board' ? 'board' : 'set';
     const size = STAGE_SIZES[record.size] || STAGE_SIZES.life;
     this.step = size.step;
@@ -286,6 +300,8 @@ class StageObject {
         for (let i = 0; i < k; i++) box(baseW / k, below, baseD, i % 2 ? 0x6aa8f7 : BLUE, -baseW / 2 + (baseW * (i + 0.5)) / k, below / 2 - 0.01, 0);
       }
       box(baseW + lip * 0.6, lip, baseD + lip * 0.6, SUN, 0, baseH - lip / 2 - 0.01, 0);
+      // An intro stage says on its pedestal how to open it in Edusim Stages.
+      if (this.record.intro && body > band + 0.001) this.addPlaque(baseW, body - band, baseD);
       const n = Math.min(40, Math.max(5, Math.round(baseW / (r * 5))));
       for (let i = 0; i < n; i++) {
         ball(r, PALETTE[i % PALETTE.length], -baseW / 2 + (baseW * (i + 0.5)) / n, body - band / 2, baseD / 2 + r * 0.35, bulbs);
@@ -302,6 +318,44 @@ class StageObject {
     };
     add(solids, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
     add(bulbs, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  }
+
+  // A painted plaque on the front of a tall pedestal: "this stage is a program, click it, then Edit in
+  // Stages", and the editor's address. Unlit canvas, so it reads in any world and crosses the bridge.
+  addPlaque(baseW, below, baseD) {
+    const pw = baseW * 0.86;
+    const ph = Math.min(below * 0.7, pw * 0.4);
+    const cw = 1024;
+    const ch = Math.round((cw * ph) / pw);
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+    const ink = '#1e2a3a';
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(8, 8, cw - 16, ch - 16, 44); ctx.fill();
+    ctx.lineWidth = 12; ctx.strokeStyle = ink; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fit = (text, px, maxW, weight = 800) => {
+      let size = px;
+      do { ctx.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`; size -= 2; } while (ctx.measureText(text).width > maxW && size > 12);
+    };
+    const line = (text, y, px, color) => { fit(text, px, cw - 90); ctx.fillStyle = color; ctx.fillText(text, cw / 2, y); };
+    line('\u270f\ufe0f This stage is a program!', ch * 0.2, Math.round(ch * 0.17), ink);
+    line('Click it, then choose \u270e Edit in Stages', ch * 0.45, Math.round(ch * 0.13), '#445067');
+    const pillW = cw * 0.7;
+    const pillH = ch * 0.24;
+    ctx.fillStyle = '#ffc93c';
+    ctx.beginPath(); ctx.roundRect((cw - pillW) / 2, ch * 0.62, pillW, pillH, pillH / 2); ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = ink; ctx.stroke();
+    line('edusim3dweb.com/stages', ch * 0.62 + pillH / 2, Math.round(pillH * 0.58), ink);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    plaque.position.set(0, below * 0.5, baseD / 2 + 0.015);
+    this.root.add(plaque);
   }
 
   textureFor(assetId) {
@@ -724,7 +778,7 @@ class StageObject {
   // --- going back to Stages ----------------------------------------------------------------
 
   async editInStages() {
-    const text = await this.record.files[0].data.text();
+    const text = this.record.files?.[0]?.data ? await this.record.files[0].data.text() : this.projectText;
     const token = await putHandoff({
       type: 'edit', recordId: this.record.id, projectText: text, title: this.project.title,
       layout: this.layout, size: this.record.size || 'life',

@@ -59,6 +59,7 @@ import {
 import { SE, labSunPosition, DAYLIGHT_COLUMN_X } from './props/EarthSkyProps.js';
 
 import { uuid } from './Uuid.js';
+import { introRecord } from './stages3d/intros.js';
 // The ready-made worlds behind Menu > Load World.
 //
 // A preset world is just a LIST OF RECORDS -- exactly the same record shape that
@@ -12904,6 +12905,10 @@ export function buildPresetWorldRecords(name, { groundHeightAt }) {
     },
     ...layout.items.map((item) => toRecord(item, groundHeightAt)),
   ];
+  // Every world's intro: an Edusim Stage near the spawn that plays as the student arrives
+  // (src/stages3d/intros.js). A world with no spot in that table simply has none.
+  const intro = introRecord(name, { label: preset.label, spawn: layout.spawn, groundHeightAt });
+  if (intro) records.push(intro);
 
   return { records, spawn: layout.spawn, label: preset.label };
 }

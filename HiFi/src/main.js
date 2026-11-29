@@ -52,6 +52,7 @@ import { Motion } from '../../src/Motion.js';
 import { Cinema, arrivalRig, flyRig } from '../../src/Cinema.js';
 import { configureStages3D } from '../../src/stages3d/StageObject.js';
 import { installStagesLink, takeStagesToken } from '../../src/stages3d/link.js';
+import { isIntroRecord } from '../../src/stages3d/intros.js';
 import { PhotoMode } from '../../src/PhotoMode.js';
 import { SettingsPanel } from '../../src/SettingsPanel.js';
 import { EYE_HEIGHT, PALETTE_SWATCHES, DEFAULT_THEME, BOOT_WORLD } from '../../src/config.js';
@@ -148,10 +149,12 @@ const bridge = new ThreeBridge({ scene: bscene, threeScene: scene, pipeline, lig
 // `except` names props to leave out: an Edusim Stages project converted into My World arrives
 // without My World's three building signboards, which are about a different activity and would
 // stand between the student and their stage (src/stages3d/link.js).
-async function loadPresetWorld(name, { except = [] } = {}) {
+async function loadPresetWorld(name, { except = [], intro = true } = {}) {
   const built = buildPresetWorldRecords(name, { groundHeightAt });
   const { spawn, label } = built;
-  const records = except.length ? built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop))) : built.records;
+  // `intro: false` leaves out the world's intro stage (src/stages3d/intros.js): a world built round a
+  // student's own converted project should have only their stage in it.
+  const records = built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop)) && (intro || !isIntroRecord(r)));
   await worldStore.loadFromRecords(records);
   player.resetTo(spawn);
   // ?still=1 skips the arrival swoop: a screenshot wants the arrival FRAME, not the flight to it.

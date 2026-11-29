@@ -85,6 +85,40 @@ brought into an app. `src/styles.css` says the rules at its top; the ones that b
   colours, gold star and corner balls, a blue base with a yellow lip and footlights (striped as a podium
   when tall). Unlit, with the light baked into the vertex colours, and merged into two meshes.
 
+## Every 3D world's intro stage
+
+Per Rich (2026-11-29): every 3D world (51, both galleries, the presets in code too) has a Small Edusim
+Stage near its spawn that introduces it, plays by itself on arrival, and says on its pedestal how to open
+it in Stages (object menu > ✎ Edit in Stages, which opens /stages/ with the project). Four pieces:
+
+- **The intros are DATA**, one spec per world in `src/templates/intros/worlds-*.js` (title, tagline,
+  presenter, accent, hello, three real things to find, one real coding challenge), built by
+  `intros/kit.js` into an ordinary project through the learning kit: the world's screenshot as a JPEG
+  backdrop, a looping Stage script of `broadcast ... and wait` scenes. Keys are the PRESET_WORLDS keys and
+  are PERSISTED. `node Stages/tools/build-intros.mjs [--only=k,k] [--shots dir]` checks the limits and
+  writes `public/intros/<key>.edusim-stages.json` in BOTH the main app and HiFi (~530 KB each).
+- **The record carries a key, not the project**: `{ kind: 'stages-project', size: 'small', intro: key,
+  autoplay: true }` (`../src/stages3d/intros.js`). `buildStageObject` fetches the project by key and,
+  with `autoplay`, presses the green flag without taking the camera or the keys. Once edited in Stages and
+  sent back, the project rides in `files`, which wins. So an intro can be rebuilt and improved with no
+  world re-seeded.
+- **The spots** (`INTRO_SPOTS`) come from `node tools/place-intro-stages.mjs` (main app on 5173), which
+  loads each world and scores places near the spawn against the real meshes: nothing standing on the
+  footprint or against it, level, seen from the spawn, whole inside 42 degrees, 10.5 ft or more away,
+  hiding as little as possible (boards, signs and the web panel count most). `--shots dir` photographs
+  every arrival: LOOK at them. A spot can carry a `y` where the stage stands on paving.
+- **The galleries**: `node tools/add-intro-stages.mjs` appends the record to every seed world in both
+  galleries as TEXT (nothing else in a file changes, and a second run replaces its own record). Then each
+  gallery's `tools/seed-presets.php`, which updates in place by slug. A world built round a converted
+  project (`link.js`) is loaded with `intro: false`, so it holds only the student's stage.
+
+Things it hit: Stages has no custom blocks (each scene's handler is generated in JavaScript); the
+`hello` bubble wraps greedily at about 20 characters, so the kit splits a long one at its middle with a
+marker swapped for a line break after parsing (the Text language cannot write one); a library sprite
+brings every costume's picture, so `pruneAssets` runs after the build; 🗼 draws as Tokyo Tower, 🛞 as a
+car tyre and 🪧 as a blank board on a Mac. `menuActions.loadPreset` does not wait for the world, so a
+tool must wait for its "is ready" toast, and the spawn comes from the layout, not the flying camera.
+
 ## The learning projects and the Project Database
 
 Per Rich (2026-11-28): the official projects grew from eleven to a hundred and forty-one with **a hundred
