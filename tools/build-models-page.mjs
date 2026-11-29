@@ -20,6 +20,8 @@ import { MODELS, MODEL_CATEGORIES } from '../src/models/catalog.js';
 import { GUIDE_SPIN } from './model-pictures.mjs';
 
 const APP = 'https://edusim3dweb.com/app/';
+// Assign in Google Classroom: Classroom's own share page, a plain link (src/Classroom.js says why).
+const CLASSROOM = 'https://classroom.google.com/share?url=';
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const count = MODELS.length;
 
@@ -110,6 +112,8 @@ const page = `<!DOCTYPE html>
   .mm-go { margin-top: auto; padding-top: 0.8rem; }
   .mm-inspect { display: block; padding: 0.7rem 1rem; border-radius: 12px; background: #1f8a99; color: #fff; font-family: Fredoka, Nunito, sans-serif; font-size: 1.12rem; font-weight: 600; text-align: center; text-decoration: none; }
   .mm-inspect:hover { background: #18707d; }
+  .mm-classroom { display: block; margin-top: 0.7rem; padding: 0.5rem 1rem; border-radius: 12px; background: #1e8e3e; color: #fff; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; text-align: center; text-decoration: none; }
+  .mm-classroom:hover { background: #188038; }
   .mm-inspect:focus-visible, .mm-close:focus-visible, .mm-pause:focus-visible { outline: 3px solid #ffab19; outline-offset: 2px; }
   .mm-go small { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.84rem; line-height: 1.35; text-align: center; }
   .mm-close { position: absolute; top: 0.6rem; right: 0.7rem; z-index: 1; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: #e9e2d2; color: var(--ink); font-size: 1.15rem; line-height: 1; cursor: pointer; }
@@ -227,6 +231,7 @@ ${sections}
       <div class="mm-go">
         <a class="mm-inspect" id="mm-inspect" href="${APP}">🔍 Inspect Model</a>
         <small>Opens it on its own in Edusim, to walk around. Your own world stays just as you left it.</small>
+        <a class="mm-classroom" id="mm-classroom" href="${CLASSROOM}${encodeURIComponent(APP)}" target="_blank" rel="noopener noreferrer">🎓 Assign in Google Classroom</a>
       </div>
     </div>
   </div>
@@ -292,6 +297,7 @@ ${sections}
     const body = document.getElementById('mm-body');
     body.replaceChildren(...card.querySelector('.mc-body').cloneNode(true).childNodes);
     document.getElementById('mm-inspect').href = '${APP}?inspect=' + encodeURIComponent(id);
+    document.getElementById('mm-classroom').href = '${CLASSROOM}' + encodeURIComponent('${APP}?inspect=' + encodeURIComponent(id));
 
     // The card's own picture shows at once, and the turntable fades in over it when it arrives.
     const thumb = card.querySelector('img');

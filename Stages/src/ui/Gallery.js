@@ -7,6 +7,7 @@
 // ever open one of these: the main app's ?world= rule.
 import { GALLERY, SUBJECTS } from '../templates/index.js';
 import { el, escapeHtml, modal, toast } from './dialogs.js';
+import { appLink, classroomLink } from '../../../src/Classroom.js';
 
 const BANDS = [['all', 'All grades', 3, 12], ['3-5', 'Grades 3–5', 3, 5], ['6-8', 'Grades 6–8', 6, 8], ['9-12', 'Grades 9–12', 9, 12]];
 const SUBJECT_ICON = Object.fromEntries(SUBJECTS);
@@ -63,6 +64,8 @@ export function openGallery(app) {
           const url = new URL(`?project=${entry.id}`, location.href).href;
           try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch { toast(url, { ms: 8000 }); }
         } }),
+        // For a teacher: post this project's link to a Google Classroom class (../src/Classroom.js).
+        classroomLink(appLink(`?project=${entry.id}`), { text: '🎓 Classroom', className: 'btn btn-small btn-classroom', title: 'Assign in Google Classroom: post this project to a class as an assignment or material' }),
       );
       grid.appendChild(card);
       const words = `${entry.title} ${entry.blurb} ${entry.learn || ''} ${entry.subject || ''} ${entry.kind}`.toLowerCase();

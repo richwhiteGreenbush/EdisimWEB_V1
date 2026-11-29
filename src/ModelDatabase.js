@@ -1,6 +1,7 @@
 import { MODELS, MODEL_BY_ID, MODEL_CATEGORIES, GRADE_BANDS, modelCategory, searchModels } from './models/catalog.js';
 import { placeCatalogModel, placeInfoSign, worldTriangles } from './models/index.js';
 import { reducedMotion } from './Settings.js';
+import { appLink, classroomLink } from './Classroom.js';
 
 // Pictures are relative because the app is served from /app/ and /hifi/; a leading slash would
 // resolve against the marketing site. Both editions have the files, in their own public/ folders.
@@ -297,6 +298,9 @@ export class ModelDatabase {
     place.addEventListener('click', () => this.place(model.id));
     info.appendChild(place);
     info.appendChild(this.el('p', 'mdb-note', 'Once it is placed, click the hammer above it to stretch, turn, move or connect it.'));
+    // For a teacher: post this model's own room (/app/?inspect=<id>) to a Google Classroom class.
+    // Always the main app's address, since HiFi has no inspect space.
+    info.appendChild(classroomLink(appLink(`?inspect=${encodeURIComponent(model.id)}`, '../app/'), { className: 'wdb-classroom', title: 'Post this model, alone in a room of its own, to a Google Classroom class' }));
 
     detail.append(back, this.turntable(model), info);
     this.content.appendChild(detail);

@@ -184,6 +184,10 @@ button.top-link { font: 600 14px var(--display); }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .btn-primary { background: var(--blue-ink); color: #fff; }
 .btn-primary:hover { background: var(--blue-dark); }
+/* Assign in Google Classroom (../src/Classroom.js): an <a>, in Classroom's own green. */
+a.btn { display: inline-block; text-decoration: none; }
+.btn-classroom { background: #1e8e3e; color: #fff; }
+.btn-classroom:hover { background: #188038; }
 .btn-small { padding: 4px 11px; font-size: 12.5px; box-shadow: 0 2px 0 var(--ink); }
 .btn-small:hover { box-shadow: 0 4px 0 var(--ink); }
 .btn:disabled { opacity: 0.5; cursor: default; transform: none; }

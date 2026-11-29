@@ -231,6 +231,7 @@ ewd_header([
                 <dd><?= e($teach['standards']) ?></dd>
               </dl>
               <p class="teach-links">
+                <a class="btn btn-classroom btn-sm" href="<?= e(ewd_classroom_url(ewd_world_open_abs_url((int)$world['id']))) ?>" target="_blank" rel="noopener noreferrer">🎓 Assign in Google Classroom</a>
                 <?php if (!empty($teach['lesson_page'])): ?>
                   <a class="btn btn-green btn-sm" href="<?= e($teach['lesson_page']) ?>">Student guide &amp; teacher lesson card</a>
                 <?php endif; ?>
@@ -267,7 +268,17 @@ ewd_header([
             <a class="btn btn-primary" href="<?= e(EWD_APP_OPEN_URL . '?' . EWD_WORLD_LINK_PARAM . '=' . (int)$world['id']) ?>">
               ▶ Open this world in Edusim HiFi
             </a>
+                      <a class="btn btn-classroom" href="<?= e(ewd_classroom_url(ewd_world_open_abs_url((int)$world['id']))) ?>"
+               target="_blank" rel="noopener noreferrer"
+               title="Post this world to a Google Classroom class as an assignment or material">
+              🎓 Assign in Google Classroom
+            </a>
           </div>
+          <p class="hint" style="margin-top:10px;">
+            <strong>Assign in Google Classroom</strong> posts the link that opens this world
+            to a class you choose. Students click it and the world opens: no account, no
+            download, nothing to install.
+          </p>
           <p class="hint" style="margin-top:12px;">
             It opens straight into Edusim — no download and no file picker. Opening a world
             <strong>replaces</strong> whatever is currently in your copy, so use

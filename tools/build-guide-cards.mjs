@@ -25,6 +25,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Assign in Google Classroom: Classroom's own share page, a plain link (src/Classroom.js says why).
+const CLASSROOM = 'https://classroom.google.com/share?url=';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GUIDE = resolve(ROOT, 'docs/guide');
 const CHECK_ONLY = process.argv.includes('--check');
@@ -355,6 +357,7 @@ function worldCard(w, i) {
 
     <p class="howto"><strong>Getting there:</strong>
       <a class="gbtn gbtn-world" href="${url}" target="_blank" rel="noopener noreferrer">▶ Open ${esc(w.title)}</a>
+      <a class="gbtn gbtn-world gbtn-classroom" href="${CLASSROOM}${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" title="Post this world to a Google Classroom class">🎓 Assign in Google Classroom</a>
       One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">☰ Menu</span> → <span class="key">World Database</span> and search for <span class="key">${esc(w.title)}</span>.
       ${H(w.arrive)}
       <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/app/?world=${w.id}</span></span>
@@ -465,6 +468,7 @@ function stageCard(c, i) {
       <div>
         <p class="howto"><strong>Getting there:</strong>
           <a class="gbtn gbtn-world" href="${openHref}" target="_blank" rel="noopener noreferrer">▶ ${project ? `Open ${esc(project.title)}` : 'Open Edusim Stages'}</a>
+          <a class="gbtn gbtn-world gbtn-classroom" href="${CLASSROOM}${encodeURIComponent(openHref)}" target="_blank" rel="noopener noreferrer" title="Post this to a Google Classroom class">🎓 Assign in Google Classroom</a>
           ${project ? `It opens in Edusim Stages with every script there to read and change. Or open Edusim Stages and find it under <span class="key">🗂️ Projects</span>.` : `Edusim Stages opens with a sprite on the stage, ready for scripts.`}
           <span class="print-only">Type it in: <span class="mono">${openHref.replace('https://', '')}</span></span></p>
         <p class="stage-lead">${H(c.intro)}</p>
@@ -680,7 +684,7 @@ const teacherSections = [
   },
   {
     id: 'plans-worlds', title: 'Fifteen more worlds',
-    plans: WORLD_CARDS.map((w) => lessonHtml(w.lesson, { title: w.title, emoji: w.emoji, accent: w.accent, links: [{ href: `${w.slug}.html`, text: `Student card for ${w.title}` }, { href: `https://edusim3dweb.com/app/?world=${w.id}`, text: 'Open the world' }], id: `plan-world-${w.slug}`, where: `world ${w.key}` })),
+    plans: WORLD_CARDS.map((w) => lessonHtml(w.lesson, { title: w.title, emoji: w.emoji, accent: w.accent, links: [{ href: `${w.slug}.html`, text: `Student card for ${w.title}` }, { href: `https://edusim3dweb.com/app/?world=${w.id}`, text: 'Open the world' }, { href: `${CLASSROOM}${encodeURIComponent(`https://edusim3dweb.com/app/?world=${w.id}`)}`, text: 'Assign it in Google Classroom' }], id: `plan-world-${w.slug}`, where: `world ${w.key}` })),
   },
   {
     id: 'plans-stages', title: 'Edusim Stages',

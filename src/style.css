@@ -1913,6 +1913,23 @@ body.vr-active #toast-host {
   white-space: pre-line;
 }
 
+/* Assign in Google Classroom (src/Classroom.js), in Classroom's own green. Shared by the World and
+   Model Database panels. */
+.wdb-classroom {
+  align-self: flex-start;
+  display: inline-block;
+  margin: 10px 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #1e8e3e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.wdb-classroom:hover { background: #188038; }
+.wdb-classroom:focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; }
+
 .wdb-links {
   display: flex;
   flex-direction: column;

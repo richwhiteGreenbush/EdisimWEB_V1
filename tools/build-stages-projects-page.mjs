@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { GALLERY, SUBJECTS } from '../Stages/src/templates/index.js';
 
 const APP = 'https://edusim3dweb.com/stages/';
+// Assign in Google Classroom: Classroom's own share page, a plain link (src/Classroom.js says why).
+const CLASSROOM = 'https://classroom.google.com/share?url=';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const COLOUR = {
@@ -36,7 +38,10 @@ const card = (g) => `
           <h3>${esc(g.title)}</h3>
           <p>${esc(g.blurb)}</p>
           ${g.learn ? `<p class="sp-learn"><b>You'll learn:</b> ${esc(g.learn)}</p>` : ''}
-          <a class="sp-go" href="${APP}?project=${esc(g.id)}" target="_blank" rel="noopener noreferrer">▶ Open ${esc(g.title)} ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="${APP}?project=${esc(g.id)}" target="_blank" rel="noopener noreferrer">▶ Open ${esc(g.title)} ↗</a>
+            <a class="sp-class" href="${CLASSROOM}${encodeURIComponent(`${APP}?project=${g.id}`)}" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>`;
 
@@ -82,10 +87,13 @@ const page = `<!DOCTYPE html>
   .sp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; font-size: 0.8rem !important; font-weight: 800; color: var(--muted); }
   .sp-subject { color: #1e2a3a; background: color-mix(in srgb, var(--c) 22%, #fff); padding: 0.05rem 0.5rem; border-radius: 999px; }
   .sp-learn { background: color-mix(in srgb, var(--c) 10%, #fff); border-radius: 10px; padding: 0.45rem 0.6rem; }
-  .sp-go { margin-top: auto; align-self: flex-start; padding: 0.45rem 0.95rem; border-radius: 999px; border: 2.5px solid #1e2a3a; background: var(--c); color: #fff; font: 700 0.95rem Fredoka, sans-serif; text-decoration: none; box-shadow: 0 3px 0 #1e2a3a; }
+  .sp-acts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+  .sp-go { align-self: flex-start; padding: 0.45rem 0.95rem; border-radius: 999px; border: 2.5px solid #1e2a3a; background: var(--c); color: #fff; font: 700 0.95rem Fredoka, sans-serif; text-decoration: none; box-shadow: 0 3px 0 #1e2a3a; }
   .sp-go:hover { transform: translateY(-1px); }
+  .sp-class { padding: 0.45rem 0.85rem; border-radius: 999px; border: 2.5px solid #1e2a3a; background: #1e8e3e; color: #fff; font: 700 0.95rem Fredoka, sans-serif; text-decoration: none; box-shadow: 0 3px 0 #1e2a3a; }
+  .sp-class:hover { transform: translateY(-1px); }
   @media (prefers-reduced-motion: reduce) { .sp, .sp:hover { transition: none; transform: none; } }
-  @media print { .sp-tools, .sp-go { display: none; } .sp { box-shadow: none; break-inside: avoid; } }
+  @media print { .sp-tools, .sp-go, .sp-class { display: none; } .sp { box-shadow: none; break-inside: avoid; } }
 </style>
 </head>
 <body>

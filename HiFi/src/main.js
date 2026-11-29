@@ -380,6 +380,7 @@ const worldDatabase = new WorldDatabase({
   menu,
   worldStore,
   galleryUrl: HIFI_GALLERY_URL,
+  linkParam: 'hifiworld',
   openWorld: openGalleryWorld,
   saveWorld: menuActions.saveWorld,
   loadWorldFile: menuActions.loadWorldFile,

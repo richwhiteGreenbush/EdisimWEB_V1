@@ -40,10 +40,13 @@
   .sp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; font-size: 0.8rem !important; font-weight: 800; color: var(--muted); }
   .sp-subject { color: #1e2a3a; background: color-mix(in srgb, var(--c) 22%, #fff); padding: 0.05rem 0.5rem; border-radius: 999px; }
   .sp-learn { background: color-mix(in srgb, var(--c) 10%, #fff); border-radius: 10px; padding: 0.45rem 0.6rem; }
-  .sp-go { margin-top: auto; align-self: flex-start; padding: 0.45rem 0.95rem; border-radius: 999px; border: 2.5px solid #1e2a3a; background: var(--c); color: #fff; font: 700 0.95rem Fredoka, sans-serif; text-decoration: none; box-shadow: 0 3px 0 #1e2a3a; }
+  .sp-acts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+  .sp-go { align-self: flex-start; padding: 0.45rem 0.95rem; border-radius: 999px; border: 2.5px solid #1e2a3a; background: var(--c); color: #fff; font: 700 0.95rem Fredoka, sans-serif; text-decoration: none; box-shadow: 0 3px 0 #1e2a3a; }
   .sp-go:hover { transform: translateY(-1px); }
+  .sp-class { padding: 0.45rem 0.85rem; border-radius: 999px; border: 2.5px solid #1e2a3a; background: #1e8e3e; color: #fff; font: 700 0.95rem Fredoka, sans-serif; text-decoration: none; box-shadow: 0 3px 0 #1e2a3a; }
+  .sp-class:hover { transform: translateY(-1px); }
   @media (prefers-reduced-motion: reduce) { .sp, .sp:hover { transition: none; transform: none; } }
-  @media print { .sp-tools, .sp-go { display: none; } .sp { box-shadow: none; break-inside: avoid; } }
+  @media print { .sp-tools, .sp-go, .sp-class { display: none; } .sp { box-shadow: none; break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -104,7 +107,10 @@
           <h3>The Water Cycle</h3>
           <p>Heat the sea, build a cloud, make it rain. Click the Sun to turn up the heat.</p>
           <p class="sp-learn"><b>You'll learn:</b> The four stages of the water cycle: evaporation, condensation, precipitation and collection, and why the Sun drives all of them.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=water-cycle" target="_blank" rel="noopener noreferrer">▶ Open The Water Cycle ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=water-cycle" target="_blank" rel="noopener noreferrer">▶ Open The Water Cycle ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dwater-cycle" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="4" data-hi="8" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -117,7 +123,10 @@
           <h3>A Volcano with Lava</h3>
           <p>Press space to heat the magma. When the pressure gets too high, it erupts, and the lava cools into rock.</p>
           <p class="sp-learn"><b>You'll learn:</b> How gas pressure in magma drives an eruption, the difference between magma and lava, and how cooling lava becomes igneous rock.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=volcano" target="_blank" rel="noopener noreferrer">▶ Open A Volcano with Lava ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=volcano" target="_blank" rel="noopener noreferrer">▶ Open A Volcano with Lava ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dvolcano" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -130,7 +139,10 @@
           <h3>Da Vinci's Paint Shop</h3>
           <p>Paint on Leonardo's easel. Dip in two primary colours to mix a new one, and ask Leonardo about his work.</p>
           <p class="sp-learn"><b>You'll learn:</b> Primary and secondary colours (red + yellow = orange, yellow + blue = green, blue + red = purple), and who Leonardo da Vinci was: painter, inventor and notebook-keeper.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=davinci-paint-shop" target="_blank" rel="noopener noreferrer">▶ Open Da Vinci's Paint Shop ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=davinci-paint-shop" target="_blank" rel="noopener noreferrer">▶ Open Da Vinci's Paint Shop ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Ddavinci-paint-shop" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Life Science" style="--c: #3fb37f;"
@@ -143,7 +155,10 @@
           <h3>A Butterfly Garden</h3>
           <p>Watch an egg become a butterfly, then fly it with the mouse from flower to flower to spread pollen.</p>
           <p class="sp-learn"><b>You'll learn:</b> The four stages of complete metamorphosis (egg, larva, pupa, adult), and how butterflies pollinate flowers while drinking nectar.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=butterfly-garden" target="_blank" rel="noopener noreferrer">▶ Open A Butterfly Garden ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=butterfly-garden" target="_blank" rel="noopener noreferrer">▶ Open A Butterfly Garden ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbutterfly-garden" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -156,7 +171,10 @@
           <h3>Inside an Animal Cell</h3>
           <p>Click each part of the cell to find out its job, then press Q to test yourself.</p>
           <p class="sp-learn"><b>You'll learn:</b> The main organelles of an animal cell and what each one does: nucleus, mitochondria, ribosomes, endoplasmic reticulum, Golgi apparatus, lysosomes and the cell membrane.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=animal-cell" target="_blank" rel="noopener noreferrer">▶ Open Inside an Animal Cell ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=animal-cell" target="_blank" rel="noopener noreferrer">▶ Open Inside an Animal Cell ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Danimal-cell" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -169,7 +187,10 @@
           <h3>Phases of the Moon</h3>
           <p>Move the Moon around Earth and watch it change from new to full and back again.</p>
           <p class="sp-learn"><b>You'll learn:</b> Why the Moon has phases: the Sun always lights half of it, and as it orbits Earth we see more or less of that lit half. The eight phase names, and that a full cycle takes about 29.5 days.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=moon-phases" target="_blank" rel="noopener noreferrer">▶ Open Phases of the Moon ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=moon-phases" target="_blank" rel="noopener noreferrer">▶ Open Phases of the Moon ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmoon-phases" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -182,7 +203,10 @@
           <h3>Planet Parade</h3>
           <p>The planets are all mixed up! Click them in order from the Sun outwards to line them up.</p>
           <p class="sp-learn"><b>You'll learn:</b> The order of the eight planets from the Sun (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune), a memory trick for it, and one big fact about each planet.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=planet-parade" target="_blank" rel="noopener noreferrer">▶ Open Planet Parade ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=planet-parade" target="_blank" rel="noopener noreferrer">▶ Open Planet Parade ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dplanet-parade" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="6" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -195,7 +219,10 @@
           <h3>The Rock Cycle</h3>
           <p>Melt it, cool it, wear it away, squeeze it, heat it. Can you turn one rock into all three kinds?</p>
           <p class="sp-learn"><b>You'll learn:</b> The three kinds of rock (igneous, sedimentary and metamorphic), the processes that turn one into another (melting, cooling, weathering and erosion, compaction and cementing, heat and pressure), and that the cycle never stops.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=rock-cycle" target="_blank" rel="noopener noreferrer">▶ Open The Rock Cycle ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=rock-cycle" target="_blank" rel="noopener noreferrer">▶ Open The Rock Cycle ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Drock-cycle" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="5" data-hi="8" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -208,7 +235,10 @@
           <h3>Why We Have Seasons</h3>
           <p>Take Earth round the Sun and watch the tilted axis. Then see how high the noon Sun climbs in each season.</p>
           <p class="sp-learn"><b>You'll learn:</b> Seasons come from Earth's tilt of about 23.5°, not from its distance to the Sun: the hemisphere leaning toward the Sun gets more direct sunlight and longer days. Solstices, equinoxes, and why Australia's seasons are the other way round.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=seasons" target="_blank" rel="noopener noreferrer">▶ Open Why We Have Seasons ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=seasons" target="_blank" rel="noopener noreferrer">▶ Open Why We Have Seasons ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dseasons" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -221,7 +251,10 @@
           <h3>Plates on the Move</h3>
           <p>Earth's crust is cracked into plates. Pull them apart, push them together, or slide them past each other and see what happens.</p>
           <p class="sp-learn"><b>You'll learn:</b> Plate tectonics: the three kinds of plate boundary (divergent, convergent, transform), what each one builds (new ocean floor, volcanoes and mountains, earthquake faults), and that the mantle moves the plates a few centimetres a year.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=plate-tectonics" target="_blank" rel="noopener noreferrer">▶ Open Plates on the Move ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=plate-tectonics" target="_blank" rel="noopener noreferrer">▶ Open Plates on the Move ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dplate-tectonics" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -234,7 +267,10 @@
           <h3>Layers of the Atmosphere</h3>
           <p>Fly a rocket up through the five layers of the air, from the clouds to the edge of space. Then take the quiz.</p>
           <p class="sp-learn"><b>You'll learn:</b> The five layers of the atmosphere in order (troposphere, stratosphere, mesosphere, thermosphere, exosphere), roughly how high each reaches, what happens in each (weather, the ozone layer, meteors, auroras), and how the temperature goes down, up, down and up again.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=atmosphere-layers" target="_blank" rel="noopener noreferrer">▶ Open Layers of the Atmosphere ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=atmosphere-layers" target="_blank" rel="noopener noreferrer">▶ Open Layers of the Atmosphere ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Datmosphere-layers" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -247,7 +283,10 @@
           <h3>Kepler's Orbits</h3>
           <p>Launch a planet around the Sun with real gravity. Change its speed and watch the ellipse, the speed and the orbit time.</p>
           <p class="sp-learn"><b>You'll learn:</b> Newton's inverse-square gravity, stepped one frame at a time, produces Kepler's three laws: orbits are ellipses with the Sun at a focus, a planet moves fastest when closest to the Sun (equal areas in equal times), and bigger orbits take longer (T² is proportional to a³).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=kepler-orbits" target="_blank" rel="noopener noreferrer">▶ Open Kepler's Orbits ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=kepler-orbits" target="_blank" rel="noopener noreferrer">▶ Open Kepler's Orbits ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dkepler-orbits" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="8" data-hi="12" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -260,7 +299,10 @@
           <h3>The Life of a Star</h3>
           <p>Follow a star from a cloud of dust to its end. A star like our Sun fades gently; a giant star explodes.</p>
           <p class="sp-learn"><b>You'll learn:</b> The life cycle of stars: nebula, protostar and main sequence for every star; then red giant, planetary nebula and white dwarf for a Sun-like star, or red supergiant, supernova and a neutron star or black hole for a star more than about 8 times the Sun's mass. Why mass decides how a star lives and dies.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=star-life-cycle" target="_blank" rel="noopener noreferrer">▶ Open The Life of a Star ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=star-life-cycle" target="_blank" rel="noopener noreferrer">▶ Open The Life of a Star ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dstar-life-cycle" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -273,7 +315,10 @@
           <h3>The Greenhouse Effect</h3>
           <p>Sunlight warms the ground; the ground glows infrared; greenhouse gases send some of it back. Add or remove gas and watch the warmth.</p>
           <p class="sp-learn"><b>You'll learn:</b> How the greenhouse effect works: visible sunlight passes through the air, the warm ground gives off infrared, and gases like carbon dioxide absorb it and send some back down, so the surface settles at a warmer balance. Why some greenhouse effect is essential, and how adding carbon dioxide has warmed Earth.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=greenhouse-effect" target="_blank" rel="noopener noreferrer">▶ Open The Greenhouse Effect ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=greenhouse-effect" target="_blank" rel="noopener noreferrer">▶ Open The Greenhouse Effect ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dgreenhouse-effect" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -286,7 +331,10 @@
           <h3>Eclipse! Shadows in Space</h3>
           <p>Watch the Moon circle the Earth. When the Sun, Moon and Earth line up, a shadow falls: a solar or a lunar eclipse.</p>
           <p class="sp-learn"><b>You'll learn:</b> A solar eclipse happens when the Moon passes between the Sun and Earth (at a new moon), a lunar eclipse when Earth's shadow falls on the Moon (at a full moon), why the eclipsed Moon looks red, and why eclipses do not happen every month.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=eclipses" target="_blank" rel="noopener noreferrer">▶ Open Eclipse! Shadows in Space ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=eclipses" target="_blank" rel="noopener noreferrer">▶ Open Eclipse! Shadows in Space ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Declipses" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -299,7 +347,10 @@
           <h3>Drive a Mars Rover</h3>
           <p>Drive a rover across the red planet, study six mystery rocks, and find out what it is like to steer from millions of kilometres away.</p>
           <p class="sp-learn"><b>You'll learn:</b> Facts about Mars (why it is red, its giant volcano, its day, ice caps, gravity and moons) and why radio messages take minutes to reach Mars, so real rovers often drive themselves.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=mars-rover-mission" target="_blank" rel="noopener noreferrer">▶ Open Drive a Mars Rover ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=mars-rover-mission" target="_blank" rel="noopener noreferrer">▶ Open Drive a Mars Rover ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmars-rover-mission" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -312,7 +363,10 @@
           <h3>Tides and the Moon</h3>
           <p>Spin the Earth through the Moon's two water bulges and graph the tide at a beach, hour by hour. Then line up the Sun for spring tides.</p>
           <p class="sp-learn"><b>You'll learn:</b> How the Moon's gravity raises two tidal bulges, why most coasts get two high tides about 12 hours 25 minutes apart, and how the Sun makes big spring tides at new and full moon and small neap tides at the quarter moons.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=tides" target="_blank" rel="noopener noreferrer">▶ Open Tides and the Moon ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=tides" target="_blank" rel="noopener noreferrer">▶ Open Tides and the Moon ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dtides" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -325,7 +379,10 @@
           <h3>Find the Epicentre</h3>
           <p>An earthquake strikes somewhere on the map. Read the P and S waves at three seismograph stations and pin down where it happened.</p>
           <p class="sp-learn"><b>You'll learn:</b> How P waves outrun S waves, how the S-P time gap at a seismograph gives the distance to a quake (about 8 km per second of gap, from the two wave speeds), and how circles from three stations meet at the epicentre (trilateration).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=find-the-epicentre" target="_blank" rel="noopener noreferrer">▶ Open Find the Epicentre ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=find-the-epicentre" target="_blank" rel="noopener noreferrer">▶ Open Find the Epicentre ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfind-the-epicentre" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -338,7 +395,10 @@
           <h3>Planet Hunting: the Transit Method</h3>
           <p>A planet crosses its star and the starlight dips. Measure the dip to work out the planet's size, as space telescopes do.</p>
           <p class="sp-learn"><b>You'll learn:</b> How a transit dims a star by (planet radius / star radius) squared, how astronomers turn the depth of the dip back into a planet's size and the time between dips into its year, and why Earth-sized planets are so hard to find.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=exoplanet-transit" target="_blank" rel="noopener noreferrer">▶ Open Planet Hunting: the Transit Method ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=exoplanet-transit" target="_blank" rel="noopener noreferrer">▶ Open Planet Hunting: the Transit Method ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dexoplanet-transit" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Life Science" style="--c: #3fb37f;"
@@ -351,7 +411,10 @@
           <h3>What Does Each Plant Part Do?</h3>
           <p>Click the roots, stem, leaves, flower and seeds to learn each one's job, then help the bee with a quiz.</p>
           <p class="sp-learn"><b>You'll learn:</b> The five main parts of a flowering plant and the job of each: roots take in water, the stem carries it, leaves make food by photosynthesis, flowers make seeds, and seeds grow into new plants.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=plant-parts" target="_blank" rel="noopener noreferrer">▶ Open What Does Each Plant Part Do? ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=plant-parts" target="_blank" rel="noopener noreferrer">▶ Open What Does Each Plant Part Do? ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dplant-parts" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Life Science" style="--c: #3fb37f;"
@@ -364,7 +427,10 @@
           <h3>From Frogspawn to Frog</h3>
           <p>Watch an egg in a pond turn into a tadpole, a froglet and a frog, then help the frog catch flies.</p>
           <p class="sp-learn"><b>You'll learn:</b> The life cycle of a frog (frogspawn, tadpole, tadpole with legs, froglet, adult) and what &quot;amphibian&quot; means: an animal that starts life in water and lives on land as an adult.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=frog-life-cycle" target="_blank" rel="noopener noreferrer">▶ Open From Frogspawn to Frog ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=frog-life-cycle" target="_blank" rel="noopener noreferrer">▶ Open From Frogspawn to Frog ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfrog-life-cycle" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Life Science" style="--c: #3fb37f;"
@@ -377,7 +443,10 @@
           <h3>Sort the Animals</h3>
           <p>Is a whale a fish? Is a bat a bird? Click the right group for each animal and learn the clues.</p>
           <p class="sp-learn"><b>You'll learn:</b> The five groups of vertebrates (mammals, birds, reptiles, amphibians and fish), the features that put an animal in each group, and that every one of them has a backbone.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sort-the-animals" target="_blank" rel="noopener noreferrer">▶ Open Sort the Animals ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sort-the-animals" target="_blank" rel="noopener noreferrer">▶ Open Sort the Animals ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsort-the-animals" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -390,7 +459,10 @@
           <h3>Energy in a Food Chain</h3>
           <p>Send the Sun's energy up a food chain and watch the energy pyramid build, step by step. Then answer three questions.</p>
           <p class="sp-learn"><b>You'll learn:</b> How energy flows from the Sun through producers and consumers, why only about 10% passes to each next level (the rest is used or lost as heat), and what decomposers do.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=energy-pyramid" target="_blank" rel="noopener noreferrer">▶ Open Energy in a Food Chain ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=energy-pyramid" target="_blank" rel="noopener noreferrer">▶ Open Energy in a Food Chain ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Denergy-pyramid" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -403,7 +475,10 @@
           <h3>The Journey of Your Lunch</h3>
           <p>Take a bite of a sandwich and follow it through the mouth, stomach and intestines, then answer three questions.</p>
           <p class="sp-learn"><b>You'll learn:</b> The organs of the digestive system in order (mouth, esophagus, stomach, small intestine, large intestine, rectum), what happens in each, and how the liver and pancreas help.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=digestion-journey" target="_blank" rel="noopener noreferrer">▶ Open The Journey of Your Lunch ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=digestion-journey" target="_blank" rel="noopener noreferrer">▶ Open The Journey of Your Lunch ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Ddigestion-journey" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -416,7 +491,10 @@
           <h3>Germ Defenders</h3>
           <p>Germs got in through a cut! Steer a white blood cell to swallow them before they multiply, then unlock antibodies.</p>
           <p class="sp-learn"><b>You'll learn:</b> The body's defences against germs: skin as a barrier, white blood cells that swallow germs (phagocytes), antibodies that tag germs, and memory cells, which are how vaccines work.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=germ-defenders" target="_blank" rel="noopener noreferrer">▶ Open Germ Defenders ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=germ-defenders" target="_blank" rel="noopener noreferrer">▶ Open Germ Defenders ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dgerm-defenders" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -429,7 +507,10 @@
           <h3>Rabbits and Foxes</h3>
           <p>A predator-prey model drawn live as a graph. Add rabbits or foxes and watch both populations rise and fall in waves.</p>
           <p class="sp-learn"><b>You'll learn:</b> How predator and prey populations depend on each other, why their numbers cycle with the predator peak lagging the prey peak, and how a simple mathematical model (Lotka-Volterra) can show it.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=rabbits-and-foxes" target="_blank" rel="noopener noreferrer">▶ Open Rabbits and Foxes ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=rabbits-and-foxes" target="_blank" rel="noopener noreferrer">▶ Open Rabbits and Foxes ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Drabbits-and-foxes" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -442,7 +523,10 @@
           <h3>From DNA to Protein</h3>
           <p>Watch a gene copied into mRNA, then a ribosome read it three letters at a time to build a protein. Press M for a mutation.</p>
           <p class="sp-learn"><b>You'll learn:</b> How a gene becomes a protein: transcription (DNA to mRNA, with A-U, T-A, C-G, G-C pairing), translation at a ribosome (codons of three bases, each coding for an amino acid, with start and stop codons), and how one changed base can change a protein.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=dna-to-protein" target="_blank" rel="noopener noreferrer">▶ Open From DNA to Protein ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=dna-to-protein" target="_blank" rel="noopener noreferrer">▶ Open From DNA to Protein ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Ddna-to-protein" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="8" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -455,7 +539,10 @@
           <h3>Peppered Moths: Natural Selection</h3>
           <p>Be a hungry bird and eat the moths you can see. Then soot blackens the trees, and watch the moths change over the generations.</p>
           <p class="sp-learn"><b>You'll learn:</b> How natural selection works: variation in a population, inheritance from parents, and predators removing the less well hidden, using the real story of peppered moths in industrial England.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=peppered-moths" target="_blank" rel="noopener noreferrer">▶ Open Peppered Moths: Natural Selection ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=peppered-moths" target="_blank" rel="noopener noreferrer">▶ Open Peppered Moths: Natural Selection ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpeppered-moths" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Life Science" style="--c: #3fb37f;"
@@ -468,7 +555,10 @@
           <h3>What Does a Plant Need?</h3>
           <p>Grow a seed into a flower, then be the scientist: switch off the light, the water or the warmth and see what happens.</p>
           <p class="sp-learn"><b>You'll learn:</b> That a plant needs light, water and warmth to grow, what goes wrong without each one, and how a fair test changes just one thing at a time.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=what-plants-need" target="_blank" rel="noopener noreferrer">▶ Open What Does a Plant Need? ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=what-plants-need" target="_blank" rel="noopener noreferrer">▶ Open What Does a Plant Need? ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dwhat-plants-need" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Life Science" style="--c: #3fb37f;"
@@ -481,7 +571,10 @@
           <h3>Who Lives Where? Adaptations</h3>
           <p>A camel, a walrus, a sloth, a cactus... click the habitat each one is built for, and find out how its body helps it survive.</p>
           <p class="sp-learn"><b>You'll learn:</b> What an adaptation is, and how living things in the desert, polar ice, rainforest and ocean have bodies suited to where they live.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=who-lives-where" target="_blank" rel="noopener noreferrer">▶ Open Who Lives Where? Adaptations ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=who-lives-where" target="_blank" rel="noopener noreferrer">▶ Open Who Lives Where? Adaptations ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dwho-lives-where" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Life Science" style="--c: #3fb37f;"
@@ -494,7 +587,10 @@
           <h3>Sense Detective: Your Five Senses</h3>
           <p>Click your eyes, ears, nose, tongue and hand to learn how each sense works, then solve nine mystery things with the right sense.</p>
           <p class="sp-learn"><b>You'll learn:</b> The five senses (sight, hearing, smell, taste and touch), the body part for each, and how every sense sends messages along nerves to the brain.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=five-senses" target="_blank" rel="noopener noreferrer">▶ Open Sense Detective: Your Five Senses ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=five-senses" target="_blank" rel="noopener noreferrer">▶ Open Sense Detective: Your Five Senses ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfive-senses" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -507,7 +603,10 @@
           <h3>Round the Body Twice: Blood Circulation</h3>
           <p>Follow red blood cells through the heart, the lungs and the body. Exercise to speed the heart up, and count its beats in a day.</p>
           <p class="sp-learn"><b>You'll learn:</b> Double circulation: the right side of the heart pumps blood to the lungs to pick up oxygen, the left side pumps it to the body, and how heart rate changes with exercise.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=blood-circulation" target="_blank" rel="noopener noreferrer">▶ Open Round the Body Twice: Blood Circulation ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=blood-circulation" target="_blank" rel="noopener noreferrer">▶ Open Round the Body Twice: Blood Circulation ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dblood-circulation" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -520,7 +619,10 @@
           <h3>The Bee Waggle Dance</h3>
           <p>A honeybee dances on the comb to tell her sisters where the flowers are. Read the angle of her waggle and find the right patch.</p>
           <p class="sp-learn"><b>You'll learn:</b> How honeybees communicate: the angle of the waggle run from straight up gives the food's direction from the Sun, and a longer waggle means food farther away.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=bee-waggle-dance" target="_blank" rel="noopener noreferrer">▶ Open The Bee Waggle Dance ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=bee-waggle-dance" target="_blank" rel="noopener noreferrer">▶ Open The Bee Waggle Dance ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbee-waggle-dance" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -533,7 +635,10 @@
           <h3>How Fast Are Your Nerves? Reaction Time</h3>
           <p>When the light turns green, hit the button! Measure your reaction time five times and follow the signal from your eye to your hand.</p>
           <p class="sp-learn"><b>You'll learn:</b> How the nervous system works (sense organ, brain, spinal cord, nerves, muscles), how to measure reaction time and average it, and why a reflex is faster than a decision.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=reaction-time" target="_blank" rel="noopener noreferrer">▶ Open How Fast Are Your Nerves? Reaction Time ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=reaction-time" target="_blank" rel="noopener noreferrer">▶ Open How Fast Are Your Nerves? Reaction Time ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dreaction-time" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -546,7 +651,10 @@
           <h3>Punnett Squares: Mendel's Peas</h3>
           <p>Choose the genes of two pea plants, predict their offspring with a Punnett square, then grow 100 seeds and test the result with chi-square.</p>
           <p class="sp-learn"><b>You'll learn:</b> Dominant and recessive alleles, genotype and phenotype, how a Punnett square predicts ratios such as 3 : 1, why real results vary by chance, and how a chi-square test judges that variation.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=punnett-peas" target="_blank" rel="noopener noreferrer">▶ Open Punnett Squares: Mendel's Peas ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=punnett-peas" target="_blank" rel="noopener noreferrer">▶ Open Punnett Squares: Mendel's Peas ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpunnett-peas" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -559,7 +667,10 @@
           <h3>Enzymes and Temperature</h3>
           <p>Warm up an enzyme and watch it work faster, until the heat changes its shape for good. Plot your own rate graph and find the best temperature.</p>
           <p class="sp-learn"><b>You'll learn:</b> How an enzyme's active site fits its substrate, why reactions speed up as they warm (Q10), why too much heat denatures an enzyme while cold only slows it, and how to read an optimum from a graph.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=enzyme-temperature" target="_blank" rel="noopener noreferrer">▶ Open Enzymes and Temperature ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=enzyme-temperature" target="_blank" rel="noopener noreferrer">▶ Open Enzymes and Temperature ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Denzyme-temperature" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -572,7 +683,10 @@
           <h3>Osmosis: Cells in Salty Water</h3>
           <p>Drop a red blood cell or a plant cell into pure water, normal saline or strong salt water, and watch water move in or out by osmosis.</p>
           <p class="sp-learn"><b>You'll learn:</b> Osmosis across a partially permeable membrane, hypotonic, isotonic and hypertonic solutions, why animal cells can burst while plant cells become turgid, and plasmolysis.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=osmosis-cells" target="_blank" rel="noopener noreferrer">▶ Open Osmosis: Cells in Salty Water ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=osmosis-cells" target="_blank" rel="noopener noreferrer">▶ Open Osmosis: Cells in Salty Water ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dosmosis-cells" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -585,7 +699,10 @@
           <h3>The Sealed Jar: Photosynthesis and Respiration</h3>
           <p>A snail, a water plant and an indicator that changes colour with carbon dioxide. Change the light and find where the jar stays in balance.</p>
           <p class="sp-learn"><b>You'll learn:</b> The equations for photosynthesis and respiration, that plants respire all the time but photosynthesise only in light, how bromothymol blue shows carbon dioxide, and the compensation point.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sealed-jar" target="_blank" rel="noopener noreferrer">▶ Open The Sealed Jar: Photosynthesis and Respiration ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sealed-jar" target="_blank" rel="noopener noreferrer">▶ Open The Sealed Jar: Photosynthesis and Respiration ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsealed-jar" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -598,7 +715,10 @@
           <h3>Sink or Float?</h3>
           <p>Predict whether each thing will sink or float, then drop it in the tank and see if you were right.</p>
           <p class="sp-learn"><b>You'll learn:</b> Whether something floats depends on its density compared with water, not just on its size or weight: air inside makes things less dense, metal and rock are denser.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sink-or-float" target="_blank" rel="noopener noreferrer">▶ Open Sink or Float? ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sink-or-float" target="_blank" rel="noopener noreferrer">▶ Open Sink or Float? ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsink-or-float" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -611,7 +731,10 @@
           <h3>Magnet Pick-Up</h3>
           <p>Drive a magnet with the arrow keys and find out what it picks up. Then see two magnets attract and repel.</p>
           <p class="sp-learn"><b>You'll learn:</b> Magnets pull on things made of iron and steel but not on wood, plastic or cloth; the pull gets stronger as they get closer; and opposite poles attract while like poles repel.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=magnet-pickup" target="_blank" rel="noopener noreferrer">▶ Open Magnet Pick-Up ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=magnet-pickup" target="_blank" rel="noopener noreferrer">▶ Open Magnet Pick-Up ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmagnet-pickup" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="6" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -624,7 +747,10 @@
           <h3>Light Up the Bulb</h3>
           <p>Close the switch and test things in the gap. Which ones let electricity through to light the bulb?</p>
           <p class="sp-learn"><b>You'll learn:</b> Electricity only flows around a complete loop called a circuit; a switch opens and closes the loop; metals are conductors and rubber, plastic and wool are insulators.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=light-up-circuit" target="_blank" rel="noopener noreferrer">▶ Open Light Up the Bulb ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=light-up-circuit" target="_blank" rel="noopener noreferrer">▶ Open Light Up the Bulb ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dlight-up-circuit" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="5" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -637,7 +763,10 @@
           <h3>Archimedes' Lever</h3>
           <p>Archimedes shows Maya how a plank and a pivot can lift a rock five times heavier than she is. Slide the fulcrum to do it.</p>
           <p class="sp-learn"><b>You'll learn:</b> A lever turns about a fulcrum, and its turning effect is weight times distance from the fulcrum. Move the fulcrum close to a heavy load and a small effort far away can lift it.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=archimedes-lever" target="_blank" rel="noopener noreferrer">▶ Open Archimedes' Lever ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=archimedes-lever" target="_blank" rel="noopener noreferrer">▶ Open Archimedes' Lever ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Darchimedes-lever" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -650,7 +779,10 @@
           <h3>Heat It Up: Ice, Water, Steam</h3>
           <p>Heat a jar of ice and watch its particles. Why does the thermometer stop at 0 °C and at 100 °C?</p>
           <p class="sp-learn"><b>You'll learn:</b> Solids, liquids and gases are the same particles moving in different ways; heating makes particles move faster; and while ice melts or water boils, the heat breaks particles apart instead of raising the temperature.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=heat-it-up" target="_blank" rel="noopener noreferrer">▶ Open Heat It Up: Ice, Water, Steam ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=heat-it-up" target="_blank" rel="noopener noreferrer">▶ Open Heat It Up: Ice, Water, Steam ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dheat-it-up" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -663,7 +795,10 @@
           <h3>Make a Wave: See Your Sound</h3>
           <p>Play notes and watch their sound waves. Higher notes squeeze the waves closer together; louder notes make them taller.</p>
           <p class="sp-learn"><b>You'll learn:</b> A sound has a frequency (how many waves pass each second, heard as pitch) and an amplitude (heard as loudness); because sound travels at about 343 m/s, a higher frequency means a shorter wavelength.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=make-a-wave" target="_blank" rel="noopener noreferrer">▶ Open Make a Wave: See Your Sound ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=make-a-wave" target="_blank" rel="noopener noreferrer">▶ Open Make a Wave: See Your Sound ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmake-a-wave" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -676,7 +811,10 @@
           <h3>Cannonball Arc</h3>
           <p>Set the angle and speed, fire, and land the cannonball on the target. Every shot leaves its arc behind to compare.</p>
           <p class="sp-learn"><b>You'll learn:</b> A projectile moves at a steady speed sideways while gravity changes its upward speed by 9.8 m/s every second, which makes a parabola; on flat ground with no air resistance the range is v² sin(2θ) / g, longest at 45°.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=cannon-arc" target="_blank" rel="noopener noreferrer">▶ Open Cannonball Arc ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=cannon-arc" target="_blank" rel="noopener noreferrer">▶ Open Cannonball Arc ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcannon-arc" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -689,7 +827,10 @@
           <h3>The Pendulum Lab</h3>
           <p>Change the string, the weight of the bob and even the planet. What changes how long one swing takes?</p>
           <p class="sp-learn"><b>You'll learn:</b> A pendulum's period depends on its length and on gravity, T = 2π√(L/g), but not on its mass: four times the length doubles the period, and weaker gravity on the Moon or Mars slows it down.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=pendulum-lab" target="_blank" rel="noopener noreferrer">▶ Open The Pendulum Lab ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=pendulum-lab" target="_blank" rel="noopener noreferrer">▶ Open The Pendulum Lab ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpendulum-lab" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="8" data-hi="11" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -702,7 +843,10 @@
           <h3>Build an Atom</h3>
           <p>Add protons, neutrons and electrons to build real atoms, isotopes and ions, then check your work.</p>
           <p class="sp-learn"><b>You'll learn:</b> The number of protons decides the element; protons + neutrons give the mass number; isotopes have different numbers of neutrons; and an ion has a charge because its electrons and protons do not balance.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=build-an-atom" target="_blank" rel="noopener noreferrer">▶ Open Build an Atom ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=build-an-atom" target="_blank" rel="noopener noreferrer">▶ Open Build an Atom ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbuild-an-atom" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -715,7 +859,10 @@
           <h3>Push, Pull and Friction</h3>
           <p>Give a box the same push on ice, wood, carpet and grass. Which floor lets it slide farthest, and why?</p>
           <p class="sp-learn"><b>You'll learn:</b> A force is a push or a pull. Friction is a force that slows sliding things down: rough surfaces have more friction than smooth ones, and a bigger push makes a thing go farther.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=push-pull-friction" target="_blank" rel="noopener noreferrer">▶ Open Push, Pull and Friction ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=push-pull-friction" target="_blank" rel="noopener noreferrer">▶ Open Push, Pull and Friction ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpush-pull-friction" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -728,7 +875,10 @@
           <h3>Shadow Puppets: Light in Straight Lines</h3>
           <p>Move a puppet between a torch and a wall. Watch the straight rays of light and make its shadow grow and shrink.</p>
           <p class="sp-learn"><b>You'll learn:</b> Light travels in straight lines. An opaque object blocks the light and leaves a shadow behind it, and the closer the object is to the light, the bigger its shadow. Clear things like glass let most light through.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=shadow-puppets" target="_blank" rel="noopener noreferrer">▶ Open Shadow Puppets: Light in Straight Lines ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=shadow-puppets" target="_blank" rel="noopener noreferrer">▶ Open Shadow Puppets: Light in Straight Lines ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dshadow-puppets" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -741,7 +891,10 @@
           <h3>Separate the Mixture</h3>
           <p>Paper clips, pebbles, sand and salt are all mixed in water. Pick the right tool for each step to get every one back.</p>
           <p class="sp-learn"><b>You'll learn:</b> In a mixture each substance keeps its own properties, so it can be separated: a magnet pulls out iron and steel, a sieve sorts by size, a filter stops solids but lets water through, and evaporation leaves dissolved salt behind.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=separate-the-mixture" target="_blank" rel="noopener noreferrer">▶ Open Separate the Mixture ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=separate-the-mixture" target="_blank" rel="noopener noreferrer">▶ Open Separate the Mixture ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dseparate-the-mixture" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -754,7 +907,10 @@
           <h3>Newton's Cart: Force, Mass and Acceleration</h3>
           <p>A fan pushes a cart down a 4 m track. Change the force and the mass, predict, and time the run.</p>
           <p class="sp-learn"><b>You'll learn:</b> Newton's second law: acceleration = force ÷ mass. Double the force and the cart speeds up twice as fast; double the mass and it speeds up half as fast. The first and third laws explain the coasting cart and the fan's push.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=newtons-cart" target="_blank" rel="noopener noreferrer">▶ Open Newton's Cart: Force, Mass and Acceleration ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=newtons-cart" target="_blank" rel="noopener noreferrer">▶ Open Newton's Cart: Force, Mass and Acceleration ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dnewtons-cart" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -767,7 +923,10 @@
           <h3>Power the Town: Renewable Energy</h3>
           <p>Keep a town lit for a whole day with only sun, wind and a hydro dam. The sun sets and the wind drops: save water for when you need it!</p>
           <p class="sp-learn"><b>You'll learn:</b> Solar panels change light into electrical energy, wind turbines change the kinetic energy of moving air, and a dam changes the potential energy of high water. Sun and wind come and go, so a grid has to store energy or save it for later.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=power-the-town" target="_blank" rel="noopener noreferrer">▶ Open Power the Town: Renewable Energy ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=power-the-town" target="_blank" rel="noopener noreferrer">▶ Open Power the Town: Renewable Energy ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpower-the-town" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -780,7 +939,10 @@
           <h3>Red Cabbage pH Detective</h3>
           <p>Red cabbage juice changes colour in acids and bases. Predict what each liquid is, then add the juice and see.</p>
           <p class="sp-learn"><b>You'll learn:</b> The pH scale runs from 0 to 14: below 7 is acidic, 7 is neutral and above 7 is basic. An indicator such as red cabbage juice changes colour with pH, red in acids and blue, green or yellow in bases.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=cabbage-ph" target="_blank" rel="noopener noreferrer">▶ Open Red Cabbage pH Detective ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=cabbage-ph" target="_blank" rel="noopener noreferrer">▶ Open Red Cabbage pH Detective ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcabbage-ph" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -793,7 +955,10 @@
           <h3>Colliding Carts: Conservation of Momentum</h3>
           <p>Crash two carts on an air track. Change their masses, make them bouncy or sticky, and check the total momentum before and after.</p>
           <p class="sp-learn"><b>You'll learn:</b> Momentum p = m × v. With no outside force, the total momentum of the carts is the same before and after a collision. In an elastic (bouncy) collision kinetic energy is kept too; in a sticky one some becomes heat and sound.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=colliding-carts" target="_blank" rel="noopener noreferrer">▶ Open Colliding Carts: Conservation of Momentum ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=colliding-carts" target="_blank" rel="noopener noreferrer">▶ Open Colliding Carts: Conservation of Momentum ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcolliding-carts" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -806,7 +971,10 @@
           <h3>Ohm's Law Lab: V = I × R</h3>
           <p>Add cells to raise the voltage, swap the resistor, and plot the current. Then solve three circuit challenges.</p>
           <p class="sp-learn"><b>You'll learn:</b> Ohm's law: current = voltage ÷ resistance (I = V/R). For a fixed resistor, current is proportional to voltage, a straight line through zero whose slope is 1/R. The power turned to heat is P = V × I.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=ohms-law-lab" target="_blank" rel="noopener noreferrer">▶ Open Ohm's Law Lab: V = I × R ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=ohms-law-lab" target="_blank" rel="noopener noreferrer">▶ Open Ohm's Law Lab: V = I × R ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dohms-law-lab" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -819,7 +987,10 @@
           <h3>Radioactive Half-Life</h3>
           <p>Watch 64 radioactive atoms decay at random. Each half-life about half are left: plot it and compare with the prediction.</p>
           <p class="sp-learn"><b>You'll learn:</b> Radioactive decay is random for each atom, but a large sample is predictable: after every half-life about half of the undecayed atoms remain, N = N₀ × (½)ⁿ. Each isotope has its own half-life.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=half-life" target="_blank" rel="noopener noreferrer">▶ Open Radioactive Half-Life ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=half-life" target="_blank" rel="noopener noreferrer">▶ Open Radioactive Half-Life ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dhalf-life" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="10" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -832,7 +1003,10 @@
           <h3>The Gas Laws: Pressure, Volume, Temperature</h3>
           <p>Heat, cool and squeeze a mole of gas in a cylinder. Watch the particles and the gauge, and find the three gas laws.</p>
           <p class="sp-learn"><b>You'll learn:</b> For a fixed amount of gas PV = nRT. At constant temperature P × V stays the same (Boyle's law); at constant pressure V is proportional to the kelvin temperature (Charles's law); at constant volume P is proportional to T (Gay-Lussac's law).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=gas-laws" target="_blank" rel="noopener noreferrer">▶ Open The Gas Laws: Pressure, Volume, Temperature ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=gas-laws" target="_blank" rel="noopener noreferrer">▶ Open The Gas Laws: Pressure, Volume, Temperature ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dgas-laws" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Math" style="--c: #f2a541;"
@@ -845,7 +1019,10 @@
           <h3>Pizza Fractions</h3>
           <p>Cut a pizza into equal slices, click slices to eat them, and see the fraction you ate. Press Q for a pizza quiz.</p>
           <p class="sp-learn"><b>You'll learn:</b> A fraction is part of a whole: the bottom number (denominator) is how many equal parts, the top number (numerator) is how many you have. Different fractions like 4/8 and 1/2 can be the same amount.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=pizza-fractions" target="_blank" rel="noopener noreferrer">▶ Open Pizza Fractions ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=pizza-fractions" target="_blank" rel="noopener noreferrer">▶ Open Pizza Fractions ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpizza-fractions" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Math" style="--c: #f2a541;"
@@ -858,7 +1035,10 @@
           <h3>The Array Garden</h3>
           <p>Plant flowers in rows and columns. Change the rows and columns with the arrow keys and count by rows to multiply.</p>
           <p class="sp-learn"><b>You'll learn:</b> Multiplication as an array: rows × columns = total. Skip counting by rows gives the same answer, turning the array round (3 × 5 and 5 × 3) does not change the product, and an array can show division too.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=array-garden" target="_blank" rel="noopener noreferrer">▶ Open The Array Garden ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=array-garden" target="_blank" rel="noopener noreferrer">▶ Open The Array Garden ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Darray-garden" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Math" style="--c: #f2a541;"
@@ -871,7 +1051,10 @@
           <h3>Frog Hops the Number Line</h3>
           <p>Help a hungry frog catch flies by typing how far to hop. Plus hops right, minus hops left.</p>
           <p class="sp-learn"><b>You'll learn:</b> Adding moves right on a number line and subtracting moves left. The distance between two numbers is the bigger one minus the smaller one, so to get from 4 to 11 you add 11 − 4 = 7.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=number-line-hops" target="_blank" rel="noopener noreferrer">▶ Open Frog Hops the Number Line ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=number-line-hops" target="_blank" rel="noopener noreferrer">▶ Open Frog Hops the Number Line ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dnumber-line-hops" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="5" data-hi="7" data-subject="Math" style="--c: #f2a541;"
@@ -884,7 +1067,10 @@
           <h3>Pirate Coordinates</h3>
           <p>Read the coordinates of four hidden gems on a treasure map. Type x, then y, and the X walks there to dig.</p>
           <p class="sp-learn"><b>You'll learn:</b> Every point on the coordinate plane is an ordered pair (x, y): x first, left or right of the origin, then y, up or down. Negative numbers go left and down, and the signs tell you which of the four quadrants a point is in.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=coordinate-treasure" target="_blank" rel="noopener noreferrer">▶ Open Pirate Coordinates ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=coordinate-treasure" target="_blank" rel="noopener noreferrer">▶ Open Pirate Coordinates ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcoordinate-treasure" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="5" data-hi="8" data-subject="Math" style="--c: #f2a541;"
@@ -897,7 +1083,10 @@
           <h3>The Polygon Turtle</h3>
           <p>A turtle draws any regular polygon, or a star, by walking and turning. Find out why the turns always add up to 360°.</p>
           <p class="sp-learn"><b>You'll learn:</b> To draw a regular polygon you turn 360 ÷ (number of sides) at every corner (the exterior angle). The interior angle is 180° minus that, and the interior angles add up to (sides − 2) × 180°. A star turns twice as far, 720° in all.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=polygon-turtle" target="_blank" rel="noopener noreferrer">▶ Open The Polygon Turtle ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=polygon-turtle" target="_blank" rel="noopener noreferrer">▶ Open The Polygon Turtle ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpolygon-turtle" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="7" data-subject="Math" style="--c: #f2a541;"
@@ -910,7 +1099,10 @@
           <h3>Smoothie Ratios</h3>
           <p>Leo's smoothie stand uses 2 bananas for every 3 strawberries. Scale the recipe up to serve hungry animal customers.</p>
           <p class="sp-learn"><b>You'll learn:</b> A ratio compares two amounts, like 2 bananas : 3 strawberries. Multiplying both parts by the same number makes an equivalent ratio (4 : 6, 6 : 9), which is how you scale a recipe up and still get the same taste.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=smoothie-ratios" target="_blank" rel="noopener noreferrer">▶ Open Smoothie Ratios ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=smoothie-ratios" target="_blank" rel="noopener noreferrer">▶ Open Smoothie Ratios ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsmoothie-ratios" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="7" data-hi="10" data-subject="Math" style="--c: #f2a541;"
@@ -923,7 +1115,10 @@
           <h3>Roll Two Dice</h3>
           <p>Roll two dice hundreds of times and watch a bar chart grow. Why does 7 come up so much more than 2 or 12?</p>
           <p class="sp-learn"><b>You'll learn:</b> Experimental and theoretical probability. Two dice can land 36 equally likely ways; 6 of them total 7 but only 1 totals 2, so P(7) = 6/36 ≈ 16.7%. The more you roll, the closer the results come to the theory (the law of large numbers).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=two-dice-probability" target="_blank" rel="noopener noreferrer">▶ Open Roll Two Dice ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=two-dice-probability" target="_blank" rel="noopener noreferrer">▶ Open Roll Two Dice ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dtwo-dice-probability" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="8" data-hi="10" data-subject="Math" style="--c: #f2a541;"
@@ -936,7 +1131,10 @@
           <h3>Line Up: y = mx + b</h3>
           <p>Steer a line through two stars by changing its slope m and its y-intercept b. Four missions, from steep to flat.</p>
           <p class="sp-learn"><b>You'll learn:</b> In y = mx + b, b is where the line crosses the y-axis and m is the slope: how far the line rises for every 1 step to the right (rise ÷ run). A negative slope falls, and a slope of 0 is a flat line.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=graph-y-mx-b" target="_blank" rel="noopener noreferrer">▶ Open Line Up: y = mx + b ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=graph-y-mx-b" target="_blank" rel="noopener noreferrer">▶ Open Line Up: y = mx + b ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dgraph-y-mx-b" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="10" data-hi="12" data-subject="Math" style="--c: #f2a541;"
@@ -949,7 +1147,10 @@
           <h3>The Sine Wave Machine</h3>
           <p>A dot goes round a circle while a pen plots its height. Out comes a sine wave. Press C for cosine, UP/DOWN to change the size.</p>
           <p class="sp-learn"><b>You'll learn:</b> On the unit circle the point at angle θ is (cos θ, sin θ), so sin θ is its height and cos θ is how far across it is. Plotting the height against θ draws a sine wave that repeats every 360°; a bigger circle gives a bigger amplitude.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=unit-circle-sine" target="_blank" rel="noopener noreferrer">▶ Open The Sine Wave Machine ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=unit-circle-sine" target="_blank" rel="noopener noreferrer">▶ Open The Sine Wave Machine ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dunit-circle-sine" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Math" style="--c: #f2a541;"
@@ -962,7 +1163,10 @@
           <h3>Base-Ten Builder</h3>
           <p>Build numbers with hundreds, tens and ones blocks. Ten ones snap together into a ten, and ten tens into a hundred!</p>
           <p class="sp-learn"><b>You'll learn:</b> Place value: each place is worth ten times the place to its right. 10 ones make 1 ten and 10 tens make 1 hundred, so 347 is 3 hundreds, 4 tens and 7 ones, and the 4 in it is worth 40.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=base-ten-builder" target="_blank" rel="noopener noreferrer">▶ Open Base-Ten Builder ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=base-ten-builder" target="_blank" rel="noopener noreferrer">▶ Open Base-Ten Builder ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbase-ten-builder" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Math" style="--c: #f2a541;"
@@ -975,7 +1179,10 @@
           <h3>Tell the Time</h3>
           <p>Turn the hands of a big clock, read the time in numbers and in words, and race the clock with SPACE. Q for a time quiz.</p>
           <p class="sp-learn"><b>You'll learn:</b> Reading an analogue clock: the long hand counts minutes (each number is 5 more), the short hand points to the hour and creeps toward the next number as the minutes pass. Times can be said as minutes PAST or minutes TO an hour, and elapsed time is counted on from a start time.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=tell-the-time" target="_blank" rel="noopener noreferrer">▶ Open Tell the Time ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=tell-the-time" target="_blank" rel="noopener noreferrer">▶ Open Tell the Time ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dtell-the-time" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Math" style="--c: #f2a541;"
@@ -988,7 +1195,10 @@
           <h3>The Corner Shop: Making Change</h3>
           <p>Run the shop! Each customer pays with a dollar. Click coins into the tray to give back exactly the right change.</p>
           <p class="sp-learn"><b>You'll learn:</b> Making change: a dollar is 100 cents, so the change is 100 minus the price. Count up from the price to 100, and use bigger coins first (quarters 25¢, dimes 10¢, nickels 5¢, pennies 1¢) to give the fewest coins.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=making-change" target="_blank" rel="noopener noreferrer">▶ Open The Corner Shop: Making Change ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=making-change" target="_blank" rel="noopener noreferrer">▶ Open The Corner Shop: Making Change ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmaking-change" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Math" style="--c: #f2a541;"
@@ -1001,7 +1211,10 @@
           <h3>Fence the Garden: Area and Perimeter</h3>
           <p>Plant a rectangle of grass square by square, then walk a fence round it. Change its length and width and compare.</p>
           <p class="sp-learn"><b>You'll learn:</b> Area is how many unit squares cover a shape (length × width); perimeter is the distance round its edge (add all four sides). Shapes with the same perimeter can have different areas, and a square holds the most.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fence-the-garden" target="_blank" rel="noopener noreferrer">▶ Open Fence the Garden: Area and Perimeter ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fence-the-garden" target="_blank" rel="noopener noreferrer">▶ Open Fence the Garden: Area and Perimeter ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfence-the-garden" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Math" style="--c: #f2a541;"
@@ -1014,7 +1227,10 @@
           <h3>Mean, Median, Mode</h3>
           <p>A dot plot of how many books a class read. Add and remove dots, drop in an outlier, and watch the mean and median move.</p>
           <p class="sp-learn"><b>You'll learn:</b> Three ways to describe the middle of a data set: the mean (add them up and share equally; the balance point), the median (the middle value when sorted) and the mode (the most common). An outlier drags the mean a long way but hardly moves the median.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=mean-median-mode" target="_blank" rel="noopener noreferrer">▶ Open Mean, Median, Mode ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=mean-median-mode" target="_blank" rel="noopener noreferrer">▶ Open Mean, Median, Mode ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmean-median-mode" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="7" data-subject="Math" style="--c: #f2a541;"
@@ -1027,7 +1243,10 @@
           <h3>Roll Out Pi</h3>
           <p>Roll a wheel exactly one turn and measure its track. Lay the diameter along it: just over 3 fit, for every wheel. That is pi!</p>
           <p class="sp-learn"><b>You'll learn:</b> The circumference of any circle is about 3.14 times its diameter, and that number is pi (π): C = π × d. The area of a circle is π × r × r. The red dot on the rim traces a curve called a cycloid.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=roll-out-pi" target="_blank" rel="noopener noreferrer">▶ Open Roll Out Pi ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=roll-out-pi" target="_blank" rel="noopener noreferrer">▶ Open Roll Out Pi ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Droll-out-pi" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Math" style="--c: #f2a541;"
@@ -1040,7 +1259,10 @@
           <h3>Balance the Scale: Solving Equations</h3>
           <p>Mystery bags and blocks on a balance. Keep it level while you take blocks away and split it into groups, and find x.</p>
           <p class="sp-learn"><b>You'll learn:</b> An equation is a balance: both sides weigh the same. To solve 3x + 1 = 16, do the same thing to both sides: take 1 from each (3x = 15), then split each side into 3 equal groups (x = 5). Doing it to one side only tips the scale.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=balance-the-scale" target="_blank" rel="noopener noreferrer">▶ Open Balance the Scale: Solving Equations ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=balance-the-scale" target="_blank" rel="noopener noreferrer">▶ Open Balance the Scale: Solving Equations ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbalance-the-scale" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="11" data-subject="Math" style="--c: #f2a541;"
@@ -1053,7 +1275,10 @@
           <h3>Parabola Fountains: y = a(x − h)² + k</h3>
           <p>Shape a fountain jet, a parabola, so it passes through all three stars. Change a, h and k and see the vertex, roots and standard form.</p>
           <p class="sp-learn"><b>You'll learn:</b> Quadratic functions in vertex form y = a(x − h)² + k: the vertex is (h, k), the axis of symmetry is x = h, a sets how wide the parabola is and whether it opens up or down, and the roots are where it crosses y = 0, at x = h ± √(−k/a). Expanding gives the standard form ax² + bx + c.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=parabola-fountains" target="_blank" rel="noopener noreferrer">▶ Open Parabola Fountains: y = a(x − h)² + k ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=parabola-fountains" target="_blank" rel="noopener noreferrer">▶ Open Parabola Fountains: y = a(x − h)² + k ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dparabola-fountains" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="11" data-subject="Math" style="--c: #f2a541;"
@@ -1066,7 +1291,10 @@
           <h3>Add or Multiply? Linear vs Exponential</h3>
           <p>Jar A gains $10 a day. Jar B starts with 1 cent and doubles every day. Which would you pick? Graph them and find the day B wins.</p>
           <p class="sp-learn"><b>You'll learn:</b> A linear function grows by the same DIFFERENCE each step (y = mx + b); an exponential function grows by the same RATIO each step (y = a × bˣ). However slowly it starts, an exponential with b &gt; 1 always overtakes a linear one in the end.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=linear-vs-exponential" target="_blank" rel="noopener noreferrer">▶ Open Add or Multiply? Linear vs Exponential ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=linear-vs-exponential" target="_blank" rel="noopener noreferrer">▶ Open Add or Multiply? Linear vs Exponential ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dlinear-vs-exponential" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="10" data-hi="12" data-subject="Math" style="--c: #f2a541;"
@@ -1079,7 +1307,10 @@
           <h3>The Galton Board: How a Bell Curve Forms</h3>
           <p>Hundreds of balls bounce left or right off ten rows of pegs. Each fall is random, yet together they always build the same bell shape.</p>
           <p class="sp-learn"><b>You'll learn:</b> Each ball makes 10 independent left-or-right choices, so the number of rights follows a binomial distribution with mean np and standard deviation √(np(1 − p)). With many rows it is very close to the normal (bell) curve, and the more balls fall, the closer the results come to the theory.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=galton-board" target="_blank" rel="noopener noreferrer">▶ Open The Galton Board: How a Bell Curve Forms ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=galton-board" target="_blank" rel="noopener noreferrer">▶ Open The Galton Board: How a Bell Curve Forms ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dgalton-board" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1092,7 +1323,10 @@
           <h3>Write Like an Egyptian Scribe</h3>
           <p>Type your name and a scribe writes it in hieroglyphs, inside a royal cartouche.</p>
           <p class="sp-learn"><b>You'll learn:</b> Ancient Egyptians wrote with picture signs called hieroglyphs, many of which stood for sounds, and royal names were written inside an oval rope called a cartouche.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=hieroglyph-names" target="_blank" rel="noopener noreferrer">▶ Open Write Like an Egyptian Scribe ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=hieroglyph-names" target="_blank" rel="noopener noreferrer">▶ Open Write Like an Egyptian Scribe ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dhieroglyph-names" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1105,7 +1339,10 @@
           <h3>The Silk Roads</h3>
           <p>Lead a camel caravan from Chang'an in China to Constantinople, trading goods and ideas at every oasis city.</p>
           <p class="sp-learn"><b>You'll learn:</b> The Silk Roads were a web of trade routes linking China with western Asia and Europe for about 1,500 years, carrying goods like silk and paper, and ideas and religions too.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=silk-road" target="_blank" rel="noopener noreferrer">▶ Open The Silk Roads ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=silk-road" target="_blank" rel="noopener noreferrer">▶ Open The Silk Roads ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsilk-road" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1118,7 +1355,10 @@
           <h3>Longitude by the Clock</h3>
           <p>Find two lost ships the way 18th-century navigators did: latitude from the North Star, longitude from a clock.</p>
           <p class="sp-learn"><b>You'll learn:</b> Latitude and longitude as angles; how the height of Polaris gives latitude; and how Earth turning 15° an hour lets a clock set to Greenwich time give longitude, the problem John Harrison's sea clocks solved.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=longitude-clock" target="_blank" rel="noopener noreferrer">▶ Open Longitude by the Clock ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=longitude-clock" target="_blank" rel="noopener noreferrer">▶ Open Longitude by the Clock ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dlongitude-clock" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1131,7 +1371,10 @@
           <h3>Melody Maker</h3>
           <p>Play a rainbow keyboard with the mouse or the A to K keys, hear famous tunes, then write your own song in letters.</p>
           <p class="sp-learn"><b>You'll learn:</b> Notes have letter names, C D E F G A B C is a scale that climbs in pitch, an octave is eight notes up, and rhythm is how long each note lasts.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=melody-maker" target="_blank" rel="noopener noreferrer">▶ Open Melody Maker ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=melody-maker" target="_blank" rel="noopener noreferrer">▶ Open Melody Maker ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmelody-maker" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1144,7 +1387,10 @@
           <h3>The Colour Wheel</h3>
           <p>Spin the pointer round the painter's colour wheel and see every colour beside its complement, then take the quiz.</p>
           <p class="sp-learn"><b>You'll learn:</b> Primary, secondary and tertiary colours on the painter's wheel, and complementary colours: opposites that make each other look brighter side by side and turn brown or grey when mixed.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=colour-wheel" target="_blank" rel="noopener noreferrer">▶ Open The Colour Wheel ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=colour-wheel" target="_blank" rel="noopener noreferrer">▶ Open The Colour Wheel ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcolour-wheel" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1157,7 +1403,10 @@
           <h3>Seurat's Dots</h3>
           <p>Watch a park scene appear from thousands of dots of pure colour, then dab your own and see the colours mix in your eye.</p>
           <p class="sp-learn"><b>You'll learn:</b> Pointillism, the Neo-Impressionist method Georges Seurat developed in the 1880s: small dots of unmixed colour placed side by side, so the colours blend in the viewer's eye rather than on the palette.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=seurat-dots" target="_blank" rel="noopener noreferrer">▶ Open Seurat's Dots ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=seurat-dots" target="_blank" rel="noopener noreferrer">▶ Open Seurat's Dots ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dseurat-dots" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1170,7 +1419,10 @@
           <h3>The Sentence Machine</h3>
           <p>Click the word cards to build a silly sentence, then watch it acted out: tiny dragons, giant penguins, robots that sing.</p>
           <p class="sp-learn"><b>You'll learn:</b> The parts of speech in a sentence: nouns name things, verbs are actions, adjectives describe nouns and adverbs describe how the action happens.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sentence-machine" target="_blank" rel="noopener noreferrer">▶ Open The Sentence Machine ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sentence-machine" target="_blank" rel="noopener noreferrer">▶ Open The Sentence Machine ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsentence-machine" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1183,7 +1435,10 @@
           <h3>Haiku Garden</h3>
           <p>Click each line of a poem to change it, then clap out the syllables. Get 5-7-5 and the cherry blossoms fall.</p>
           <p class="sp-learn"><b>You'll learn:</b> What a syllable is and how to count one by clapping, and the form of a haiku: three lines of 5, 7 and 5 syllables in English, often with a word for a season.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=haiku-garden" target="_blank" rel="noopener noreferrer">▶ Open Haiku Garden ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=haiku-garden" target="_blank" rel="noopener noreferrer">▶ Open Haiku Garden ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dhaiku-garden" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1196,7 +1451,10 @@
           <h3>Ethos, Pathos, Logos</h3>
           <p>Six persuasive messages, three ways to persuade. Sort each one: does it lean on trust, feelings, or reasons?</p>
           <p class="sp-learn"><b>You'll learn:</b> Aristotle's three modes of persuasion: ethos (the speaker's credibility), pathos (the audience's emotions) and logos (logic and evidence), and how to spot which one an argument is using.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=ethos-pathos-logos" target="_blank" rel="noopener noreferrer">▶ Open Ethos, Pathos, Logos ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=ethos-pathos-logos" target="_blank" rel="noopener noreferrer">▶ Open Ethos, Pathos, Logos ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dethos-pathos-logos" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1209,7 +1467,10 @@
           <h3>Treasure Island Map Skills</h3>
           <p>Read the compass rose, the map key and the scale to walk an explorer across Treasure Island to the X.</p>
           <p class="sp-learn"><b>You'll learn:</b> The parts of a map: a compass rose shows the directions north, south, east and west, a map key (legend) explains the symbols, a scale turns squares into real distance, and grid squares like G2 name a place.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=map-skills" target="_blank" rel="noopener noreferrer">▶ Open Treasure Island Map Skills ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=map-skills" target="_blank" rel="noopener noreferrer">▶ Open Treasure Island Map Skills ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmap-skills" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1222,7 +1483,10 @@
           <h3>Build a Roman Aqueduct</h3>
           <p>Set the height of each arch so water runs downhill from the spring to the city, the way Roman engineers did.</p>
           <p class="sp-learn"><b>You'll learn:</b> Roman aqueducts carried water using only gravity, so the channel had to slope gently downhill the whole way, crossing valleys on rows of arches; and how dividing the total drop by the number of spans gives an even slope.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=roman-aqueduct" target="_blank" rel="noopener noreferrer">▶ Open Build a Roman Aqueduct ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=roman-aqueduct" target="_blank" rel="noopener noreferrer">▶ Open Build a Roman Aqueduct ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Droman-aqueduct" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1235,7 +1499,10 @@
           <h3>Checks and Balances</h3>
           <p>Set the votes in the House and Senate and the President's choice, then send a made-up bill through and see if it becomes law.</p>
           <p class="sp-learn"><b>You'll learn:</b> How a bill becomes a federal law in the United States: majorities in the House and Senate, the President's signature or veto, a two-thirds vote of both houses to override a veto, and judicial review by the Supreme Court.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=checks-and-balances" target="_blank" rel="noopener noreferrer">▶ Open Checks and Balances ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=checks-and-balances" target="_blank" rel="noopener noreferrer">▶ Open Checks and Balances ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dchecks-and-balances" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1248,7 +1515,10 @@
           <h3>Eight Billion People</h3>
           <p>Plot how the world got from one billion people to eight, then use the Rule of 70 to see how fast a growing population doubles.</p>
           <p class="sp-learn"><b>You'll learn:</b> How world population grew from about 1 billion around 1804 to about 8 billion in 2022, why growth at a steady percentage is exponential, and how to estimate a doubling time with the Rule of 70 (70 ÷ growth rate).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=world-population" target="_blank" rel="noopener noreferrer">▶ Open Eight Billion People ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=world-population" target="_blank" rel="noopener noreferrer">▶ Open Eight Billion People ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dworld-population" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1261,7 +1531,10 @@
           <h3>The Beat Maker</h3>
           <p>A drum machine with 8 steps in a bar: click pads to make a beat, and hear the difference between quarter notes and eighth notes.</p>
           <p class="sp-learn"><b>You'll learn:</b> The beat is music's steady pulse; in 4/4 time a bar has 4 beats; a quarter note lasts 1 beat and an eighth note half a beat, so you count eighth notes &quot;1 and 2 and 3 and 4 and&quot;; and tempo is how fast the beats go.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=beat-maker" target="_blank" rel="noopener noreferrer">▶ Open The Beat Maker ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=beat-maker" target="_blank" rel="noopener noreferrer">▶ Open The Beat Maker ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbeat-maker" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1274,7 +1547,10 @@
           <h3>One-Point Perspective</h3>
           <p>Move the vanishing point and watch a whole street redraw itself in perspective: roads narrow, poles shrink, and boxes show their sides.</p>
           <p class="sp-learn"><b>You'll learn:</b> Linear perspective, the Renaissance method for drawing depth: lines going straight away from the viewer meet at a vanishing point on the horizon line, which is at the viewer's eye level, and things further away look smaller.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=one-point-perspective" target="_blank" rel="noopener noreferrer">▶ Open One-Point Perspective ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=one-point-perspective" target="_blank" rel="noopener noreferrer">▶ Open One-Point Perspective ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Done-point-perspective" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1287,7 +1563,10 @@
           <h3>The Maths of a Scale</h3>
           <p>Play a keyboard that shows each note's frequency and draws its sound wave, and find the maths behind octaves, fifths and the twelve semitones.</p>
           <p class="sp-learn"><b>You'll learn:</b> Pitch is frequency; an octave doubles it; equal temperament splits the octave into 12 semitones that each multiply the frequency by the twelfth root of 2 (about 1.0595), f = 440 × 2^((n − 69) / 12); and why a fifth, at a ratio close to 3 : 2, sounds so smooth.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=scale-maths" target="_blank" rel="noopener noreferrer">▶ Open The Maths of a Scale ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=scale-maths" target="_blank" rel="noopener noreferrer">▶ Open The Maths of a Scale ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dscale-maths" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1300,7 +1579,10 @@
           <h3>ABC Order Detectives</h3>
           <p>Put word cards in alphabetical order, first by the first letter, then the second, then the third, and use guide words like a dictionary.</p>
           <p class="sp-learn"><b>You'll learn:</b> How to put words in alphabetical order by comparing the first letter, and the next letter when the first ones match; that a shorter word comes first when it is the start of a longer one (bat, bath); and how a dictionary's guide words show which words are on a page.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=abc-order" target="_blank" rel="noopener noreferrer">▶ Open ABC Order Detectives ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=abc-order" target="_blank" rel="noopener noreferrer">▶ Open ABC Order Detectives ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dabc-order" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1313,7 +1595,10 @@
           <h3>The Plot Mountain</h3>
           <p>A story's five scenes arrive mixed up. Put each on the plot mountain, from exposition to resolution, then climb it and hear the story in order.</p>
           <p class="sp-learn"><b>You'll learn:</b> The five parts of a plot (exposition, rising action, climax, falling action and resolution), how tension rises to a turning point and then eases, and Freytag's pyramid, the &quot;plot mountain&quot; drawn by Gustav Freytag in 1863.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=plot-mountain" target="_blank" rel="noopener noreferrer">▶ Open The Plot Mountain ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=plot-mountain" target="_blank" rel="noopener noreferrer">▶ Open The Plot Mountain ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dplot-mountain" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1326,7 +1611,10 @@
           <h3>Greek and Latin Roots</h3>
           <p>Snap Greek roots together to build words like telescope and chronometer, then decode hard words like anachronism from their parts.</p>
           <p class="sp-learn"><b>You'll learn:</b> Etymology: many English words, especially in science, are built from Greek and Latin roots, so knowing a root like chrono (time), graph (write) or bene (well) lets you work out the meaning of a word you have never seen.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=word-roots" target="_blank" rel="noopener noreferrer">▶ Open Greek and Latin Roots ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=word-roots" target="_blank" rel="noopener noreferrer">▶ Open Greek and Latin Roots ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dword-roots" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Coding" style="--c: #4c97ff;"
@@ -1339,7 +1627,10 @@
           <h3>Count in Binary</h3>
           <p>Four light bulbs, worth 8, 4, 2 and 1. Click them on and off to make the number the robot asks for.</p>
           <p class="sp-learn"><b>You'll learn:</b> How computers store numbers with only 1s and 0s (bits): each place is worth double the one to its right, you add the places that are on, and 4 bits count from 0 to 15.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=binary-bulbs" target="_blank" rel="noopener noreferrer">▶ Open Count in Binary ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=binary-bulbs" target="_blank" rel="noopener noreferrer">▶ Open Count in Binary ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbinary-bulbs" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Coding" style="--c: #4c97ff;"
@@ -1352,7 +1643,10 @@
           <h3>Debug the Robot</h3>
           <p>Robo's program has a bug and Robo keeps missing the battery. Find the wrong card, click it to change it, and run again.</p>
           <p class="sp-learn"><b>You'll learn:</b> What a bug is and how to debug: run the program, watch where it goes wrong, step through it one instruction at a time, fix the instruction and test again.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=debug-the-robot" target="_blank" rel="noopener noreferrer">▶ Open Debug the Robot ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=debug-the-robot" target="_blank" rel="noopener noreferrer">▶ Open Debug the Robot ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Ddebug-the-robot" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1365,7 +1659,10 @@
           <h3>Bubble Sort</h3>
           <p>Watch a computer put six bars in order one comparison at a time. Then be the computer yourself: swap or leave each pair.</p>
           <p class="sp-learn"><b>You'll learn:</b> How the bubble sort algorithm works (compare neighbours, swap if out of order, repeat passes), why the biggest value ends up last after each pass, and why it needs n(n-1)/2 comparisons, which grows very fast.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=bubble-sort" target="_blank" rel="noopener noreferrer">▶ Open Bubble Sort ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=bubble-sort" target="_blank" rel="noopener noreferrer">▶ Open Bubble Sort ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbubble-sort" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1378,7 +1675,10 @@
           <h3>Secret Codes: the Caesar Cipher</h3>
           <p>Turn the cipher wheel, write a secret message, and crack someone else's code by trying every key.</p>
           <p class="sp-learn"><b>You'll learn:</b> How a Caesar cipher shifts every letter by the same key, how a program encodes and decodes it one letter at a time with a loop and the mod operator, and why it is easy to crack: only 25 keys, so a computer can try them all (brute force).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=caesar-cipher" target="_blank" rel="noopener noreferrer">▶ Open Secret Codes: the Caesar Cipher ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=caesar-cipher" target="_blank" rel="noopener noreferrer">▶ Open Secret Codes: the Caesar Cipher ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcaesar-cipher" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Coding" style="--c: #4c97ff;"
@@ -1391,7 +1691,10 @@
           <h3>How Fast Is Your Algorithm?</h3>
           <p>A turtle and a rabbit race to find a secret number with linear and binary search. Then graph how each algorithm grows as the list grows.</p>
           <p class="sp-learn"><b>You'll learn:</b> Linear search (up to n checks) against binary search (at most log2 n + 1 checks, on a sorted list), and how computer scientists compare algorithms by how their work grows with n: O(n), O(log n) and the O(n squared) of bubble sort.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=algorithm-race" target="_blank" rel="noopener noreferrer">▶ Open How Fast Is Your Algorithm? ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=algorithm-race" target="_blank" rel="noopener noreferrer">▶ Open How Fast Is Your Algorithm? ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dalgorithm-race" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Life Science" style="--c: #3fb37f;"
@@ -1404,7 +1707,10 @@
           <h3>From Seed to Fruit: A Plant's Life Cycle</h3>
           <p>Water a tomato seed, give it sunshine, send a bee to its flowers, then cut a tomato open. What is inside?</p>
           <p class="sp-learn"><b>You'll learn:</b> The life cycle of a flowering plant: a seed germinates (root first, then shoot), grows leaves that make food from sunlight, flowers, is pollinated, and each flower becomes a fruit full of new seeds.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=seed-to-fruit" target="_blank" rel="noopener noreferrer">▶ Open From Seed to Fruit: A Plant's Life Cycle ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=seed-to-fruit" target="_blank" rel="noopener noreferrer">▶ Open From Seed to Fruit: A Plant's Life Cycle ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dseed-to-fruit" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Life Science" style="--c: #3fb37f;"
@@ -1417,7 +1723,10 @@
           <h3>Build a Bug: The Parts of an Insect</h3>
           <p>Click the parts to build an insect, then play Insect or Not? with an ant, a spider, a snail and more.</p>
           <p class="sp-learn"><b>You'll learn:</b> Every insect has three body parts (head, thorax and abdomen), six legs joined to the thorax and two antennae, and most adults have wings. Spiders and scorpions have eight legs, so they are arachnids, not insects.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=build-a-bug" target="_blank" rel="noopener noreferrer">▶ Open Build a Bug: The Parts of an Insect ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=build-a-bug" target="_blank" rel="noopener noreferrer">▶ Open Build a Bug: The Parts of an Insect ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dbuild-a-bug" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="4" data-hi="5" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -1430,7 +1739,10 @@
           <h3>Can You Undo It? Reversible Changes</h3>
           <p>Melt it, cook it, fold it, burn it! Watch each change, then decide: can it be undone, or not?</p>
           <p class="sp-learn"><b>You'll learn:</b> Some changes are reversible (melting, freezing, dissolving, folding) because the material stays the same. Others, like cooking, burning and rusting, make new materials and cannot be undone.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=can-you-undo-it" target="_blank" rel="noopener noreferrer">▶ Open Can You Undo It? Reversible Changes ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=can-you-undo-it" target="_blank" rel="noopener noreferrer">▶ Open Can You Undo It? Reversible Changes ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcan-you-undo-it" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -1443,7 +1755,10 @@
           <h3>Shadows from Morning to Evening</h3>
           <p>Move the Sun across the sky, hour by hour, and watch a flagpole's shadow swing round and shrink and grow.</p>
           <p class="sp-learn"><b>You'll learn:</b> As the Earth turns, the Sun seems to cross the sky from east to west. A shadow points away from the Sun, so it swings from west to east during the day, and it is shortest around midday, when the Sun is highest.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=shadow-clock" target="_blank" rel="noopener noreferrer">▶ Open Shadows from Morning to Evening ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=shadow-clock" target="_blank" rel="noopener noreferrer">▶ Open Shadows from Morning to Evening ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dshadow-clock" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Math" style="--c: #f2a541;"
@@ -1456,7 +1771,10 @@
           <h3>Fact Family Houses</h3>
           <p>Three numbers live in each house, and they make four facts. Fill in every window, with dots to help.</p>
           <p class="sp-learn"><b>You'll learn:</b> A fact family: three numbers like 3, 4 and 12 give two multiplication facts (3 × 4, 4 × 3) and two division facts (12 ÷ 3, 12 ÷ 4). Multiplication can be done in either order, and division undoes it.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fact-family-houses" target="_blank" rel="noopener noreferrer">▶ Open Fact Family Houses ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fact-family-houses" target="_blank" rel="noopener noreferrer">▶ Open Fact Family Houses ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfact-family-houses" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="4" data-hi="5" data-subject="Math" style="--c: #f2a541;"
@@ -1469,7 +1787,10 @@
           <h3>Mirror Mirror: Lines of Symmetry</h3>
           <p>Draw on one side and a magic mirror draws the other. Then count the lines of symmetry in five shapes.</p>
           <p class="sp-learn"><b>You'll learn:</b> A line of symmetry splits a shape into two halves that are mirror images. A reflection flips each point to the same distance on the other side of the line. A regular shape has as many lines of symmetry as it has sides; a rectangle has 2.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=mirror-mirror-symmetry" target="_blank" rel="noopener noreferrer">▶ Open Mirror Mirror: Lines of Symmetry ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=mirror-mirror-symmetry" target="_blank" rel="noopener noreferrer">▶ Open Mirror Mirror: Lines of Symmetry ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmirror-mirror-symmetry" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1482,7 +1803,10 @@
           <h3>Homes That Fit the Land</h3>
           <p>Five traditional homes of Native American nations, from the rainy coast to the Florida wetlands. Click each one, then match the clues.</p>
           <p class="sp-learn"><b>You'll learn:</b> Native American nations built homes that suited their land and climate, from materials close at hand: cedar plank houses, adobe pueblos, bison-hide tipis, bark longhouses and open-sided chickees.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=homes-that-fit-the-land" target="_blank" rel="noopener noreferrer">▶ Open Homes That Fit the Land ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=homes-that-fit-the-land" target="_blank" rel="noopener noreferrer">▶ Open Homes That Fit the Land ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dhomes-that-fit-the-land" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1495,7 +1819,10 @@
           <h3>The Punctuation Station</h3>
           <p>Every train carries a sentence with no end mark. Is it telling, asking or shouting with feeling? Pick the right mark to send it on its way.</p>
           <p class="sp-learn"><b>You'll learn:</b> End punctuation: a period ends a telling sentence (a statement), a question mark ends an asking sentence (a question), and an exclamation point ends a sentence said with strong feeling.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=punctuation-station" target="_blank" rel="noopener noreferrer">▶ Open The Punctuation Station ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=punctuation-station" target="_blank" rel="noopener noreferrer">▶ Open The Punctuation Station ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpunctuation-station" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1508,7 +1835,10 @@
           <h3>Fill the Measure: Note Values</h3>
           <p>Whole, half, quarter and eighth notes: click them onto the staff to fill a measure with exactly 4 beats, then hear it play.</p>
           <p class="sp-learn"><b>You'll learn:</b> Note values in 4/4 time: a measure holds 4 beats; a whole note lasts 4 beats, a half note 2, a quarter note 1 and an eighth note half a beat. Different notes can add up to the same 4 beats.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fill-the-measure" target="_blank" rel="noopener noreferrer">▶ Open Fill the Measure: Note Values ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fill-the-measure" target="_blank" rel="noopener noreferrer">▶ Open Fill the Measure: Note Values ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfill-the-measure" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="4" data-subject="Coding" style="--c: #4c97ff;"
@@ -1521,7 +1851,10 @@
           <h3>The Sandwich Robot: Step by Step</h3>
           <p>Robo can make a jam sandwich, but it does EXACTLY what you say, in EXACTLY that order. Put the steps in order and press RUN.</p>
           <p class="sp-learn"><b>You'll learn:</b> An algorithm is a list of steps in order. A computer follows the steps exactly, so the order matters, and a missing or swapped step is a bug. Test, find the bug, fix it, and run again.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sandwich-robot" target="_blank" rel="noopener noreferrer">▶ Open The Sandwich Robot: Step by Step ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sandwich-robot" target="_blank" rel="noopener noreferrer">▶ Open The Sandwich Robot: Step by Step ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsandwich-robot" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -1534,7 +1867,10 @@
           <h3>Sea Breeze, Land Breeze</h3>
           <p>Spend a day and a night at the beach and watch the wind turn round. Click the Sun to make it night.</p>
           <p class="sp-learn"><b>You'll learn:</b> Land warms up and cools down faster than water. Warm air rises and cooler air flows in to take its place (convection), so by day a SEA BREEZE blows onto the land, and at night a LAND BREEZE blows out to sea.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sea-breeze" target="_blank" rel="noopener noreferrer">▶ Open Sea Breeze, Land Breeze ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sea-breeze" target="_blank" rel="noopener noreferrer">▶ Open Sea Breeze, Land Breeze ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsea-breeze" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -1547,7 +1883,10 @@
           <h3>Muscles Work in Pairs</h3>
           <p>Bend and straighten an arm and watch the biceps and triceps take turns. A muscle can only pull!</p>
           <p class="sp-learn"><b>You'll learn:</b> Skeletal muscles move bones by contracting (getting shorter and fatter) and can only pull, never push. So they work in antagonistic pairs: the biceps bends the elbow and the triceps straightens it. Tendons join muscle to bone, and the elbow works as a hinge joint.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=muscle-pairs" target="_blank" rel="noopener noreferrer">▶ Open Muscles Work in Pairs ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=muscle-pairs" target="_blank" rel="noopener noreferrer">▶ Open Muscles Work in Pairs ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmuscle-pairs" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -1560,7 +1899,10 @@
           <h3>Distance-Time Graphs: The Great Race</h3>
           <p>A dog, a runner and a walker race, and each one draws its own line on a distance-time graph. Read the graph to find their speeds.</p>
           <p class="sp-learn"><b>You'll learn:</b> On a distance-time graph, a steeper line means a faster speed, a straight line means a steady speed, and a flat line means stopped. Speed = distance ÷ time, in metres per second.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=distance-time-graphs" target="_blank" rel="noopener noreferrer">▶ Open Distance-Time Graphs: The Great Race ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=distance-time-graphs" target="_blank" rel="noopener noreferrer">▶ Open Distance-Time Graphs: The Great Race ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Ddistance-time-graphs" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="7" data-hi="8" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -1573,7 +1915,10 @@
           <h3>Conservation of Mass: Count the Atoms</h3>
           <p>Burn methane in oxygen and watch the atoms swap partners. Count them before and after, and weigh them on the scale.</p>
           <p class="sp-learn"><b>You'll learn:</b> In a chemical reaction, atoms are rearranged into new substances, but none are made or destroyed, so the total mass stays the same (the law of conservation of mass). That is why a chemical equation must be balanced: CH₄ + 2 O₂ → CO₂ + 2 H₂O.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=conservation-of-mass" target="_blank" rel="noopener noreferrer">▶ Open Conservation of Mass: Count the Atoms ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=conservation-of-mass" target="_blank" rel="noopener noreferrer">▶ Open Conservation of Mass: Count the Atoms ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dconservation-of-mass" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="7" data-subject="Math" style="--c: #f2a541;"
@@ -1586,7 +1931,10 @@
           <h3>Integers on a Thermometer</h3>
           <p>A thermometer is a number line standing up. Warm up, cool down and cross zero, and work out the new temperature with negative numbers.</p>
           <p class="sp-learn"><b>You'll learn:</b> Negative numbers are below zero on a number line, like temperatures below 0 °C. Adding moves up, subtracting moves down, the difference between two temperatures is how far apart they are, and taking away a negative is the same as adding: 2 − (−6) = 8.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=thermometer-integers" target="_blank" rel="noopener noreferrer">▶ Open Integers on a Thermometer ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=thermometer-integers" target="_blank" rel="noopener noreferrer">▶ Open Integers on a Thermometer ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dthermometer-integers" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="7" data-subject="Math" style="--c: #f2a541;"
@@ -1599,7 +1947,10 @@
           <h3>Fill the Box: Volume and Surface Area</h3>
           <p>Fill a box with unit cubes, one layer at a time, and see why volume is length × width × height.</p>
           <p class="sp-learn"><b>You'll learn:</b> The volume of a rectangular prism is the number of unit cubes that fill it: one layer holds length × width cubes, and there are height layers, so V = l × w × h (cubic units). Its surface area is the total area of its six faces, 2(lw + lh + wh) square units.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=prism-volume" target="_blank" rel="noopener noreferrer">▶ Open Fill the Box: Volume and Surface Area ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=prism-volume" target="_blank" rel="noopener noreferrer">▶ Open Fill the Box: Volume and Surface Area ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dprism-volume" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1612,7 +1963,10 @@
           <h3>Maya Numbers: Counting in Twenties</h3>
           <p>Write numbers the way the ancient Maya did, with dots, bars and a shell for zero, stacked in levels of twenty.</p>
           <p class="sp-learn"><b>You'll learn:</b> The Maya of Mexico and Central America counted in twenties (base 20): a dot is 1, a bar is 5, and a shell is 0, one of the earliest signs for zero anywhere. Each level up is worth 20 times more, like each place in our base-10 numbers is worth 10 times more.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=maya-numbers" target="_blank" rel="noopener noreferrer">▶ Open Maya Numbers: Counting in Twenties ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=maya-numbers" target="_blank" rel="noopener noreferrer">▶ Open Maya Numbers: Counting in Twenties ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmaya-numbers" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="7" data-hi="8" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1625,7 +1979,10 @@
           <h3>Tessellations: Which Shapes Tile?</h3>
           <p>Fit regular polygons round a corner to find which ones cover a floor with no gaps, then fill the stage with a tiling.</p>
           <p class="sp-learn"><b>You'll learn:</b> A tessellation covers a surface with shapes and no gaps or overlaps. Regular polygons tile on their own only if their corner angle, 180 × (n − 2) ÷ n, divides exactly into 360°, so only triangles, squares and hexagons do. Artists from the tile-makers of the Alhambra to M. C. Escher built art from tessellations.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=tessellations" target="_blank" rel="noopener noreferrer">▶ Open Tessellations: Which Shapes Tile? ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=tessellations" target="_blank" rel="noopener noreferrer">▶ Open Tessellations: Which Shapes Tile? ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dtessellations" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="7" data-hi="8" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1638,7 +1995,10 @@
           <h3>Da-DUM: The Beat of a Poem</h3>
           <p>Hear the beat in famous lines by Shakespeare, Blake and Gray, and tell an iamb (da-DUM) from a trochee (DUM-da).</p>
           <p class="sp-learn"><b>You'll learn:</b> METER is the pattern of stressed and unstressed syllables in a line of poetry. A foot is one unit of it: an IAMB is da-DUM and a TROCHEE is DUM-da. Five iambs in a line make IAMBIC PENTAMETER, the meter of much of Shakespeare.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=poetry-meter" target="_blank" rel="noopener noreferrer">▶ Open Da-DUM: The Beat of a Poem ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=poetry-meter" target="_blank" rel="noopener noreferrer">▶ Open Da-DUM: The Beat of a Poem ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpoetry-meter" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="6" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1651,7 +2011,10 @@
           <h3>The Thermostat Bug: Testing If-Then-Else</h3>
           <p>A smart thermostat follows its rules with if-then-else. Run the tests, find the two that fail, and see the one-word bug that causes them.</p>
           <p class="sp-learn"><b>You'll learn:</b> Programs make decisions with conditionals (if-then-else). Good testers try the BOUNDARY values, where bugs hide: &quot;&lt; 18&quot; is not the same as &quot;18 or colder&quot;. Testing finds the bug, debugging fixes it, and testing again proves the fix.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=thermostat-bug" target="_blank" rel="noopener noreferrer">▶ Open The Thermostat Bug: Testing If-Then-Else ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=thermostat-bug" target="_blank" rel="noopener noreferrer">▶ Open The Thermostat Bug: Testing If-Then-Else ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dthermostat-bug" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Earth &amp; Space" style="--c: #3d8bf2;"
@@ -1664,7 +2027,10 @@
           <h3>Newton's Cannon: Orbits and Escape Velocity</h3>
           <p>Fire Isaac Newton's imaginary cannon faster and faster: it falls back, then it orbits, then it escapes Earth for ever.</p>
           <p class="sp-learn"><b>You'll learn:</b> An orbit is falling while moving sideways fast enough to keep missing the ground. Circular speed √(GM/R) is about 7.9 km/s at Earth's surface and escape speed √(2GM/R) about 11.2 km/s, and Kepler's third law gives how long a lap takes.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=newtons-cannon" target="_blank" rel="noopener noreferrer">▶ Open Newton's Cannon: Orbits and Escape Velocity ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=newtons-cannon" target="_blank" rel="noopener noreferrer">▶ Open Newton's Cannon: Orbits and Escape Velocity ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dnewtons-cannon" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Life Science" style="--c: #3fb37f;"
@@ -1677,7 +2043,10 @@
           <h3>Carrying Capacity: The S-Curve</h3>
           <p>Ten deer arrive on an island. Watch the herd grow, then level off when food runs short. Change the food and the birth rate.</p>
           <p class="sp-learn"><b>You'll learn:</b> Exponential growth (a J-curve) against logistic growth, dN = rN(1 − N/K): limiting factors make a population level off at the carrying capacity K, and it grows fastest at about half of K.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=carrying-capacity" target="_blank" rel="noopener noreferrer">▶ Open Carrying Capacity: The S-Curve ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=carrying-capacity" target="_blank" rel="noopener noreferrer">▶ Open Carrying Capacity: The S-Curve ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcarrying-capacity" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="10" data-hi="12" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -1690,7 +2059,10 @@
           <h3>The Photoelectric Effect</h3>
           <p>Shine light on sodium metal. Bright red light frees no electrons at all, yet dim violet light does. Find out why.</p>
           <p class="sp-learn"><b>You'll learn:</b> Light arrives in packets (photons) of energy E = hc/λ, about 1240/λ eV for λ in nm. An electron escapes only if one photon beats the metal's work function; brighter light means more photons, not more energy each (Einstein, 1905).</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=photoelectric-effect" target="_blank" rel="noopener noreferrer">▶ Open The Photoelectric Effect ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=photoelectric-effect" target="_blank" rel="noopener noreferrer">▶ Open The Photoelectric Effect ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dphotoelectric-effect" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="11" data-subject="Physics &amp; Chemistry" style="--c: #8a5cf5;"
@@ -1703,7 +2075,10 @@
           <h3>Limiting Reactant: Making Water</h3>
           <p>Hydrogen and oxygen molecules react to make water, two to one. Choose how many of each and find out which runs out first.</p>
           <p class="sp-learn"><b>You'll learn:</b> Stoichiometry: a balanced equation (2 H₂ + O₂ → 2 H₂O) fixes the ratio molecules react in, so the reactant that runs out first, the limiting reactant, decides how much product forms, and the other is left in excess.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=limiting-reactant" target="_blank" rel="noopener noreferrer">▶ Open Limiting Reactant: Making Water ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=limiting-reactant" target="_blank" rel="noopener noreferrer">▶ Open Limiting Reactant: Making Water ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dlimiting-reactant" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Math" style="--c: #f2a541;"
@@ -1716,7 +2091,10 @@
           <h3>Monte Carlo: Find Pi with Random Darts</h3>
           <p>Throw thousands of random darts at a square with a circle in it. The share that lands in the circle tells you pi.</p>
           <p class="sp-learn"><b>You'll learn:</b> The Monte Carlo method: random sampling estimates a quantity. Darts landing in a circle of radius 1 inside a 2 x 2 square land inside with probability π/4, so π ≈ 4 x inside / total, and the error shrinks like 1/√n.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=monte-carlo-pi" target="_blank" rel="noopener noreferrer">▶ Open Monte Carlo: Find Pi with Random Darts ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=monte-carlo-pi" target="_blank" rel="noopener noreferrer">▶ Open Monte Carlo: Find Pi with Random Darts ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmonte-carlo-pi" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="11" data-hi="12" data-subject="Math" style="--c: #f2a541;"
@@ -1729,7 +2107,10 @@
           <h3>The Derivative: Slope of a Curve</h3>
           <p>Draw a line through two points on a curve, then slide them together. The slope it settles on is the derivative.</p>
           <p class="sp-learn"><b>You'll learn:</b> The derivative as a limit: the slope of a secant, (f(x + h) − f(x)) / h, approaches the slope of the tangent as h shrinks to 0. For f(x) = x² it heads for 2x, and for sin x it heads for cos x.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=derivative-slope" target="_blank" rel="noopener noreferrer">▶ Open The Derivative: Slope of a Curve ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=derivative-slope" target="_blank" rel="noopener noreferrer">▶ Open The Derivative: Slope of a Curve ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dderivative-slope" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="History &amp; Geography" style="--c: #c9a24d;"
@@ -1742,7 +2123,10 @@
           <h3>Supply and Demand: The Lemonade Market</h3>
           <p>Set the price of lemonade and see who wants to buy and who wants to sell. Then let the market find its own price, and send in a heat wave.</p>
           <p class="sp-learn"><b>You'll learn:</b> How a market sets a price: demand falls and supply rises as the price goes up, a shortage pushes the price up and a surplus pushes it down, until they meet at the equilibrium. Shifting a curve moves that point.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=supply-and-demand" target="_blank" rel="noopener noreferrer">▶ Open Supply and Demand: The Lemonade Market ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=supply-and-demand" target="_blank" rel="noopener noreferrer">▶ Open Supply and Demand: The Lemonade Market ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsupply-and-demand" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="10" data-hi="12" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1755,7 +2139,10 @@
           <h3>Harmonics: Why a Violin and a Flute Sound Different</h3>
           <p>A plucked or bowed string vibrates in many ways at once. Switch its harmonics on and off, see the sound wave they add up to, and listen.</p>
           <p class="sp-learn"><b>You'll learn:</b> The harmonic series: a string vibrates in 1, 2, 3... loops at whole-number multiples of its lowest frequency, and the mix of those harmonics, the timbre, is why instruments playing the same note sound different. Adding sine waves builds any shape of wave.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=harmonics-timbre" target="_blank" rel="noopener noreferrer">▶ Open Harmonics: Why a Violin and a Flute Sound Different ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=harmonics-timbre" target="_blank" rel="noopener noreferrer">▶ Open Harmonics: Why a Violin and a Flute Sound Different ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dharmonics-timbre" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1768,7 +2155,10 @@
           <h3>Anatomy of a Sonnet: Shakespeare's Sonnet 18</h3>
           <p>Take apart &quot;Shall I compare thee to a summer's day?&quot;: its 14 lines, its rhyme scheme, its beat and the turn. Then hunt the rhymes.</p>
           <p class="sp-learn"><b>You'll learn:</b> The Shakespearean sonnet: 14 lines of iambic pentameter in three quatrains and a couplet, rhyming ABAB CDCD EFEF GG, with a turn (volta) where the argument shifts, here at line 9, and how that structure carries the poem's meaning.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sonnet-anatomy" target="_blank" rel="noopener noreferrer">▶ Open Anatomy of a Sonnet: Shakespeare's Sonnet 18 ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=sonnet-anatomy" target="_blank" rel="noopener noreferrer">▶ Open Anatomy of a Sonnet: Shakespeare's Sonnet 18 ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dsonnet-anatomy" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="9" data-hi="12" data-subject="Coding" style="--c: #4c97ff;"
@@ -1781,7 +2171,10 @@
           <h3>Recursion: Grow a Fractal Tree</h3>
           <p>One simple rule, a branch that makes two smaller copies of itself, grows a whole tree. Change the depth and the angle.</p>
           <p class="sp-learn"><b>You'll learn:</b> Recursion: a process defined in terms of smaller copies of itself, with a base case that stops it. A branching tree of depth d has 2^(d+1) − 1 branches, so each extra level doubles the work, and self-similar shapes like this are fractals.</p>
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fractal-tree" target="_blank" rel="noopener noreferrer">▶ Open Recursion: Grow a Fractal Tree ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=fractal-tree" target="_blank" rel="noopener noreferrer">▶ Open Recursion: Grow a Fractal Tree ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dfractal-tree" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1794,7 +2187,10 @@
           <h3>Catch the Coins</h3>
           <p>Arrow keys to catch falling coins for 30 seconds. Clones, a score and a timer.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=catch" target="_blank" rel="noopener noreferrer">▶ Open Catch the Coins ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=catch" target="_blank" rel="noopener noreferrer">▶ Open Catch the Coins ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dcatch" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1807,7 +2203,10 @@
           <h3>Jump Up</h3>
           <p>A platform game: run, jump and reach the flag. Gravity is one variable.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=jump" target="_blank" rel="noopener noreferrer">▶ Open Jump Up ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=jump" target="_blank" rel="noopener noreferrer">▶ Open Jump Up ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Djump" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1820,7 +2219,10 @@
           <h3>Space Dodge</h3>
           <p>Dodge the meteors as they fall faster and faster. Three lives.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=space" target="_blank" rel="noopener noreferrer">▶ Open Space Dodge ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=space" target="_blank" rel="noopener noreferrer">▶ Open Space Dodge ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dspace" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1833,7 +2235,10 @@
           <h3>Mouse Maze</h3>
           <p>Guide the mouse to the star without walking through the walls.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=maze" target="_blank" rel="noopener noreferrer">▶ Open Mouse Maze ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=maze" target="_blank" rel="noopener noreferrer">▶ Open Mouse Maze ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmaze" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Coding" style="--c: #4c97ff;"
@@ -1846,7 +2251,10 @@
           <h3>Paddle Ball</h3>
           <p>Keep the ball in play with the paddle. Mouse or arrow keys.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=paddle" target="_blank" rel="noopener noreferrer">▶ Open Paddle Ball ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=paddle" target="_blank" rel="noopener noreferrer">▶ Open Paddle Ball ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpaddle" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Math" style="--c: #f2a541;"
@@ -1859,7 +2267,10 @@
           <h3>Times Tables Quiz</h3>
           <p>Maya asks five questions and keeps score. Ask, answer, if and else.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=quiz" target="_blank" rel="noopener noreferrer">▶ Open Times Tables Quiz ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=quiz" target="_blank" rel="noopener noreferrer">▶ Open Times Tables Quiz ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dquiz" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Language Arts" style="--c: #2db2c4;"
@@ -1872,7 +2283,10 @@
           <h3>A Trip to the Moon</h3>
           <p>Riley and Robo fly from the Park to the Moon, two of Edusim's own worlds.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=moon-trip" target="_blank" rel="noopener noreferrer">▶ Open A Trip to the Moon ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=moon-trip" target="_blank" rel="noopener noreferrer">▶ Open A Trip to the Moon ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dmoon-trip" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1885,7 +2299,10 @@
           <h3>A Walk Through Town</h3>
           <p>A walk cycle from eight costumes, and a bee that flies a sine wave.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=walk" target="_blank" rel="noopener noreferrer">▶ Open A Walk Through Town ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=walk" target="_blank" rel="noopener noreferrer">▶ Open A Walk Through Town ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dwalk" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Life Science" style="--c: #3fb37f;"
@@ -1898,7 +2315,10 @@
           <h3>The Beating Heart</h3>
           <p>The Model Database's heart as a sprite: it turns, it beats, and the facts come with it.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=heart" target="_blank" rel="noopener noreferrer">▶ Open The Beating Heart ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=heart" target="_blank" rel="noopener noreferrer">▶ Open The Beating Heart ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dheart" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="5" data-subject="Coding" style="--c: #4c97ff;"
@@ -1911,7 +2331,10 @@
           <h3>Robot Dance Party</h3>
           <p>Costumes, a colour effect and a drum beat. The first tutorial, finished.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=dance" target="_blank" rel="noopener noreferrer">▶ Open Robot Dance Party ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=dance" target="_blank" rel="noopener noreferrer">▶ Open Robot Dance Party ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Ddance" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
       <article class="sp" data-lo="3" data-hi="8" data-subject="Art &amp; Music" style="--c: #e0455f;"
@@ -1924,7 +2347,10 @@
           <h3>Star Patterns</h3>
           <p>A star drawn 36 times with the pen, turning a little and changing colour each time.</p>
           
-          <a class="sp-go" href="https://edusim3dweb.com/stages/?project=patterns" target="_blank" rel="noopener noreferrer">▶ Open Star Patterns ↗</a>
+          <p class="sp-acts">
+            <a class="sp-go" href="https://edusim3dweb.com/stages/?project=patterns" target="_blank" rel="noopener noreferrer">▶ Open Star Patterns ↗</a>
+            <a class="sp-class" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fstages%2F%3Fproject%3Dpatterns" target="_blank" rel="noopener noreferrer" title="Assign in Google Classroom">🎓 Assign</a>
+          </p>
         </div>
       </article>
     </div>

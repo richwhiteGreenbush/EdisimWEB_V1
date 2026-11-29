@@ -118,6 +118,8 @@ a { color: #1f6b8a; }
    button in the middle of the first one drags that whole line's height with it, leaving a
    visible gap above the text that follows. Floated, the prose wraps around it. */
 .gbtn-world { float: left; margin: 0.1rem 0.8rem 0.4rem 0; }
+/* Assign in Google Classroom, in Classroom's own green. A teacher's button, so it does not print. */
+.gbtn-classroom { background: #1e8e3e; color: #fff !important; box-shadow: 0 3px 0 #146c2e; }
 
 .howto-warn {
   display: block;

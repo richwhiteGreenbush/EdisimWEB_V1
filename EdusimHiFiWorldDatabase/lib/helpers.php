@@ -478,6 +478,28 @@ function ewd_abs_url(string $relative): string
 }
 
 /**
+ * The address a student opens to land straight in world $id, absolute, for posting
+ * somewhere else (Google Classroom). EWD_APP_OPEN_URL is relative ("../app/"), which
+ * is right on this site and meaningless in someone else's.
+ */
+function ewd_world_open_abs_url(int $id): string
+{
+    $param = defined('EWD_WORLD_LINK_PARAM') ? EWD_WORLD_LINK_PARAM : 'world';
+    $app = trim((string)preg_replace('#^(\.\./)+#', '', EWD_APP_OPEN_URL), '/');
+    return EWD_CANONICAL_ORIGIN . '/' . $app . '/?' . $param . '=' . $id;
+}
+
+/**
+ * Google Classroom's own share page for $url: the teacher picks a class and posts it as
+ * an assignment or material. A PLAIN LINK, like every share target here: no Google
+ * script is loaded on this page, and Google hears nothing until the teacher clicks.
+ */
+function ewd_classroom_url(string $url): string
+{
+    return 'https://classroom.google.com/share?url=' . rawurlencode($url);
+}
+
+/**
  * The share destinations offered on a world page, as [label, emoji, href, className].
  *
  * Every one of these is a PLAIN LINK to a documented share endpoint. There is no

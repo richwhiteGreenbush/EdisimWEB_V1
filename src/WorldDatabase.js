@@ -1,5 +1,6 @@
 import { GRADE_BANDS } from './models/catalog.js';
 import { WORLD_TOPICS, fetchWorldCatalog, searchWorlds } from './WorldCatalog.js';
+import { appLink, classroomLink } from './Classroom.js';
 
 // How long a fetched list is trusted before the panel quietly asks for it again.
 const STALE_MS = 5 * 60 * 1000;
@@ -16,8 +17,9 @@ const STALE_MS = 5 * 60 * 1000;
 // Everything specific to an edition is passed in, which is what lets HiFi run this unchanged
 // against its own gallery. It never touches a renderer.
 export class WorldDatabase {
-  constructor({ menu, worldStore, galleryUrl, openWorld, saveWorld, loadWorldFile }) {
-    Object.assign(this, { menu, worldStore, galleryUrl, openWorld, saveWorld, loadWorldFile });
+  constructor({ menu, worldStore, galleryUrl, openWorld, saveWorld, loadWorldFile, linkParam = 'world' }) {
+    // `linkParam` is the edition's world link (?world= here, ?hifiworld= in HiFi), for Assign in Classroom.
+    Object.assign(this, { menu, worldStore, galleryUrl, openWorld, saveWorld, loadWorldFile, linkParam });
     this.worlds = null;
     this.loadError = null;
     this.loadedAt = 0;
@@ -356,6 +358,9 @@ export class WorldDatabase {
     info.appendChild(this.el('p', 'mdb-note', this.worldStore.hasChanges
       ? 'This replaces the world you are in, so you will be asked about your changes first.'
       : 'This replaces the world you are in.'));
+
+    // For a teacher: post the link that opens this world to a Google Classroom class.
+    info.appendChild(classroomLink(appLink(`?${this.linkParam}=${world.id}`), { className: 'wdb-classroom' }));
 
     info.appendChild(this.el('p', 'mdb-blurb wdb-description', world.description));
 

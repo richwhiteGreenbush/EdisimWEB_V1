@@ -155,6 +155,15 @@ a { color: inherit; }
 .btn-green:hover { box-shadow: 0 9px 0 0 #2c8a60; }
 .btn-green:active { box-shadow: 0 3px 0 0 #2c8a60; }
 
+/* Assign in Google Classroom: Classroom's own green, so a teacher finds it at a glance. */
+.btn-classroom {
+  background: #1e8e3e;
+  color: #fff;
+  box-shadow: 0 6px 0 0 #146c2e;
+}
+.btn-classroom:hover { box-shadow: 0 9px 0 0 #146c2e; }
+.btn-classroom:active { box-shadow: 0 3px 0 0 #146c2e; }
+
 .btn-ghost {
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
