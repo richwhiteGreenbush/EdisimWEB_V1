@@ -63,7 +63,7 @@ export class App {
   buildLayout() {
     this.root.innerHTML = `
       <header class="topbar">
-        <a class="brand" href="https://edusim3dweb.com/" title="Edusim home page"><span class="brand-mark">E</span><span class="brand-name">Edusim <b>Stages</b></span></a>
+        <a class="brand" href="https://edusim3dweb.com/" title="Edusim home page"><span class="brand-mark">E</span><span class="brand-name"><span class="wm">Edusim</span><b>Stages</b></span></a>
         <div class="menus">
           <div class="menu"><button type="button" class="menu-btn" aria-haspopup="true">File ▾</button>
             <div class="menu-list" role="menu">
@@ -297,7 +297,7 @@ export class App {
     if (this.player) {
       // The top bar, the flag row and the gaps between them.
       const availW = window.innerWidth - 32;
-      const availH = window.innerHeight - 48 - 58 - 20;
+      const availH = window.innerHeight - 52 - 58 - 28; // styles.css: .topbar height, the flag row, .workspace-grid padding
       w = Math.min(availW, (availH * STAGE_W) / STAGE_H);
     } else {
       w = this.root.classList.contains('stage-small') ? 240 : Math.min(480, Math.max(240, window.innerWidth * 0.36));

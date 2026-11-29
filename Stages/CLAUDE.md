@@ -66,6 +66,25 @@ npm run build                     # Stages/dist, deployed by ../deploy.sh stages
 - **The `.is-cap` class is not the `cap` shape.** A forever loop is a C block that is a cap; giving it the
   shape's class made it a flex row and collapsed its mouth.
 
+## The look
+
+Per Rich (2026-11-29): Stages is dressed as Edusim, the marketing site's "sticker book" (`docs/styles.css`)
+brought into an app. `src/styles.css` says the rules at its top; the ones that bite:
+
+- **The block colours are not theme colours.** They are Scratch's categories from `defs.js`, reaching the
+  blocks, the category dots and the tutorial chips as inline values. Restyle around them, never them.
+- **The fonts are self-hosted** in `public/fonts/` (Fredoka, Nunito, Gluten; SIL OFL, licence beside them).
+  The IT brief promises no fonts from Google, and a school filter blocking Google would drop the whole
+  look. The CSS names them as `/fonts/...`, which Vite rewrites to `../fonts/` under `base: './'`; the
+  service worker keeps them offline. The stage overlay (bubbles, monitors) keeps its system font, since
+  the 3D apps draw it too.
+- **The top bar is 52px** and `App.resize()` subtracts that (and the grid's padding) for the player's
+  stage. Change both together.
+- **The stage's ring is a box-shadow, not a border**, so the canvas keeps exactly the size `resize()` sets.
+- In 3D, `src/stages3d/StageObject.js`'s `buildFurniture()` matches it: toy-block frame in the six site
+  colours, gold star and corner balls, a blue base with a yellow lip and footlights (striped as a podium
+  when tall). Unlit, with the light baked into the vertex colours, and merged into two meshes.
+
 ## The learning projects and the Project Database
 
 Per Rich (2026-11-28): the official projects grew from eleven to a hundred and forty-one with **a hundred

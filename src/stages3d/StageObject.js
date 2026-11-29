@@ -21,6 +21,7 @@
 //
 // It takes camera, cinema and canvas by INJECTION (configureStages3D), never a renderer.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fromFileText } from '../../Stages/src/project/Project.js';
 import { imageNow, maskFor, preloadProject } from '../../Stages/src/project/assets.js';
 import { FRAME_RATE, Runtime, keyName } from '../../Stages/src/runtime/Runtime.js';
@@ -173,31 +174,134 @@ class StageObject {
   }
 
   // The frame round a set, or the slab under a board: so the stage reads as a made thing standing in
-  // the world rather than a picture hanging in the air.
+  // the world rather than a picture hanging in the air. Dressed as Edusim (per Rich, 2026-11-29): a
+  // frame of toy blocks in the site's six colours with sun-yellow balls on the top corners and a star on
+  // top, a blue backing plate that shows as a rim round it, and a blue stage base with a yellow lip and a
+  // row of coloured footlights. It used to be a crimson frame on a near-black slab.
+  //
+  // Bridge-safe and cheap: every solid is merged into ONE unlit vertex-coloured MeshBasicMaterial mesh,
+  // and the bulbs into a second, so they look lit without a single point light.
+  // Two meshes where there were five. The footprint and the base height are what they were, so the
+  // picture shows exactly as much as before and the play camera frames it the same way.
   buildFurniture() {
-    const wood = new THREE.MeshStandardMaterial({ color: 0x2b3350, roughness: 0.7 });
-    const trim = new THREE.MeshStandardMaterial({ color: 0xc42d4a, roughness: 0.6 });
-    const add = (geo, mat, x, y, z) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x, y, z);
+    const PALETTE = [0xe0455f, 0xf2a541, 0xffc93c, 0x3fb37f, 0x3d8bf2, 0x8a5cf5];
+    const SUN = 0xffc93c;
+    const BLUE = 0x3d8bf2;
+    const DEEP = 0x2865cc;
+    const solids = [];
+    const bulbs = [];
+    // Colours are written into the attribute in LINEAR, which is what THREE.Color holds, with a little
+    // light baked in from one fixed direction (tops brightest, the left sides darkest). The frame is
+    // drawn UNLIT, like the stage picture inside it: lit by the world, the site's colours went muddy
+    // (dark red, mustard, a brown star) beside a picture that is always full brightness.
+    const L = new THREE.Vector3(0.35, 0.8, 0.5).normalize();
+    const part = (list, geo, hex, x, y, z) => {
+      const g = (geo.index ? geo.toNonIndexed() : geo);
+      if (g !== geo) geo.dispose();
+      g.translate(x, y, z);
+      const c = new THREE.Color(hex);
+      const nrm = g.attributes.normal;
+      const n = g.attributes.position.count;
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const k = 0.72 + 0.28 * Math.max(0, nrm.getX(i) * L.x + nrm.getY(i) * L.y + nrm.getZ(i) * L.z);
+        col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      list.push(g);
+    };
+    const box = (w, h, d, hex, x, y, z) => part(solids, new THREE.BoxGeometry(w, h, d), hex, x, y, z);
+    const ball = (r, hex, x, y, z, list = solids) => part(list, new THREE.SphereGeometry(r, 14, 10), hex, x, y, z);
+    // A run of blocks along x or y, cycling the palette, every other block a little proud for relief.
+    let colourAt = 0;
+    const blocks = (axis, from, to, across, depth, fixed, z) => {
+      const len = to - from;
+      const k = Math.max(3, Math.round(len / (across * 3.2)));
+      const step = len / k;
+      for (let i = 0; i < k; i++) {
+        const mid = from + step * (i + 0.5);
+        const dz = i % 2 ? depth * 1.22 : depth;
+        const hex = PALETTE[colourAt++ % PALETTE.length];
+        if (axis === 'x') box(step, across, dz, hex, mid, fixed, z + (dz - depth) / 2);
+        else box(across, step, dz, hex, fixed, mid, z + (dz - depth) / 2);
+      }
+    };
+    const star = (R, hex, x, y, z, depth) => {
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const a = Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 ? R * 0.45 : R;
+        if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: depth * 0.25, bevelSize: R * 0.08, bevelSegments: 2 });
+      g.translate(0, 0, -depth / 2);
+      part(solids, g, hex, x, y, z);
+    };
+
+    const t = Math.max(0.1, this.W * 0.028);
+    if (this.layout === 'board') {
+      const top = this.boardTop;
+      const rim = top + t * 0.25;
+      box(this.W, top, this.H, BLUE, 0, top / 2 - 0.01, 0);
+      // Long sides run the full length, short sides fit between them, so no two blocks overlap.
+      blocks('x', -this.W / 2 - t, this.W / 2 + t, rim, t, rim / 2 - 0.01, this.H / 2 + t / 2);
+      blocks('x', -this.W / 2 - t, this.W / 2 + t, rim, t, rim / 2 - 0.01, -this.H / 2 - t / 2);
+      // The short sides are laid as x-runs turned a quarter, by building them in place.
+      const k = Math.max(3, Math.round(this.H / (rim * 3.2)));
+      const step = this.H / k;
+      for (const sx of [-1, 1]) {
+        for (let i = 0; i < k; i++) box(t, rim, step, PALETTE[colourAt++ % PALETTE.length], sx * (this.W / 2 + t / 2), rim / 2 - 0.01, -this.H / 2 + step * (i + 0.5));
+      }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) ball(t * 0.85, SUN, sx * (this.W / 2 + t / 2), rim, sz * (this.H / 2 + t / 2));
+    } else {
+      const d = Math.max(0.1, this.W * 0.03);
+      const midY = this.lift + this.H / 2;
+      const zf = -d / 2 + 0.01;
+      const topY = this.lift + this.H + t / 2;
+      // Top bar across the full width; the sides fit under it.
+      blocks('x', -this.W / 2 - t, this.W / 2 + t, t, d, topY, zf);
+      blocks('y', this.lift - t, this.lift + this.H, t, d, -this.W / 2 - t / 2, zf);
+      blocks('y', this.lift - t, this.lift + this.H, t, d, this.W / 2 + t / 2, zf);
+      for (const sx of [-1, 1]) ball(t * 0.85, SUN, sx * (this.W / 2 + t / 2), topY, zf + d * 0.1);
+      star(t * 1.7, SUN, 0, topY + t * 1.9, zf, d * 0.8);
+      // The backing plate: a rim of blue round the blocks from the front, and from behind a solid
+      // back, so the set never shows its painting reversed.
+      const e = t * 0.22;
+      box(this.W + t * 2 + e * 2, this.H + t * 2 + e * 2, 0.04, DEEP, 0, midY, -d - 0.02);
+      // The base keeps its old size: blue body, a yellow lip along its top, footlights on its front.
+      const baseH = this.lift + t;
+      const baseW = this.W + t * 2;
+      const baseD = d * 4;
+      const lip = Math.min(t * 0.45, baseH * 0.3);
+      const body = baseH - lip;
+      const r = Math.min(body * 0.24, t * 0.55);
+      // The footlights sit in a band just under the lip, whatever the base's height.
+      const band = Math.min(body, r * 4);
+      box(baseW, band, baseD, BLUE, 0, body - band / 2 - 0.01, 0);
+      if (body > band + 0.001) {
+        // A tall base (the Small stage's pedestal) is a circus podium: stripes in two blues.
+        const below = body - band;
+        const k = Math.max(4, Math.round(baseW / Math.max(t * 2.2, below * 0.18)) | 1);
+        for (let i = 0; i < k; i++) box(baseW / k, below, baseD, i % 2 ? 0x6aa8f7 : BLUE, -baseW / 2 + (baseW * (i + 0.5)) / k, below / 2 - 0.01, 0);
+      }
+      box(baseW + lip * 0.6, lip, baseD + lip * 0.6, SUN, 0, baseH - lip / 2 - 0.01, 0);
+      const n = Math.min(40, Math.max(5, Math.round(baseW / (r * 5))));
+      for (let i = 0; i < n; i++) {
+        ball(r, PALETTE[i % PALETTE.length], -baseW / 2 + (baseW * (i + 0.5)) / n, body - band / 2, baseD / 2 + r * 0.35, bulbs);
+      }
+    }
+    const add = (list, material) => {
+      if (!list.length) return;
+      const geo = mergeGeometries(list);
+      for (const g of list) g.dispose();
+      const m = new THREE.Mesh(geo, material);
       m.castShadow = true;
       m.receiveShadow = true;
       this.root.add(m);
-      return m;
     };
-    const t = Math.max(0.08, this.W * 0.02);
-    if (this.layout === 'board') {
-      add(new THREE.BoxGeometry(this.W + t * 2, this.boardTop, this.H + t * 2), wood, 0, this.boardTop / 2 - 0.01, 0);
-      return;
-    }
-    const d = Math.max(0.1, this.W * 0.03);
-    const midY = this.lift + this.H / 2;
-    add(new THREE.BoxGeometry(this.W + t * 2, t, d), trim, 0, this.lift + this.H + t / 2, -d / 2 + 0.01);
-    add(new THREE.BoxGeometry(t, this.H + t * 2, d), trim, -this.W / 2 - t / 2, midY, -d / 2 + 0.01);
-    add(new THREE.BoxGeometry(t, this.H + t * 2, d), trim, this.W / 2 + t / 2, midY, -d / 2 + 0.01);
-    add(new THREE.BoxGeometry(this.W + t * 2, this.lift + t, d * 4), wood, 0, (this.lift + t) / 2 - 0.01, 0);
-    // A back panel, so the set does not show its painting reversed from behind.
-    add(new THREE.BoxGeometry(this.W, this.H, 0.02), wood, 0, midY, -d * 0.5);
+    add(solids, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+    add(bulbs, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   }
 
   textureFor(assetId) {
