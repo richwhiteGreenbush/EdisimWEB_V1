@@ -485,9 +485,14 @@ configureStages3D({ camera, cinema, domElement: canvas, menu, registry });
 // and for Do Not Track, and nothing here waits on it.
 setStatsEdition('/hifi/');
 enableStagesStats();
-try {
-  window.edusimCount?.('app', '/hifi/');
-} catch (err) { /* counting must never delay the boot */ }
+// If the counter has not run yet, count once the page has loaded (deferred scripts run by then).
+const countHiFiOpened = () => {
+  try {
+    window.edusimCount?.('app', '/hifi/');
+  } catch (err) { /* counting must never delay the boot */ }
+};
+if (window.edusimCount || document.readyState === 'complete') countHiFiOpened();
+else window.addEventListener('load', countHiFiOpened, { once: true });
 
 const stagesLink = installStagesLink({
   registry, worldStore, menu, camera, groundHeightAt, loadPresetWorld,

@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Edusim HiFi</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+      <!-- The site's own counter (docs/assets/edusim-analytics.js): aggregate counts only, none when
+         Do Not Track is on. Absent in development; HiFi's main.js allows for that.
+         In the HEAD, ahead of the app: Vite moves the module script into the head on build, and a
+         counter left in the body then loads after the app has already tried to count. -->
+    <script defer src="/assets/edusim-analytics.js"></script>
   </head>
   <body>
     <canvas id="scene" touch-action="none"></canvas>
     <div id="loading"><div class="loading-card"><div class="loading-title">Edusim <span>HiFi</span></div><div id="loading-text">Starting the renderer…</div><div class="loading-bar"><div id="loading-fill"></div></div></div></div>
-    <!-- The site's own counter (docs/assets/edusim-analytics.js): aggregate counts only, none when
-         Do Not Track is on. Absent in development; HiFi's main.js allows for that. -->
-    <script defer src="/assets/edusim-analytics.js"></script>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>
