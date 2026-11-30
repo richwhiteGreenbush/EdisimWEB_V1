@@ -105,7 +105,10 @@ export class App {
               <button type="button" class="btn btn-primary btn-small" data-tx="apply">Use this text</button>
               <button type="button" class="btn btn-small" data-tx="reset">Undo my changes</button>
             </div>
-            <textarea class="tx-area" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The scripts as text"></textarea>
+            <div class="tx-edit">
+              <pre class="tx-hl" aria-hidden="true"></pre>
+              <textarea class="tx-area" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The scripts as text"></textarea>
+            </div>
             <p class="tx-error" role="alert"></p>
             <details class="tx-help"><summary>How the text works</summary>
               <p>Each line is one block, written the way it reads. Blocks inside a loop or an if are indented by 4 spaces under a line that ends with <code>:</code>.</p>
@@ -170,7 +173,14 @@ export class App {
         const { selectionStart: a, selectionEnd: b, value } = area;
         area.value = `${value.slice(0, a)}    ${value.slice(b)}`;
         area.selectionStart = area.selectionEnd = a + 4;
+        this.paintText();
       }
+    });
+    area.addEventListener('input', () => this.paintText());
+    area.addEventListener('scroll', () => {
+      const hl = this.root.querySelector('.tx-hl');
+      hl.scrollTop = area.scrollTop;
+      hl.scrollLeft = area.scrollLeft;
     });
     this.root.querySelectorAll('.stage-sizes button').forEach((b) => b.addEventListener('click', () => this.setStageSize(b.dataset.size)));
     this.root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => this.action(b.dataset.act)));
@@ -240,8 +250,20 @@ export class App {
     const t = this.selected;
     this.textShown = printScripts(t.scripts);
     this.root.querySelector('.tx-area').value = this.textShown;
+    this.paintText();
     this.root.querySelector('.tx-title').textContent = `${t.name}'s scripts as text`;
     this.root.querySelector('.tx-error').textContent = '';
+  }
+
+  // The coloured copy of the text under the textarea: each block's words in its category's colour.
+  async paintText() {
+    const { highlightText } = await import('../text/text.js');
+    const area = this.root.querySelector('.tx-area');
+    const hl = this.root.querySelector('.tx-hl');
+    // A trailing newline needs something after it, or the last empty line has no height in a <pre>.
+    hl.innerHTML = `${highlightText(area.value, { variables: this.variableNames(this.selected) })}\n`;
+    hl.scrollTop = area.scrollTop;
+    hl.scrollLeft = area.scrollLeft;
   }
 
   textDirty() {

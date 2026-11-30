@@ -17,7 +17,7 @@
 //
 // Like the main app's text coding, TEXT COMPILES TO BLOCKS. What is saved, run and shared is always
 // the block tree; the text is a way of reading and writing it.
-import { BLOCKS, blockDef, labelParts } from '../blocks/defs.js';
+import { BLOCKS, CATEGORIES, blockDef, labelParts } from '../blocks/defs.js';
 import { createBlock } from '../blocks/make.js';
 
 const MENU_TEXT = { _mouse_: 'mouse-pointer', _edge_: 'edge', _random_: 'random position', _myself_: 'myself', _stage_: 'Stage' };
@@ -118,11 +118,13 @@ export class TextError extends Error {
   }
 }
 
-function tokenize(text, line) {
+// Each token carries where it starts and ends in the line (s, e), which the colouring uses.
+function tokenize(text, line, opts = {}) {
   const toks = [];
   let i = 0;
   while (i < text.length) {
     const c = text[i];
+    const start = i;
     if (c === ' ' || c === '\t') { i++; continue; }
     if (c === '"') {
       let s = '';
@@ -131,21 +133,24 @@ function tokenize(text, line) {
         if (text[i] === '\\' && i + 1 < text.length) { s += text[i + 1]; i += 2; continue; }
         s += text[i++];
       }
-      if (i >= text.length) throw new TextError(line, 'A piece of text in quotes is missing its closing ".');
+      if (i >= text.length) {
+        if (opts.lenient) { toks.push({ k: 'str', v: s, s: start, e: i }); continue; }
+        throw new TextError(line, 'A piece of text in quotes is missing its closing ".');
+      }
       i++;
-      toks.push({ k: 'str', v: s });
+      toks.push({ k: 'str', v: s, s: start, e: i });
       continue;
     }
-    if (c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+    if (c === '(' || c === ')') { toks.push({ k: c, s: i, e: i + 1 }); i++; continue; }
     const m = /^(-?\d+(\.\d+)?(?![\w]))/.exec(text.slice(i));
     if (m) {
-      toks.push({ k: 'num', v: m[1] });
+      toks.push({ k: 'num', v: m[1], s: i, e: i + m[1].length });
       i += m[1].length;
       continue;
     }
     let w = '';
     while (i < text.length && !' \t"()'.includes(text[i])) w += text[i++];
-    toks.push({ k: 'word', v: w });
+    toks.push({ k: 'word', v: w, s: start, e: i });
   }
   return toks;
 }
@@ -366,4 +371,169 @@ export function parseScripts(text, ctx) {
     scripts.push([hat, ...body(1)]);
   }
   return scripts;
+}
+
+// --- colouring ----------------------------------------------------------------------------------
+//
+// The Text view colours each block's own words in its category's colour, so "go to x: y:" is the blue
+// of the Motion block and "forever" the orange of Control: the text teaches the same palette the blocks
+// do. A reporter's brackets take the reporter's colour, so (pick random 1 to 10) reads as one green piece.
+// Numbers, quoted text, notes and punctuation stay neutral.
+//
+// It runs on every keystroke over text that is usually half typed, so it never throws: a line that is
+// not a block yet still colours the blocks it can recognise (a bracketed reporter, or the first words
+// of a block's label).
+const HL_BACKGROUND = [0xfb, 0xfc, 0xff]; // .tx-area's background
+const lum = (rgb) => {
+  const c = rgb.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+// A category's colour, darkened only as far as it takes to read as text on the pane (4.5 : 1): Events'
+// yellow and Operators' green are block fills, too pale to read as letters, but stay the same hue.
+function textColour(hex) {
+  let rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const bg = lum(HL_BACKGROUND);
+  for (let k = 0; k < 40 && (bg + 0.05) / (lum(rgb) + 0.05) < 4.5; k++) rgb = rgb.map((v) => Math.round(v * 0.94));
+  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+export const TEXT_COLOURS = Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, textColour(c.fill)]));
+
+// Marks: [{ s, e, cat }] for the tokens of toks that belong to a block. Returns null if toks are not
+// that pattern. Brackets inside are coloured by what they hold, even when that cannot be read yet.
+function hlPattern(pat, toks) {
+  let i = 0;
+  const marks = [];
+  for (const part of pat.parts) {
+    const t = toks[i];
+    if (part.word) {
+      if (!t || t.k !== 'word' || t.v.toLowerCase() !== part.word) return null;
+      marks.push({ s: t.s, e: t.e, cat: pat.def.cat });
+      i++;
+      continue;
+    }
+    if (part.spec.kind === 'menu' || part.spec.kind === 'variable') {
+      if (!t || t.k !== 'str') return null;
+      if (part.spec.kind === 'menu' && Array.isArray(part.spec.options) && !part.spec.options.includes(MENU_VALUE[t.v] ?? t.v)) return null;
+      i++;
+      continue;
+    }
+    if (!t) return null;
+    if (t.k === 'num' || t.k === 'str') { i++; continue; }
+    if (t.k !== '(') return null;
+    const j = closing(toks, i);
+    if (j < 0) return null;
+    marks.push(...hlBracket(toks, i, j));
+    i = j + 1;
+  }
+  return i === toks.length ? marks : null;
+}
+
+function closing(toks, i) {
+  let depth = 0;
+  for (let j = i; j < toks.length; j++) {
+    if (toks[j].k === '(') depth++;
+    else if (toks[j].k === ')' && !--depth) return j;
+  }
+  return -1;
+}
+
+// A bracket from toks[i] to toks[j] (or to the end, if it is not closed yet).
+function hlBracket(toks, i, j, ctx = HL_CTX) {
+  const inner = toks.slice(i + 1, j < 0 ? toks.length : j);
+  const ends = (cat) => [{ s: toks[i].s, e: toks[i].e, cat }, ...(j < 0 ? [] : [{ s: toks[j].s, e: toks[j].e, cat }])];
+  if (!inner.length) return [];
+  for (const pat of PATTERNS) {
+    if (pat.def.shape !== 'reporter' && pat.def.shape !== 'boolean') continue;
+    const m = hlPattern(pat, inner);
+    if (m) return [...ends(pat.def.cat), ...m];
+  }
+  // A variable: its own name in brackets. Without the list of variables, any plain words will do.
+  if (inner.every((t) => t.k === 'word' || t.k === 'num')) {
+    const name = inner.map((t) => t.v).join(' ');
+    if (ctx.variables ? ctx.variables.includes(name) : inner.some((t) => t.k === 'word')) {
+      return [...ends('variables'), ...inner.map((t) => ({ s: t.s, e: t.e, cat: 'variables' }))];
+    }
+  }
+  return hlLoose(inner, 'reporter');
+}
+
+let HL_CTX = {};
+
+// Tokens that are not (yet) a whole block: colour every bracket by what it holds, and the line's own
+// words by the block whose label they begin, if there is one.
+function hlLoose(toks, want) {
+  const marks = [];
+  const words = [];
+  for (let i = 0; i < toks.length; i++) {
+    if (toks[i].k === '(') {
+      const j = closing(toks, i);
+      marks.push(...hlBracket(toks, i, j));
+      if (j < 0) break;
+      i = j;
+    } else if (toks[i].k === 'word') words.push(toks[i]);
+  }
+  if (!words.length || words[0] !== toks.find((t) => t.k === 'word' || t.k === '(')) return marks;
+  let best = null;
+  let bestN = 0;
+  for (const pat of PATTERNS) {
+    const isReporter = pat.def.shape === 'reporter' || pat.def.shape === 'boolean';
+    if ((want === 'reporter') !== isReporter) continue;
+    const w = pat.parts.filter((p) => p.word).map((p) => p.word);
+    let n = 0;
+    while (n < w.length && n < words.length && words[n].v.toLowerCase() === w[n]) n++;
+    if (n > bestN) { bestN = n; best = pat; }
+  }
+  if (best) for (const t of words.slice(0, bestN)) marks.push({ s: t.s, e: t.e, cat: best.def.cat });
+  return marks;
+}
+
+function hlStatement(code) {
+  let toks;
+  try { toks = tokenize(code, 0, { lenient: true }); } catch { return []; }
+  if (!toks.length) return [];
+  for (const pat of PATTERNS) {
+    if (pat.def.shape === 'reporter' || pat.def.shape === 'boolean') continue;
+    const m = hlPattern(pat, toks);
+    if (m) return m;
+  }
+  if (toks[0].k === '(' && closing(toks, 0) === toks.length - 1) return hlBracket(toks, 0, toks.length - 1);
+  return hlLoose(toks, 'statement');
+}
+
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// One line as HTML.
+function highlightLine(line) {
+  const code = stripComment(line);
+  const note = line.slice(code.length);
+  const trimmed = code.replace(/\s+$/, '');
+  const body = trimmed.endsWith(':') ? trimmed.slice(0, -1) : trimmed;
+  let marks;
+  const word = body.trim();
+  if (word === 'else') marks = [{ s: body.indexOf('else'), e: body.indexOf('else') + 4, cat: 'control' }];
+  else if (word === 'pass' || word === 'script') marks = [{ s: body.indexOf(word), e: body.indexOf(word) + word.length, cls: 'tx-hl-plain' }];
+  else marks = hlStatement(body);
+  // Everything else: quoted text and numbers.
+  let toks = [];
+  try { toks = tokenize(body, 0, { lenient: true }); } catch { /* a stray quote: no extra colour */ }
+  const kinds = new Map(toks.filter((t) => t.k === 'str' || t.k === 'num').map((t) => [t.s, t]));
+  const byStart = new Map(marks.map((m) => [m.s, m]));
+  let out = '';
+  let at = 0;
+  const span = (s, e, attr) => { out += escapeHtml(code.slice(at, s)); out += `<span ${attr}>${escapeHtml(code.slice(s, e))}</span>`; at = e; };
+  for (let i = 0; i < code.length; i++) {
+    const m = byStart.get(i);
+    if (m) { span(m.s, m.e, m.cat ? `style="color:${TEXT_COLOURS[m.cat]}"` : `class="${m.cls}"`); i = m.e - 1; continue; }
+    const t = kinds.get(i);
+    if (t) { span(t.s, t.e, `class="${t.k === 'str' ? 'tx-hl-str' : 'tx-hl-num'}"`); i = t.e - 1; }
+  }
+  out += escapeHtml(code.slice(at));
+  if (note) out += `<span class="tx-hl-note">${escapeHtml(note)}</span>`;
+  return out;
+}
+
+// The whole text as HTML for the layer under the textarea. ctx: { variables: [names] }, optional.
+export function highlightText(text, ctx = {}) {
+  HL_CTX = ctx;
+  return text.split('\n').map(highlightLine).join('\n');
 }
