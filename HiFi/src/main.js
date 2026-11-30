@@ -73,6 +73,7 @@ import { ThreeBridge } from './bridge/ThreeBridge.js';
 import { paintGroundMask, pondCarves } from './GroundMask.js';
 import { HiFiVR } from './HiFiVR.js';
 import { HiFiPanel } from './HiFiPanel.js';
+import { enableStagesStats, setStatsEdition } from '../../src/BuildStats.js';
 
 // ---- HiFi keeps its own saved world -------------------------------------------------------
 // WorldStore opens the IndexedDB database named in the MAIN app's config, and IndexedDB is
@@ -479,6 +480,15 @@ const sharedWorldId = linkedWorldId ? null : takeSharedId();
 // An Edusim Stages project converted to a 3D world (?from-stages=<token>), as in the main app.
 const stagesToken = takeStagesToken();
 configureStages3D({ camera, cinema, domElement: canvas, menu, registry });
+// The stats page's per-app overview (EdusimWorldDatabase/stats.php): this session opened HiFi, and
+// "built" and the stages-in-3D counts are keyed to /hifi/. The site's counter is absent in development
+// and for Do Not Track, and nothing here waits on it.
+setStatsEdition('/hifi/');
+enableStagesStats();
+try {
+  window.edusimCount?.('app', '/hifi/');
+} catch (err) { /* counting must never delay the boot */ }
+
 const stagesLink = installStagesLink({
   registry, worldStore, menu, camera, groundHeightAt, loadPresetWorld,
   beforeLoad: () => { cinema.release(); buildGizmo.deactivate(); objectMenu.close(); primitiveMenu.close(); },

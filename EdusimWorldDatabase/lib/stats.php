@@ -42,6 +42,8 @@ ewd_define('EWD_STATS_MAX_BUILD_ROWS_PER_DAY', 1500);
 
 // Longer than any signature src/BuildStats.js writes, whose block count it caps.
 ewd_define('EWD_STATS_MAX_PROGRAM_LENGTH', 700);
+// The same cap for the Edusim Stages counters below.
+ewd_define('EWD_STATS_MAX_STAGES_ROWS_PER_DAY', 1500);
 
 function ewd_stats_db(): PDO
 {
@@ -91,6 +93,19 @@ function ewd_stats_db(): PDO
          ) WITHOUT ROWID'
     );
 
+    // Edusim Stages, and Stages inside the 3D apps (per Rich, 2026-11-29). Same shape, same
+    // guarantee: a counter keyed by four words, each off a fixed list (ewd_stats_clean_stages()).
+    // `app` is which app counted it: stages | 3d | hifi.
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS stages_counts (
+            day   TEXT    NOT NULL,   -- UTC date, YYYY-MM-DD
+            app   TEXT    NOT NULL,
+            event TEXT    NOT NULL,
+            item  TEXT    NOT NULL,
+            hits  INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (day, app, event, item)
+         ) WITHOUT ROWID'
+    );
     return $pdo;
 }
 
@@ -207,6 +222,8 @@ function ewd_stats_vocab(): array
             'props'   => array_flip($raw['props']),
             'catalog' => array_flip($raw['catalog'] ?? []),
             'presets' => $raw['presets'],
+            'stages_projects' => $raw['stages_projects'] ?? [],
+            'stages_blocks'   => $raw['stages_blocks'] ?? [],
         ];
     }
     return $vocab;
@@ -450,4 +467,206 @@ function ewd_stats_totals(int $days = 30): array
         $out[$r['kind']] = (int)$r['hits'];
     }
     return $out;
+}
+
+/*
+ * ---------------------------------------------------------------------------------------
+ * EDUSIM STAGES (per Rich, 2026-11-29)
+ *
+ * What a session did in Edusim Stages, and with stages in the 3D apps, as (day, app, event,
+ * item) counters. Each browser session counts a given (event, item) once (Stages/src/stats.js
+ * and src/BuildStats.js), so a number is "sessions that did this", never "times".
+ *
+ *   opened   item: an official project id, or new | file | shared | from-3d | resumed
+ *   created  item: blank   -- a new project that got its first change
+ *   edited   item: an official project id (a remix), or own
+ *   flag     item: an official project id, own or blank -- the green flag was pressed
+ *   block    item: a Stages block type, from the scripts when the flag was pressed
+ *   to3d     item: <layout>-<size>, e.g. set-life -- Convert to 3D World
+ *   back3d   item: app | hifi -- Back to 3D world
+ *   in3d     item: intro:<world key> | project | played-intro | played-project |
+ *                  edit-intro | edit-project | converted-<layout>-<size>   (the 3D apps)
+ *
+ * Every word is checked against a fixed list (lib/stats-vocab.php, generated from the code by
+ * tools/build-stats-vocab.mjs); anything else is stored as `other`. No project text, title,
+ * sprite name or script is ever sent: a block TYPE is a word from the block table.
+ * ---------------------------------------------------------------------------------------
+ */
+
+function ewd_stats_stages_apps(): array
+{
+    return ['stages', '3d', 'hifi'];
+}
+
+function ewd_stats_stages_events(): array
+{
+    return ['opened', 'created', 'edited', 'flag', 'block', 'to3d', 'back3d', 'in3d'];
+}
+
+function ewd_stats_stages_layouts(): array
+{
+    $out = [];
+    foreach (['set', 'board'] as $layout) {
+        foreach (['small', 'life', 'huge'] as $size) {
+            $out[] = $layout . '-' . $size;
+        }
+    }
+    return $out;
+}
+
+/** An item for an event, or 'other' if it is not on that event's list. */
+function ewd_stats_clean_stages(string $event, string $item): string
+{
+    $v = ewd_stats_vocab();
+    $project = isset($v['stages_projects'][$item]);
+    switch ($event) {
+        case 'opened':
+            return $project || in_array($item, ['new', 'file', 'shared', 'from-3d', 'resumed'], true) ? $item : 'other';
+        case 'created':
+            return $item === 'blank' ? $item : 'other';
+        case 'edited':
+            return $project || $item === 'own' ? $item : 'other';
+        case 'flag':
+            return $project || in_array($item, ['own', 'blank'], true) ? $item : 'other';
+        case 'block':
+            return isset($v['stages_blocks'][$item]) ? $item : 'other';
+        case 'to3d':
+            return in_array($item, ewd_stats_stages_layouts(), true) ? $item : 'other';
+        case 'back3d':
+            return in_array($item, ['app', 'hifi'], true) ? $item : 'other';
+        case 'in3d':
+            if (in_array($item, ['project', 'played-intro', 'played-project', 'edit-intro', 'edit-project'], true)) {
+                return $item;
+            }
+            if (str_starts_with($item, 'intro:') && isset($v['presets'][substr($item, 6)])) {
+                return $item;
+            }
+            if (str_starts_with($item, 'converted-') && in_array(substr($item, 10), ewd_stats_stages_layouts(), true)) {
+                return $item;
+            }
+            return 'other';
+    }
+    return 'other';
+}
+
+function ewd_stats_record_stages(string $app, string $event, string $item): void
+{
+    if (!in_array($app, ewd_stats_stages_apps(), true) || !in_array($event, ewd_stats_stages_events(), true)) {
+        return;
+    }
+    $item = ewd_stats_clean_stages($event, substr($item, 0, 80));
+    $db  = ewd_stats_db();
+    $day = gmdate('Y-m-d');
+    $seen = $db->prepare('SELECT 1 FROM stages_counts WHERE day = ? AND app = ? AND event = ? AND item = ?');
+    $seen->execute([$day, $app, $event, $item]);
+    if (!$seen->fetchColumn()) {
+        $rows = $db->prepare('SELECT COUNT(*) FROM stages_counts WHERE day = ?');
+        $rows->execute([$day]);
+        if ((int)$rows->fetchColumn() >= EWD_STATS_MAX_STAGES_ROWS_PER_DAY) {
+            $item = 'other';
+        }
+    }
+    $sql = 'INSERT INTO stages_counts (day, app, event, item, hits) VALUES (?, ?, ?, ?, 1)
+            ON CONFLICT (day, app, event, item) DO UPDATE SET hits = hits + 1';
+    $db->prepare($sql)->execute([$day, $app, $event, $item]);
+}
+
+/** [app][event][item] => sessions, over the last $days days. */
+function ewd_stats_stages(int $days = 30): array
+{
+    $db = ewd_stats_db();
+    $from = gmdate('Y-m-d', time() - max(1, $days) * 86400);
+    $rows = $db->prepare(
+        'SELECT app, event, item, SUM(hits) AS hits FROM stages_counts WHERE day >= ?
+          GROUP BY app, event, item ORDER BY hits DESC'
+    );
+    $rows->execute([$from]);
+    $out = [];
+    foreach ($rows->fetchAll() as $r) {
+        $out[$r['app']][$r['event']][$r['item']] = (int)$r['hits'];
+    }
+    return $out;
+}
+
+/*
+ * The overview per app: for each of the three apps, sessions that started there (`visit`,
+ * keyed by the page the session began on), that opened it (`app`) and that built something
+ * (`built`), over this period and the one before it, plus a day-by-day series for the trend.
+ */
+function ewd_stats_apps(): array
+{
+    return [
+        '/app/'    => 'Edusim 3D',
+        '/hifi/'   => 'Edusim HiFi',
+        '/stages/' => 'Edusim Stages',
+    ];
+}
+
+function ewd_stats_app_overview(int $days = 30): array
+{
+    $db = ewd_stats_db();
+    $days = max(1, $days);
+    $from = gmdate('Y-m-d', time() - $days * 86400);
+    $prev = gmdate('Y-m-d', time() - 2 * $days * 86400);
+    $out = [];
+    foreach (ewd_stats_apps() as $path => $label) {
+        $row = ['label' => $label, 'now' => [], 'before' => [], 'series' => []];
+        foreach (['visit', 'app', 'built'] as $kind) {
+            $q = $db->prepare('SELECT COALESCE(SUM(hits), 0) FROM page_hits WHERE kind = ? AND path LIKE ? AND day >= ?');
+            $q->execute([$kind, $path . '%', $from]);
+            $row['now'][$kind] = (int)$q->fetchColumn();
+            $q = $db->prepare('SELECT COALESCE(SUM(hits), 0) FROM page_hits WHERE kind = ? AND path LIKE ? AND day >= ? AND day < ?');
+            $q->execute([$kind, $path . '%', $prev, $from]);
+            $row['before'][$kind] = (int)$q->fetchColumn();
+        }
+        // One value per day, oldest first, zeros included, so the trend line is to scale.
+        $q = $db->prepare('SELECT day, kind, SUM(hits) AS hits FROM page_hits WHERE kind IN ("app", "built") AND path LIKE ? AND day >= ? GROUP BY day, kind');
+        $q->execute([$path . '%', $from]);
+        $byDay = [];
+        foreach ($q->fetchAll() as $r) {
+            $byDay[$r['day']][$r['kind']] = (int)$r['hits'];
+        }
+        for ($i = $days; $i >= 0; $i--) {
+            $d = gmdate('Y-m-d', time() - $i * 86400);
+            $row['series']['app'][] = $byDay[$d]['app'] ?? 0;
+            $row['series']['built'][] = $byDay[$d]['built'] ?? 0;
+        }
+        $out[$path] = $row;
+    }
+    return $out;
+}
+
+/** A small inline SVG trend line: `opened` as a filled area, `built` as a line on top. */
+function ewd_stats_sparkline(array $opened, array $built, string $colour): string
+{
+    $w = 220;
+    $h = 44;
+    $n = max(2, count($opened));
+    $max = max(1, max($opened ?: [0]), max($built ?: [0]));
+    $pt = static function (array $values) use ($w, $h, $n, $max): string {
+        $out = [];
+        foreach (array_values($values) as $i => $v) {
+            $out[] = round($i * ($w - 2) / ($n - 1) + 1, 1) . ',' . round($h - 2 - ($v / $max) * ($h - 6), 1);
+        }
+        return implode(' ', $out);
+    };
+    $area = $pt($opened);
+    return '<svg class="spark" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . $w . '" height="' . $h . '" role="img" aria-label="Daily trend">'
+        . '<polygon points="1,' . ($h - 2) . ' ' . $area . ' ' . ($w - 1) . ',' . ($h - 2) . '" fill="' . $colour . '" fill-opacity="0.22" />'
+        . '<polyline points="' . $area . '" fill="none" stroke="' . $colour . '" stroke-width="2" />'
+        . '<polyline points="' . $pt($built) . '" fill="none" stroke="#1e2a3a" stroke-width="1.5" stroke-dasharray="3 3" />'
+        . '</svg>';
+}
+
+/** "+12%", "−30%", "new" or "—", for a number against the period before it. */
+function ewd_stats_change(int $now, int $before): array
+{
+    if ($before === 0) {
+        return $now === 0 ? ['—', 'flat'] : ['new', 'up'];
+    }
+    $pct = (int)round(($now - $before) / $before * 100);
+    if ($pct === 0) {
+        return ['±0%', 'flat'];
+    }
+    return [($pct > 0 ? '+' : '−') . abs($pct) . '%', $pct > 0 ? 'up' : 'down'];
 }

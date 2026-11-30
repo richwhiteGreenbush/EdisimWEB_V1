@@ -82,6 +82,65 @@ $refs   = ewd_stats_referrers($days, 25);
 // traffic. Deleting one stays on admin.php?view=feedback, the one place that changes them.
 $feedback = ewd_feedback_since($days, 100);
 
+// The per-app overview and Edusim Stages (lib/stats.php, per Rich, 2026-11-29).
+$apps   = ewd_stats_app_overview($days);
+$stages = ewd_stats_stages($days);
+$vocab  = ewd_stats_vocab();
+$stagesTitles = $vocab['stages_projects'];
+$stagesBlocks = $vocab['stages_blocks'];
+$presetNames  = $vocab['presets'];
+$appColour = ['/app/' => '#3d8bf2', '/hifi/' => '#8a5cf5', '/stages/' => '#f2a541'];
+$catColour = ['motion' => '#4c97ff', 'looks' => '#9966ff', 'sound' => '#cf63cf', 'events' => '#ffbf00',
+              'control' => '#ffab19', 'sensing' => '#5cb1d6', 'operators' => '#3fae5a',
+              'variables' => '#ff8c1a', 'pen' => '#0fbd8c'];
+$sum = static fn (array $items): int => array_sum($items);
+$st  = $stages['stages'] ?? [];
+$official = static function (array $items) use ($stagesTitles): array {
+    return array_filter($items, static fn ($k) => isset($stagesTitles[$k]), ARRAY_FILTER_USE_KEY);
+};
+// One row per official project that anything happened to, most opened first.
+$projectRows = [];
+foreach (['opened', 'flag', 'edited'] as $ev) {
+    foreach ($official($st[$ev] ?? []) as $id => $n) {
+        $projectRows[$id][$ev] = $n;
+    }
+}
+uasort($projectRows, static fn ($a, $b) => ($b['opened'] ?? 0) <=> ($a['opened'] ?? 0));
+$blocks = $st['block'] ?? [];
+unset($blocks['other']);
+arsort($blocks);
+$byCategory = [];
+foreach ($blocks as $type => $n) {
+    $cat = explode('|', (string)($stagesBlocks[$type] ?? 'other|'), 2)[0];
+    $byCategory[$cat] = ($byCategory[$cat] ?? 0) + $n;
+}
+arsort($byCategory);
+// Stages in 3D worlds, per 3D app.
+$in3d = [];
+foreach (['3d' => 'Edusim 3D', 'hifi' => 'Edusim HiFi'] as $app => $label) {
+    $items = $stages[$app]['in3d'] ?? [];
+    $pick = static fn (string $prefix) => array_sum(array_filter($items, static fn ($k) => str_starts_with($k, $prefix), ARRAY_FILTER_USE_KEY));
+    $in3d[$app] = [
+        'label'     => $label,
+        'intro'     => $pick('intro:'),
+        'project'   => $items['project'] ?? 0,
+        'played'    => ($items['played-intro'] ?? 0) + ($items['played-project'] ?? 0),
+        'edit'      => ($items['edit-intro'] ?? 0) + ($items['edit-project'] ?? 0),
+        'editIntro' => $items['edit-intro'] ?? 0,
+        'converted' => $pick('converted-'),
+        'back'      => $st['back3d'][$app === '3d' ? 'app' : 'hifi'] ?? 0,
+    ];
+}
+$introWorlds = [];
+foreach (['3d', 'hifi'] as $app) {
+    foreach ($stages[$app]['in3d'] ?? [] as $k => $n) {
+        if (str_starts_with($k, 'intro:')) {
+            $introWorlds[substr($k, 6)] = ($introWorlds[substr($k, 6)] ?? 0) + $n;
+        }
+    }
+}
+arsort($introWorlds);
+
 $buildDays   = ewd_stats_build_days($days);
 $worldTitles = ewd_stats_gallery_titles($buildDays);
 foreach (array_keys($buildDays) as $d) {
@@ -126,12 +185,144 @@ ewd_header(['title' => 'Traffic']);
     <div class="stat-row">
       <div class="stat-box"><span class="v"><?= number_format($totals['visit']) ?></span><span class="k">Visits</span></div>
       <div class="stat-box"><span class="v"><?= number_format($totals['page']) ?></span><span class="k">Page views</span></div>
-      <div class="stat-box"><span class="v"><?= number_format($totals['app']) ?></span><span class="k">Sessions that reached the app</span></div>
+      <div class="stat-box"><span class="v"><?= number_format($totals['app']) ?></span><span class="k">Sessions that opened an app</span></div>
       <div class="stat-box"><span class="v"><?= number_format($totals['built']) ?></span><span class="k">Sessions that built something</span></div>
-      <div class="stat-box"><span class="v"><?= $built ?>%</span><span class="k">Of app sessions that built</span></div>
+      <div class="stat-box"><span class="v"><?= $built ?>%</span><span class="k">Of those, sessions that built</span></div>
       <div class="stat-box"><span class="v"><?= count($refs) ?><?= $eduRefs ? ' <small>· ' . $eduRefs . ' .edu</small>' : '' ?></span><span class="k">Referring domains</span></div>
     </div>
 
+    <!-- ===== 1. Overview, per app ===== -->
+    <h2 id="apps" style="margin-top:34px;">By app</h2>
+    <p class="hint" style="max-width:75ch;">
+      Each app counted on its own: <strong>visits</strong> that started in it, sessions that
+      <strong>opened</strong> it, and sessions that <strong>built</strong> something (placed or
+      changed anything). The change is against the <?= $days ?> days before. The line is opened
+      per day, and the dashed line built.
+    </p>
+    <div class="app-cards">
+      <?php foreach ($apps as $path => $a):
+        $rate = $a['now']['app'] > 0 ? round($a['now']['built'] / $a['now']['app'] * 100) : 0;
+      ?>
+        <section class="app-card" style="--c: <?= e($appColour[$path]) ?>;">
+          <h3><?= e($a['label']) ?></h3>
+          <dl>
+            <?php foreach (['visit' => 'Visits', 'app' => 'Opened', 'built' => 'Built'] as $kind => $label):
+              [$chg, $dir] = ewd_stats_change($a['now'][$kind], $a['before'][$kind]);
+            ?>
+              <div>
+                <dt><?= e($label) ?></dt>
+                <dd><?= number_format($a['now'][$kind]) ?> <span class="chg chg-<?= e($dir) ?>" title="<?= number_format($a['before'][$kind]) ?> in the <?= $days ?> days before"><?= e($chg) ?></span></dd>
+              </div>
+            <?php endforeach; ?>
+            <div><dt>Built, of opened</dt><dd><?= $rate ?>%</dd></div>
+          </dl>
+          <?= ewd_stats_sparkline($a['series']['app'], $a['series']['built'], $appColour[$path]) ?>
+        </section>
+      <?php endforeach; ?>
+    </div>
+
+    <!-- ===== 2. Edusim Stages ===== -->
+    <h2 id="stages" style="margin-top:38px;">Edusim Stages</h2>
+    <p class="hint" style="max-width:75ch;">
+      Sessions, not clicks: each session counts a thing once. Only names off a fixed list are
+      stored, the official project ids and the block types. Never a title, a sprite, any text or
+      a script.
+    </p>
+    <div class="stat-row">
+      <div class="stat-box"><span class="v"><?= number_format($sum($st['opened'] ?? [])) ?></span><span class="k">Stages opened</span></div>
+      <div class="stat-box"><span class="v"><?= number_format((int)($st['created']['blank'] ?? 0)) ?></span><span class="k">New stages created</span></div>
+      <div class="stat-box"><span class="v"><?= number_format($sum($st['edited'] ?? [])) ?></span><span class="k">Stages changed (remixed or own)</span></div>
+      <div class="stat-box"><span class="v"><?= number_format($sum($st['flag'] ?? [])) ?></span><span class="k">Green flag pressed</span></div>
+      <div class="stat-box"><span class="v"><?= count($blocks) ?></span><span class="k">Different blocks used</span></div>
+      <div class="stat-box"><span class="v"><?= number_format($sum($st['to3d'] ?? [])) ?></span><span class="k">Converted to a 3D world</span></div>
+    </div>
+
+    <div class="detail-grid" style="margin-top:22px;">
+      <div>
+        <h3>Official projects</h3>
+        <?php if (!$projectRows): ?>
+          <p class="hint">No official project opened in this period yet.</p>
+        <?php else: ?>
+          <table class="stat-table">
+            <thead><tr><th>Project</th><th class="n">Opened</th><th class="n">Ran</th><th class="n">Changed</th><th class="n">Changed, of opened</th></tr></thead>
+            <tbody>
+              <?php foreach (array_slice($projectRows, 0, 30, true) as $id => $r):
+                $o = (int)($r['opened'] ?? 0); $ed = (int)($r['edited'] ?? 0);
+              ?>
+                <tr>
+                  <td><a href="<?= e(EWD_CANONICAL_ORIGIN . '/stages/?project=' . rawurlencode((string)$id)) ?>" target="_blank" rel="noopener noreferrer"><?= e((string)$stagesTitles[$id]) ?></a></td>
+                  <td class="n"><?= number_format($o) ?></td>
+                  <td class="n"><?= number_format((int)($r['flag'] ?? 0)) ?></td>
+                  <td class="n"><?= number_format($ed) ?></td>
+                  <td class="n"><?= $o > 0 ? round($ed / $o * 100) . '%' : '—' ?></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+          <p class="hint" style="margin-top:8px;">Changed, of opened is the remix rate: a project opened and run but never changed may be one students do not yet dare to look inside.</p>
+        <?php endif; ?>
+
+        <h3 style="margin-top:26px;">Blocks used</h3>
+        <?php if (!$blocks): ?>
+          <p class="hint">No green flag pressed in this period yet.</p>
+        <?php else:
+          $top = max($blocks);
+        ?>
+          <div class="cat-row">
+            <?php foreach ($byCategory as $cat => $n): ?>
+              <span class="cat-chip" style="--c: <?= e($catColour[$cat] ?? '#999') ?>;"><?= e(ucfirst($cat)) ?> <b><?= number_format($n) ?></b></span>
+            <?php endforeach; ?>
+          </div>
+          <ol class="block-bars">
+            <?php foreach (array_slice($blocks, 0, 30, true) as $type => $n):
+              [$cat, $words] = array_pad(explode('|', (string)($stagesBlocks[$type] ?? '|' . $type), 2), 2, '');
+            ?>
+              <li style="--c: <?= e($catColour[$cat] ?? '#999') ?>; --w: <?= round($n / $top * 100) ?>%;">
+                <span class="bb-label"><?= e($words) ?></span><span class="bb-bar"></span><span class="bb-n"><?= number_format($n) ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ol>
+          <p class="hint" style="margin-top:8px;">Sessions whose project held that block when the green flag was pressed, coloured by its category. Blocks missing here are the ones nobody is reaching for.</p>
+        <?php endif; ?>
+      </div>
+
+      <aside>
+        <div class="side-card">
+          <h3>How stages were opened</h3>
+          <ul class="meta-list">
+            <?php foreach (['Project Database or a link' => $sum($official($st['opened'] ?? [])), 'A new project' => $st['opened']['new'] ?? 0,
+                            'Their own, from last time' => $st['opened']['resumed'] ?? 0, 'A file from the computer' => $st['opened']['file'] ?? 0,
+                            'A shared link' => $st['opened']['shared'] ?? 0, 'Edit in Stages, from a 3D world' => $st['opened']['from-3d'] ?? 0] as $k => $v): ?>
+              <li><span class="k"><?= e($k) ?></span><span class="v"><?= number_format((int)$v) ?></span></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+
+        <div class="side-card">
+          <h3>Stages in 3D worlds</h3>
+          <table class="stat-table">
+            <thead><tr><th></th><th class="n">3D</th><th class="n">HiFi</th></tr></thead>
+            <tbody>
+              <?php foreach (['intro' => 'World intros shown', 'project' => 'Students’ stages shown', 'played' => '▶ Played in 3D',
+                              'edit' => 'Opened in Stages from 3D', 'editIntro' => '… of them, an intro', 'converted' => 'Converted into a 3D world',
+                              'back' => 'Back to 3D world'] as $k => $label): ?>
+                <tr><td><?= e($label) ?></td><td class="n"><?= number_format($in3d['3d'][$k]) ?></td><td class="n"><?= number_format($in3d['hifi'][$k]) ?></td></tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+          <?php if ($introWorlds): ?>
+            <h3 style="margin-top:16px;">Intros by world</h3>
+            <ul class="meta-list">
+              <?php foreach (array_slice($introWorlds, 0, 12, true) as $key => $n): ?>
+                <li><span class="k"><?= e((string)($presetNames[$key] ?? $key)) ?></span><span class="v"><?= number_format($n) ?></span></li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
+      </aside>
+    </div>
+
+    <h2 style="margin-top:38px;">Site</h2>
     <div class="detail-grid" style="margin-top:34px;">
       <div>
         <h2>Pages</h2>

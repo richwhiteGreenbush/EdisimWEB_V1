@@ -18,6 +18,11 @@ const { PRIMITIVE_SHAPES } = await import('../src/Primitives.js');
 const { PROP_BUILDERS } = await import('../src/props/index.js');
 const { PRESET_WORLDS } = await import('../src/WorldPresets.js');
 const { MODELS } = await import('../src/models/catalog.js');
+// Edusim Stages: the official projects (id -> title) and the block table (type -> 'category|words').
+const { GALLERY } = await import('../Stages/src/templates/index.js');
+const { BLOCKS } = await import('../Stages/src/blocks/defs.js');
+const stagesProjects = GALLERY.map((g) => [g.id, g.title]);
+const stagesBlocks = [...BLOCKS.values()].filter((d) => !d.retired).map((d) => [d.type, `${d.cat}|${String(d.label || d.type).replace('%FLAG', '⚑').replace(/%[A-Z_0-9]+/g, '( )')}`]);
 
 const php = (value) => `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const list = (values) => `[${[...values].sort().map(php).join(', ')}]`;
@@ -35,10 +40,12 @@ return [
     'props' => ${list(Object.keys(PROP_BUILDERS))},
     'catalog' => ${list(MODELS.map((model) => model.id))},
     'presets' => ${map(presets)},
+    'stages_projects' => ${map(stagesProjects)},
+    'stages_blocks' => ${map(stagesBlocks)},
 ];
 `;
 
 const target = fileURLToPath(new URL('../EdusimWorldDatabase/lib/stats-vocab.php', import.meta.url));
 writeFileSync(target, out);
 console.log(`${target}: ${Object.keys(BLOCK_DEFS).length} blocks, ${JS_RUNTIME_NAMES.length} js names, `
-  + `${PRIMITIVE_SHAPES.length} shapes, ${Object.keys(PROP_BUILDERS).length} props, ${MODELS.length} catalogue models, ${presets.length} presets`);
+  + `${PRIMITIVE_SHAPES.length} shapes, ${Object.keys(PROP_BUILDERS).length} props, ${MODELS.length} catalogue models, ${presets.length} presets, ${stagesProjects.length} Stages projects, ${stagesBlocks.length} Stages blocks`);

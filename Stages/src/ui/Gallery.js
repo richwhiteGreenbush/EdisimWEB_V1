@@ -57,7 +57,7 @@ export function openGallery(app) {
       card.querySelector('.modal-buttons').append(
         el('button', { type: 'button', class: 'btn btn-primary btn-small', text: 'Open', onclick: async () => {
           close(true);
-          const ok = await app.openProject(entry.build, entry.title);
+          const ok = await app.openProject(entry.build, entry.title, entry.id);
           if (ok) toast(`Opened "${entry.title}". Press the green flag to start.`);
         } }),
         el('button', { type: 'button', class: 'btn btn-small', text: 'Copy link', onclick: async () => {

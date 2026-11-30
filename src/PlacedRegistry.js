@@ -1,5 +1,5 @@
 import { popIn } from './Motion.js';
-import { countPlaced } from './BuildStats.js';
+import { countPlaced, statsEditionPath } from './BuildStats.js';
 
 // Tracks every live, placed Object3D (from imports, images, or drawn balloons) so
 // ImportManager, DrawTool, and WorldStore can all add/remove/dispose through one place.
@@ -66,7 +66,7 @@ export class PlacedRegistry {
         && record?.kind !== 'world-theme' && record?.kind !== 'world-spawn') {
       this.countedBuild = true;
       try {
-        window.edusimCount?.('built', '/app/');
+        window.edusimCount?.('built', statsEditionPath());
       } catch (err) { /* counting can never be the reason a shape fails to appear */ }
     }
     if (!this.bulkLoading) countPlaced(record);

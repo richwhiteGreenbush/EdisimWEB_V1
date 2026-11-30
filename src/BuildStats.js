@@ -36,6 +36,35 @@ const programCopies = new WeakSet();
 // builds: main.js leaves it off in ?studio.
 export function enableBuildStats() {
   enabled = true;
+  stagesEnabled = true;
+}
+
+// Which app is counting: '/app/' here, '/hifi/' in HiFi (HiFi's main.js says so). It keys the
+// "opened" and "built" counts on the stats page's per-app overview. HiFi does not turn on the build
+// DETAIL above (its gallery ids are not this gallery's), only these and the Stages counts below.
+let statsPath = '/app/';
+export function setStatsEdition(path) {
+  statsPath = path === '/hifi/' ? '/hifi/' : '/app/';
+}
+export function statsEditionPath() {
+  return statsPath;
+}
+
+// Stages in a 3D world (Stages/src/stats.js has the Stages half and the rules): one count per
+// item per session, the item a fixed word the server checks (EdusimWorldDatabase/lib/stats.php).
+//   intro:<world key> | project | played-intro | played-project | edit-intro | edit-project |
+//   converted-<layout>-<size>
+let stagesEnabled = false;
+const stagesCounted = new Set();
+export function enableStagesStats() {
+  stagesEnabled = true;
+}
+export function countStages3D(item) {
+  if (!stagesEnabled || stagesCounted.has(item) || stagesCounted.size >= 80) return;
+  stagesCounted.add(item);
+  try {
+    window.edusimCount?.('stages', statsPath, { app: statsPath === '/hifi/' ? 'hifi' : '3d', event: 'in3d', item });
+  } catch (err) { /* counting is never why a stage fails to appear */ }
 }
 
 // localStorage because a world survives a refresh and its name has to survive with it, or

@@ -31,6 +31,7 @@ import { drawOverlay } from '../../Stages/src/render/overlay.js';
 import { PenLayer } from '../../Stages/src/render/penLayer.js';
 import { putHandoff } from '../../Stages/src/project/handoff.js';
 import { introUrl } from './intros.js';
+import { countStages3D } from '../BuildStats.js';
 
 // Feet per stage step. Life size makes a 100-step character 5 ft tall, the student's own height
 // (EYE_HEIGHT), and the set 24 x 18 ft (decision C).
@@ -81,6 +82,7 @@ export async function buildStageObject(record) {
   await preloadProject(project);
   const stage = new StageObject(record, project, text);
   await stage.ready;
+  countStages3D(record.intro ? `intro:${record.intro}` : 'project');
   // Plays as soon as it stands in the world, without taking the camera or the keys.
   if (record.autoplay) stage.play({ watch: false });
   return stage.root;
@@ -597,6 +599,7 @@ class StageObject {
   // The green flag. With `watch`, the camera comes round to face the stage and the keys go to the
   // project until Esc or Stop playing (decision E).
   play({ watch = true } = {}) {
+    if (watch) countStages3D(this.record.intro ? 'played-intro' : 'played-project');
     this.audio.unlock();
     this.runtime.greenFlag();
     this.started = true;
@@ -778,6 +781,7 @@ class StageObject {
   // --- going back to Stages ----------------------------------------------------------------
 
   async editInStages() {
+    countStages3D(this.record.intro ? 'edit-intro' : 'edit-project');
     const text = this.record.files?.[0]?.data ? await this.record.files[0].data.text() : this.projectText;
     const token = await putHandoff({
       type: 'edit', recordId: this.record.id, projectText: text, title: this.project.title,

@@ -50,7 +50,15 @@ if (!is_array($in)) {
 
 try {
     $kind = (string)($in['kind'] ?? '');
-    if (in_array($kind, ewd_stats_build_kinds(), true)) {
+    if ($kind === 'stages') {
+        // Edusim Stages, and stages in the 3D apps (lib/stats.php). No referrer either.
+        $detail = is_array($in['detail'] ?? null) ? $in['detail'] : [];
+        ewd_stats_record_stages(
+            is_string($detail['app'] ?? null) ? $detail['app'] : '',
+            is_string($detail['event'] ?? null) ? $detail['event'] : '',
+            is_string($detail['item'] ?? null) ? $detail['item'] : ''
+        );
+    } elseif (in_array($kind, ewd_stats_build_kinds(), true)) {
         // No referrer on these, even if one is sent: nothing should join where a visitor came
         // from to what got built.
         $detail = is_array($in['detail'] ?? null) ? $in['detail'] : [];

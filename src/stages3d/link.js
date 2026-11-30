@@ -12,6 +12,7 @@ import { stageFootprint } from './StageObject.js';
 import { findPlacementSpot, framingDistance } from '../models/index.js';
 import { PRESET_WORLDS } from '../WorldPresets.js';
 import { uuid } from '../Uuid.js';
+import { countStages3D } from '../BuildStats.js';
 
 export const STAGES_PARAM = 'from-stages';
 
@@ -114,6 +115,7 @@ export function installStagesLink(deps) {
     };
     await worldStore.rehydrateOne(record);
     await worldStore.saveObject(record);
+    countStages3D(`converted-${layout}-${size}`);
     menu?.toast(`"${title}" is standing in front of you. Click it and choose ▶ Play.`, { tone: 'success', duration: 7000 });
     return true;
   }

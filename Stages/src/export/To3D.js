@@ -9,6 +9,7 @@
 //   Open in Edusim HiFi    the same, at /hifi/
 //   Download a world file  the stage on its own in a plain world, for Load World File anywhere
 import { putHandoff } from '../project/handoff.js';
+import { countStages } from '../stats.js';
 import { toFileText, safeFileName, stageOf } from '../project/Project.js';
 import { BACKDROPS } from '../library/backdrops.js';
 import { STAGE_H, STAGE_W } from '../runtime/geometry.js';
@@ -114,6 +115,7 @@ export function openTo3DDialog(app) {
 }
 
 async function handOff(app, state, edition) {
+  countStages('to3d', `${state.layout}-${state.size}`);
   const projectText = await toFileText(app.project, app.runtime.drawOrder);
   const token = await putHandoff({
     type: 'convert', title: app.project.title, layout: state.layout, size: state.size,

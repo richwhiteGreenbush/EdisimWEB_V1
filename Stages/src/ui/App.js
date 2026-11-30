@@ -16,6 +16,7 @@ import {
 } from '../project/Project.js';
 import { costumeFromBlob, maskFor, preloadProject, soundFromBlob } from '../project/assets.js';
 import { AutoSaver, loadSaved } from '../project/Store.js';
+import { countAppOpened, countStages, flagPressed, projectChanged, projectOpened } from '../stats.js';
 import { CHANNEL, putHandoff, takeHandoff, takeTokenParam } from '../project/handoff.js';
 import { BACKDROPS } from '../library/backdrops.js';
 import { CARTOON_SPRITES } from '../library/cartoons.js';
@@ -339,11 +340,13 @@ export class App {
   }
 
   async boot() {
+    countAppOpened();
     const editToken = takeTokenParam('from-world');
     const params = new URLSearchParams(location.search);
     const linked = params.get('project');
     const play = params.has('play');
     let project = await loadSaved();
+    let from = project ? 'resumed' : null;
     if (editToken) {
       // "Edit in Stages" on a stage in a 3D world: open that stage's project here, and offer a way
       // back that updates it in place (plan: edusim-stages-to-3d-plan.md, phase 5).
@@ -355,6 +358,7 @@ export class App {
             project = fromFileText(payload.projectText);
             this.setLink({ recordId: payload.recordId, edition: payload.edition || 'app', layout: payload.layout, size: payload.size });
             await this.setProject(project, { fresh: true });
+            projectOpened('from-3d');
             toast('This is the project from your 3D world. When you are done, press ↩ Back to 3D world.', { ms: 6000 });
             return;
           } catch (err) {
@@ -379,6 +383,7 @@ export class App {
         if (choice === true || choice === 'replace' || choice === 'save') {
           this.setLink(null);
           await this.setProject(incoming, { fresh: true });
+          projectOpened('shared');
           toast('Opened a shared stage. Press the green flag to start, then look inside!', { ms: 6000 });
           if (play) this.setPlayer(true);
           return;
@@ -399,13 +404,14 @@ export class App {
           `"${entry.title}" will replace the project you have open. Save yours to your computer first if you want to keep it.`,
           [['replace', 'Open it', true], ['save', 'Save mine first'], ['keep', 'Keep mine']])) ;
         if (replace === 'save') await this.saveFile();
-        if (replace === true || replace === 'replace' || replace === 'save') project = await entry.build();
+        if (replace === true || replace === 'replace' || replace === 'save') { project = await entry.build(); from = entry.id; }
       } else {
         toast('That project link is not one Edusim Stages knows.');
       }
     }
-    if (!project) project = await this.defaultProject();
+    if (!project) { project = await this.defaultProject(); from = 'new'; }
     await this.setProject(project, { fresh: !!linked });
+    projectOpened(from || 'new');
     if (play) this.setPlayer(true);
   }
 
@@ -473,6 +479,7 @@ export class App {
     if (!this.link) return;
     const projectText = await toFileText(this.project, this.runtime.drawOrder);
     const { recordId, edition, layout = 'set', size = 'life' } = this.link;
+    countStages('back3d', edition === 'hifi' ? 'hifi' : 'app');
     const answered = await new Promise((resolve) => {
       let ch;
       try { ch = new BroadcastChannel(CHANNEL); } catch { resolve(false); return; }
@@ -505,6 +512,7 @@ export class App {
 
   // Every edit goes through here.
   changed(reason) {
+    projectChanged();
     this.savedLabel.textContent = 'Saving…';
     this.saver.touch();
     this.markChanged(true);
@@ -529,14 +537,17 @@ export class App {
     if (!(await this.confirmReplace('Start a new project'))) return;
     this.setLink(null);
     await this.setProject(await this.defaultProject(), { fresh: true });
+    projectOpened('new');
     toast('A new project is ready.');
   }
 
-  async openProject(build, title) {
+  // `from` is the official project id (stats.js), or 'new' for a tutorial's starting project.
+  async openProject(build, title, from = 'new') {
     if (!(await this.confirmReplace(`Open "${title}"`))) return false;
     const project = await build();
     this.setLink(null);
     await this.setProject(project, { fresh: true });
+    projectOpened(from);
     return true;
   }
 
@@ -567,6 +578,7 @@ export class App {
     if (!(await this.confirmReplace('Load this project'))) return;
     this.setLink(null);
     await this.setProject(project, { fresh: true });
+    projectOpened('file');
     toast(`Opened "${project.title}".`);
   }
 
@@ -591,6 +603,7 @@ export class App {
 
   greenFlag() {
     this.audio.unlock();
+    flagPressed(this.project);
     this.runtime.greenFlag();
   }
 
