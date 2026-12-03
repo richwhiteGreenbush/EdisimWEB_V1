@@ -59,6 +59,12 @@ export class ProgramManager {
     // `tell` finds who it is talking to. Kept from startFromRecord, the one place a program
     // starts with its record in hand; setObjectName() is how a rename reaches a running one.
     this.objectNames = new Map();
+
+    // The page's micro:bit hub (src/microbit/), assigned by main.js like `marker`. Null in a
+    // tool that never meets one. `onMicrobitProgram` is told when a running program first uses
+    // the board, so the app can show the micro:bit pill.
+    this.microbit = null;
+    this.onMicrobitProgram = null;
   }
 
   setObjectName(id, name) {
@@ -124,6 +130,8 @@ export class ProgramManager {
       markerDown: () => this.marker?.down(id, object3D),
       markerUp: () => this.marker?.up(id),
       eraseMarks: () => this.marker?.eraseAll(),
+      microbit: this.microbit,
+      onMicrobitUse: (opts) => this.microbitUsed(id, opts),
     };
   }
 
@@ -135,6 +143,62 @@ export class ProgramManager {
     entry.warned.add(key);
     console.warn(`Program for object ${id}: ${message}`);
     this.onProgramWarning?.(id, message);
+  }
+
+  // Once per run: show the micro:bit pill, and if nothing is there to read from, say so once.
+  microbitUsed(id, { js = false } = {}) {
+    const entry = this.programs.get(id);
+    if (!entry && js) {
+      // An old JavaScript program: not in `programs`, and its runtime calls this once per run.
+      this.onMicrobitProgram?.(id);
+      if (this.microbit && !this.microbit.available) {
+        this.onProgramWarning?.(id, 'This program uses a micro:bit. Connect one, or open the on-screen micro:bit (the micro:bit button).');
+      }
+      return;
+    }
+    if (!entry || entry.warned.has('microbit:used')) return;
+    entry.warned.add('microbit:used');
+    this.onMicrobitProgram?.(id);
+    if (this.microbit && !this.microbit.available) {
+      this.warnOnce(id, 'microbit:none',
+        'This program uses a micro:bit. Connect one, or open the on-screen micro:bit (the micro:bit button).');
+    }
+  }
+
+  // A micro:bit event (src/microbit/MicrobitHub.js emits { kind, value }): starts every matching
+  // hat, through the same re-entry guard as `when an object says`.
+  //   kind 'button'  -> `whenMicrobitButton` with that button
+  //   kind 'gesture' -> `whenMicrobitGesture` with that gesture ('shaken', 'tilted left', ...)
+  microbitEvent({ kind, value }) {
+    const type = kind === 'button' ? 'whenMicrobitButton' : kind === 'gesture' ? 'whenMicrobitGesture' : null;
+    if (!type) return;
+    const param = kind === 'button' ? 'button' : 'gesture';
+    for (const [id, entry] of this.programs) {
+      for (const block of entry.program) {
+        if (block.type !== type || block.params?.[param] !== value) continue;
+        this.startHat(id, entry, block);
+      }
+    }
+    // JavaScript hats (blocksToJs writes whenMicrobitButton('A', ...)), with the same guard.
+    for (const run of this.jsRuns.values()) {
+      for (const hat of run.hats) {
+        if (!hat.microbit || hat.microbit.kind !== kind || hat.microbit.value !== value || hat.running) continue;
+        hat.running = true;
+        Promise.resolve()
+          .then(() => hat.body())
+          .catch((err) => this.reportScriptError(run.id, err))
+          .finally(() => { hat.running = false; });
+      }
+    }
+  }
+
+  startHat(id, entry, block) {
+    if (!block.children?.length) return;
+    const hatKey = `${id}@${block.id}`;
+    if (this.activeHats.has(hatKey)) return;
+    this.activeHats.add(hatKey);
+    const generator = runBranch(block.children, entry.object3D, this.effectsFor(id, entry.object3D, entry.home));
+    this.runners.set(`${id}#${this.nextKey++}`, { id, generator, waitUntil: 0, hatKey });
   }
 
   clearWorldVars() {
@@ -256,19 +320,7 @@ export class ProgramManager {
         else if (block.type === 'whenWorld') want = block.params?.event;
         else continue;
         if (String(want ?? '').trim().toLowerCase() !== key) continue;
-        if (!block.children?.length) continue;
-
-        const hatKey = `${id}@${block.id}`;
-        if (this.activeHats.has(hatKey)) continue;
-        this.activeHats.add(hatKey);
-
-        const generator = runBranch(
-          block.children,
-          entry.object3D,
-          this.effectsFor(id, entry.object3D, entry.home),
-        );
-        const runnerKey = `${id}#${this.nextKey++}`;
-        this.runners.set(runnerKey, { id, generator, waitUntil: 0, hatKey });
+        this.startHat(id, entry, block);
       }
     }
 

@@ -33,11 +33,11 @@ function commandTable() {
   const one = commandLines(1);
   const two = commandLines(2);
   const out = [];
-  for (const category of ['control', 'motion', 'look', 'math']) {
+  for (const category of ['control', 'motion', 'look', 'math', 'microbit']) {
     const rows = one.map((c, i) => ({ c, pro: two[i] })).filter(({ c }) => c.category === category);
     out.push(`    <section class="qs">
       <div class="qs-head"><span class="qs-num" style="background:${CATEGORIES[category].fill}">${CATEGORIES[category].name[0]}</span>
-        <div><h3>${CATEGORIES[category].name}</h3></div>
+        <div><h3>${CATEGORIES[category].name}</h3>${category === 'microbit' ? '\n          <p>Only for a program that uses a BBC micro:bit (Add micro:bit, at the foot of the blocks). Each line here is one choice from its block; every other choice is written the same way.</p>' : ''}</div>
       </div>
       <table class="forms">
         <thead><tr><th>Basic Beginner</th><th>Basic Pro</th></tr></thead>
@@ -170,7 +170,7 @@ const html = `<!DOCTYPE html>
     </ol>
 
     <h2 class="sec">Every command, at both levels</h2>
-    <p class="sec-note">The same four colours as the blocks. Numbers are feet, seconds, degrees or percent, the same units the blocks use. Anywhere a number goes, a name works too: <code>repeat sides times</code>.</p>
+    <p class="sec-note">The same colours as the blocks. Numbers are feet, seconds, degrees or percent, the same units the blocks use. Anywhere a number goes, a name works too: <code>repeat sides times</code>.</p>
 
 ${commandTable()}
 

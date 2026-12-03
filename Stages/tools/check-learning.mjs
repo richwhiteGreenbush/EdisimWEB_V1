@@ -1,6 +1,6 @@
 // Builds and runs every LEARNING project (src/templates/learning/) in headless Chrome on the virtual
 // clock, driving it the way its spec's `check` says (frames with keys held, a key press that starts
-// "when key pressed" scripts, sprite clicks, answers to questions), and checks that it builds, that every script uses real blocks, sprites, sounds and
+// "when key pressed" scripts, sprite clicks, answers to questions, micro:bit lines), and checks that it builds, that every script uses real blocks, sprites, sounds and
 // costumes, that the runtime raises no warnings and the page no errors, that something visibly
 // happens, and that any `expect` holds.
 //
@@ -103,6 +103,8 @@ for (const id of ids) {
         s: rt.drawOrder.map((t) => [t.name, Math.round(t.x), Math.round(t.y), t.visible, t.currentCostume, Math.round(t.size), Math.round(t.direction), t._rt.bubble?.text || '']),
         v: rt.stage.variables, b: rt.stage.currentCostume, c: rt.caption || '', n: rt.cloneCount,
       });
+      // The page's one micro:bit starts each project at rest (on-screen board values, nothing pressed).
+      a.microbit?.reset();
       const before = snap();
       const out = { problems: [], changed: false };
       let first = true;
@@ -120,6 +122,11 @@ for (const id of ids) {
           rt.keyDown(step.press);
           a.runVirtual(2, [step.press]);
           rt.keys = new Set();
+        } else if (step.microbit) {
+          // Lines as the micro:bit (real or on screen) sends them: 'B A 1', 'A x y z', 'E temp light sound'.
+          if (first) { a.runVirtual(1, [], { flag: true }); first = false; }
+          for (const line of step.microbit) a.microbit.receiveLine(line, { fromVirtual: true });
+          a.runVirtual(2);
         } else if (step.click) {
           if (first) { a.runVirtual(1, [], { flag: true }); first = false; }
           const t = rt.spriteNamed(step.click);

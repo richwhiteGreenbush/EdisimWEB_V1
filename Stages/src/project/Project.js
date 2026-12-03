@@ -7,7 +7,9 @@
 //     targets: [ stage, ...sprites ],            the stage first; sprites in layer order, back first
 //     monitors: [ { id, kind, target, name | opcode + params, x, y, visible, mode } ],
 //     messages: [ 'message1', ... ],
-//     assets: [ { id, name, type, data } ] }     data is base64 in a file and a Blob everywhere else
+//     assets: [ { id, name, type, data } ],      data is base64 in a file and a Blob everywhere else
+//     extensions?: [ 'microbit' ] }              categories added with a button (blocks/defs.js
+//                                                EXTENSIONS); absent when there are none
 //
 //   target: { id, name, isStage, x, y, direction, size, visible, rotationStyle, draggable,
 //             currentCostume, costumes: [costume], sounds: [sound], variables: { name: value },
@@ -45,6 +47,8 @@ export function makeSprite(name, extra = {}) {
     variables: {}, scripts: [], volume: 100, ...extra,
   };
 }
+
+export const usesExtension = (project, id) => !!project?.extensions?.includes(id);
 
 export const stageOf = (project) => project.targets.find((t) => t.isStage);
 export const spritesOf = (project) => project.targets.filter((t) => !t.isStage);
@@ -168,6 +172,12 @@ export function normalise(p) {
     t.variables = t.variables && typeof t.variables === 'object' ? t.variables : {};
     if (t.currentCostume >= t.costumes.length) t.currentCostume = 0;
   }
+  // An extension's category shows for any project that uses its blocks, whatever the file says:
+  // text pasted into the Text view, or a project from before the field, still finds its blocks.
+  const ext = new Set((Array.isArray(p.extensions) ? p.extensions : []).filter((e) => typeof e === 'string'));
+  for (const t of p.targets) for (const s of t.scripts) walk(s.blocks, (b) => { if (String(b.type).startsWith('microbit_')) ext.add('microbit'); });
+  if (ext.size) p.extensions = [...ext];
+  else delete p.extensions;
   p.monitors = Array.isArray(p.monitors) ? p.monitors : [];
   p.messages = Array.isArray(p.messages) ? p.messages : ['message1'];
   p.assets = Array.isArray(p.assets) ? p.assets : [];

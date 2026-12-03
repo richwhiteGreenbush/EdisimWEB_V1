@@ -11,7 +11,9 @@
 //     learn: 'What a student learns, in one or two sentences.',
 //     backdrops: ['world-volcano', { name: 'Diagram', paint: (ctx, w, h) => {} }],
 //     variables: { temperature: 20 },    // the Stage's (for all sprites)
-//     monitors: [['temperature', 'large', 8, 8]],   // [name, 'normal' | 'large', x, y]
+//     monitors: [['temperature', 'large', 8, 8]],   // [name, 'normal' | 'large', x, y]; a name may
+//                                        // be { opcode, params } for a reporter's own monitor
+//     extensions: ['microbit'],          // categories the project adds (blocks/defs.js EXTENSIONS)
 //     sounds: ['tune-wonder'],           // the Stage's sounds, by library id; a script plays "tune-wonder"
 //     sprites: [
 //       { name: 'Sun', emoji: '☀️', x: -170, y: 120, size: 90 },
@@ -167,7 +169,13 @@ export async function buildLearning(spec, { scripts = true } = {}) {
   stage.variables = { ...(spec.variables || {}) };
   for (const id of spec.sounds || []) await libSound(p, stage, id, id);
   for (const s of spec.sprites || []) await addSprite(p, s);
-  for (const [name, mode = 'normal', x = 8, y = 8] of spec.monitors || []) monitor(p, name, null, x, y, mode);
+  for (const [name, mode = 'normal', x = 8, y = 8] of spec.monitors || []) {
+    if (typeof name === 'string') { monitor(p, name, null, x, y, mode); continue; }
+    // A reporter's monitor (the micro:bit's light level, say), shaped as App.monitorId makes it.
+    const params = name.params || {};
+    p.monitors.push({ id: `rep::${name.opcode}:${JSON.stringify(params)}`, kind: 'reporter', target: null, opcode: name.opcode, params, x, y, visible: true, mode });
+  }
+  if (spec.extensions?.length) p.extensions = [...spec.extensions];
   if (!scripts) return p;
   const stageVars = Object.keys(stage.variables);
   for (const [who, text] of Object.entries(spec.scripts || {})) {

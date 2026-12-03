@@ -1,7 +1,8 @@
 import {
   CATEGORIES, BLOCK_DEFS, PALETTE_ORDER, createBlockInstance, cloneBlockTree,
-  cleanVariableName, isVariableRef, variablesIn, sharedVariablesIn,
+  cleanVariableName, isVariableRef, variablesIn, sharedVariablesIn, programUsesMicrobit,
 } from './BlockDefs.js';
+import { openMicrobitPanel, showMicrobitPill } from './microbit/index.js';
 import { highlightJs } from './JsProgram.js';
 import { recordHasProgram } from './ProgramManager.js';
 import { countProgram } from './BuildStats.js';
@@ -223,8 +224,12 @@ export class ProgramEditor {
     return btn;
   }
 
+  // The four categories every program has, then the micro:bit's, which is off the palette until
+  // a student presses Add micro:bit (or opens a program that already uses one). Scratch puts its
+  // extensions behind the same button in the same place, and a palette that stays as it is for
+  // the class without boards is the point.
   buildPalette() {
-    for (const categoryKey of ['control', 'motion', 'look', 'math']) {
+    for (const categoryKey of ['control', 'motion', 'look', 'math', 'microbit']) {
       const category = CATEGORIES[categoryKey];
       const section = document.createElement('div');
       section.className = 'pe-palette-section';
@@ -233,6 +238,25 @@ export class ProgramEditor {
       heading.className = 'pe-palette-heading';
       heading.textContent = category.name;
       section.appendChild(heading);
+
+      if (categoryKey === 'microbit') {
+        section.classList.add('pe-palette-microbit');
+        section.hidden = true;
+        heading.classList.add('pe-palette-heading-row');
+        const connect = document.createElement('button');
+        connect.type = 'button';
+        connect.className = 'pe-microbit-connect';
+        connect.textContent = 'Connect';
+        connect.title = 'Connect a micro:bit, or use the on-screen one';
+        connect.addEventListener('click', () => {
+          openMicrobitPanel().catch((err) => {
+            console.error('Could not open the micro:bit panel:', err);
+            this.menu?.toast('Could not open the micro:bit panel.', { tone: 'error' });
+          });
+        });
+        heading.appendChild(connect);
+        this.microbitSection = section;
+      }
 
       for (const type of PALETTE_ORDER) {
         const def = BLOCK_DEFS[type];
@@ -245,6 +269,24 @@ export class ProgramEditor {
 
       this.paletteEl.appendChild(section);
     }
+
+    this.addMicrobitBtn = document.createElement('button');
+    this.addMicrobitBtn.type = 'button';
+    this.addMicrobitBtn.className = 'pe-add-microbit';
+    this.addMicrobitBtn.textContent = '+ Add micro:bit';
+    this.addMicrobitBtn.title = 'Blocks for a BBC micro:bit: its buttons, tilt and lights';
+    this.addMicrobitBtn.addEventListener('click', () => {
+      this.setMicrobitPalette(true);
+      this.microbitSection.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    this.paletteEl.appendChild(this.addMicrobitBtn);
+  }
+
+  // Shows or hides the micro:bit category. Not saved anywhere: a program that USES a micro:bit
+  // block shows it every time it is opened, which is all decision D asks for.
+  setMicrobitPalette(show) {
+    this.microbitSection.hidden = !show;
+    this.addMicrobitBtn.hidden = show;
   }
 
   // --- opening / closing -----------------------------------------------------
@@ -270,6 +312,7 @@ export class ProgramEditor {
       this.objectList.appendChild(opt);
     }
     this.hideConfirm();
+    this.setMicrobitPalette(programUsesMicrobit(this.tree));
     this.overlay.hidden = false;
     this.renderWorkspace();
     this.renderView();
@@ -408,6 +451,8 @@ export class ProgramEditor {
     const typed = view === 1 || view === 2;
     const js = view === 'js';
     this.paletteEl.hidden = typed || js;
+    // A program typed with micro:bit lines comes back to Blocks with its category showing.
+    if (view === 'blocks' && programUsesMicrobit(this.tree)) this.setMicrobitPalette(true);
     this.workspaceEl.hidden = typed || js;
     this.textPane.hidden = !(typed || js);
     this.legacyNote.hidden = !js;
@@ -783,6 +828,11 @@ export class ProgramEditor {
 
     this.worldStore?.saveObject(record);
     countProgram(record);
+    // A program made only of micro:bit hats runs nothing until the board is pressed, so the
+    // pill (and the on-screen board in it) has to be there before then.
+    if (programUsesMicrobit(record.program)) {
+      showMicrobitPill().catch((err) => console.error('Could not show the micro:bit pill:', err));
+    }
     this.programManager?.startFromRecord(this.activeId, record, item.object3D);
     this.playIconManager?.refresh(this.activeId, record, item.object3D);
     this.menu?.toast(recordHasProgram(record) ? 'Program saved and running.' : 'Program cleared.', { tone: 'success' });

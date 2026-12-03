@@ -51,6 +51,7 @@ import * as Butterfly from './ButterflyProps.js';
 import * as Turkle from './TurkleProps.js';
 import * as Money from './MoneyProps.js';
 import * as Xmas from './ChristmasProps.js';
+import * as Microbit from './MicrobitProps.js';
 import { applyWind, WIND_PROPS } from '../Wind.js';
 
 // The name -> builder table that a `preset-prop` record is rehydrated through.
@@ -858,6 +859,17 @@ export const PROP_BUILDERS = {
   'xmas-snow-path': Xmas.snowPath,
   'xmas-snow-mound': Xmas.snowMound,
   'xmas-falling-snow': Xmas.fallingSnow,
+  // micro:bit Lab (MicrobitProps.js). The rover itself is the Robot Challenge World's `robot`.
+  'mb-rover-pad': Microbit.roverPad,
+  'shake-table': Microbit.shakeTable,
+  'mb-shaker': Microbit.shaker,
+  'shake-table-deck': Microbit.shakeTableDeck,
+  'mb-model-building': Microbit.modelBuilding,
+  'mb-seismograph': Microbit.seismograph,
+  'mb-seismo-pen': Microbit.seismoPen,
+  'mb-clear-button': Microbit.marksClearButton,
+  'mb-giant-microbit': Microbit.giantMicrobit,
+  'mb-lab-yard': Microbit.labYard,
   // The Laboratory (LabEquipmentProps.js, LabBuildingProps.js).
   ...LAB_EQUIPMENT,
   ...LAB_BUILDING,

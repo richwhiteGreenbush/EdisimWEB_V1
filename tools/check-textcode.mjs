@@ -323,6 +323,28 @@ say "I rolled {roll}"
 share roll with every object
 `],
   [1, 'VisualHedy words', 'remember score is 0\nadd 5 to score\ntake 1 from score\nsay Score {score}\n'],
+  [1, 'Tilt to turn (micro:bit)', `forever
+    set turn to micro:bit tilt left-right
+    rotate turn degrees
+when micro:bit button A is pressed
+    marker down
+    micro:bit show icon pen
+when micro:bit button B is pressed
+    marker up
+    micro:bit clear
+`],
+  [2, 'Shake meter (micro:bit)', `forever
+    s = micro:bit shake strength
+    s = s - 1000
+    microbit show bar s out of 2000
+    if s > 800
+        micro:bit scroll "Strong! {s}"
+        micro:bit play note high C for 0.2
+when the micro:bit is turned face down
+    micro:bit play sound yawn
+when micro:bit pin 0 is pressed
+    micro:bit show number s
+`],
 ];
 let exampleCount = 0;
 for (const [level, name, src] of EXAMPLES) {
@@ -364,6 +386,12 @@ const CARDS = [
   ['move X by 2 feet', 1, 'W310'],
   ['forever', 1, 'W311'],
   ['tell robto go', 1, 'W312'],
+  // The micro:bit's lines reach the same cards.
+  ['set tilt to micro:bit tilt left-right', 1, 'E121'], ['micro:bit scroll Hello', 2, 'E110'],
+  ['t = micro:bit light level', 1, 'E119'], ['micro:bit show icon hart', 1, 'E128'],
+  ['when micro:bit button C is pressed\n    micro:bit clear', 1, 'E128'], ['micro:bit show number', 1, 'E107'],
+  ['mircobit clear', 1, 'E102'], ['forever\n    when micro:bit button A is pressed\n        micro:bit clear', 1, 'E152'],
+  ['micro:bit show number speed', 1, 'W301'],
 ];
 const seenCodes = new Set();
 for (const [src, level, code] of CARDS) {
@@ -418,7 +446,10 @@ console.log(`5. wording: ${msgCount} messages`);
 
 const PIECES = ['move', 'forward', '10', 'feet', 'rotate', '-', '=', '==', 'if', 'x', 'is', 'more', 'than', '"', 'say',
   'hello', '{', '}', 'repeat', 'times', '\n', '\n    ', '\n        ', '\t', '#', '#fff', 'when', 'the', 'sun', 'goes',
-  'down', 'set', 'to', 'plus', '*', '(', ']', '%', 'glide', 'over', 'smoothly', 'tell', 'change', 'color', 'red', '×', '“'];
+  'down', 'set', 'to', 'plus', '*', '(', ']', '%', 'glide', 'over', 'smoothly', 'tell', 'change', 'color', 'red', '×', '“',
+  'micro:bit', 'micro', ':', 'bit', 'microbit', 'button', 'A', 'B', '+', 'pin', '0', 'pressed', 'show', 'icon', 'heart',
+  'arrow', 'up-right', 'number', 'bar', 'out', 'of', 'scroll', 'play', 'note', 'C', 'sound', 'giggle', 'clear', 'tilt',
+  'left-right', 'shaken'];
 const rand = seeded(7);
 const started = Date.now();
 for (let i = 0; i < 3000; i++) {

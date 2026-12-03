@@ -142,6 +142,12 @@ function ewd_teaching_table(): array
             'standards' => 'NGSS MS-PS1-2, MS-PS2-2, MS-PS2-3, HS-PS4-1 · CSTA 1B-AP-10',
             'lesson' => null, 'card' => null, 'lesson_card' => null,
         ],
+        'microbit-lab' => [
+            'band' => 'Grades 4–8',
+            'objective' => "Use a micro:bit's accelerometer as an input to steer a robot and to drive a shake table, read the tilt and shaking as numbers, explain how a seismograph turns motion into a record, compare a building on a base isolator with one without, and compare steering by hand with a program that drives by itself.",
+            'standards' => 'NGSS 4-ESS3-2, MS-ESS3-2, MS-PS2-2 · CSTA 1B-CS-02, 2-CS-02, 2-AP-12',
+            'lesson' => null, 'card' => null, 'lesson_card' => 'microbit-lab',
+        ],
         'the-hall-of-light' => [
             'band' => 'Grades 7–12',
             'objective' => "Use working ray models in block code to predict reflection and refraction, apply the law of reflection and Snell's law, explain total internal reflection and the critical angle, explain dispersion as each colour having its own refractive index, and find the focus of a converging lens.",

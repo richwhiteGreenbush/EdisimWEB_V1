@@ -49,7 +49,13 @@ for (const [id, steps] of [...Object.entries(PLAN), ...learning]) {
     await a.setProject(await GALLERY.find((g) => g.id === id).build(), { fresh: true });
     a.renderer.setSize(640, 480, 1);
     let first = true;
-    for (const [frames, keys = []] of steps) { a.runVirtual(frames, keys, { flag: first }); first = false; }
+    // A step may carry micro:bit lines (`[frames, keys, ['E 21 200 0']]`), sent before it runs.
+    a.microbit?.reset();
+    for (const [frames, keys = [], lines = []] of steps) {
+      for (const line of lines) a.microbit.receiveLine(line, { fromVirtual: true });
+      a.runVirtual(frames, keys, { flag: first });
+      first = false;
+    }
     const c = document.createElement('canvas');
     c.width = 640;
     c.height = 480;

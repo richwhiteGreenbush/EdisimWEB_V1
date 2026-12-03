@@ -30,6 +30,10 @@
 //   color          a colour swatch that also takes a reporter
 //   menu           a dropdown field; `options` is an array or the name of a dynamic list
 //   variable       a dropdown of variable names (a field)
+//   matrix         a 5 x 5 picture for the micro:bit's display: 25 characters, '1' lit and '0' dark,
+//                  row by row from the top left (Scratch's MATRIX argument). Also takes a reporter.
+
+import { ICON_NAMES, SOUNDS as MB_SOUNDS } from '../../../src/microbit/protocol.js';
 
 export const CATEGORIES = {
   motion: { name: 'Motion', fill: '#4c97ff', dark: '#3373cc' },
@@ -41,8 +45,15 @@ export const CATEGORIES = {
   operators: { name: 'Operators', fill: '#3fae5a', dark: '#2f8a46' },
   variables: { name: 'Variables', fill: '#ff8c1a', dark: '#db6e00' },
   pen: { name: 'Pen', fill: '#0fbd8c', dark: '#0b8e69' },
+  microbit: { name: 'micro:bit', fill: '#0f9fa8', dark: '#0b7a81' },
 };
-export const CATEGORY_ORDER = ['motion', 'looks', 'sound', 'events', 'control', 'sensing', 'operators', 'variables', 'pen'];
+export const CATEGORY_ORDER = ['motion', 'looks', 'sound', 'events', 'control', 'sensing', 'operators', 'variables', 'pen', 'microbit'];
+
+// Categories a project adds with a button, the way Scratch adds an extension: they show in the
+// palette only for a project whose `extensions` names them (Project.js). The key is PERSISTED in
+// `project.extensions`, so it is add-only like everything else here.
+export const EXTENSIONS = { microbit: { category: 'microbit', button: 'Add micro:bit' } };
+export const isExtensionCategory = (cat) => Object.values(EXTENSIONS).some((e) => e.category === cat);
 
 const num = (value = 0) => ({ kind: 'number', value });
 const txt = (value = '') => ({ kind: 'text', value });
@@ -50,10 +61,21 @@ const bool = () => ({ kind: 'boolean' });
 const menu = (options, value) => ({ kind: 'menu', options, value });
 const colour = (value = '#e6194b') => ({ kind: 'color', value });
 const variable = () => ({ kind: 'variable', value: '' });
+const matrix = (value) => ({ kind: 'matrix', value });
 
 const KEY_OPTIONS = ['space', 'up arrow', 'down arrow', 'left arrow', 'right arrow', 'any',
   ...'abcdefghijklmnopqrstuvwxyz'.split(''), ...'0123456789'.split('')];
 const EFFECTS = ['color', 'ghost', 'brightness', 'pixelate'];
+
+// The micro:bit's menus. Scratch's own values where Scratch has the block (scratch3_microbit), so an
+// imported Scratch micro:bit block is the same block here. ICON_NAMES and SOUNDS come from the Edusim
+// Link's protocol (../../../src/microbit/protocol.js), whose names are persisted there too.
+const MB_BUTTONS = ['A', 'B', 'any'];
+const MB_GESTURES = ['moved', 'shaken', 'jumped'];
+const MB_TILT_ANY = ['any', 'front', 'back', 'left', 'right'];
+const MB_TILT = ['front', 'back', 'left', 'right'];
+const MB_PINS = ['0', '1', '2'];
+const MB_AXES = ['x', 'y', 'z', 'strength'];
 
 // `where`: 'sprite' (sprites only), 'stage' (the stage only), or absent (both).
 const DEFS = [
@@ -190,6 +212,42 @@ const DEFS = [
   { type: 'pen_setPenColorParamTo', cat: 'pen', shape: 'stack', where: 'sprite', label: 'set pen %COLOR_PARAM to %VALUE', inputs: { COLOR_PARAM: menu(['color', 'saturation', 'brightness', 'transparency'], 'color'), VALUE: num(50) } },
   { type: 'pen_changePenSizeBy', cat: 'pen', shape: 'stack', where: 'sprite', label: 'change pen size by %SIZE', inputs: { SIZE: num(1) } },
   { type: 'pen_setPenSizeTo', cat: 'pen', shape: 'stack', where: 'sprite', label: 'set pen size to %SIZE', inputs: { SIZE: num(1) } },
+
+  // --- micro:bit (an extension: shown once a project adds it) ---
+  // The first ten are Scratch 3's micro:bit blocks, with Scratch's opcodes, input names and menu
+  // values. The rest are new, with the same prefix. A board is reached through the runtime's host
+  // (host.microbit, src/microbit/MicrobitHub.js), so with none every reading is at rest and every
+  // output does nothing. Labels that a student's own variable might share ("temperature") carry a
+  // unit or the board's name, because the Text view reads a reporter's label before a variable's.
+  { type: 'microbit_whenButtonPressed', cat: 'microbit', shape: 'hat', label: 'when %BTN button pressed', inputs: { BTN: menu(MB_BUTTONS, 'A') } },
+  { type: 'microbit_isButtonPressed', cat: 'microbit', shape: 'boolean', label: '%BTN button pressed?', inputs: { BTN: menu(MB_BUTTONS, 'A') } },
+  { type: 'microbit_whenGesture', cat: 'microbit', shape: 'hat', label: 'when %GESTURE', inputs: { GESTURE: menu(MB_GESTURES, 'moved') } },
+  { type: 'microbit_displaySymbol', cat: 'microbit', shape: 'stack', label: 'display %MATRIX', inputs: { MATRIX: matrix('0101010101100010101000100') } },
+  { type: 'microbit_displayText', cat: 'microbit', shape: 'stack', label: 'display text %TEXT', inputs: { TEXT: txt('Hello!') } },
+  { type: 'microbit_displayClear', cat: 'microbit', shape: 'stack', label: 'clear display', inputs: {} },
+  { type: 'microbit_whenTilted', cat: 'microbit', shape: 'hat', label: 'when tilted %DIRECTION', inputs: { DIRECTION: menu(MB_TILT_ANY, 'any') } },
+  { type: 'microbit_isTilted', cat: 'microbit', shape: 'boolean', label: 'tilted %DIRECTION?', inputs: { DIRECTION: menu(MB_TILT_ANY, 'any') } },
+  { type: 'microbit_getTiltAngle', cat: 'microbit', shape: 'reporter', label: 'tilt angle %DIRECTION', inputs: { DIRECTION: menu(MB_TILT, 'front') }, monitor: true },
+  { type: 'microbit_whenPinConnected', cat: 'microbit', shape: 'hat', label: 'when pin %PIN connected', inputs: { PIN: menu(MB_PINS, '0') } },
+  { type: 'microbit_whenLogoTouched', cat: 'microbit', shape: 'hat', label: 'when logo touched', inputs: {} },
+  { type: 'microbit_isLogoTouched', cat: 'microbit', shape: 'boolean', label: 'logo touched?', inputs: {} },
+  // Decision B: the board measures how loud it is and sends a number from 0 to 255. No sound is
+  // recorded and the browser never asks for the computer's microphone.
+  { type: 'microbit_whenLoud', cat: 'microbit', shape: 'hat', label: 'when loud sound', inputs: {} },
+  { type: 'microbit_displayIcon', cat: 'microbit', shape: 'stack', label: 'display icon %ICON', inputs: { ICON: menu(ICON_NAMES, 'heart') } },
+  { type: 'microbit_showNumber', cat: 'microbit', shape: 'stack', label: 'show number %NUM', inputs: { NUM: num(0) } },
+  { type: 'microbit_plot', cat: 'microbit', shape: 'stack', label: 'plot x %X y %Y', inputs: { X: num(2), Y: num(2) } },
+  { type: 'microbit_unplot', cat: 'microbit', shape: 'stack', label: 'unplot x %X y %Y', inputs: { X: num(2), Y: num(2) } },
+  { type: 'microbit_plotBarGraph', cat: 'microbit', shape: 'stack', label: 'plot bar graph of %VALUE up to %HIGH', inputs: { VALUE: num(0), HIGH: num(255) } },
+  { type: 'microbit_playNote', cat: 'microbit', shape: 'stack', label: 'play note %NOTE for %BEATS beats on micro:bit', inputs: { NOTE: num(60), BEATS: num(0.5) } },
+  // EXPRESSION, not SOUND (MakeCode calls these "sound expressions"): the app renames every SOUND
+  // input when a sprite's sound is renamed, and the checks look SOUND up among the sprite's sounds.
+  { type: 'microbit_playSound', cat: 'microbit', shape: 'stack', label: 'play sound %EXPRESSION on micro:bit', inputs: { EXPRESSION: menu(MB_SOUNDS, 'giggle') } },
+  { type: 'microbit_acceleration', cat: 'microbit', shape: 'reporter', label: 'acceleration %AXIS', inputs: { AXIS: menu(MB_AXES, 'x') }, monitor: true },
+  { type: 'microbit_compassHeading', cat: 'microbit', shape: 'reporter', label: 'compass heading', inputs: {}, monitor: true },
+  { type: 'microbit_temperature', cat: 'microbit', shape: 'reporter', label: 'temperature °C', inputs: {}, monitor: true },
+  { type: 'microbit_lightLevel', cat: 'microbit', shape: 'reporter', label: 'light level', inputs: {}, monitor: true },
+  { type: 'microbit_soundLevel', cat: 'microbit', shape: 'reporter', label: 'sound level', inputs: {}, monitor: true },
 ];
 
 export const BLOCKS = new Map(DEFS.map((d) => [d.type, d]));

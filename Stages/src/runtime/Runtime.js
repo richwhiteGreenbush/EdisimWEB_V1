@@ -16,6 +16,7 @@
 // THE MAIN APP'S PROGRAM RUNNER IS NOT USED, deliberately: its blocks move objects in feet along
 // their own facing and take a frame each, and saved Edusim worlds depend on both (plan, section 3).
 import { BLOCKS, isHat } from '../blocks/defs.js';
+import { ICONS, midiToHz, scrollSeconds } from '../../../src/microbit/protocol.js';
 import { compare, pickRandom, toBoolean, toNumber, toText, wrapDirection } from './cast.js';
 import {
   HALF_H, HALF_W, boundsOf, containsPoint, costumeOf, fence, spritesTouch, touchesEdge,
@@ -49,7 +50,12 @@ export class Runtime {
   //   audio: { play(target, sound) -> seconds, stopAll(), note(target, midi, seconds, instrument), volumeChanged(target) }
   //   pen:   { line(x0, y0, x1, y1, rgba, size), dot(x, y, rgba, size), stamp(target), clear() }
   //   onBackdrop(name), onAsk(question | null), onChange()      optional
+  //   microbit                               optional: the page's micro:bit (src/microbit/MicrobitHub.js)
   // }
+  //
+  // THE MICRO:BIT IS INJECTED, never imported here: this runtime also runs inside the 3D app and
+  // HiFi (src/stages3d/), which hand it their own one hub, and the check tools hand it a scripted
+  // one. Without a hub every micro:bit reading is at rest (0, false) and every output does nothing.
   constructor(project, host) {
     this.host = host;
     this.threads = [];
@@ -62,7 +68,18 @@ export class Runtime {
     this.redraw = false;
     this.warnings = [];
     this.cloneCount = 0;
+    this.microbit = host.microbit || null;
+    // Board events start hats the way a key press does: at once, between frames, and a script
+    // that is already running carries on rather than restarting.
+    this.offMicrobit = this.microbit?.on?.('event', (e) => this.microbitEvent(e)) || null;
     this.setProject(project);
+  }
+
+  // Stops listening to the board. The 3D stage calls this when it is removed from the world.
+  dispose() {
+    this.stopAll();
+    this.offMicrobit?.();
+    this.offMicrobit = null;
   }
 
   setProject(project) {
@@ -72,6 +89,36 @@ export class Runtime {
     this.sprites = project.targets.filter((t) => !t.isStage);
     for (const t of project.targets) this.prepare(t);
     this.drawOrder = [...this.sprites];
+    this.wantMicrobitSound();
+  }
+
+  // "when loud sound" only listens for an event, so nothing would ever ask the board to switch its
+  // microphone on: a project that has one asks as it opens and at every green flag.
+  wantMicrobitSound() {
+    if (!this.microbit) return;
+    const loud = this.project.targets.some((t) => (t.scripts || []).some((s) => s.blocks?.[0]?.type === 'microbit_whenLoud'));
+    if (loud) this.microbit.read('sound');
+  }
+
+  microbitEvent({ kind, value } = {}) {
+    if (kind === 'button') {
+      if (value === 'L') return this.startHats('microbit_whenLogoTouched');
+      if (/^P[012]$/.test(value)) return this.startHats('microbit_whenPinConnected', (b) => b.inputs.PIN.value === value.slice(1));
+      return this.startHats('microbit_whenButtonPressed', (b) => {
+        const v = b.inputs.BTN.value;
+        return v === value || (v === 'any' && (value === 'A' || value === 'B'));
+      });
+    }
+    if (kind !== 'gesture') return [];
+    if (value === 'loud') return this.startHats('microbit_whenLoud');
+    if (String(value).startsWith('tilted ')) {
+      const dir = value.slice(7);
+      return this.startHats('microbit_whenTilted', (b) => {
+        const v = b.inputs.DIRECTION.value;
+        return v === 'any' || v === dir || (v === 'front' && dir === 'forward');
+      });
+    }
+    return this.startHats('microbit_whenGesture', (b) => b.inputs.GESTURE.value === value);
   }
 
   // Runtime-only state lives under `_rt`, which the saver leaves out.
@@ -112,6 +159,7 @@ export class Runtime {
 
   greenFlag() {
     this.stopAll();
+    this.wantMicrobitSound();
     this.timerStart = this.now();
     return this.startHats('event_whenflagclicked');
   }
@@ -506,6 +554,46 @@ export class Runtime {
       case 'pen_changePenSizeBy': rt.pen.size = Math.max(1, Math.min(1200, rt.pen.size + this.num(block, 'SIZE', thread))); return;
       case 'pen_setPenSizeTo': rt.pen.size = Math.max(1, Math.min(1200, this.num(block, 'SIZE', thread))); return;
 
+      // --- micro:bit (through the injected hub; with none, nothing happens) ---
+      // The display is a screen too, so these count as a change on screen: a loop that only drives
+      // the board runs once a frame rather than hundreds of times, as Scratch's do (its micro:bit
+      // blocks wait for the radio).
+      case 'microbit_displaySymbol': this.microbit?.showFrame(matrixFrame(this.input(block, 'MATRIX', thread))); this.redraw = true; return;
+      case 'microbit_displayIcon': this.microbit?.showIcon(block.inputs.ICON.value); this.redraw = true; return;
+      case 'microbit_displayClear': this.microbit?.clear(); this.redraw = true; return;
+      case 'microbit_plot':
+      case 'microbit_unplot':
+        this.microbit?.plot(this.num(block, 'X', thread), this.num(block, 'Y', thread), block.type === 'microbit_plot');
+        this.redraw = true;
+        return;
+      case 'microbit_plotBarGraph': this.microbit?.showBar(this.num(block, 'VALUE', thread), this.num(block, 'HIGH', thread)); this.redraw = true; return;
+      // Text that scrolls takes as long as the board takes to scroll it, as Scratch's "display text"
+      // does; a number of one digit stays put and takes no time.
+      case 'microbit_displayText': {
+        const text = toText(this.input(block, 'TEXT', thread));
+        this.microbit?.scrollText(text);
+        this.redraw = true;
+        if (text) yield* this.wait(thread, scrollSeconds(text));
+        return;
+      }
+      case 'microbit_showNumber': {
+        const n = this.num(block, 'NUM', thread);
+        this.microbit?.showNumber(n);
+        this.redraw = true;
+        const shown = Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+        if (shown.length > 1) yield* this.wait(thread, scrollSeconds(shown));
+        return;
+      }
+      // A beat is a second, as for "play note" in Sound (Stages has no tempo block).
+      case 'microbit_playNote': {
+        const midi = Math.max(0, Math.min(130, this.num(block, 'NOTE', thread)));
+        const seconds = Math.max(0, Math.min(100, this.num(block, 'BEATS', thread)));
+        this.microbit?.playNote(midiToHz(midi), seconds);
+        yield* this.wait(thread, seconds);
+        return;
+      }
+      case 'microbit_playSound': this.microbit?.playSound(block.inputs.EXPRESSION.value); return;
+
       default: {
         // A reporter sitting loose in a stack does nothing, as in Scratch. A type nobody knows is
         // skipped with one warning per run rather than stopping the whole project.
@@ -581,6 +669,23 @@ export class Runtime {
       case 'operator_round': return Math.round(this.num(block, 'NUM', thread));
       case 'operator_mathop': return mathop(block.inputs.OPERATOR.value, this.num(block, 'NUM', thread));
       case 'data_variable': return this.getVar(t, block.inputs.VARIABLE.value);
+
+      // --- micro:bit: the latest reading, never waiting for one (Scratch timing holds) ---
+      case 'microbit_isButtonPressed': return this.microbit ? this.microbit.isPressed(block.inputs.BTN.value) : false;
+      case 'microbit_isLogoTouched': return this.microbit ? this.microbit.isPressed('logo') : false;
+      case 'microbit_isTilted': {
+        const d = block.inputs.DIRECTION.value;
+        return this.microbit ? this.microbit.isTilted(d === 'front' ? 'forward' : d) : false;
+      }
+      case 'microbit_getTiltAngle': return this.microbit ? this.microbit.tiltAngle(block.inputs.DIRECTION.value) : 0;
+      case 'microbit_acceleration': {
+        if (!this.microbit) return block.inputs.AXIS.value === 'strength' ? 1024 : (block.inputs.AXIS.value === 'z' ? -1024 : 0);
+        return this.microbit.read(block.inputs.AXIS.value);
+      }
+      case 'microbit_compassHeading': return this.microbit ? this.microbit.read('heading') : 0;
+      case 'microbit_temperature': return this.microbit ? this.microbit.read('temperature') : 0;
+      case 'microbit_lightLevel': return this.microbit ? this.microbit.read('light') : 0;
+      case 'microbit_soundLevel': return this.microbit ? this.microbit.read('sound') : 0;
       default: return '';
     }
   }
@@ -876,6 +981,15 @@ export class Runtime {
 }
 
 function round(n) { return Math.round(n * 1e6) / 1e6; }
+
+// A display slot's value as 25 brightnesses: Scratch's 25 characters of '0' and '1' (anything not
+// '0' is lit), or the name of one of the Link's icons, which a reporter can supply.
+export function matrixFrame(value) {
+  const text = toText(value).trim();
+  if (ICONS[text]) return [...ICONS[text]].map(Number);
+  const digits = text.replace(/[^0-9]/g, '');
+  return Array.from({ length: 25 }, (_, i) => (digits[i] && digits[i] !== '0' ? 9 : 0));
+}
 
 function mathop(op, n) {
   const rad = (n * Math.PI) / 180;

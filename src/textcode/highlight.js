@@ -13,17 +13,23 @@ import { compilePattern, firstWords } from './patterns.js';
 import { lexLines } from './lexer.js';
 
 // Every literal word in every pattern: these are command words, not names.
+//
+// The micro:bit's words are kept apart (MICROBIT_LITERALS) and only coloured on a micro:bit
+// line: its option words (`light`, `heading`, `heart`, `left`) are names students use, and
+// painting `light` as a command word in `set light to 5` would say something untrue.
 const LITERALS = new Set();
+const MICROBIT_LITERALS = new Set();
 const CATEGORY_BY_FIRST_WORD = new Map();
 for (const cmd of COMMANDS) {
   const category = BLOCK_DEFS[cmd.block]?.category ?? 'control';
+  const into = category === 'microbit' ? MICROBIT_LITERALS : LITERALS;
   for (const form of cmd.forms) {
     const els = compilePattern(form.p);
     const walk = (xs) => {
       for (const e of xs) {
         // Retired forms (`move X by`) and one-letter words (`when I hear`) would paint the
         // commonest names in programs, `x` and `i`, as command words.
-        if (e.k === 'lit' && !cmd.retired) e.words.filter((w) => w.length > 1).forEach((w) => LITERALS.add(w));
+        if (e.k === 'lit' && !cmd.retired) e.words.filter((w) => w.length > 1).forEach((w) => into.add(w));
         else if (e.k === 'opt' || e.k === 'group') e.alts.forEach(walk);
       }
     };
@@ -37,9 +43,21 @@ const OBJECT_WORDS = new Set(['size', 'tilt', 'opacity']);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Does this line talk to the micro:bit? `micro:bit` lexes as three tokens; `microbit` as one.
+function microbitAt(t, i) {
+  const w = t[i]?.type === 'word' ? t[i].text.toLowerCase() : '';
+  if (w === 'microbit') return 1;
+  if (w === 'micro' && t[i + 1]?.text === ':' && t[i + 2]?.text.toLowerCase() === 'bit') return 3;
+  return 0;
+}
+function isMicrobitLine(t) {
+  return t.some((_, i) => microbitAt(t, i));
+}
+
 function lineCategory(ln) {
   const t = ln.tokens;
   if (!t.length) return null;
+  if (isMicrobitLine(t)) return 'microbit';
   if (t[1]?.type === 'op' && t[1].text === '=') return 'math';
   const first = t[0].text.toLowerCase();
   if (first === 'set') {
@@ -61,6 +79,9 @@ function textStart(ln) {
   if (w[0] === 'tell') return 2;
   if (w[0] === 'when' && w[1] === 'an' && w[2] === 'object' && w[3] === 'says') return 4;
   if (w[0] === 'when' && w[1] === 'i' && w[2] === 'hear') return 3;
+  // `micro:bit scroll Hello there`
+  const mb = microbitAt(ln.tokens, 0);
+  if (mb && w[mb] === 'scroll') return mb + 1;
   return -1;
 }
 
@@ -82,8 +103,15 @@ function classify(src) {
       else if (t.type === 'op') c = 'tc-o';
       else if (t.type === 'word') {
         const w = t.text.toLowerCase();
-        if (LITERALS.has(w) && color) { c = 'tc-k'; st = `color:${color}`; }
-        else if (LITERALS.has(w)) c = 'tc-k';
+        // On a micro:bit line a one-letter word is a button or a note only right after one
+        // (`button A`, `buttons A+B`, `note C`); anywhere else it is the student's own name.
+        const before = ln.tokens[index - 1]?.text.toLowerCase();
+        const letter = w.length === 1 && ['button', 'buttons', 'note', '+', 'and'].includes(before);
+        // ...and the name a reading is put into is a name, even one called `light`.
+        const setting = (index === 1 && ln.tokens[0].text.toLowerCase() === 'set') || ln.tokens[index + 1]?.text === '=';
+        const literal = LITERALS.has(w) || (category === 'microbit' && !setting && (MICROBIT_LITERALS.has(w) || letter));
+        if (literal && color) { c = 'tc-k'; st = `color:${color}`; }
+        else if (literal) c = 'tc-k';
         else c = 'tc-v';
       }
       for (let i = t.from; i < t.to; i++) { cls[i] = c; style[i] = st; }

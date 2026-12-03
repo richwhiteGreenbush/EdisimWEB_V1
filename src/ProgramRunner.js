@@ -360,6 +360,62 @@ function* runBlock(block, ctx) {
       yield { type: 'tick' };
       return;
 
+    // --- micro:bit ------------------------------------------------------------
+    // `ctx.microbit` is the page's one hub (src/microbit/), handed in by ProgramManager. Optional,
+    // like everything else in ctx: with no hub a reading is 0 and the output blocks do nothing,
+    // which is also what a program does with no board plugged in.
+    case 'whenMicrobitButton':
+    case 'whenMicrobitGesture':
+      return;
+
+    case 'microbitRead':
+      // Takes no frame, like every Math block: a reading is a number, not something to watch.
+      ctx.onMicrobitUse?.();
+      setResult(block.params.name, Number(ctx.microbit?.read(block.params.sensor)) || 0, ctx);
+      return;
+
+    case 'microbitIcon':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.showIcon(block.params.icon);
+      yield { type: 'tick' };
+      return;
+
+    case 'microbitNumber':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.showNumber(val(block.params.value, ctx));
+      yield { type: 'tick' };
+      return;
+
+    case 'microbitBar':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.showBar(val(block.params.value, ctx), val(block.params.max, ctx) || 1);
+      yield { type: 'tick' };
+      return;
+
+    case 'microbitText':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.scrollText(fillText(String(block.params.text ?? ''), ctx));
+      yield { type: 'tick' };
+      return;
+
+    case 'microbitNote':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.playNote(Number(block.params.note) || 262, val(block.params.seconds, ctx));
+      yield { type: 'tick' };
+      return;
+
+    case 'microbitSound':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.playSound(block.params.sound);
+      yield { type: 'tick' };
+      return;
+
+    case 'microbitClear':
+      ctx.onMicrobitUse?.();
+      ctx.microbit?.clear();
+      yield { type: 'tick' };
+      return;
+
     // --- Retired, still runnable --------------------------------------------
     // Off the palette but kept here, because a block type is persisted inside every saved
     // program: deleting these cases would turn somebody's working world into a silent

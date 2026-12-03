@@ -21,6 +21,8 @@
 // Block types and their param values are PERSISTED. Nothing here may change what a saved
 // block means; it only decides how one is written.
 
+import { BLOCK_DEFS } from '../BlockDefs.js';
+
 export const COMPARE_WORDS = { '<': 'is less than', '<=': 'is at most', '=': 'is', '>=': 'is at least', '>': 'is more than' };
 export const COMPARE_SYMBOLS = { '<': '<', '<=': '<=', '=': '==', '>=': '>=', '>': '>' };
 
@@ -340,6 +342,118 @@ export const COMMANDS = [
   },
 ];
 
+// ---- micro:bit ----------------------------------------------------------------------------
+// Every option a micro:bit block offers is a word or two, so each option is its own form with the
+// option `fixed`, the way the world events are. The words are the block's own labels, so the
+// line reads like the block. The board is written `micro:bit` (or `microbit`), and the program's
+// own object is still never named. Hyphens are optional (`tilt left-right`, `tilt left right`).
+const MB = '(micro : bit | microbit)';
+const MB_WORD = 'micro:bit';
+
+// A label as a pattern: `arrow up-right` -> `arrow up [-] right`, `buttons A+B` -> `buttons a + b`.
+function labelPattern(label) {
+  return String(label).split(/\s+/).map((w) => w.split('-').join(' [-] ').replace(/\+/g, ' + ')).join(' ');
+}
+function optionsOf(type, param) {
+  return BLOCK_DEFS[type].params[param].options;
+}
+function optionLabel(type, param, value) {
+  const options = optionsOf(type, param);
+  return (options.find((o) => o.value === value) ?? options[0]).label;
+}
+
+// How each button reads after `when micro:bit`. The pins are `pin 0`, matched as a NUMBER.
+const BUTTON_WORDS = {
+  A: 'button a', B: 'button b', AB: '(button | buttons) a (+ | and) b', L: 'logo', P0: 'pin 0', P1: 'pin 1', P2: 'pin 2',
+};
+const BUTTON_PRINT = { A: 'button A', B: 'button B', AB: 'buttons A+B', L: 'logo', P0: 'pin 0', P1: 'pin 1', P2: 'pin 2' };
+// Gestures: the block's label, with `turned` optional on the two face ones.
+const GESTURE_WORDS = (value, label) => (value === 'face up' || value === 'face down'
+  ? `is [turned] ${value}` : labelPattern(label));
+// Sensors: the block's label, with the first word optional where the second says it all.
+const SENSOR_WORDS = {
+  strength: '[shake] strength', heading: '[compass] heading', light: 'light [level]', sound: 'sound [level]',
+  logo: 'logo [touched]',
+};
+
+const MICROBIT_COMMANDS = [
+  ...optionsOf('whenMicrobitButton', 'button').map(({ value }, i) => ({
+    block: 'whenMicrobitButton',
+    slots: {},
+    forms: [{ p: `when ${MB} ${BUTTON_WORDS[value]} is (pressed | touched)`, levels: BOTH, fixed: { button: value } }],
+    print: i === 0 ? (p) => `when ${MB_WORD} ${BUTTON_PRINT[p.button] ?? BUTTON_PRINT.A} is pressed` : null,
+  })),
+  ...optionsOf('whenMicrobitGesture', 'gesture').map(({ value, label }, i) => ({
+    block: 'whenMicrobitGesture',
+    slots: {},
+    forms: [{ p: `when [the] ${MB} ${GESTURE_WORDS(value, label)}`, levels: BOTH, fixed: { gesture: value } }],
+    print: i === 0 ? (p) => `when the ${MB_WORD} ${optionLabel('whenMicrobitGesture', 'gesture', p.gesture)}` : null,
+  })),
+  ...optionsOf('microbitRead', 'sensor').map(({ value, label }, i) => {
+    const words = SENSOR_WORDS[value] ?? labelPattern(label);
+    return {
+      block: 'microbitRead',
+      slots: { name: 'name' },
+      forms: [
+        { p: `set {name} to ${MB} ${words}`, levels: BOTH, fixed: { sensor: value } },
+        { p: `{name} = ${MB} ${words}`, levels: PRO, fixed: { sensor: value } },
+      ],
+      print: i === 0 ? (p, L, f) => {
+        const said = `${MB_WORD} ${optionLabel('microbitRead', 'sensor', p.sensor)}`;
+        return L === 1 ? `set ${f.name(p.name)} to ${said}` : `${f.name(p.name)} = ${said}`;
+      } : null,
+    };
+  }),
+  ...optionsOf('microbitIcon', 'icon').map(({ value, label }, i) => {
+    const words = labelPattern(label);
+    const also = value.toLowerCase() !== label.toLowerCase() ? ` | ${value.toLowerCase()}` : '';
+    return {
+      block: 'microbitIcon',
+      slots: {},
+      forms: [{ p: `${MB} show icon (${words}${also})`, levels: BOTH, fixed: { icon: value } }],
+      print: i === 0 ? (p) => `${MB_WORD} show icon ${optionLabel('microbitIcon', 'icon', p.icon)}` : null,
+    };
+  }),
+  {
+    block: 'microbitNumber',
+    slots: { value: 'num' },
+    forms: [{ p: `${MB} show number {value}`, levels: BOTH }],
+    print: (p, L, f) => `${MB_WORD} show number ${f.num(p.value)}`,
+  },
+  {
+    block: 'microbitBar',
+    slots: { value: 'num', max: 'num' },
+    forms: [{ p: `${MB} show bar {value} out of {max}`, levels: BOTH }],
+    print: (p, L, f) => `${MB_WORD} show bar ${f.num(p.value)} out of ${f.num(p.max)}`,
+  },
+  {
+    block: 'microbitText',
+    slots: { text: 'text' },
+    forms: [
+      { p: `${MB} scroll {text...}`, levels: BEGINNER },
+      { p: `${MB} scroll {text}`, levels: PRO },
+    ],
+    print: (p, L, f) => `${MB_WORD} scroll ${f.text(p.text)}`,
+  },
+  ...optionsOf('microbitNote', 'note').map(({ value, label }, i) => ({
+    block: 'microbitNote',
+    slots: { seconds: 'num' },
+    forms: [{ p: `${MB} play note ${labelPattern(label)} for {seconds} ${SECONDS}`, levels: BOTH, fixed: { note: value } }],
+    print: i === 0 ? (p, L, f) => {
+      const note = `${MB_WORD} play note ${optionLabel('microbitNote', 'note', p.note)} for ${f.num(p.seconds)}`;
+      return L === 1 ? `${note} seconds` : note;
+    } : null,
+  })),
+  ...optionsOf('microbitSound', 'sound').map(({ value }, i) => ({
+    block: 'microbitSound',
+    slots: {},
+    forms: [{ p: `${MB} play sound ${value}`, levels: BOTH, fixed: { sound: value } }],
+    print: i === 0 ? (p) => `${MB_WORD} play sound ${optionLabel('microbitSound', 'sound', p.sound)}` : null,
+  })),
+  { block: 'microbitClear', slots: {}, forms: [{ p: `${MB} clear`, levels: BOTH }], print: () => `${MB_WORD} clear` },
+];
+COMMANDS.push(...MICROBIT_COMMANDS);
+
 // `take 3 from x` is "change x by -3". A name cannot be negated in a block, so `take n from x`
 // is the sum `x = x - n` instead.
 function negate(params) {
@@ -376,7 +490,7 @@ export function isValidName(word) {
 // The first word of every form, so a line can be routed to the commands it could be.
 export const COMMAND_WORDS = new Set([
   'repeat', 'forever', 'wait', 'when', 'duplicate', 'if', 'move', 'glide', 'rotate', 'set', 'go', 'say', 'tell',
-  'change', 'marker', 'erase', 'remember', 'add', 'take', 'share',
+  'change', 'marker', 'erase', 'remember', 'add', 'take', 'share', 'micro', 'microbit',
 ]);
 // What did-you-mean offers for an unknown first word. Retired words are left out on purpose.
 export const SUGGESTED_WORDS = [...COMMAND_WORDS].filter((w) => w !== 'remember' && w !== 'add' && w !== 'take');

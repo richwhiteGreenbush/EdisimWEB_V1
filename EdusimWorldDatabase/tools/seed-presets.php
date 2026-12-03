@@ -1010,6 +1010,23 @@ $WORLDS = [
             . "Two coding activities outside: spin the centrifuge, and make the test tubes flash the colours of an "
             . "indicator. Every piece of equipment is also in the Model Database, to place in any world.",
     ],
+    'microbitlab' => [
+        'title'   => 'micro:bit Lab',
+        'slug'    => 'microbit-lab',
+        'creator' => 'Ada Lovelace',
+        'tags'    => 'microbit, coding, science, physics, engineering, official',
+        'description' =>
+            "Two projects for a real BBC micro:bit, in an outdoor engineering yard. Plug the board in and press "
+            . "the micro:bit button at the bottom right of the screen, or open the on-screen micro:bit if you have "
+            . "no board.\n\n"
+            . "Tilt Rover: tilt the micro:bit to steer a robot round a painted figure-eight. Button A puts its "
+            . "marker down and button B lifts it, so you can drive your initials onto the pad. Then write a "
+            . "program that drives a square by itself, and compare the two.\n\n"
+            . "Shake Table: shake the micro:bit and a table of three model buildings shakes with it, while a "
+            . "seismograph pen writes the record. Give one building a base isolator and watch it move half as "
+            . "far. All in block code. A printable student lesson guide and a teacher lesson card are further "
+            . "down this page.",
+    ],
 ];
 
 // ---------------------------------------------------------------------------

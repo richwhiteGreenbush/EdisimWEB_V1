@@ -32,6 +32,7 @@ import { PenLayer } from '../../Stages/src/render/penLayer.js';
 import { putHandoff } from '../../Stages/src/project/handoff.js';
 import { introUrl } from './intros.js';
 import { countStages3D } from '../BuildStats.js';
+import { getMicrobit, showMicrobitPill } from '../microbit/index.js';
 
 // Feet per stage step. Life size makes a 100-step character 5 ft tall, the student's own height
 // (EYE_HEIGHT), and the set 24 x 18 ft (decision C).
@@ -126,7 +127,10 @@ class StageObject {
         clear: () => this.penLayer.clear(),
       },
       onAsk: () => this.updateAsk(),
+      // The page's one micro:bit, so a converted micro:bit project plays in the world too.
+      microbit: getMicrobit(),
     });
+    if (project.extensions?.includes('microbit') && typeof document !== 'undefined') showMicrobitPill().catch(() => {});
 
     this.root = new THREE.Group();
     this.root.name = `Stages: ${project.title}`;
@@ -798,7 +802,7 @@ class StageObject {
   dispose() {
     this.leavePlayMode();
     if (ctx3d.cinema?.rigName === 'Stages' && ctx3d.cinema.rig?.subjectId === this.record.id) ctx3d.cinema.release({ restore: false });
-    this.runtime.stopAll();
+    this.runtime.dispose();
     this.audio.stopAll();
     this.askBox?.remove();
     for (const tex of this.textures.values()) tex.dispose();

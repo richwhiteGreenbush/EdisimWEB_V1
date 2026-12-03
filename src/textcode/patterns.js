@@ -16,8 +16,12 @@
 // Edusim difference: VisualHedy asks a hook for a slot MODE (word / atom / expr / range) and
 // parses expressions itself. Edusim's slots are all one-token-or-so shapes (a number, a name,
 // a colour, a quoted text), so the hook simply matches the slot and returns where it ended.
+//
+// Edusim additions for the micro:bit blocks: `:` is a punctuation literal (so a pattern can say
+// `micro : bit`), and a whole number in a pattern is a NUMBER literal, matched against a number
+// token of that value (`pin 0`). Both are additive: no VisualHedy pattern uses either.
 
-const DSL_TOKEN = /\{[A-Za-z_]+(?:\.\.\.)?\}|[A-Za-z_]+\(s\)|[A-Za-z_]+|==|<=|>=|[[\]()|,.=+\-*/^%<>]/g;
+const DSL_TOKEN = /\{[A-Za-z_]+(?:\.\.\.)?\}|[A-Za-z_]+\(s\)|[A-Za-z_]+|[0-9]+|==|<=|>=|[[\]()|,.=+\-*/^%<>:]/g;
 
 const cache = new Map();
 
@@ -46,6 +50,7 @@ export function compilePattern(dsl) {
         const w = t.slice(0, -3).toLowerCase();
         cur.push({ k: 'lit', words: [w, w + 's'], plural: true });
       } else if (/^[A-Za-z_]/.test(t)) cur.push({ k: 'lit', words: [t.toLowerCase()] });
+      else if (/^[0-9]+$/.test(t)) cur.push({ k: 'numlit', value: Number(t) });
       else cur.push({ k: 'punct', text: t });
     }
     return alts;
@@ -99,6 +104,10 @@ export function matchPattern(pattern, hooks) {
         return false;
       case 'punct':
         if (tok && tok.type === 'op' && tok.text === el.text) return run(seq, i + 1, pos + 1, caps);
+        record(pos, el);
+        return false;
+      case 'numlit':
+        if (tok && tok.type === 'number' && tok.value === el.value) return run(seq, i + 1, pos + 1, caps);
         record(pos, el);
         return false;
       case 'group':

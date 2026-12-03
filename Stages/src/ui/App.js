@@ -12,7 +12,7 @@ import { StageRenderer } from '../render/StageRenderer.js';
 import { AudioEngine } from '../audio/AudioEngine.js';
 import {
   emptyProject, fromFileText, makeSprite, messagesIn, normalise, pruneAssets, safeFileName, spritesOf, stageOf,
-  toFileText, uniqueName, FILE_SUFFIX,
+  toFileText, uniqueName, usesExtension, FILE_SUFFIX,
 } from '../project/Project.js';
 import { costumeFromBlob, maskFor, preloadProject, soundFromBlob } from '../project/assets.js';
 import { AutoSaver, loadSaved } from '../project/Store.js';
@@ -28,6 +28,7 @@ import { CostumeEditor, drawThumb } from './CostumeEditor.js';
 import { SoundsPanel } from './SoundsPanel.js';
 import { ask, el, escapeHtml, modal, promptText, toast } from './dialogs.js';
 import { openShareDialog, pictureFrom, takeSharedId, fetchShared } from '../../../src/share/ShareDialog.js';
+import { getMicrobit, openMicrobitPanel, setMicrobitToast, showMicrobitPill } from '../../../src/microbit/index.js';
 
 const CHANGED_KEY = 'edusim-stages.changed';
 const LINK_KEY = 'edusim-stages.link';
@@ -42,6 +43,9 @@ export class App {
     this.exporting = false;
     this.virtualTime = 0;
     this.audio = new AudioEngine();
+    // The page's one micro:bit (../src/microbit/), handed to the runtime rather than imported by it.
+    this.microbit = getMicrobit();
+    setMicrobitToast((m) => toast(m, { ms: 5000 }));
     this.buildLayout();
     this.renderer = new StageRenderer(this.canvas, this.overlay);
     this.runtime = new Runtime(emptyProject(), this.makeHost());
@@ -296,6 +300,7 @@ export class App {
     });
     err.textContent = '';
     this.textShown = area.value;
+    if (JSON.stringify(scripts).includes('"microbit_')) this.addExtension('microbit');
     this.editor.renderWorkspace();
     this.editor.tidy();
     toast('Your text is now blocks.');
@@ -476,6 +481,7 @@ export class App {
     this.select(spritesOf(project)[0] || stageOf(project));
     this.renderTargets();
     if (fresh) { this.saver.touch(); this.markChanged(false); }
+    if (usesExtension(project, 'microbit')) showMicrobitPill().catch(() => {});
   }
 
   // --- the link back to a 3D world -------------------------------------------------------------
@@ -620,7 +626,24 @@ export class App {
       },
       onAsk: (state) => this.showAsk(state),
       onChange: () => this.saver.touch(),
+      microbit: this.microbit,
     };
+  }
+
+  // "Add micro:bit": the category joins the palette and stays with the project (project.extensions).
+  addExtension(id) {
+    if (!this.project) return;
+    const list = new Set(this.project.extensions || []);
+    if (list.has(id)) return;
+    list.add(id);
+    this.project.extensions = [...list];
+    this.changed('extension');
+    this.editor.refresh();
+    if (id === 'microbit') {
+      requestAnimationFrame(() => this.editor.showCategory('microbit'));
+      showMicrobitPill().catch(() => {});
+      toast('micro:bit blocks added. Connect a micro:bit, or use the on-screen one.', { ms: 4500 });
+    }
   }
 
   greenFlag() {
@@ -1062,6 +1085,9 @@ export class App {
       monitorShown: (block, target) => app.monitorShown(block, target),
       setMonitor: (block, target, on) => app.setMonitor(block, target, on),
       onChange: (reason) => app.changed(reason),
+      extensions: () => app.project?.extensions || [],
+      addExtension: (id) => app.addExtension(id),
+      connectMicrobit: () => { openMicrobitPanel().catch((e) => toast(String(e.message || e), { kind: 'error' })); },
       isRunning: (script) => app.runtime.scriptRunning(app.selected, script),
       onRunScript: (script, el) => {
         app.audio.unlock();

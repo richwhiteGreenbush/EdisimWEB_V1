@@ -1702,6 +1702,30 @@ export const WORLD_THEMES = {
     sunPosition: [60, 90, 70],
     stars: false,
   },
+  microbitlab: {
+    // micro:bit Lab: an outdoor engineering yard on a bright, still morning. A workshop world, so
+    // everything is set by legibility: a quiet mown lawn, a pale sky, and the sun BEHIND the spawn so
+    // the rover's face, the buildings on the shake table and the seismograph's paper all face into it.
+    // DEAD FLAT, and that is a correctness rule twice over: the rover draws on a painted pad that has to
+    // stay under its marker, and the seismograph pen draws a record whose zero is the paper's own line.
+    sky: 0xa6d3ef,
+    fogNear: 240,
+    fogFar: 820,
+    groundLow: 0x5d8f4a,
+    groundHigh: 0x78a85a,
+    amplitude: 0,
+    flatRadius: 400,
+    blendRadius: 500,
+    hemiSky: 0xe6f3ff,
+    // Pale and desaturated, the Seattle saucer's number: the rover is a cluster of spheres whose
+    // undersides take all their light from this bounce.
+    hemiGround: 0x9aa190,
+    hemiIntensity: 1.55,
+    sunColor: 0xfff4de,
+    sunIntensity: 2.35,
+    sunPosition: [55, 150, 140],
+    stars: false,
+  },
   christmas: {
     // Twilight on Christmas Eve in a snowy spruce forest. Deep enough blue that the warm
     // windows of the cabin and the coloured lights on its eaves are the brightest things

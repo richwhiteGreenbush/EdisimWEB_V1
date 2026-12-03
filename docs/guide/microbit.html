@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Edusim and the BBC micro:bit — Edusim student card</title>
+<meta name="description" content="Plug a BBC micro:bit V2 into Edusim: tilt it to steer, press its buttons, show pictures on its lights. Setting it up, every micro:bit block in Edusim and Edusim Stages, four projects, and what to do when it does not connect." />
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gluten:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="guide.css" />
+<!-- First-party page counting: one POST to this site's own server, no cookies, no
+     identifiers, no third-party script. See docs/assets/edusim-analytics.js. Relative
+     rather than root-absolute, because docs/ is ALSO published to GitHub Pages. -->
+<script defer src="../assets/edusim-analytics.js"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+</head>
+<body>
+<nav class="gnav no-print">
+  <div class="wrap">
+    <a class="gbrand" href="index.html"><span class="gbrand-word">Edusim</span> Hands-On Guide</a>
+    <div class="gnav-links">
+      <a href="index.html">All cards</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="teachers.html">For teachers</a>
+      <a href="../index.html#resources">All resources</a>
+      <a class="nav-home" href="../index.html">Main site</a>
+      <a class="gbtn" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">Open Edusim</a>
+    </div>
+  </div>
+</nav>
+
+<main class="card" style="--accent: #0f9fa8;">
+  <div class="wrap">
+
+    <header class="card-head">
+      <div class="ch-left">
+        <span class="ch-kicker">Skill Card</span>
+        <h1><span class="ch-emoji">🎮</span> Edusim and the micro:bit</h1>
+        <p class="ch-tag">Plug a BBC micro:bit V2 into the computer and it becomes a controller you can tilt,
+          shake and press, with a screen of 25 lights and a speaker that your program can use. Works in
+          Edusim, Edusim HiFi and Edusim Stages.</p>
+      </div>
+      <button class="printbtn no-print" onclick="window.print()">🖨️ Print this card</button>
+    </header>
+
+    <p class="howto"><strong>You need:</strong> a micro:bit <b>V2</b> (it has a gold logo you can touch on
+      the front), its USB cable, and Chrome or Edge on a Chromebook, Windows or Mac. No micro:bit? Every block
+      and every project here works with the <b>on-screen micro:bit</b> too. In Edusim Stages, a <b>display</b> picture can be drawn dot by dot in a 5×5 picker.</p>
+
+    <h2 class="sec">Set it up (the first time only)</h2>
+    <section class="qs">
+      <ol>
+        <li><b>Plug it in</b> with the USB cable.</li>
+        <li>In Edusim, open a program and press <span class="key">Add micro:bit</span> at the bottom of the
+          blocks (in Edusim Stages it is at the bottom of the block categories). The teal
+          <span class="key">micro:bit</span> button appears in the bottom-right corner of the screen. Press it.</li>
+        <li>Press <span class="key">Set up micro:bit</span>, choose <b>BBC micro:bit</b> in the list the
+          browser shows, and keep the cable in while the bar fills (about 30 seconds). This copies the
+          <b>Edusim Link</b> onto the micro:bit. When it is done, the micro:bit shows a letter <b>E</b>.</li>
+        <li>That is it. Next time, press <span class="key">Connect</span>: the micro:bit is remembered.</li>
+      </ol>
+      <p class="qs-tip">💡 The Edusim Link stays on the micro:bit until something else is put on it, so a
+        class set only needs setting up once. If <span class="key">Set up</span> will not work, use
+        <b>Download the Edusim Link file instead</b> and drag the file onto the <b>MICROBIT</b> drive that
+        appears when the micro:bit is plugged in.</p>
+    </section>
+
+    <h2 class="sec">The blocks in Edusim (3D worlds)</h2>
+    <p class="sec-note">A fifth colour. A reading goes into a variable, and from there into any block that takes a number.</p>
+    <section class="qs">
+      <ol class="blocks">
+        <li class="blk microbit d0">when micro:bit button A is pressed</li>
+        <li class="blk microbit d0">when the micro:bit is shaken</li>
+        <li class="blk microbit d0">set tilt to micro:bit tilt left-right</li>
+        <li class="blk microbit d0">micro:bit show icon heart</li>
+        <li class="blk microbit d0">micro:bit show number score</li>
+        <li class="blk microbit d0">micro:bit show bar s out of 100</li>
+        <li class="blk microbit d0">micro:bit scroll Hello!</li>
+        <li class="blk microbit d0">micro:bit play note C for 0.5 seconds</li>
+        <li class="blk microbit d0">micro:bit play sound giggle</li>
+        <li class="blk microbit d0">micro:bit clear</li>
+      </ol>
+      <p class="qs-tip">💡 Steer anything by tilting:</p>
+      <ol class="blocks">
+        <li class="blk ctrl d0">forever</li>
+        <li class="blk microbit d1">set turn to micro:bit tilt left-right</li>
+        <li class="blk math d1">set turn to turn ÷ −15</li>
+        <li class="blk motion d1">rotate turn degrees</li>
+      </ol>
+      <p class="qs-tip">A positive <b>rotate</b> turns left, so dividing by a negative number makes a tilt to the
+        right turn the object right. Try −5 and −30 and feel the difference. The readings you can set a variable to:
+        tilt left-right, tilt forward-back, shake strength, compass heading, temperature, light level, sound level,
+        buttons A and B and the logo (1 when pressed, 0 when not), and acceleration x, y and z.</p>
+    </section>
+
+    <h2 class="sec">The blocks in Edusim Stages</h2>
+    <section class="qs">
+      <ol class="blocks">
+        <li class="blk microbit d0">when A button pressed</li>
+        <li class="blk microbit d0">when tilted any</li>
+        <li class="blk microbit d0">when shaken</li>
+        <li class="blk microbit d0">when logo touched · when loud sound</li>
+        <li class="blk microbit d0">(tilt angle right) · (light level) · (temperature °C) · (sound level)</li>
+        <li class="blk microbit d0">display icon heart · display text Hello! · clear display</li>
+        <li class="blk microbit d0">plot bar graph of (light level) up to 255</li>
+        <li class="blk microbit d0">play note 60 for 0.5 beats on micro:bit · play sound giggle on micro:bit</li>
+      </ol>
+      <p class="qs-tip">💡 These are the same blocks as Scratch&rsquo;s micro:bit extension, with more of the
+        micro:bit V2 added (the logo, the speaker, temperature, light, sound and the compass). The rounded ones
+        are values that fit inside other blocks: <b>set x to ((tilt angle right) × 4)</b>.</p>
+    </section>
+
+    <h2 class="sec">Four projects</h2>
+    <ol class="more">
+      <li><h4>Tilt Catch <small>Stages · grades 3–5</small></h4>
+        <p>The Catch game, steered by tilting. The lights show your lives.
+          <a href="https://edusim3dweb.com/stages/?project=microbit-catch" target="_blank" rel="noopener noreferrer">Open Tilt Catch</a></p></li>
+      <li><h4>Light and Heat Detective <small>Stages · grades 5–8</small></h4>
+        <p>A live graph of light, then temperature. Cover the micro:bit, shine a torch, hold it in your hand.
+          <a href="https://edusim3dweb.com/stages/?project=light-detective" target="_blank" rel="noopener noreferrer">Open Light and Heat Detective</a></p></li>
+      <li><h4>Tilt Rover <small>Edusim · grades 4–8</small></h4>
+        <p>Drive a robot by tilting; press A to draw its path. Then write a program that drives the same square by itself.
+          In the <a href="https://edusim3dweb.com/worlds/world.php?slug=microbit-lab" target="_blank" rel="noopener noreferrer">micro:bit Lab world</a>.</p></li>
+      <li><h4>Shake Table <small>Edusim · grades 6–9</small></h4>
+        <p>Shake the micro:bit and model buildings shake with it while a seismograph draws the trace.
+          Also in the <a href="https://edusim3dweb.com/worlds/world.php?slug=microbit-lab" target="_blank" rel="noopener noreferrer">micro:bit Lab world</a>.</p></li>
+    </ol>
+
+    <div class="fact">
+      <h4>Good to know</h4>
+      <p>A micro:bit lying still already reads a <b>shake strength of about 1000</b>: that is gravity, 1g.
+        The <b>light level</b> is measured by the micro:bit&rsquo;s own lights and is a number from 0 to 255,
+        good for comparing, not a measurement in lux. The <b>temperature</b> is how warm the micro:bit&rsquo;s own chip is:
+        usually close to the room&rsquo;s, and a little warmer when the micro:bit is working hard. The <b>compass</b> asks you to tilt the micro:bit until every light is on the first
+        time you use it: that is it calibrating.</p>
+    </div>
+
+    <h2 class="sec">If it will not connect</h2>
+    <section class="qs">
+      <ul>
+        <li><b>The browser lists nothing:</b> try another cable. Some USB cables only carry power.</li>
+        <li><b>&ldquo;Another tab is using the micro:bit&rdquo;:</b> only one tab can hold it. Edusim lets go when its tab is
+          hidden, so switch to the tab you want and press Connect.</li>
+        <li><b>Connected, but nothing happens:</b> the micro:bit is running something else. Press
+          <span class="key">Set up micro:bit</span> again.</li>
+        <li><b>No Connect button at all:</b> the browser cannot reach USB devices (Firefox, Safari, an iPad), or the school
+          has turned it off. Use the on-screen micro:bit, and see the
+          <a href="../schools/it-brief.html">IT brief</a>.</li>
+        <li><b>A V1 micro:bit</b> (no gold logo) cannot run the Edusim Link. Use a V2.</li>
+      </ul>
+      <p class="qs-tip">🔒 Nothing the micro:bit measures leaves the computer. When a program reads the sound level,
+        the micro:bit&rsquo;s microphone light comes on: it is working out how loud the room is as one number. No
+        sound is recorded. <a href="../privacy.html#microbit">More on the privacy page.</a></p>
+    </section>
+
+    <nav class="cardnav no-print">
+      <a href="coding.html">← the coding blocks</a>
+      <a href="index.html">all cards</a>
+      <a href="text-coding.html">the same blocks, typed →</a>
+    </nav>
+
+  </div>
+</main>
+
+<footer class="gfoot">
+  <div class="wrap">
+    <p><strong>Edusim: Web Edition</strong> — Hands-On Guide. Print as many as you like.</p>
+    <p class="fine">Open the app at <span class="mono">edusim3dweb.com/app</span> · No account needed. micro:bit is a trademark of the Micro:bit Educational Foundation.</p>
+  </div>
+</footer>
+</body>
+</html>

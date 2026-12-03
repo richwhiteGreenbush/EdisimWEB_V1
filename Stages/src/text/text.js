@@ -43,6 +43,8 @@ function slotText(block, name, spec) {
   if (spec.kind === 'boolean') return '()';
   if (spec.kind === 'number') return isNumberText(input.value) ? String(Number(input.value)) : quote(input.value);
   if (spec.kind === 'menu' || spec.kind === 'variable') return quote(MENU_TEXT[input.value] ?? input.value);
+  // A micro:bit picture is 25 characters of 0 and 1: always quoted, or a leading 0 would be lost.
+  if (spec.kind === 'matrix') return quote(input.value);
   // A number in a text slot is written bare too: (y position) < -165 reads better than < "-165".
   if (isNumberText(input.value)) return String(Number(input.value));
   return quote(input.value);
@@ -256,12 +258,16 @@ function parseReporter(toks, ctx, line) {
     const v = toks[0].k === 'str' ? `"${toks[0].v}"` : toks[0].v;
     throw new TextError(line, `Numbers and words go without brackets: write ${v}, not (${v}). Brackets are for blocks, like (x position) or (mouse down?).`);
   }
+  const name = toks.map((t) => (t.k === 'str' ? t.v : t.v)).join(' ');
+  const isVariable = toks.every((t) => t.k === 'word' || t.k === 'num') && ctx.variables.includes(name);
   for (const pat of PATTERNS) {
     if (pat.def.shape !== 'reporter' && pat.def.shape !== 'boolean') continue;
+    // The micro:bit's readings came after students had named variables, so a project's own
+    // variable of the same name keeps its meaning ("light level" stays the student's).
+    if (isVariable && pat.def.cat === 'microbit') continue;
     const values = matchPattern(pat, toks, ctx, line);
     if (values) return build(pat.def, values, line);
   }
-  const name = toks.map((t) => (t.k === 'str' ? t.v : t.v)).join(' ');
   if (toks.every((t) => t.k === 'word' || t.k === 'num') && ctx.variables.includes(name)) {
     return createBlock('data_variable', { VARIABLE: name });
   }

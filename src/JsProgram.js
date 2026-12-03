@@ -194,6 +194,30 @@ function emitBlocks(blocks, depth, topLevel, own) {
       case 'markerUp': out.push(`${pad}await markerUp();`); break;
       case 'eraseMarks': out.push(`${pad}await eraseAllMarks();`); break;
       case 'duplicate': out.push(`${pad}await duplicate(${num(p.offset, 4)});`); break;
+      // The micro:bit. A reading takes no frame, like every Math block; the hats register.
+      case 'microbitRead':
+        if (p.name) out.push(`${pad}${jsName(p.name)} = microbitRead('${esc(p.sensor || 'roll')}');`);
+        break;
+      case 'whenMicrobitButton':
+      case 'whenMicrobitGesture': {
+        const fn = block.type === 'whenMicrobitButton' ? 'whenMicrobitButton' : 'whenMicrobitGesture';
+        const which = block.type === 'whenMicrobitButton' ? p.button : p.gesture;
+        if (topLevel) {
+          out.push(`${pad}${fn}('${esc(which)}', async () => {`);
+          out.push(...emitBlocks(block.children, depth + 1, false, own));
+          out.push(`${pad}});`);
+        } else {
+          out.push(`${pad}// ("when micro:bit" only listens from the top level)`);
+        }
+        break;
+      }
+      case 'microbitIcon': out.push(`${pad}await microbitShowIcon('${esc(p.icon || 'heart')}');`); break;
+      case 'microbitNumber': out.push(`${pad}await microbitShowNumber(${arg(p.value, 0, own)});`); break;
+      case 'microbitBar': out.push(`${pad}await microbitShowBar(${arg(p.value, 0, own)}, ${arg(p.max, 100, own)});`); break;
+      case 'microbitText': out.push(`${pad}await microbitScroll(${sayText(p.text, own)});`); break;
+      case 'microbitNote': out.push(`${pad}await microbitPlayNote(${num(p.note, 262)}, ${arg(p.seconds, 0.5, own)});`); break;
+      case 'microbitSound': out.push(`${pad}await microbitPlaySound('${esc(p.sound || 'giggle')}');`); break;
+      case 'microbitClear': out.push(`${pad}await microbitClear();`); break;
       case 'moveX': out.push(`${pad}await moveX(${num(p.feet, 1)});`); break;
       case 'moveY': out.push(`${pad}await moveY(${num(p.feet, 1)});`); break;
       case 'moveZ': out.push(`${pad}await moveZ(${num(p.feet, 1)});`); break;
@@ -205,7 +229,12 @@ function emitBlocks(blocks, depth, topLevel, own) {
 
 export function blocksToJs(blocks) {
   const own = variablesIn(blocks || []);
-  const lines = emitBlocks(blocks || [], 0, true, own);
+  // Hats first. A block program's hats listen from the start wherever they sit in the stack, but
+  // a JavaScript hat only exists once its line has run, and a hat written after `await forever`
+  // would never run at all.
+  const HATS = new Set(['whenSaid', 'whenWorld', 'whenMicrobitButton', 'whenMicrobitGesture']);
+  const ordered = [...(blocks || []).filter((b) => HATS.has(b.type)), ...(blocks || []).filter((b) => !HATS.has(b.type))];
+  const lines = emitBlocks(ordered, 0, true, own);
   // Block variables start at 0 and are visible to the whole program, hats included, so they are
   // declared once at the top rather than wherever the first `set` happens to be.
   if (own.size) lines.unshift(`let ${[...own].map((name) => `${jsName(name)} = 0`).join(', ')};`, '');
@@ -238,6 +267,9 @@ export const JS_RUNTIME_NAMES = [
   'markerColor', 'markerDown', 'markerUp', 'eraseAllMarks',
   'moveX', 'moveY', 'moveZ',
   'moveBoth', 'setTilt', 'shareValue', 'sharedValue', 'formatValue',
+  // The micro:bit. Appended, because the order is the calling convention.
+  'microbitRead', 'whenMicrobitButton', 'whenMicrobitGesture', 'microbitShowIcon', 'microbitShowNumber',
+  'microbitShowBar', 'microbitScroll', 'microbitPlayNote', 'microbitPlaySound', 'microbitClear',
 ];
 
 // The one-line reference under the editor. Retired world-axis moves still run (old
@@ -286,6 +318,22 @@ export function buildJsRuntime({ object3D, effects, run }) {
 
   // Perform a block-equivalent side effect, then hand the frame back.
   const act = async (fn) => { fn(); await tick(); };
+
+  // The micro:bit, as the blocks use it: the page's hub from `effects`, 0 and silence without one.
+  // `onMicrobitUse` once per run, which shows the pill and says so if no board is there.
+  let microbitUsed = false;
+  const microbit = () => {
+    if (!microbitUsed) {
+      microbitUsed = true;
+      effects.onMicrobitUse?.({ js: true });
+    }
+    return effects.microbit;
+  };
+  // A micro:bit hat has no broadcast key, so no `say` can start it; ProgramManager.microbitEvent
+  // matches `microbit` instead.
+  const microbitHat = (kind, value, body) => {
+    if (typeof body === 'function') run.hats.push({ key: null, microbit: { kind, value: String(value ?? '') }, body, running: false });
+  };
 
   return {
     moveForward: (feet) => act(() => {
@@ -379,6 +427,16 @@ export function buildJsRuntime({ object3D, effects, run }) {
     shareValue: (name, value) => { effects.worldVars?.set(String(name), num(value)); },
     sharedValue: (name) => effects.worldVars?.get(String(name)) ?? 0,
     formatValue,
+    microbitRead: (sensor) => num(microbit()?.read(String(sensor ?? ''))),
+    whenMicrobitButton: (button, body) => microbitHat('button', button, body),
+    whenMicrobitGesture: (gesture, body) => microbitHat('gesture', gesture, body),
+    microbitShowIcon: (icon) => act(() => microbit()?.showIcon(String(icon ?? ''))),
+    microbitShowNumber: (value) => act(() => microbit()?.showNumber(num(value))),
+    microbitShowBar: (value, max) => act(() => microbit()?.showBar(num(value), num(max) || 1)),
+    microbitScroll: (text) => act(() => microbit()?.scrollText(String(text ?? ''))),
+    microbitPlayNote: (hz, seconds) => act(() => microbit()?.playNote(num(hz, 262) || 262, num(seconds))),
+    microbitPlaySound: (sound) => act(() => microbit()?.playSound(String(sound ?? ''))),
+    microbitClear: () => act(() => microbit()?.clear()),
     moveX: (feet) => act(() => { object3D.position.x += num(feet); }),
     moveY: (feet) => act(() => { object3D.position.y += num(feet); }),
     moveZ: (feet) => act(() => { object3D.position.z += num(feet); }),

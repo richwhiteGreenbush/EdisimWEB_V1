@@ -985,6 +985,19 @@ $WORLDS = [
             . "The printable student lesson guide and teacher lesson card are on this world's page in the "
             . "main World Database, linked below.",
     ],
+    'microbitlab' => [
+        'title'   => 'micro:bit Lab',
+        'slug'    => 'microbit-lab',
+        'creator' => 'Ada Lovelace',
+        'tags'    => 'hifi, microbit, coding, science, physics, official',
+        'description' =>
+            "Two projects for a real BBC micro:bit (or the on-screen one, from the micro:bit button at the "
+            . "bottom right of the screen). Tilt the board to steer a robot that draws with its marker, and "
+            . "shake it to shake a table of model buildings while a seismograph pen writes the record. All in "
+            . "block code.\n\n"
+            . "The printable student lesson guide and teacher lesson card are on this world's page in the "
+            . "main World Database, linked below.",
+    ],
 ];
 
 // ---------------------------------------------------------------------------

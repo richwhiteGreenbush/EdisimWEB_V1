@@ -18,6 +18,7 @@ function homeOf(object3D) {
 
 export function runBlocks(program, {
   maxSteps = 200000, stopWhen = null, object3D = new THREE.Object3D(), worldVars = new Map(), vars = new Map(),
+  microbit = null,
 } = {}) {
   const log = { says: [], sizes: [], problems: [], steps: 0, path: [] };
   const home = homeOf(object3D);
@@ -28,6 +29,7 @@ export function runBlocks(program, {
     say: (text) => log.says.push(text),
     onUnknownVariable: (name) => log.problems.push(`unknown ${name}`),
     onMathProblem: (name) => log.problems.push(`math ${name}`),
+    microbit,
   };
   const step = (generator) => {
     while (log.steps < maxSteps) {
@@ -53,22 +55,48 @@ export function runBlocks(program, {
       }
       return log;
     },
+    // Fires the micro:bit hats a hub event would ({ kind: 'button', value: 'A' }), as
+    // ProgramManager.microbitEvent does.
+    microbitEvent({ kind, value }) {
+      const type = kind === 'button' ? 'whenMicrobitButton' : 'whenMicrobitGesture';
+      const param = kind === 'button' ? 'button' : 'gesture';
+      for (const block of program) {
+        if (block.type === type && block.params[param] === value) step(runBranch(block.children, object3D, effects));
+      }
+      return log;
+    },
   };
 }
 
 // The same program through blocksToJs and the real JavaScript runtime, so a check can say whether
 // the two frontends agree. Runs until `says` lines have been said or the frames run out.
-export async function runBlocksAsJs(program, { says = Infinity, frames = 200000, object3D = new THREE.Object3D() } = {}) {
+export async function runBlocksAsJs(program, {
+  says = Infinity, frames = 200000, object3D = new THREE.Object3D(), microbit = null, events = [],
+} = {}) {
   const code = blocksToJs(program);
   const { fn, error } = compileJs(code);
   if (error) throw new Error(`${error.message}\n${code}`);
   const log = { says: [], code };
-  const effects = { home: homeOf(object3D), worldVars: new Map(), say: (text) => log.says.push(text) };
+  const effects = { home: homeOf(object3D), worldVars: new Map(), say: (text) => log.says.push(text), microbit };
   const run = { id: 'check', pending: [], hats: [], ticks: 0, noDuplicate: false };
   const api = buildJsRuntime({ object3D, effects, run });
   let finished = false;
   fn(...JS_RUNTIME_NAMES.map((name) => api[name])).then(() => { finished = true; });
-  for (let i = 0; i < frames && !finished && log.says.length < says; i++) {
+  // `events`: [{ frame, kind, value }] -- micro:bit events fired at that frame into the hats
+  // blocksToJs registered, as ProgramManager.microbitEvent fires them.
+  const fire = (i) => {
+    for (const e of events) {
+      if (e.frame !== i) continue;
+      for (const hat of run.hats) {
+        if (hat.microbit?.kind === e.kind && hat.microbit.value === e.value && !hat.running) {
+          hat.running = true;
+          Promise.resolve().then(() => hat.body()).finally(() => { hat.running = false; });
+        }
+      }
+    }
+  };
+  for (let i = 0; i < frames && (!finished || events.some((e) => e.frame >= i - 20)) && log.says.length < says; i++) {
+    fire(i);
     const due = run.pending;
     run.pending = [];
     run.ticks += due.length;

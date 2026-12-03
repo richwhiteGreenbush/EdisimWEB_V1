@@ -51,6 +51,8 @@ npm run build                     # Stages/dist, deployed by ../deploy.sh stages
   because Stages owns its own disposal (the main app's fresh-material rule exists only because of
   `PlacedRegistry.disposeObject3D()`).
 - **THERE IS NO MICROPHONE** (decision E): no record button, no `loudness` block, no permission prompt.
+  The micro:bit's `sound level` and `when loud sound` (micro:bit decision B) are a number the board
+  measures and sends; the computer's microphone is still never asked for.
 - **COLOURS PASS THROUGH UNCHANGED**: textures are `NoColorSpace`, output is linear, no tone mapping. The
   sprite shader samples with `flipY` off (an ImageBitmap ignores flipY) and flips in the shader.
 - **TOUCHING IS PICTURE-ACCURATE**: boxes first, then the two costumes' alpha masks over the overlap
@@ -202,6 +204,44 @@ student path through the real DOM, on PRODUCTION builds served together on one o
 - **World backdrops**: Edusim's own world screenshots, cropped to 4:3 in `public/library/worlds/`.
 - **Sounds**: all generated (`soundLibrary.js`), stored in a project as small mono WAVs.
 
+## The micro:bit
+
+Per Rich (2026-12; plan: `../edusim-microbit-plan.md`): a **micro:bit** category, added to a project with
+the **+ Add micro:bit** button at the foot of the category list, as Scratch adds an extension. One hub per
+page, `../src/microbit/` (shared with the 3D app and HiFi): a real board over USB, or the on-screen one.
+
+- **Blocks** (`defs.js`, category `microbit`, `#0f9fa8`): Scratch 3's ten micro:bit blocks with Scratch's
+  opcodes, input names and menu values (`microbit_whenButtonPressed` BTN A/B/any, `isButtonPressed`,
+  `whenGesture` moved/shaken/jumped, `displaySymbol` MATRIX, `displayText`, `displayClear`, `whenTilted`,
+  `isTilted`, `getTiltAngle`, `whenPinConnected`), then new ones with the same prefix: logo touched (hat and
+  boolean), `whenLoud`, `displayIcon`, `showNumber`, `plot`/`unplot`, `plotBarGraph`, `playNote`,
+  `playSound`, and the monitorable readings `acceleration`, `compassHeading`, `temperature`, `lightLevel`,
+  `soundLevel`. All PERSISTED. Two names are deliberate: `playSound`'s input is **EXPRESSION, not SOUND**
+  (the app renames every SOUND input when a sprite sound is renamed, and the checks look SOUND up among a
+  sprite's sounds), and the reading is labelled **`temperature °C`**, because learning projects already have
+  a variable called `temperature`.
+- **`matrix` is an input kind**: Scratch's 25 characters of `0`/`1`, row by row. The editor draws it as a
+  tiny 5x5 picture and opens a picker; the Text view always quotes it (a leading 0 would be lost as a
+  number). The runtime also takes an icon name there.
+- **The hub is INJECTED** (`host.microbit`), never imported by the runtime: `App.makeHost()` and
+  `../src/stages3d/StageObject.js` pass `getMicrobit()`, the checks pass a scripted `MicrobitHub`. With
+  none, readings are at rest and outputs do nothing. Board events start hats at once, like a key press;
+  `Runtime.dispose()` stops listening (the 3D stage calls it). A project with `when loud sound` asks the
+  board for its microphone level as it opens and at each green flag, since nothing else would read it.
+- **`project.extensions: ['microbit']`** is an additive saved field. `normalise()` sets it from the blocks
+  too, so pasted text or a hand-made file still shows its category; a project with none has no field.
+  Opening such a project shows the micro:bit pill. Display blocks count as a screen change (one per frame),
+  `display text` waits for the scroll, `play note` waits its beats (a beat is a second, as in Sound).
+- **The Text view gives a student's own variable priority** over a micro:bit reading of the same words
+  (`(light level)` stays their variable), because the readings arrived after students had named things.
+- **Two learning projects** (`learning/microbit.js`): Tilt Catch (`microbit-catch`) and Light and Heat
+  Detective (`light-detective`); both also work with the on-screen board and with none.
+  `check-learning` steps and `picture` plans take micro:bit lines (`{ microbit: ['E 21 200 0'] }`,
+  `[frames, keys, lines]`), sent as the on-screen board sends them; the page's hub is reset per project.
+- **Checks**: `node tools/check-microbit.mjs` runs `../tools/lib/microbit-projects/stages.mjs` (both
+  projects through the real runtime with a scripted hub, every block's text round trip, no-hub behaviour,
+  extensions round trip). `check-stages3d` runs both projects in 2D and 3D.
+
 ## Checks
 
 ```bash
@@ -209,6 +249,7 @@ node Stages/tools/check-blocks.mjs       # the runtime, in node: timing, every c
 node Stages/tools/check-text.mjs         # the Text view: every block round-trips, mistakes get good messages
 node Stages/tools/check-templates.mjs    # the original eleven projects, run in Chrome on a virtual clock (dev server on 5193)
 node Stages/tools/check-learning.mjs     # the learning projects (--only id,id --file earth --shots dir)
+node tools/check-microbit.mjs            # the micro:bit, including Stages' blocks and its two projects
 node Stages/tools/gallery-pictures.mjs   # re-render the project pictures (then node tools/build-stages-page.mjs)
 node Stages/tools/shot.mjs out.png [--steps script.mjs] [--eval js]   # look at it
 ```

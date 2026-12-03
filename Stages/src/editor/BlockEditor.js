@@ -12,7 +12,7 @@
 //
 // Uses Pointer Events throughout, so it works with a mouse, a finger or a stylus.
 import {
-  BLOCKS, CATEGORIES, CATEGORY_ORDER, blockDef, isCap, isValueShape, labelParts, paletteFor,
+  BLOCKS, CATEGORIES, CATEGORY_ORDER, EXTENSIONS, blockDef, isCap, isExtensionCategory, isValueShape, labelParts, paletteFor,
 } from '../blocks/defs.js';
 import { cloneBlock, createBlock, newId } from '../blocks/make.js';
 
@@ -89,7 +89,10 @@ export class BlockEditor {
     const groups = paletteFor(!!this.target?.isStage);
     this.cats.innerHTML = '';
     this.palette.innerHTML = '';
-    for (const cat of CATEGORY_ORDER) {
+    // An extension's category shows only once the project has added it (Scratch's way).
+    const added = this.host.extensions?.() || [];
+    const shown = CATEGORY_ORDER.filter((cat) => !isExtensionCategory(cat) || added.some((id) => EXTENSIONS[id]?.category === cat));
+    for (const cat of shown) {
       const info = CATEGORIES[cat];
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -109,6 +112,7 @@ export class BlockEditor {
       section.dataset.cat = cat;
       section.innerHTML = `<h3>${info.name}</h3>`;
       if (cat === 'variables') this.renderVariablesSection(section);
+      if (cat === 'microbit') this.renderMicrobitHead(section);
       if (cat === 'motion' && this.target?.isStage) {
         section.insertAdjacentHTML('beforeend', '<p class="be-note">The stage does not move. Pick a sprite to use motion blocks.</p>');
       }
@@ -118,7 +122,42 @@ export class BlockEditor {
       }
       this.palette.appendChild(section);
     }
+    // The extension button, at the foot of the category list where Scratch keeps its own.
+    for (const [id, ext] of Object.entries(EXTENSIONS)) {
+      if (added.includes(id)) continue;
+      const info = CATEGORIES[ext.category];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'be-cat be-ext-add';
+      btn.title = `${ext.button}: blocks for a BBC micro:bit, a real one on a USB cable or the on-screen one`;
+      btn.innerHTML = `<span class="be-cat-dot be-ext-plus" style="background:${info.fill};border-color:${info.dark}">+</span><span>${escapeHtml(ext.button)}</span>`;
+      btn.addEventListener('click', () => this.host.addExtension?.(id));
+      this.cats.appendChild(btn);
+    }
     if (keepScroll) this.palette.scrollTop = top;
+  }
+
+  // Scrolls the palette to a category (after "Add micro:bit").
+  showCategory(cat) {
+    const h = this.palette.querySelector(`[data-cat="${cat}"]`);
+    if (!h) return;
+    const top = this.palette.scrollTop + h.getBoundingClientRect().top - this.palette.getBoundingClientRect().top - 6;
+    this.palette.scrollTo({ top, behavior: 'smooth' });
+  }
+
+  // The micro:bit category's own header: how to reach a board, real or on screen.
+  renderMicrobitHead(section) {
+    const row = document.createElement('div');
+    row.className = 'be-mb-head';
+    const connect = document.createElement('button');
+    connect.type = 'button';
+    connect.className = 'be-make be-mb-connect';
+    connect.textContent = '🔌 Connect a micro:bit';
+    connect.title = 'Connect a micro:bit with its USB cable, or use the on-screen micro:bit';
+    connect.addEventListener('click', () => this.host.connectMicrobit?.());
+    row.appendChild(connect);
+    row.insertAdjacentHTML('beforeend', '<p class="be-note">No micro:bit? The same button opens an on-screen one to click, tilt and shake.</p>');
+    section.appendChild(row);
   }
 
   paletteEntry(type, values = {}) {
@@ -256,6 +295,20 @@ export class BlockEditor {
       slot.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openMenu(slot, block, name, spec); }
       });
+      return slot;
+    }
+    if (spec.kind === 'matrix') {
+      slot.className = 'in in-matrix';
+      slot.title = 'Pick which lights are on';
+      slot.setAttribute('role', 'button');
+      slot.setAttribute('aria-label', 'micro:bit picture: pick which lights are on');
+      drawMatrix(slot, input.value);
+      if (!opts.palette) {
+        slot.tabIndex = 0;
+        const open = (e) => { e.stopPropagation(); this.openMatrix(slot, input); };
+        slot.addEventListener('pointerdown', open);
+        slot.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } });
+      }
       return slot;
     }
     if (spec.kind === 'color') {
@@ -405,6 +458,51 @@ export class BlockEditor {
     pop.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   }
 
+  // The 5 x 5 picker: click a light to turn it on or off. The value stays Scratch's 25 characters.
+  openMatrix(anchor, input) {
+    this.closePopup();
+    const pop = document.createElement('div');
+    pop.className = 'be-popup be-matrix-pop';
+    pop.setAttribute('role', 'grid');
+    pop.setAttribute('aria-label', 'micro:bit lights');
+    const bits = () => matrixBits(input.value);
+    const grid = document.createElement('div');
+    grid.className = 'be-matrix-grid';
+    const set = (next, quiet = false) => {
+      input.value = next.join('');
+      drawMatrix(anchor, input.value);
+      [...grid.children].forEach((b, i) => { b.classList.toggle('on', next[i] === '1'); b.setAttribute('aria-pressed', String(next[i] === '1')); });
+      if (!quiet) this.changed('edit');
+    };
+    for (let i = 0; i < 25; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'be-matrix-led';
+      b.setAttribute('aria-label', `row ${Math.floor(i / 5) + 1}, column ${(i % 5) + 1}`);
+      b.addEventListener('click', () => { const next = bits(); next[i] = next[i] === '1' ? '0' : '1'; set(next); });
+      grid.appendChild(b);
+    }
+    const tools = document.createElement('div');
+    tools.className = 'be-matrix-tools';
+    for (const [label, fill] of [['All on', '1'], ['All off', '0']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'be-opt';
+      b.textContent = label;
+      b.addEventListener('click', () => set(new Array(25).fill(fill)));
+      tools.appendChild(b);
+    }
+    pop.append(grid, tools);
+    document.body.appendChild(pop);
+    set(bits(), true);
+    const r = anchor.getBoundingClientRect();
+    const top = r.bottom + 4 + pop.offsetHeight > window.innerHeight ? Math.max(4, r.top - pop.offsetHeight - 4) : r.bottom + 4;
+    pop.style.left = `${Math.min(window.innerWidth - pop.offsetWidth - 6, r.left)}px`;
+    pop.style.top = `${top}px`;
+    this.popup = pop;
+    grid.firstChild.focus();
+  }
+
   closePopup() {
     this.popup?.remove();
     this.popup = null;
@@ -497,7 +595,7 @@ export class BlockEditor {
 
   onCanvasPointer(e) {
     if (e.button > 0) return;
-    if (e.target.closest('input, .in-menu, .in-color')) return;
+    if (e.target.closest('input, .in-menu, .in-color, .in-matrix')) return;
     const el = e.target.closest('.blk');
     if (!el) return;
     e.preventDefault();
@@ -715,6 +813,17 @@ export class BlockEditor {
       drop.script.y = Math.max(0, drop.script.y - h);
     }
   }
+}
+
+// A display value as 25 '0'/'1' characters, whatever was typed into it.
+function matrixBits(value) {
+  const digits = String(value ?? '').replace(/[^0-9]/g, '');
+  return Array.from({ length: 25 }, (_, i) => (digits[i] && digits[i] !== '0' ? '1' : '0'));
+}
+
+// The slot itself: a tiny 5 x 5 picture of what the block will show.
+function drawMatrix(slot, value) {
+  slot.innerHTML = matrixBits(value).map((b) => `<i class="${b === '1' ? 'on' : ''}"></i>`).join('');
 }
 
 function size(field) {

@@ -1,0 +1,190 @@
+<!-- The micro:bit Lab lesson cards, rendered inside world.php by readfile().
+
+     This fragment is the cards' ONE copy, as Atom Hall's and the Hall of Light's are. Every number in
+     it comes from src/props/MicrobitPrograms.js and src/props/MicrobitProps.js, and
+     tools/lib/microbit-projects/3d-world.mjs measures those numbers by running the shipped programs
+     against a scripted micro:bit: change one there and change it here. Styles are .lc-* in
+     assets/database.css. -->
+<section class="lesson-card" id="lesson-card" aria-labelledby="lc-h">
+  <header class="lc-head">
+    <span class="lc-kicker">Lesson Cards · Physical computing: inputs, motion and earthquakes</span>
+    <h2 id="lc-h">🤖 micro:bit Lab</h2>
+    <p>A student lesson guide and a teacher lesson card. Each one prints on its own, so a student's copy has no answer key.</p>
+    <div class="lc-actions no-print">
+      <a class="btn btn-ghost btn-sm" href="#lc-student">🎒 Student lesson guide</a>
+      <a class="btn btn-ghost btn-sm" href="#lc-teacher">🍎 Teacher lesson card</a>
+      <button type="button" class="btn btn-green btn-sm" data-lc-print="lc-student">🖨️ Print student guide</button>
+      <button type="button" class="btn btn-green btn-sm" data-lc-print="lc-teacher">🖨️ Print teacher card</button>
+    </div>
+  </header>
+
+  <div class="lc-shots no-print">
+    <figure class="lc-shot">
+      <img src="../guide/shots/microbitlab_1.jpg" alt="A paved avenue under a teal gateway sign that says to plug in the micro:bit. A blue robot stands on a painted figure-eight on the left; a table of three model buildings is on the right; a giant micro:bit closes the avenue." loading="lazy" />
+      <figcaption>From the gate: the Tilt Rover on the left, the Shake Table on the right, and the welcome sign saying how to connect.</figcaption>
+    </figure>
+    <figure class="lc-shot">
+      <img src="../guide/shots/microbitlab_2.jpg" alt="The robot on its pad, with a red line drawn along half of the left loop of the painted figure-eight." loading="lazy" />
+      <figcaption>Tilt Rover: button A put the marker down, and tilting steered the robot round the left loop.</figcaption>
+    </figure>
+    <figure class="lc-shot">
+      <img src="../guide/shots/microbitlab_3.jpg" alt="Three model buildings on a striped steel table beside a teal shaker box. On the right a seismograph sheet carries a zigzag line drawn by a pen." loading="lazy" />
+      <figcaption>Shake Table: shaking the micro:bit moves the table, and the seismograph pen writes the record.</figcaption>
+    </figure>
+  </div>
+
+  <!-- ================================================================= -->
+  <div class="student-part" id="lc-student">
+    <h2 class="part-title">🎒 Student lesson guide</h2>
+    <p class="howto"><strong>Getting there:</strong> press <strong>Open this world in Edusim</strong> on this page. No account or download.
+      <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/worlds/world.php?slug=microbit-lab</span></span>
+      <span class="howto-warn">Opening a world replaces what is in your copy. Use <span class="key">☰ Menu</span> → <span class="key">Save World</span> first if you have something to keep.</span></p>
+    <p class="part-lead"><strong>Connect first:</strong> plug the micro:bit in with a USB cable, press the <span class="key">micro:bit</span> button at the bottom right of the screen, then <span class="key">Connect</span>. The first time, the board needs the Edusim program on it: the <a href="../guide/microbit.html">micro:bit guide</a> shows how. <strong>No board?</strong> The same button opens an on-screen micro:bit you can tilt, shake and press with the mouse.</p>
+    <p class="part-lead"><strong>How it works:</strong> walk with the arrow keys and drag to look around. Each project waits for you: press its green ▶ to start it. To read or change a program, click the object and press <span class="key">Program</span>. Change a number in a green block and press <span class="key">Save</span>. The red <strong>CLEAR</strong> button by the avenue wipes every line that has been drawn.</p>
+    <p class="part-lead">Name <span class="blank wide"></span> Date <span class="blank"></span></p>
+
+    <section class="st" style="--st: #0f9fa8;">
+      <h3>1 · Tilt Rover</h3>
+      <p class="find">On your left as you come in: a blue robot standing on a painted figure-eight. Press the green ▶ over it.</p>
+      <ol>
+        <li><strong>Before you try it:</strong> you will steer by tilting the micro:bit. Which way do you think you will tilt it to turn right? <span class="blank wide"></span></li>
+        <li>Hold the board level, then tilt it right. Which way did the robot turn? <span class="blank"></span> What did the micro:bit's lights show? <span class="blank"></span></li>
+        <li>Click the robot → Program. Read the first board beside the pad. The program reads two numbers from the micro:bit. Name them: <span class="blank"></span> and <span class="blank"></span></li>
+        <li>Tilt right makes <code class="m">roll</code> a positive number. Why does the program work out <code class="m">0 − roll</code> before it rotates? (Hint: which way does a positive <code class="m">rotate</code> turn?)<span class="line"></span></li>
+        <li><strong>ACTIVITY 1:</strong> press button A to put the marker down, start on the white bar, and drive the whole figure-eight. Did your line stay on the paint? <span class="blank"></span> Press B to lift the marker.</li>
+        <li><strong>ACTIVITY 2:</strong> drive your initials onto the pad: A for each stroke, B to move between them. The white ticks along the front are 2 feet apart. How tall are your letters? <span class="blank"></span> feet</li>
+      </ol>
+    </section>
+
+    <section class="st" style="--st: #e0452e;">
+      <h3>2 · Let the robot drive itself</h3>
+      <p class="find">The third activity board beside the pad.</p>
+      <ol>
+        <li>Drive a square by hand with the pen down. Then click the robot → Program and add the blocks on <strong>ACTIVITY 3</strong> above the <code class="m">forever</code> loop. Press Save.</li>
+        <li>The program uses <code class="m">rotate -90</code>. Would <code class="m">rotate 90</code> make the same square? <span class="blank wide"></span></li>
+        <li>Which square is neater, yours or the program's? Why?<span class="line"></span></li>
+        <li>Name one job a robot should do by following a program, and one where a person should steer.<span class="line"></span></li>
+      </ol>
+    </section>
+
+    <section class="st" style="--st: #d9a93b;">
+      <h3>3 · Shake Table</h3>
+      <p class="find">On your right, further down the avenue: three model buildings on a table, a teal shaker box, and a seismograph. Press the green ▶ over the <strong>shaker</strong>.</p>
+      <ol>
+        <li>Lay the micro:bit flat and still. Does the table move? <span class="blank"></span> Read the shaker's program on the board. Lying still, the board already reads about <span class="blank"></span> milli-g. What is pulling on it? <span class="blank"></span></li>
+        <li>Shake the micro:bit gently, then hard. What do its lights show as you shake harder? <span class="blank wide"></span></li>
+        <li>The program works out <code class="m">s − 1024</code> before it moves the table. What would the table do if it did not? <span class="line"></span></li>
+        <li>Look at the seismograph. How is a bigger shake shown on the paper? <span class="blank wide"></span></li>
+        <li>Read the placard "How hard does the ground shake?". 1 g is 1024 milli-g. Shaking that damages buildings is about <span class="blank"></span> g, which is about <span class="blank"></span> milli-g.</li>
+      </ol>
+    </section>
+
+    <section class="st" style="--st: #4f8fd6;">
+      <h3>4 · A base isolator</h3>
+      <p class="find">ACTIVITY 4, at the far end of the shake table.</p>
+      <ol>
+        <li>Click the blue tower → Program. Every building follows the table by <code class="m">isolation</code>. What is it set to now? <span class="blank"></span></li>
+        <li><strong>Predict first:</strong> if you change it to 0.5, how far will the tower move compared with the flats? <span class="blank wide"></span></li>
+        <li>Change it, press Save, press the shaker's ▶ and shake hard. Were you right? <span class="blank"></span></li>
+        <li>A real base isolator is a set of rubber bearings between a building and its foundation. Why would letting the ground move under a building protect it?<span class="line"></span></li>
+      </ol>
+    </section>
+
+    <section class="st" style="--st: #444;">
+      <h3>Exit ticket</h3>
+      <ol>
+        <li>The micro:bit measured two different things today. What were they, and what did each one control?<span class="line"></span></li>
+        <li>Shaking a micro:bit is not an earthquake. What does this shake table show truthfully, and what does it leave out?<span class="line"></span></li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ================================================================= -->
+  <div class="teacher-part" id="lc-teacher">
+    <h2 class="part-title">🍎 Teacher lesson card</h2>
+
+    <table class="lc-table">
+      <tr><th>Grades</th><td>4–8. Sections 1 and 3 suit grades 4–5; Sections 2 and 4 add reading and changing a program.</td></tr>
+      <tr><th>Time</th><td>One 45-minute period for one project, or a 90-minute block for both.</td></tr>
+      <tr><th>You need</th><td>A browser on each computer. A BBC micro:bit V2 (the one with a gold logo; a V1 cannot run the Edusim Link) and a USB cable per pair is best; without one, the on-screen micro:bit does everything here. Chrome or Edge to connect a real board. No account, install or student data. Set the boards up once beforehand with the <a href="../guide/microbit.html">micro:bit guide</a>.</td></tr>
+      <tr><th>Students will</th><td>Use the micro:bit's accelerometer as an input, read tilt and shaking as numbers, steer a robot by hand and then by program, explain how a seismograph turns motion into a record, and compare a building on a base isolator with one without.</td></tr>
+    </table>
+
+    <div class="honest"><strong>Say this out loud.</strong> Shaking a micro:bit is not how the ground moves in an earthquake. The shake table is a model of how a seismograph turns motion into a record: the table moves back and forth by an amount set by how hard the board is shaken, and the pen writes that down. It has no forces, no mass, no resonance and no damage; a building cannot fall over. The base isolator is one number that halves how far a building follows the table, which is the idea of an isolator and not its physics. The micro:bit measures acceleration in milli-g, and by default reads up to 2 g on each of its three axes. The earthquake figures on the placard come from published tables of peak ground acceleration and are rounded. Research supports 3D learning environments in general, but nobody has tested this particular world.</div>
+
+    <h3 class="lc-sec">Misconceptions this world is built to surface</h3>
+    <ul>
+      <li><strong>"A board lying still reads zero."</strong> It reads about 1024 milli-g, which is gravity. The shaker program has to take that away before it can see the shaking, and Section 3 asks why.</li>
+      <li><strong>"Tilt right, turn right is automatic."</strong> A positive <code class="m">rotate</code> turns left in Edusim, so the program has to turn the roll round with <code class="m">0 − roll</code>. Someone had to decide that.</li>
+      <li><strong>"A stronger building is always one that moves less with the ground."</strong> A base isolator works the other way round: the ground moves and the building stays nearer still.</li>
+      <li><strong>"A seismograph measures the earthquake."</strong> It records how far something moved, over time. Turning that into a magnitude is a further calculation.</li>
+    </ul>
+
+    <h3 class="lc-sec">45-minute plan</h3>
+    <table class="lc-table">
+      <tr><th>Min</th><th>You</th><th>Students</th></tr>
+      <tr><td>0–8</td><td>Connect the boards together, or show the on-screen one. Ask the "before you try it" question.</td><td>Connect, write, open the world.</td></tr>
+      <tr><td>8–35</td><td>Grades 4–5: Sections 1 and 3. Grades 6–8: Section 1 or 3 with its program section (2 or 4).</td><td>Work in pairs: one tilts, one records.</td></tr>
+      <tr><td>35–45</td><td>Compare initials and squares, or isolated and unisolated buildings. Exit ticket.</td><td>Share and write.</td></tr>
+    </table>
+
+    <h3 class="lc-sec">90-minute plan</h3>
+    <table class="lc-table">
+      <tr><th>Min</th><th>You</th><th>Students</th></tr>
+      <tr><td>0–10</td><td>Connect and opening question.</td><td>Connect, write, open the world.</td></tr>
+      <tr><td>10–45</td><td>Sections 1 and 2.</td><td>Figure-eight, initials, the self-driving square.</td></tr>
+      <tr><td>45–75</td><td>Sections 3 and 4.</td><td>Shake table, seismograph, base isolator.</td></tr>
+      <tr><td>75–90</td><td>Discussion and exit ticket.</td><td>Share and write.</td></tr>
+    </table>
+
+    <h3 class="lc-sec">Discussion prompts</h3>
+    <ul>
+      <li>Phones and game controllers have accelerometers too. What do they use them for?</li>
+      <li>Steering by hand drew a wobbly square and the program drew a perfect one. When would you still want a person steering?</li>
+      <li>The seismograph pen draws only how far the table moved. What else would a scientist want to know about an earthquake?</li>
+      <li>Tall buildings in earthquake zones are built differently from houses. Why might height matter?</li>
+    </ul>
+
+    <h3 class="lc-sec">Answer key</h3>
+    <details class="answers">
+      <summary>Show the answers</summary>
+      <table class="lc-table">
+        <tr><th>1 Tilt Rover</th><td>Tilt right to turn right (some students guess the opposite, which is worth hearing). The lights show an arrow pointing right. The two numbers are <code class="m">roll</code> (tilt left-right) and <code class="m">pitch</code> (tilt forward-back). A positive <code class="m">rotate</code> turns LEFT, so turning the roll round makes a right tilt a right turn. At a 30° tilt the robot turns 3° every time round the loop, about 45° a second, and tilting 30° forward drives it about 5 feet a second. Tilting forward drives the robot forward the way it is facing, which at the start is toward you. Initials: anything sensible, measured against the 2-foot ticks.</td></tr>
+        <tr><th>2 Drive itself</th><td>No: <code class="m">rotate 90</code> turns left, so it draws the same size square on the other side. The program's square is neater because every move and turn is exact, where a hand on a tilting board changes a little all the time. Programs: repeating a known path, working without rest. People: anything new or unexpected.</td></tr>
+        <tr><th>3 Shake Table</th><td>No. About 1024 milli-g, gravity: 1 g. The lights show a bar that grows as the shaking gets harder, full at 1500 milli-g of shaking. Without <code class="m">s − 1024</code> the table would swing about two thirds of a foot with the board lying still. A bigger shake makes a taller zigzag. Each 1500 milli-g of shaking moves the table one foot; a shake reading 2500 moves it (2500 − 1024) ÷ 1500 = 0.98 feet each way, and the pen draws 0.6 feet of zigzag for each foot. Damage begins at about 0.1 to 0.2 g, about 100 to 200 milli-g.</td></tr>
+        <tr><th>4 Isolator</th><td>It is 1. At 0.5 the tower moves exactly half as far as the flats and the table: about 0.49 feet against 0.98 for the same shake. An isolator lets the ground move under the building, so less of that movement reaches the floors above.</td></tr>
+        <tr><th>Exit ticket</th><td>Tilt (roll and pitch) steered the robot; acceleration (shake strength) moved the table. The table truthfully shows a record of how far something moved over time; it leaves out forces, mass, resonance and damage, and real ground also moves up and down and in every direction at once.</td></tr>
+      </table>
+    </details>
+
+    <h3 class="lc-sec">Adjusting it</h3>
+    <ul>
+      <li><strong>Grades 4–5:</strong> Sections 1 and 3 only, with the Program panel used to read rather than change.</li>
+      <li><strong>Earth science:</strong> pair Section 3 with real seismograms from a recent earthquake and compare them with the record the pen drew.</li>
+      <li><strong>Engineering:</strong> give each pair a different <code class="m">isolation</code> to test and chart how far each building moved.</li>
+      <li><strong>Computer science:</strong> read why the shaker reads the board and the buildings only follow one shared number, <code class="m">shake</code>, so that everything on the table moves in step.</li>
+      <li><strong>Handing work in:</strong> <span class="key">☰ Menu</span> → <span class="key">Save World</span> downloads a file you can open and inspect, programs included.</li>
+    </ul>
+
+    <h3 class="lc-sec">Quick troubleshooting</h3>
+    <ul>
+      <li><strong>Nothing happens when the board is tilted:</strong> press the green ▶ first. Each project waits to be started.</li>
+      <li><strong>Buttons A and B do nothing:</strong> they only listen while the robot's program runs. Press its ▶.</li>
+      <li><strong>A message says the program uses a micro:bit:</strong> connect one, or open the on-screen micro:bit from the button at the bottom right.</li>
+      <li><strong>The board will not connect:</strong> use Chrome or Edge, close any other tab using the board, and see "If it will not connect" in the <a href="../guide/microbit.html">micro:bit guide</a>.</li>
+      <li><strong>The robot drove off the pad:</strong> press its ▶ again to bring it home.</li>
+      <li><strong>The seismograph stopped drawing:</strong> it writes four lines and stops. Press CLEAR, then the shaker's ▶, for a new record.</li>
+    </ul>
+
+    <h3 class="lc-sec">Standards alignment</h3>
+    <p>A suggested match to the Next Generation Science Standards and the CSTA K–12 Computer Science Standards. Please check it against your own course requirements.</p>
+    <table class="lc-table">
+      <tr><th>Section</th><th>Topic</th><th>Standards</th><th>Focus</th></tr>
+      <tr><td>3, 4</td><td>Reducing earthquake damage</td><td>4-ESS3-2, MS-ESS3-2</td><td>Comparing a design that reduces the effect of shaking on a building</td></tr>
+      <tr><td>1, 3</td><td>Motion</td><td>MS-PS2-2</td><td>How a change in an object's motion is measured and caused</td></tr>
+      <tr><td>1–4</td><td>Physical computing</td><td>CSTA 1B-CS-02, 2-CS-02</td><td>A hardware input driving software that responds to it</td></tr>
+      <tr><td>2, 4</td><td>Programs</td><td>CSTA 2-AP-12</td><td>Changing loops and variables in a working program</td></tr>
+    </table>
+  </div>
+
+</section>

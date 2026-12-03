@@ -255,6 +255,22 @@ a.btn { display: inline-block; text-decoration: none; }
 .in-var { background: rgba(0, 0, 0, 0.18); }
 .in-bool { width: 40px; height: 20px; background: var(--dark); clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); }
 .in-color { width: 34px; height: 20px; border-radius: 999px; border: 2px solid #fff; cursor: pointer; }
+.in-matrix { display: inline-grid; grid-template-columns: repeat(5, 5px); gap: 1px; padding: 3px; background: var(--dark); border-radius: 5px; cursor: pointer; }
+.in-matrix i { width: 5px; height: 5px; border-radius: 1px; background: rgba(0, 0, 0, 0.35); }
+.in-matrix i.on { background: #ff4b4b; box-shadow: 0 0 3px #ff4b4b; }
+.in-matrix:focus { outline: 2px solid #fff; }
+.be-matrix-pop { min-width: 0; padding: 8px; }
+.be-matrix-grid { display: grid; grid-template-columns: repeat(5, 30px); gap: 5px; padding: 8px; background: #1e2a3a; border-radius: 10px; }
+.be-matrix-led { width: 30px; height: 30px; border-radius: 6px; border: 2px solid #3a4a60; background: #2a3646; cursor: pointer; }
+.be-matrix-led.on { background: #ff4b4b; border-color: #ffb0b0; box-shadow: 0 0 8px #ff4b4b; }
+.be-matrix-led:focus-visible { outline: 3px solid var(--sun); }
+.be-matrix-tools { display: flex; gap: 4px; margin-top: 6px; }
+.be-matrix-tools .be-opt { text-align: center; }
+.be-ext-add { margin-top: 8px; border-top: 2px solid var(--line); border-radius: 0; padding-top: 10px; }
+.be-ext-plus { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; line-height: 1; }
+.be-mb-head { margin-bottom: 8px; }
+.be-mb-connect { border-color: #0f9fa8; background: #e8fafb; }
+.be-mb-connect:hover { background: #cdf3f5; }
 .in.drop-here, .in-num.drop-here, .in-text.drop-here { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #535c7a; }
 
 .be-popup { position: fixed; z-index: 90; min-width: 150px; max-height: 320px; overflow-y: auto; background: #fff; border: var(--edge); border-radius: 12px; box-shadow: 4px 4px 0 var(--sun); padding: 4px; animation: pop-in 0.14s var(--bounce); }

@@ -574,6 +574,18 @@ html, body {
   display: none;
 }
 
+/* The micro:bit panel (src/microbit/MicrobitPanel.js) floats bottom-right at z-index 37, above
+   this one, so a student can tilt the on-screen board while building. Opened, it would cover the
+   workspace's right edge and the Save button, so the Program panel moves left to make room. */
+body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-overlay {
+  justify-content: flex-start;
+  padding-left: max(12px, calc((100vw - 920px - 324px) / 2));
+}
+
+body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-panel {
+  width: min(920px, calc(100vw - 348px));
+}
+
 #program-panel {
   width: min(920px, 94vw);
   height: min(640px, 88vh);
@@ -979,6 +991,48 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0 2px;
+}
+
+.pe-palette-section[hidden],
+.pe-add-microbit[hidden] {
+  display: none;
+}
+
+/* The micro:bit category's heading carries its Connect button. */
+.pe-palette-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pe-microbit-connect {
+  border: 0;
+  border-radius: 6px;
+  padding: 3px 9px;
+  background: #0f9fa8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+/* At the foot of the palette, where Scratch keeps its extension button. */
+.pe-add-microbit {
+  margin-top: 4px;
+  border: 1px dashed rgba(15, 159, 168, 0.7);
+  border-radius: 8px;
+  padding: 8px;
+  background: rgba(15, 159, 168, 0.12);
+  color: #7fe0e6;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pe-add-microbit:hover {
+  background: rgba(15, 159, 168, 0.22);
 }
 
 #program-workspace {
@@ -2301,6 +2355,12 @@ body.cinema-active #menu {
   min-width: 84px;
   padding: 1px 4px;
   cursor: pointer;
+}
+
+/* The micro:bit's choices are phrases (`tilt left-right`, `is turned face down`), which 84px
+   cuts off mid-word, so its selects take the width of their longest option. */
+.pe-cat-microbit .pe-field-select:not(.pe-field-compact) {
+  width: auto;
 }
 
 /* An operator: one or two characters that do not need 84px. */

@@ -303,6 +303,12 @@ function ewd_teaching_table(): array
             'standards' => 'NGSS HS-PS2-1, HS-PS2-2, HS-PS3-1, HS-PS3-2 · CSTA 3A-AP-13, 3A-AP-15, 3A-AP-17',
             'lesson' => null, 'card' => null, 'lesson_page' => '../worlds/world.php?slug=newton-s-midway#lesson-card',
         ],
+        'microbit-lab' => [
+            'band' => 'Grades 4–8',
+            'objective' => "Use a micro:bit's accelerometer as an input to steer a robot and to drive a shake table, read the tilt and shaking as numbers, explain how a seismograph turns motion into a record, compare a building on a base isolator with one without, and compare steering by hand with a program that drives by itself.",
+            'standards' => 'NGSS 4-ESS3-2, MS-ESS3-2, MS-PS2-2 · CSTA 1B-CS-02, 2-CS-02, 2-AP-12',
+            'lesson' => null, 'card' => null, 'lesson_page' => '../worlds/world.php?slug=microbit-lab#lesson-card',
+        ],
         'the-hall-of-light' => [
             'band' => 'Grades 7–12',
             'objective' => "Use working ray models in block code to predict reflection and refraction, apply the law of reflection and Snell's law, explain total internal reflection and the critical angle, explain dispersion as each colour having its own refractive index, and find the focus of a converging lens.",

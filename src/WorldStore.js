@@ -87,6 +87,13 @@ export class WorldStore {
     // often: this is the one question standing between a student and losing their work.
     this.changedFallback = true;
 
+    // Told about every record that arrives through addAndRun (every load path), and when a whole
+    // world is replaced. Assigned by main.js; the micro:bit uses both (its pill for a world whose
+    // programs use one, and letting go of its sensors when the world goes). Null in the studio
+    // and the inspect space, which never meet a board.
+    this.onRecordAdded = null;
+    this.onWorldReplaced = null;
+
     // Best-effort: reduces the odds the browser evicts this data under storage pressure.
     navigator.storage?.persist?.().catch(() => {});
   }
@@ -111,6 +118,7 @@ export class WorldStore {
       this.programManager?.startFromRecord(record.id, record, object3D);
     }
     this.playIconManager?.refresh(record.id, record, object3D);
+    this.onRecordAdded?.(record);
   }
 
   // Every edit that lasts goes through saveObject() or deleteObject(), which makes this the one
@@ -178,6 +186,7 @@ export class WorldStore {
     this.programManager?.clearWorldVars();
     this.speechBubbles?.clear();
     this.webBrowserManager?.clear();
+    this.onWorldReplaced?.();
     await this.clearAll();
 
     // Settle the environment up front from whatever the incoming set asks for, so a

@@ -7,11 +7,23 @@
 import { PALETTE_SWATCHES } from './config.js';
 
 import { uuid } from './Uuid.js';
+import { ICON_NAMES } from './microbit/protocol.js';
+
+// The micro:bit's icons, as a select. The names are persisted; the labels are words.
+const MICROBIT_ICON_LABELS = {
+  smallheart: 'small heart', arrowN: 'arrow up', arrowNE: 'arrow up-right', arrowE: 'arrow right',
+  arrowSE: 'arrow down-right', arrowS: 'arrow down', arrowSW: 'arrow down-left', arrowW: 'arrow left',
+  arrowNW: 'arrow up-left', smallsquare: 'small square', stickfigure: 'stick figure', full: 'all on',
+};
+const MICROBIT_ICON_OPTIONS = ICON_NAMES.map((value) => ({ value, label: MICROBIT_ICON_LABELS[value] ?? value }));
 export const CATEGORIES = {
   control: { name: 'Control', fill: '#ffab19', dark: '#cf8b17' },
   motion: { name: 'Motion', fill: '#4c97ff', dark: '#3373cc' },
   look: { name: 'Look', fill: '#9966ff', dark: '#774dcc' },
   math: { name: 'Math', fill: '#3fae5a', dark: '#2f8a46' },
+  // The fifth category, off the palette until a student presses Add micro:bit (or a program
+  // already uses it). Teal so it is none of the other four and not Stages' pen green either.
+  microbit: { name: 'micro:bit', fill: '#0f9fa8', dark: '#0b7a81' },
 };
 
 // What a comparison can ask. Shared by `if` and `repeat until`, and the values are persisted.
@@ -42,7 +54,7 @@ export function isVariableRef(value) {
 }
 
 // Blocks that give a variable its value, in this program.
-const SETTERS = new Set(['setVar', 'changeVar', 'calc', 'mathFn', 'randomVar']);
+const SETTERS = new Set(['setVar', 'changeVar', 'calc', 'mathFn', 'randomVar', 'microbitRead']);
 
 export function variablesIn(blocks, out = new Set()) {
   for (const block of blocks || []) {
@@ -447,6 +459,163 @@ export const BLOCK_DEFS = {
     params: { name: { type: 'name', default: 'x' } },
   },
 
+  // --- micro:bit -------------------------------------------------------------
+  //
+  // A real BBC micro:bit on a USB cable (or the on-screen one) as a controller and a display.
+  // The board runs the Edusim Link (microbit/edusim-link/main.py); everything here talks to it
+  // through src/microbit/, which is also what Edusim Stages uses. See edusim-microbit-plan.md.
+  //
+  // Every type, param name and option value below is PERSISTED: add only.
+  //
+  // The 3D app has no reporter slots, so a reading goes INTO A VARIABLE, the Math blocks' way,
+  // and from there into any block that takes a number. `microbitRead` takes no frame, like every
+  // Math block. The two hats fire on the CROSSING (a press, a tilt past the line), never on the
+  // value, the whenWorld rule, so holding a button does not restart a script every frame.
+  whenMicrobitButton: {
+    category: 'microbit',
+    hasChildren: true,
+    hat: true,
+    label: [{ text: 'when micro:bit' }, { field: 'button' }, { text: 'is pressed' }],
+    params: {
+      button: {
+        type: 'select',
+        default: 'A',
+        options: [
+          { value: 'A', label: 'button A' },
+          { value: 'B', label: 'button B' },
+          { value: 'AB', label: 'buttons A+B' },
+          { value: 'L', label: 'logo' },
+          { value: 'P0', label: 'pin 0' },
+          { value: 'P1', label: 'pin 1' },
+          { value: 'P2', label: 'pin 2' },
+        ],
+      },
+    },
+  },
+  whenMicrobitGesture: {
+    category: 'microbit',
+    hasChildren: true,
+    hat: true,
+    label: [{ text: 'when the micro:bit' }, { field: 'gesture' }],
+    params: {
+      gesture: {
+        type: 'select',
+        default: 'shaken',
+        options: [
+          { value: 'shaken', label: 'is shaken' },
+          { value: 'tilted left', label: 'is tilted left' },
+          { value: 'tilted right', label: 'is tilted right' },
+          { value: 'tilted forward', label: 'is tilted forward' },
+          { value: 'tilted back', label: 'is tilted back' },
+          { value: 'face up', label: 'is turned face up' },
+          { value: 'face down', label: 'is turned face down' },
+          { value: 'dropped', label: 'is dropped' },
+          { value: 'loud', label: 'hears a loud sound' },
+        ],
+      },
+    },
+  },
+  microbitRead: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'set' }, { field: 'name' }, { text: 'to micro:bit' }, { field: 'sensor' }],
+    params: {
+      // Not `tilt`: that word is the object's own tilt (`set tilt to 20`) in typed code.
+      name: { type: 'name', default: 'turn' },
+      sensor: {
+        type: 'select',
+        default: 'roll',
+        options: [
+          { value: 'roll', label: 'tilt left-right' },
+          { value: 'pitch', label: 'tilt forward-back' },
+          { value: 'strength', label: 'shake strength' },
+          { value: 'heading', label: 'compass heading' },
+          { value: 'temperature', label: 'temperature' },
+          { value: 'light', label: 'light level' },
+          { value: 'sound', label: 'sound level' },
+          { value: 'A', label: 'button A' },
+          { value: 'B', label: 'button B' },
+          { value: 'logo', label: 'logo touched' },
+          { value: 'x', label: 'acceleration x' },
+          { value: 'y', label: 'acceleration y' },
+          { value: 'z', label: 'acceleration z' },
+        ],
+      },
+    },
+  },
+  microbitIcon: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit show icon' }, { field: 'icon' }],
+    params: {
+      icon: {
+        type: 'select',
+        default: 'heart',
+        options: MICROBIT_ICON_OPTIONS,
+      },
+    },
+  },
+  microbitNumber: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit show number' }, { field: 'value' }],
+    params: { value: { type: 'number', default: 0, step: 1, variable: true } },
+  },
+  // A reading as a bar of dots filling from the bottom: a strength or a light level is far easier
+  // to read as a bar than as digits scrolling past.
+  microbitBar: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit show bar' }, { field: 'value' }, { text: 'out of' }, { field: 'max' }],
+    params: {
+      value: { type: 'number', default: 0, step: 1, variable: true },
+      max: { type: 'number', default: 100, step: 1, variable: true },
+    },
+  },
+  microbitText: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit scroll' }, { field: 'text' }],
+    params: { text: { type: 'text', default: 'Hello!' } },
+  },
+  microbitNote: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit play note' }, { field: 'note' }, { text: 'for' }, { field: 'seconds' }, { text: 'seconds' }],
+    params: {
+      note: {
+        type: 'select',
+        default: '262',
+        compact: true,
+        options: [
+          { value: '262', label: 'C' }, { value: '294', label: 'D' }, { value: '330', label: 'E' },
+          { value: '349', label: 'F' }, { value: '392', label: 'G' }, { value: '440', label: 'A' },
+          { value: '494', label: 'B' }, { value: '523', label: 'high C' },
+        ],
+      },
+      seconds: { type: 'number', default: 0.5, min: 0, step: 0.1, variable: true },
+    },
+  },
+  microbitSound: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit play sound' }, { field: 'sound' }],
+    params: {
+      sound: {
+        type: 'select',
+        default: 'giggle',
+        options: ['giggle', 'happy', 'hello', 'mysterious', 'sad', 'slide', 'soaring', 'spring', 'twinkle', 'yawn']
+          .map((value) => ({ value, label: value })),
+      },
+    },
+  },
+  microbitClear: {
+    category: 'microbit',
+    hasChildren: false,
+    label: [{ text: 'micro:bit clear' }],
+    params: {},
+  },
+
   // --- Retired -------------------------------------------------------------
   //
   // Off the palette, still runnable. A block type is PERSISTED inside every saved
@@ -498,7 +667,21 @@ export const PALETTE_ORDER = [
   'say', 'tell', 'changeSize', 'setSize', 'setOpacity', 'changeColor',
   'markerColor', 'markerDown', 'markerUp', 'eraseMarks',
   'setVar', 'changeVar', 'calc', 'mathFn', 'randomVar', 'sayValue', 'shareVar',
+  'whenMicrobitButton', 'whenMicrobitGesture', 'microbitRead', 'microbitIcon', 'microbitNumber',
+  'microbitBar', 'microbitText', 'microbitNote', 'microbitSound', 'microbitClear',
 ];
+
+// Every micro:bit block type, so the editor, the text compiler and the runner can ask "does this
+// program use a micro:bit?" in one place.
+export const MICROBIT_TYPES = new Set(PALETTE_ORDER.filter((t) => BLOCK_DEFS[t]?.category === 'microbit'));
+
+export function programUsesMicrobit(blocks) {
+  for (const block of blocks || []) {
+    if (MICROBIT_TYPES.has(block.type)) return true;
+    if (block.children && programUsesMicrobit(block.children)) return true;
+  }
+  return false;
+}
 
 // One block for a program shipped on a prop, with every param filled from its schema first.
 export function makeBlock(type, params = {}, children) {

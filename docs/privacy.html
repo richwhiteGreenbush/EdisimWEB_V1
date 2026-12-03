@@ -327,6 +327,26 @@
   </div>
 </section>
 
+<section class="dsection tint" id="microbit">
+  <div class="wrap">
+    <div class="col">
+      <h2>A micro:bit on a USB cable</h2>
+      <p>
+        Students can plug a BBC micro:bit into the computer and use it to control a world or a
+        Stages project: tilting it, pressing its buttons, showing pictures on its lights. This is
+        the one piece of hardware Edusim talks to, and only when a student presses
+        <strong>Connect</strong>.
+      </p>
+      <ul class="qa">
+        <li><b>What does the browser ask?</b><span>Permission to use one USB device, the micro:bit. That is a permission for a device, chosen by the student from the browser&rsquo;s own list. It is not data, and it can be withdrawn in the browser&rsquo;s site settings.</span></li>
+        <li><b>What does the micro:bit send?</b><span>Numbers: which buttons are pressed, how it is tilted, its temperature and light level, and a few times a second how loud the room is, as a number from 0 to 255. Those numbers stay in the browser on that computer. Nothing the micro:bit measures is sent to us or to anyone.</span></li>
+        <li><b>The micro:bit has a microphone. Is anything recorded?</b><span>No. The micro:bit works out a loudness number itself and sends only that number, and only while a program is using it, when the micro:bit&rsquo;s own microphone light comes on so a student can see it. No sound is recorded, kept or sent, and Edusim never asks for the computer&rsquo;s own microphone.</span></li>
+        <li><b>What goes onto the micro:bit?</b><span>The first time, <strong>Set up micro:bit</strong> copies one program to it, the Edusim Link (MicroPython plus a short script, open source and in our repository). It does the same job on every board: it reports what the micro:bit senses and shows what it is told. Students&rsquo; own programs stay in Edusim.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="dsection">
   <div class="wrap">
     <div class="col">

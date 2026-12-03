@@ -20,7 +20,7 @@ import { COMMANDS, COLOR_NAMES, EASES, RESERVED, NAME_RE, isValidName, COMMAND_W
 import { printLine, quote } from './print.js';
 import { message } from './messages.js';
 
-const SETTERS = new Set(['setVar', 'changeVar', 'calc', 'mathFn', 'randomVar']);
+const SETTERS = new Set(['setVar', 'changeVar', 'calc', 'mathFn', 'randomVar', 'microbitRead']);
 const OBJECT_PROPS = new Set(['size', 'tilt', 'opacity']);
 const SUM_OPS = new Set(['+', '-', '*', '/', '^']);
 const SUM_WORDS = new Set(['plus', 'minus', 'times', 'divided', 'power']);
@@ -229,7 +229,8 @@ export function compile(source, level = 1, opts = {}) {
       const example = printLine(exampleBlock, L);
       const expected = deep.fail.expected;
       const wantsNumber = expected?.k === 'slot' && ['num', 'lit'].includes(deep.cmd.slots[expected.name]);
-      const cmdWord = assignment ? '=' : word;
+      // `micro:bit` lexes as three tokens, and a card naming just `micro` reads as a typo.
+      const cmdWord = assignment ? '=' : (word === 'micro' && toks[1]?.text === ':' ? 'micro:bit' : word);
       if (wantsNumber) diag('E107', 'error', ln.line, from, to, { cmd: cmdWord, example });
       else diag('E128', 'error', ln.line, from, to, { cmd: cmdWord, example });
       return null;

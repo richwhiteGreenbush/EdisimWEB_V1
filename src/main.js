@@ -41,6 +41,7 @@ import { takeLinkedWorldId, fetchLinkedWorld, linkedInspectModelId } from './Wor
 import { MODEL_BY_ID } from './models/catalog.js';
 import { reducedMotion } from './Settings.js';
 import { enableBuildStats, setStatsWorld } from './BuildStats.js';
+import { wireMicrobit } from './microbit/wire3d.js';
 
 // `?studio` opens the Social Media Studio (src/studio/) instead of the app's own boot: the
 // same scene and worlds, with a director on the camera and an MP4 exporter. Read first,
@@ -377,6 +378,7 @@ const menuActions = {
     registry.clear();
     playIconManager.clear();
     markerTrail.clear();
+    microbitLink?.release();
     programManager.clearWorldVars();
     speechBubbles.clear();
     webBrowserManager.clear();
@@ -447,6 +449,11 @@ const worldStore = new WorldStore({ scene, registry, menu, programManager, playI
 // The studio films preset worlds one after another; none of that may overwrite the world
 // this browser has saved. See WorldStore.persistent.
 if (studioMode || inspectModelId) worldStore.persistent = false;
+
+// The BBC micro:bit (src/microbit/): its hub into the block runner, its pill for worlds that use
+// one, and letting go of it when a world is replaced. Not in the studio or the inspect space.
+const microbitLink = studioMode || inspectModelId ? null
+  : wireMicrobit({ programManager, worldStore, toast: (message) => menu.toast(message) });
 
 const modelDatabase = new ModelDatabase({ scene, camera, registry, worldStore, menu, groundHeightAt });
 const worldDatabase = new WorldDatabase({
@@ -693,6 +700,7 @@ timer.connect(document);
 if (import.meta.env.DEV) {
   window.__debug = {
     camera, player, renderer, scene, THREE, menu, registry, importManager, drawTool, stagesLink, cinema,
+    microbit: microbitLink?.hub,
     worldStore, objectMenu, touchNav, programManager, programEditor, playIconManager, speechBubbles,
     webBrowserManager, vrView, constructionManager, primitiveMenu, markerTrail, buildGizmo,
     motion, cinema, photoMode, settingsPanel, windUniforms, setWind, modelDatabase, worldDatabase,

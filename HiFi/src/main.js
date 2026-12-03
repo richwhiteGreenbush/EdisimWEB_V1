@@ -74,6 +74,7 @@ import { paintGroundMask, pondCarves } from './GroundMask.js';
 import { HiFiVR } from './HiFiVR.js';
 import { HiFiPanel } from './HiFiPanel.js';
 import { enableStagesStats, setStatsEdition } from '../../src/BuildStats.js';
+import { wireMicrobit } from '../../src/microbit/wire3d.js';
 
 // ---- HiFi keeps its own saved world -------------------------------------------------------
 // WorldStore opens the IndexedDB database named in the MAIN app's config, and IndexedDB is
@@ -330,6 +331,7 @@ const menuActions = {
     registry.clear();
     playIconManager.clear();
     markerTrail.clear();
+    microbitLink?.release();
     speechBubbles.clear();
     webBrowserManager.clear();
     buildGizmo.deactivate();
@@ -375,6 +377,8 @@ programManager.marker = markerTrail;
 const playIconManager = new PlayIconManager({ scene, camera, domElement: canvas, registry, programManager, menu });
 const speechBubbles = new SpeechBubbleManager({ scene, registry });
 const worldStore = new WorldStore({ scene, registry, menu, programManager, playIconManager, webBrowserManager, speechBubbles, markerTrail, changesKey: 'edusim-hifi-world-changed' });
+// The BBC micro:bit, wired exactly as the main app wires it (src/microbit/wire3d.js).
+const microbitLink = wireMicrobit({ programManager, worldStore, toast: (message) => menu.toast(message) });
 // Ten times the main app's triangle allowance, the same ratio as HiFi's other budgets.
 const modelDatabase = new ModelDatabase({ scene, camera, registry, worldStore, menu, groundHeightAt, triangleLimit: 7500000 });
 const worldDatabase = new WorldDatabase({
@@ -403,6 +407,9 @@ motion.attach({ buildGizmo });
 programManager.onDuplicate = (id, offset) => duplicatePlacedObject({ id, offset, registry, worldStore, menu, groundHeightAt });
 programManager.onSay = (id, object3D, text) => speechBubbles.show(id, object3D, text);
 programManager.onScriptError = (id, err) => menu.toast(`JavaScript error: ${err?.message || err}`, { tone: 'error' });
+// A program's warnings (a name nothing sets, a sum with no answer, a micro:bit with no board
+// connected), as the main app shows them.
+programManager.onProgramWarning = (id, message) => menu.toast(message, { tone: 'error' });
 
 const vrView = new HiFiVR({
   scene: bscene, camera: bcamera, terrain, pipeline, threeCamera: camera, player,
@@ -620,6 +627,7 @@ engine.runRenderLoop(() => {
 if (import.meta.env.DEV) {
   window.__debug = {
     THREE, scene, camera, player, registry, worldStore, menu, menuActions, modelDatabase, worldDatabase, playIconManager, programManager, programEditor, objectMenu,
+    microbit: microbitLink?.hub,
     constructionManager, primitiveMenu, buildGizmo, drawTool, importManager, webBrowserManager, markerTrail, cinema, vrView,
     engine, bscene, bcamera, environment, terrain, pipeline, grass, water, lights, kit, natives, bridge, refreshGround, touchNav,
   };

@@ -48,6 +48,8 @@ const SNAPSHOT = `(rt) => ({
 const PLAN = {
   catch: ['set', 'life'], jump: ['set', 'huge'], space: ['set', 'small'], maze: ['board', 'life'], paddle: ['board', 'small'],
   quiz: ['set', 'life'], 'moon-trip': ['set', 'life'], walk: ['set', 'life'], heart: ['set', 'life'], dance: ['set', 'huge'], patterns: ['board', 'life'],
+  // The micro:bit projects: no board here, so both read at rest in 2D and 3D alike.
+  'microbit-catch': ['set', 'life'], 'light-detective': ['board', 'life'],
 };
 
 for (const [id, [layout, size]] of Object.entries(PLAN)) {
@@ -85,7 +87,10 @@ for (const [id, [layout, size]] of Object.entries(PLAN)) {
     const d = window.__debug;
     d.worldStore.setChanged(false);
     await d.stagesLink.convert({ type: 'convert', title: 'check', layout, size, preset: 'empty', projectText: text });
-    const root = d.registry.getRootObjects().find((o) => o.userData.stagesProject);
+    // The converted stage, by its title: My World also carries its own intro stage, which can still
+    // be arriving while this runs, so "the first stage in the world" is not always this one.
+    const roots = d.registry.getRootObjects().filter((o) => o.userData.stagesProject);
+    const root = roots.find((o) => o.name === 'Stages: check') || roots[0];
     const stage = root.userData.stagesProject;
     let vt = 0;
     let seed = 7;
@@ -123,7 +128,7 @@ for (const [id, [layout, size]] of Object.entries(PLAN)) {
     }
     const nodesMatch = stage.nodes.size === stage.runtime.drawOrder.length;
     stage.runtime.stopAll();
-    return { out, worst: Math.max(0, ...mapping), nodesMatch, warnings: stage.runtime.warnings, models: [...stage.nodes.values()].filter((n) => n.model).length };
+    return { out, worst: Math.max(0, ...mapping), nodesMatch, warnings: stage.runtime.warnings, models: [...stage.nodes.values()].filter((n) => n.model).length, hub: !!stage.runtime.microbit?.on, extensions: stage.runtime.project.extensions || [] };
   }, [twoD.text, layout, size, FRAMES, CHECKPOINTS, KEYS.toString(), SNAPSHOT]);
 
   let firstDiff = '';
@@ -135,6 +140,7 @@ for (const [id, [layout, size]] of Object.entries(PLAN)) {
   check(`${id} (${layout}, ${size}): runs identically in 2D and 3D for ${FRAMES} frames`, !firstDiff, firstDiff);
   check(`${id}: every sprite is drawn where its stage coordinates say`, threeD.worst < 0.01, `worst ${threeD.worst}`);
   check(`${id}: one 3D object per sprite and clone`, threeD.nodesMatch);
+  if (id.startsWith('microbit') || id === 'light-detective') check(`${id}: the 3D stage is handed the page's micro:bit, and keeps extensions`, threeD.hub && threeD.extensions.includes('microbit'));
   check(`${id}: no runtime warnings in 3D`, !threeD.warnings.length, threeD.warnings.join('; '));
   if (id === 'heart') check('heart: the Model Database sprite comes back as the real model', threeD.models === 1, `${threeD.models} models`);
 }
