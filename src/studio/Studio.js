@@ -5,6 +5,8 @@ import {
   RECIPES, DEMOS, buildPlan, postCopy, worldDef,
 } from './StudioScripts.js';
 import { MUSIC_STYLES, AMBIENCES, SAMPLE_RATE, renderSoundtrack, SoundtrackPlayer } from './StudioAudio.js';
+import { arrangeSamples } from './StudioSampler.js';
+import { COLLECTIONS, DEFAULT_COLLECTION, collectionById } from './StudioCollections.js';
 import { layoutFor, drawWatermark, blurInto, smooth } from './StudioOverlay.js';
 import { Mp4Muxer } from './Mp4Muxer.js';
 import './studio.css';
@@ -52,6 +54,7 @@ const DEFAULT_OPTS = {
   buildWorld: 'empty',
   recipe: 'rocket',
   demo: 'star',
+  collection: DEFAULT_COLLECTION,
   words: {},
   end: { ...END_WORDS },
   music: 'upbeat',
@@ -190,6 +193,7 @@ export class Studio {
     if (o.template === 'build') return o.buildWorld;
     if (o.template === 'code') return DEMOS[o.demo]?.world || o.buildWorld;
     if (o.template === 'spotlight') return o.spotlightWorld;
+    if (o.template === 'museum') return collectionById(o.collection).world;
     return o.worlds[0] || 'park';
   }
 
@@ -197,7 +201,23 @@ export class Studio {
   // drawn over the canvas, so in a video it would be an empty dark rectangle -- the kiosk
   // under it goes too, since a stand with nothing on it is a stranger object than neither.
   async loadWorld(key) {
-    const { records, spawn } = buildPresetWorldRecords(key, { groundHeightAt: this.app.groundHeightAt });
+    // My World scatters its trees with Math.random() at build time. A video has to come out the
+    // same every time, and the same in each format of one pack, so that draw is seeded here.
+    const realRandom = Math.random;
+    let seed = 0x2f6e2b1;
+    Math.random = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    let built;
+    try {
+      built = buildPresetWorldRecords(key, { groundHeightAt: this.app.groundHeightAt });
+    } finally {
+      Math.random = realRandom;
+    }
+    const { records, spawn } = built;
     const kept = records.filter((r) => r.kind !== 'web-browser' && !(r.kind === 'preset-prop' && r.prop === 'browser-kiosk'));
     this.app.cinema.release({ restore: false });
     await this.app.worldStore.loadFromRecords(kept);
@@ -624,20 +644,29 @@ export class Studio {
       buildWorld: o.buildWorld,
       recipe: o.recipe,
       demo: o.demo,
+      collection: o.collection,
       words: { ...this.wordsFor(), ...o.end },
-      music: o.music === 'upload' && !this.upload ? 'none' : o.music,
+      // A style's tempo sets the cuts. A sampled track has its own, measured at the mix, so the
+      // plan takes the arranged grid the sampler snaps to.
+      music: o.music === 'upload' && !this.upload ? 'none' : o.music === 'sampled' ? 'discovery' : o.music,
       ambience: o.ambience,
     });
   }
 
   async mixSoundtrack(plan) {
     const o = this.opts;
+    // "Sampled" cuts the supplied recording up and re-arranges it to this video's sections, where
+    // "My own track" plays it straight through.
+    const sampled = o.music === 'sampled' && this.upload;
+    const arranged = sampled ? await arrangeSamples(this.upload.buffer, plan) : null;
+    if (arranged) this.sampleReport = arranged.report;
     return renderSoundtrack({
       duration: plan.total,
       endAt: plan.endAt,
-      music: o.music === 'upload' ? (this.upload ? 'upload' : 'none') : o.music,
-      upload: this.upload?.buffer || null,
+      music: sampled ? 'upload' : o.music === 'upload' ? (this.upload ? 'upload' : 'none') : o.music === 'sampled' ? 'discovery' : o.music,
+      upload: arranged?.buffer || this.upload?.buffer || null,
       ambience: plan.ambience,
+      energy: plan.energy,
       cues: plan.cues,
       levels: o.levels,
       seed: 7,
@@ -799,7 +828,7 @@ export class Studio {
       return {
         blob,
         url: URL.createObjectURL(blob),
-        name: `edusim-${o.template}-${this.format.ratio.replace(':', 'x')}-${day}.mp4`,
+        name: `edusim-${o.template === 'museum' ? o.collection : o.template}-${this.format.ratio.replace(':', 'x')}-${day}.mp4`,
         format: this.format,
         duration,
         size: blob.size,
@@ -953,7 +982,12 @@ export class Studio {
       el('div', { class: 'studio-cards' }, TEMPLATES.map((t) => el('button', {
         type: 'button',
         class: `studio-card ${t.id === o.template ? 'is-on' : ''}`,
-        onclick: () => { o.template = t.id; this.changed({ panel: true }); },
+        onclick: () => {
+          o.template = t.id;
+          // A museum is scored for its sections, so it starts on the style written for them.
+          if (t.id === 'museum') o.music = collectionById(o.collection).music;
+          this.changed({ panel: true });
+        },
       }, el('strong', { text: t.label }), el('small', { text: t.hint })))),
       this.field('Length', this.segmented(LENGTHS.map((s) => ({ value: s, label: `${s}s` })), o.length, (v) => { o.length = v; this.changed({ panel: true }); })),
       this.field('Shape', this.segmented(Object.values(FORMATS).map((f) => ({
@@ -982,6 +1016,12 @@ export class Studio {
     }
     if (o.template === 'spotlight') {
       p.append(this.section('World', this.select(STUDIO_WORLDS.map((w) => ({ value: w.key, label: w.label })), o.spotlightWorld, (v) => { o.spotlightWorld = v; this.changed(); })));
+    }
+    if (o.template === 'museum') {
+      p.append(this.section('Museum',
+        this.select(Object.entries(COLLECTIONS).map(([k, c]) => ({ value: k, label: c.label })), o.collection, (v) => { o.collection = v; this.changed(); }),
+        el('p', { class: 'studio-note', text: 'Made for 60 seconds. A new museum is one entry in StudioCollections.js.' }),
+      ));
     }
     if (o.template === 'showcase' || o.template === 'build') {
       p.append(this.section('Build',
@@ -1017,7 +1057,11 @@ export class Studio {
     );
     p.append(this.section('Words', ...wordInputs));
 
-    const musicOpts = [...MUSIC_STYLES.map((m) => ({ value: m.id, label: m.label })), { value: 'upload', label: this.upload ? `My track: ${this.upload.name}` : 'My own track…' }];
+    const musicOpts = [
+      ...MUSIC_STYLES.map((m) => ({ value: m.id, label: m.label })),
+      { value: 'upload', label: this.upload ? `My track: ${this.upload.name}` : 'My own track…' },
+      ...(this.upload ? [{ value: 'sampled', label: `Sampled from: ${this.upload.name}` }] : []),
+    ];
     const fileInput = el('input', {
       type: 'file',
       accept: 'audio/*',

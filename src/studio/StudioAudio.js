@@ -22,6 +22,7 @@
 export const SAMPLE_RATE = 48000;
 
 export const MUSIC_STYLES = [
+  { id: 'discovery', label: 'Discovery Anthem', bpm: 112, hint: 'Written melody, builds with the picture: best for 45–60s' },
   { id: 'upbeat', label: 'Bright Pop', bpm: 118, hint: 'Four-on-the-floor, plucky and positive' },
   { id: 'playful', label: 'Playful Marimba', bpm: 124, hint: 'Light, bouncy, made for kids' },
   { id: 'wonder', label: 'Cinematic Wonder', bpm: 92, hint: 'Slow pads and bells — awe, not hype' },
@@ -335,8 +336,148 @@ const SONGS = {
   },
 };
 
-function renderMusic(G, out, style, { duration, endAt }) {
+// A SCORE THAT GOES SOMEWHERE. The four songs below loop four bars with one intro bar, which is
+// right for 15 seconds and wears thin by 45, so this one is arranged: a written eight-bar tune over
+// layers that follow the picture. `energy` says how much the video is asking for at each moment
+// (0 sparse, 3 full), and the bar before each rise carries a fill, so a change is announced rather
+// than simply happening.
+const DISCOVERY = {
+  chords: [[50, 57, 62, 66], [49, 57, 61, 64], [47, 54, 59, 62], [43, 50, 55, 59], [50, 57, 62, 66], [45, 52, 57, 61], [43, 50, 55, 62], [45, 52, 57, 64]],
+  bass: [38, 37, 35, 31, 38, 33, 31, 33],
+  // [eighth note in the bar, midi, length in eighths], one row per bar. Chord tones on the strong
+  // beats and steps between them, so a listener can hum it the second time round.
+  tune: [
+    [[0, 74, 2], [2, 78, 1], [3, 81, 1], [4, 86, 3], [7, 85, 1]],
+    [[0, 81, 3], [3, 76, 1], [4, 78, 2], [6, 76, 2]],
+    [[0, 74, 2], [2, 78, 1], [3, 83, 1], [4, 86, 2], [6, 85, 2]],
+    [[0, 83, 4], [4, 81, 2], [6, 79, 2]],
+    [[0, 74, 2], [2, 78, 1], [3, 81, 1], [4, 86, 3], [7, 85, 1]],
+    [[0, 85, 3], [3, 81, 1], [4, 85, 2], [6, 88, 2]],
+    [[0, 86, 3], [3, 83, 1], [4, 81, 2], [6, 79, 2]],
+    [[0, 81, 4], [4, 76, 1], [5, 78, 1], [6, 79, 1], [7, 85, 1]],
+  ],
+  counter: [[62, 66, 69], [61, 64, 69], [59, 62, 66], [59, 62, 67], [62, 66, 69], [61, 64, 69], [59, 62, 67], [61, 64, 69]],
+};
+
+function energyAt(map, t, fallback) {
+  if (!map?.length) return fallback;
+  let level = map[0].level;
+  for (const e of map) if (t + 0.02 >= e.t0) level = e.level;
+  return level;
+}
+
+function renderDiscovery(G, out, style, { duration, endAt, energy }) {
+  const ctx = G.ctx;
+  const beat = 60 / style.bpm;
+  const bar = beat * 4;
+  const step = beat / 4;
+  const eighth = beat / 2;
+  const bars = Math.ceil(endAt / bar);
+  const song = DISCOVERY;
+
+  // Pads and arpeggios breathe with the kick once it arrives. It is the cheapest way to make a
+  // full arrangement feel like it is moving rather than merely loud.
+  const pump = ctx.createGain();
+  pump.gain.value = 1;
+  pump.connect(out);
+
+  for (let b = 0; b < bars; b++) {
+    const t0 = b * bar;
+    if (t0 >= endAt - 0.01) break;
+    const fallback = Math.min(3, Math.floor((b / bars) * 4));
+    const e = energyAt(energy, t0, fallback);
+    const next = energyAt(energy, t0 + bar, fallback);
+    const rising = next > e;
+    const lastBar = t0 + bar >= endAt - 0.01;
+    const chord = song.chords[b % 8];
+    const root = song.bass[b % 8];
+    const barEnd = Math.min(t0 + bar, endAt);
+    const inBar = (s) => t0 + s * step < barEnd - 0.005;
+
+    inst.pad(G, pump, t0, chord, Math.min(bar, endAt - t0), e <= 1 ? 0.72 : e === 3 ? 1.3 : 0.95);
+
+    if (e >= 3) {
+      for (let q = 0; q < 4; q++) {
+        const at = t0 + q * beat;
+        pump.gain.setValueAtTime(0.55, at);
+        pump.gain.linearRampToValueAtTime(1, at + beat * 0.7);
+      }
+    }
+
+    for (let s = 0; s < 16; s++) {
+      if (!inBar(s)) break;
+      const t = t0 + s * step;
+      // The clockwork ostinato, there from the first bar: a plucked arpeggio that gets busier.
+      const every = e === 0 ? 4 : 2;
+      if (s % every === 0) {
+        const pick = [0, 2, 3, 1, 2, 3, 1, 2][(s / 2) % 8 | 0];
+        inst.pluck(G, pump, t, chord[pick % chord.length] + 12, s % 4 === 0 ? 1 : 0.68, s % 4 === 0 ? -0.28 : 0.28);
+      }
+      if (e >= 3 && s % 2 === 1) inst.pluck(G, pump, t, chord[(s >> 1) % chord.length] + 24, 0.34, s % 4 === 1 ? 0.45 : -0.45);
+      if (e >= 1) {
+        if (s % 2 === 0) inst.shaker(G, out, t, s % 4 === 0 ? 0.75 : 0.45);
+        // Quarter notes until the drums arrive, then the full eighth-note drive.
+        if (e === 1 ? s % 4 === 0 : s % 2 === 0) inst.bass(G, out, t, root + (s === 6 || s === 14 ? 12 : 0), e === 1 ? beat * 0.8 : eighth * 0.9, e === 1 ? 0.42 : 0.85);
+      }
+      if (e >= 2) {
+        if (e >= 3 ? s % 4 === 0 : s === 0 || s === 8 || s === 10) inst.kick(G, out, t, e >= 3 ? 1 : 0.85);
+        if (s === 4 || s === 12) inst.clap(G, out, t, e >= 3 ? 1 : 0.75);
+      }
+      if (e >= 3 && s % 2 === 0) inst.hat(G, out, t + (s % 4 === 2 ? 0 : 0.004), s % 4 === 2 ? 1 : 0.55, s % 16 === 14);
+      // The fill that announces a rise: claps doubling up into the next section.
+      if (rising && !lastBar && s >= 12) inst.clap(G, out, t, 0.32 + (s - 12) * 0.14);
+    }
+    if (rising && !lastBar) inst.riser(G, out, t0, bar, next >= 3 ? 1.1 : 0.65);
+
+    // The tune: bells alone first, then marimba under them, then a brighter double an octave up.
+    if (e >= 1) {
+      for (const [at8, midi, len] of song.tune[b % 8]) {
+        const t = t0 + at8 * eighth;
+        if (t >= barEnd - 0.005) continue;
+        inst.bell(G, out, t, midi, 0.8, -0.12);
+        if (e >= 2) inst.marimba(G, out, t, midi, 0.9, 0.1);
+        if (e >= 3) {
+          inst.pluck(G, out, t, midi + 12, 0.75, 0.2);
+          G.tone(out, t, mtof(midi - 12), { type: 'sawtooth', attack: 0.02, decay: Math.max(0.2, len * eighth * 0.9), level: 0.05, cutoff: 1500, cutoffTo: 700 });
+        }
+      }
+    }
+    // A held line under the chorus, moving against the tune.
+    if (e >= 3) {
+      for (const [i, m] of song.counter[b % 8].entries()) {
+        G.tone(out, t0 + i * 0.012, mtof(m), { type: 'sawtooth', attack: 0.04, decay: bar * 0.8, level: 0.022, cutoff: 1900, cutoffTo: 900, pan: i === 0 ? -0.35 : i === 2 ? 0.35 : 0 });
+      }
+    }
+    // A section starting is a moment: a cymbal and a low hit on its first beat.
+    const prev = energyAt(energy, t0 - bar, fallback);
+    if (b > 0 && e > prev) {
+      inst.crash(G, out, t0, e >= 3 ? 1.1 : 0.7);
+      inst.boom(G, out, t0, e >= 3 ? 0.9 : 0.55);
+    } else if (e >= 3 && b % 8 === 0) {
+      inst.crash(G, out, t0, 0.55);
+    }
+  }
+
+  // The button: the home chord lands with the logo and rings out to the last frame.
+  const tail = Math.max(1.2, duration - endAt);
+  const home = song.chords[0];
+  inst.kick(G, out, endAt, 1.15);
+  inst.boom(G, out, endAt, 1.1);
+  inst.crash(G, out, endAt, 1.2);
+  inst.pad(G, out, endAt, home, tail * 0.65, 1.5);
+  inst.bass(G, out, endAt, song.bass[0], tail * 0.7, 1);
+  for (const [i, m] of [...home, home[0] + 12, home[2] + 12].entries()) {
+    inst.bell(G, out, endAt + i * 0.085, m + 24, 1, i % 2 ? 0.3 : -0.3);
+    inst.marimba(G, out, endAt + i * 0.085, m + 12, 0.85);
+  }
+}
+
+function renderMusic(G, out, style, { duration, endAt, energy }) {
   if (style.id === 'none') return;
+  if (style.id === 'discovery') {
+    renderDiscovery(G, out, style, { duration, endAt, energy });
+    return;
+  }
   const song = SONGS[style.id];
   const beat = 60 / style.bpm;
   const bar = beat * 4;
@@ -714,7 +855,7 @@ export async function renderSoundtrack(plan) {
     fade.gain.setValueAtTime(1, Math.max(0, duration - 1.4));
     fade.gain.linearRampToValueAtTime(0.0001, duration);
     fade.connect(musicBus);
-    renderMusic(G, fade, style, { duration, endAt: Math.min(duration, plan.endAt ?? duration) });
+    renderMusic(G, fade, style, { duration, endAt: Math.min(duration, plan.endAt ?? duration), energy: plan.energy });
   }
 
   for (const seg of plan.ambience || []) {

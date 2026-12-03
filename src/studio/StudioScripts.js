@@ -5,6 +5,10 @@ import { createShapeMesh } from '../Primitives.js';
 import { PRIMITIVE_SIZE, WORLD_BOUND_RADIUS } from '../config.js';
 import { uuid } from '../Uuid.js';
 import { ambienceForTheme, styleById } from './StudioAudio.js';
+import { museumSpec } from './StudioMuseum.js';
+import { stagesSpec } from './StudioStages.js';
+import { DEFAULT_COLLECTION, collectionById } from './StudioCollections.js';
+import { MODELS } from '../models/catalog.js';
 import {
   drawHeadline, drawLowerThird, drawBand, drawStep, drawProgramCard, drawEndCard,
   codeLength, clamp01, smooth, outBack, outCubic, life, BRAND,
@@ -175,7 +179,7 @@ export function themeOf(key) {
 // --- camera shots --------------------------------------------------------------------------
 
 // How far back to stand to fit a box seen `w` wide and `h` tall, by both half-angles.
-function fitBox(S, w, h, fill = 0.88) {
+export function fitBox(S, w, h, fill = 0.88) {
   const v = THREE.MathUtils.degToRad(S.fov) / 2;
   const hh = Math.atan(Math.tan(v) * S.aspect);
   return Math.max(w / 2 / Math.tan(hh * fill), h / 2 / Math.tan(v * fill));
@@ -205,7 +209,7 @@ function heroDistance(S, hero, theta, fill = 0.88) {
 // Mostly linear, eased a little at the start. A shot that eases to a stop at its end looks
 // like the camera losing interest; one that keeps travelling into the cut feels alive -- and
 // continuing at the same speed past p = 1 lets the end card drift on without a jolt.
-function travel(p) {
+export function travel(p) {
   if (p <= 1) return p * 0.82 + 0.18 * smooth(p);
   return 1 + (p - 1) * 0.82;
 }
@@ -616,7 +620,7 @@ async function instantModel(S, recipeKey) {
 
 // The same blue box, pale corner handles and green lift handle the real BuildGizmo shows
 // (its exact colours), drawn around whichever piece is being worked on.
-function makeGizmo(scene) {
+export function makeGizmo(scene) {
   const group = new THREE.Group();
   const box = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
@@ -956,7 +960,7 @@ function clearBearing(S, centre, base, radii, heights, ignore) {
 }
 
 // Twinkles bursting out of a freshly rendered model, drawn in screen space.
-function burst(ctx, L, S, object3D, lt) {
+export function burst(ctx, L, S, object3D, lt) {
   if (lt > 1) return;
   const centre = new THREE.Box3().setFromObject(object3D).getCenter(new THREE.Vector3());
   const p = S.project(centre);
@@ -1209,6 +1213,8 @@ export const TEMPLATES = [
   { id: 'build', label: 'Build It', hint: 'A model built piece by piece from shapes, then brought to life' },
   { id: 'code', label: 'Code It', hint: 'A program in blocks, then the same program in real JavaScript' },
   { id: 'spotlight', label: 'Spotlight', hint: 'One world from several angles, with a fact on each shot' },
+  { id: 'museum', label: 'Model Museum', hint: 'How to fill a hall from the Model Database, ending in a walk through it' },
+  { id: 'stages', label: 'Edusim Stages', hint: 'Make a stage with blocks, convert it to a 3D world, and pick from the Project Database' },
 ];
 
 export const LENGTHS = [15, 30, 45, 60];
@@ -1219,6 +1225,8 @@ export const DEFAULT_WORDS = {
   build: { hook: 'Build *anything* from simple shapes', sub: 'Stretch it. Stack it. Program it.', band: '' },
   code: { hook: 'Learn to *code* in 3D', sub: 'Blocks first — then real JavaScript', band: '' },
   spotlight: { hook: 'Step inside *{world}*', sub: 'Free, in any browser, no account', band: '' },
+  museum: { hook: 'Build a *{title}*', sub: 'with the Edusim Model Database', band: '' },
+  stages: { hook: 'From a *2D stage* to a *3D world*', sub: 'Edusim Stages: block coding for grades 3–12', band: '' },
 };
 
 export const END_WORDS = {
@@ -1229,7 +1237,7 @@ export const END_WORDS = {
 };
 
 // Rounds every beat boundary to the music's own beat grid, so cuts land on the beat.
-function quantize(durs, grid) {
+export function quantize(durs, grid) {
   const out = [];
   let acc = 0;
   let prevQ = 0;
@@ -1254,9 +1262,19 @@ export function buildPlan(opts) {
   const demoKey = opts.demo || 'rocket';
   const demo = DEMOS[demoKey];
   const codeWorld = demo.world || buildWorld;
-  const spec = [];
+  let spec = [];
+  // Half bars rather than beats, so a section of the score starts exactly where a section of
+  // the video does. Only a score with a known tempo can do that.
+  let gridBeats = 1;
+  const collectionId = opts.collection || DEFAULT_COLLECTION;
 
-  if (opts.template === 'tour') {
+  if (opts.template === 'museum') {
+    ({ spec } = museumSpec({ collectionId, length: L, words, endBeat }));
+    gridBeats = 2;
+  } else if (opts.template === 'stages') {
+    ({ spec } = stagesSpec({ length: L, words, endBeat }));
+    gridBeats = 2;
+  } else if (opts.template === 'tour') {
     const hookW = 3.5;
     const endW = L <= 15 ? 2.5 : 3.5;
     const room = L - hookW - endW;
@@ -1332,7 +1350,7 @@ export function buildPlan(opts) {
   const raw = spec.map(([d]) => d);
   const sum = raw.reduce((a, b) => a + b, 0);
   const scaled = raw.map((d) => (d * L) / sum);
-  const grid = opts.music === 'none' || opts.music === 'upload' ? 0.25 : 60 / styleById(opts.music).bpm;
+  const grid = opts.music === 'none' || opts.music === 'upload' ? 0.25 : (60 / styleById(opts.music).bpm) * gridBeats;
   const durs = quantize(scaled, grid);
 
   const beats = [];
@@ -1348,6 +1366,8 @@ export function buildPlan(opts) {
   });
   const total = at;
   const endAt = beats.find((b) => b.kind === 'end')?.start ?? total;
+  // How much the score should be doing, for the styles that follow the picture.
+  const energy = beats.filter((b) => b.energy != null).map((b) => ({ t0: b.start, level: b.energy }));
 
   // Cues, made global.
   const cues = [];
@@ -1356,7 +1376,8 @@ export function buildPlan(opts) {
   // Ambience: one segment per run of beats in the same world.
   const ambience = [];
   for (const b of beats) {
-    const kind = opts.ambience && opts.ambience !== 'auto' ? opts.ambience : ambienceForTheme(themeOf(b.world));
+    const own = opts.template === 'museum' ? collectionById(collectionId).ambience : null;
+    const kind = opts.ambience && opts.ambience !== 'auto' ? opts.ambience : own || ambienceForTheme(themeOf(b.world));
     const last = ambience[ambience.length - 1];
     if (last && last.world === b.world) last.t1 = b.start + b.dur;
     else ambience.push({ world: b.world, kind, t0: b.start, t1: b.start + b.dur });
@@ -1367,7 +1388,7 @@ export function buildPlan(opts) {
     ambience[i].t0 = Math.max(0, ambience[i].t0 - 0.2);
   }
 
-  return { beats, total, endAt, cues, ambience, words };
+  return { beats, total, endAt, cues, ambience, energy, words };
 }
 
 // --- post copy -----------------------------------------------------------------------------
@@ -1375,7 +1396,9 @@ export function buildPlan(opts) {
 // Captions to paste under the video, one per network, in each one's own register.
 export function postCopy(opts, plan) {
   const url = `https://${(plan.words.url || 'edusim3dweb.com').replace(/^https?:\/\//, '').replace(/\/$/, '')}/`;
-  const hook = (plan.words.hook || '').replace(/\*/g, '').replace('{world}', worldDef(opts.spotlightWorld || opts.worlds?.[0]).label);
+  const hook = (plan.words.hook || '').replace(/\*/g, '')
+    .replace('{world}', worldDef(opts.spotlightWorld || opts.worlds?.[0]).label)
+    .replace('{title}', collectionById(opts.collection).title);
   const worldNames = [...new Set(plan.beats.map((b) => b.world))]
     .filter((k) => k !== 'empty')
     .map((k) => worldDef(k).label);
@@ -1386,6 +1409,8 @@ export function postCopy(opts, plan) {
     build: 'Stretch, stack and turn simple shapes into a model, then program it to move.',
     code: 'Start with drag-and-drop blocks, then flip the very same program into real JavaScript.',
     spotlight: `${worldNames[0] || 'This world'} — one of the ready-made worlds in Edusim.`,
+    stages: 'Make a game, story or animation with blocks in Edusim Stages, then convert it into a 3D world and walk into it. Or pick one from the Stages Project Database and change it.',
+    museum: `Open the Model Database, search it, press Place. ${MODELS.length} ready-made models, from the human heart to the Saturn V, each with facts a teacher can read aloud.`,
   }[opts.template] || '';
 
   return {

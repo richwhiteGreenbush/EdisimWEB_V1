@@ -6,6 +6,9 @@
 //        --worlds moon,dinosaur,volcano --music playful
 //   node tools/studio-render.mjs --template code --demo star --formats landscape \
 //        --hook "Learn to *code* in 3D" --music-file ~/Music/track.mp3
+//   node tools/studio-render.mjs --template museum --collection science-history --length 60 \
+//        --formats reel,portrait,square,landscape --music discovery
+//   ... --samples ~/Music/track.wav    # cut that recording up and re-arrange it to the video
 //
 // Every option the studio's own panel has is a flag here; anything not given falls back to
 // the studio's defaults. Each video lands in studio-output/ with a .captions.txt beside it
@@ -81,13 +84,16 @@ const opts = {
   ...(args['build-world'] ? { buildWorld: args['build-world'] } : {}),
   ...(args.model ? { recipe: args.model } : {}),
   ...(args.demo ? { demo: args.demo } : {}),
-  ...(args.music && args.music !== true ? { music: args.music } : {}),
+  ...(args.collection ? { collection: args.collection } : {}),
+  ...(args.music && args.music !== true ? { music: args.music } : template === 'museum' ? { music: 'discovery' } : {}),
   ...(args.ambience ? { ambience: args.ambience } : {}),
   ...(args.watermark === false ? { watermark: false } : {}),
   words: Object.keys(words).length ? { [template]: words } : {},
   ...(Object.keys(end).length ? { end } : {}),
 };
-const musicFile = typeof args['music-file'] === 'string' ? resolve(args['music-file'].replace(/^~/, process.env.HOME)) : null;
+const sampled = typeof args.samples === 'string';
+const musicPath = sampled ? args.samples : args['music-file'];
+const musicFile = typeof musicPath === 'string' ? resolve(musicPath.replace(/^~/, process.env.HOME)) : null;
 
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch({
@@ -116,15 +122,15 @@ try {
   if (musicFile) {
     const b64 = readFileSync(musicFile).toString('base64');
     const name = basename(musicFile);
-    await page.evaluate(async ([data, fileName]) => {
+    await page.evaluate(async ([data, fileName, cut]) => {
       const bin = atob(data);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const s = window.__studio;
       s.upload = { name: fileName.replace(/\.[^.]+$/, '').slice(0, 28), buffer: await s.player.decode(bytes.buffer) };
-      s.opts.music = 'upload';
-    }, [b64, name]);
-    console.log(`Using ${name} as the music.`);
+      s.opts.music = cut ? 'sampled' : 'upload';
+    }, [b64, name, sampled]);
+    console.log(`Using ${name} as the music${sampled ? ', cut into samples' : ''}.`);
   }
 
   console.log(`Rendering ${template}, ${opts.length}s, as ${formats.join(' + ')}…`);
@@ -139,6 +145,8 @@ try {
   }, formats);
   clearInterval(poll);
   process.stdout.write('\n');
+  const report = await page.evaluate(() => window.__studio.sampleReport || null);
+  if (report) console.log('  samples:', JSON.stringify(report));
   if (!results.length) {
     const status = await page.evaluate(() => document.querySelector('.studio-status')?.textContent);
     throw new Error(status || 'Nothing was rendered.');
