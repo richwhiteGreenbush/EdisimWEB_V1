@@ -3153,3 +3153,198 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
 /* Under each "Pick a path" track: the list of every guide card and tutorial on that path. */
 .tut-more { display: inline-block; margin-top: 12px; font-weight: 800; font-size: 0.92rem; color: color-mix(in srgb, var(--c) 62%, #1d2433); text-decoration: underline; text-underline-offset: 3px; }
 .tut-more:hover { text-decoration-thickness: 2px; }
+
+/* === CS Education Week: the Pop-Up World promo under the wordmark (index.html #pop-up-world) ========
+   A white card with a rainbow edge, sitting on the hero's sky between the fact pills and the five
+   product cards. Confetti and the bobbing tent are decoration and hold still under reduced motion. */
+.csw {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  margin: 6px auto 34px;
+  padding: clamp(20px, 3vw, 34px) clamp(16px, 3vw, 36px) 26px;
+  border-radius: 30px;
+  background:
+    radial-gradient(520px 220px at 12% 0%, rgba(255, 201, 60, 0.22), transparent 70%),
+    radial-gradient(520px 240px at 92% 8%, rgba(138, 92, 245, 0.16), transparent 70%),
+    #fffdf7;
+  border: var(--line);
+  box-shadow: 0 8px 0 var(--ink), 0 22px 50px rgba(30, 42, 58, 0.22);
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* The rainbow band along the top: the palette in BlockDefs order-ish, like the nav's seam. */
+.csw::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: linear-gradient(90deg, #e0455f, #f2a541, #ffc93c, #3fb37f, #3d8bf2, #8a5cf5, #ff5a8a);
+}
+.csw-confetti { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.csw-confetti i {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  opacity: 0.55;
+  animation: csw-fall 11s linear infinite;
+}
+.csw-confetti i:nth-child(1)  { left: 4%;  background: #e0455f; animation-delay: -1s; }
+.csw-confetti i:nth-child(2)  { left: 13%; background: #ffc93c; animation-delay: -6s; width: 8px; }
+.csw-confetti i:nth-child(3)  { left: 23%; background: #3d8bf2; animation-delay: -3s; border-radius: 50%; width: 10px; height: 10px; }
+.csw-confetti i:nth-child(4)  { left: 34%; background: #3fb37f; animation-delay: -9s; }
+.csw-confetti i:nth-child(5)  { left: 47%; background: #8a5cf5; animation-delay: -4.5s; border-radius: 50%; width: 9px; height: 9px; }
+.csw-confetti i:nth-child(6)  { left: 58%; background: #ff5a8a; animation-delay: -7.5s; }
+.csw-confetti i:nth-child(7)  { left: 69%; background: #f2a541; animation-delay: -2s; width: 8px; }
+.csw-confetti i:nth-child(8)  { left: 79%; background: #3d8bf2; animation-delay: -10s; }
+.csw-confetti i:nth-child(9)  { left: 88%; background: #3fb37f; animation-delay: -5s; border-radius: 50%; width: 10px; height: 10px; }
+.csw-confetti i:nth-child(10) { left: 96%; background: #e0455f; animation-delay: -8s; }
+@keyframes csw-fall {
+  0%   { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(1100px) rotate(540deg); }
+}
+
+.csw-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.csw-sticker, .csw-count {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid var(--ink);
+}
+.csw-sticker { background: linear-gradient(135deg, #3b2a8f, #ff5a8a 60%, #ffb347); color: #fff; transform: rotate(-1.5deg); box-shadow: 0 3px 0 var(--ink); }
+.csw-count { background: var(--sun); color: var(--ink); transform: rotate(1.5deg); box-shadow: 0 3px 0 var(--ink); }
+.csw-count[hidden] { display: none; }
+
+.csw-title {
+  margin: 14px 0 6px;
+  font-family: "Gluten", "Fredoka", sans-serif;
+  font-size: clamp(2.3rem, 5.4vw, 3.8rem);
+  line-height: 1.05;
+  color: #3b2a8f;
+  text-shadow: 3px 3px 0 #ffd1e0;
+}
+.csw-title small {
+  display: block;
+  margin-top: 8px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: none;
+}
+.csw-2d { color: #3d8bf2; }
+.csw-3d { color: #e0455f; }
+.csw-tent { display: inline-block; animation: csw-bob 2.4s ease-in-out infinite; }
+@keyframes csw-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+
+.csw-lead { max-width: 760px; margin: 8px auto 20px; font-size: 1.08rem; line-height: 1.55; color: var(--ink-soft); }
+.csw-lead b { color: var(--ink); }
+
+.csw-steps {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  text-align: left;
+}
+.csw-steps li {
+  position: relative;
+  padding: 16px 14px 14px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--c) 13%, #fff);
+  border: 2px solid var(--c);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, var(--ink));
+  font-size: 0.93rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  transition: transform 0.2s ease;
+}
+.csw-steps li:hover { transform: translateY(-3px) rotate(-0.6deg); }
+.csw-steps b { display: block; font-family: "Fredoka", sans-serif; font-size: 1.15rem; color: var(--ink); margin: 2px 0 4px; }
+.csw-num {
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #fff;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+}
+.csw-ico { float: right; font-size: 1.9rem; line-height: 1; }
+.csw-steps code { font-size: 0.85em; background: #ffbf00; color: #3a2a00; padding: 1px 6px; border-radius: 6px; }
+
+.csw-sub { margin: 4px 0 14px; font-family: "Fredoka", sans-serif; font-size: 1.25rem; color: var(--ink); }
+.csw-themes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 22px; }
+.csw-theme {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 10px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  text-align: left;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.csw-theme:nth-child(odd) { transform: rotate(-1deg); }
+.csw-theme:nth-child(even) { transform: rotate(1deg); }
+.csw-theme:hover, .csw-theme:focus-visible { transform: translateY(-5px) rotate(0deg); box-shadow: 0 9px 0 var(--ink); }
+.csw-theme img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+.csw-theme-name { margin: 7px 4px 2px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1rem; }
+.csw-theme-line { margin: 0 4px; font-size: 0.8rem; line-height: 1.3; color: var(--ink-soft); flex: 1; }
+.csw-word { align-self: flex-start; margin: 7px 4px 0; padding: 2px 8px; border-radius: 999px; background: #ffbf00; font-size: 0.74rem; color: #3a2a00; }
+
+.csw-docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.csw-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 16%, #fff);
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  text-align: left;
+  transition: transform 0.2s ease;
+}
+.csw-doc:hover, .csw-doc:focus-visible { transform: translateY(-3px); }
+.csw-doc-ico { font-size: 2rem; line-height: 1; }
+.csw-doc b { display: block; font-family: "Fredoka", sans-serif; font-size: 1.08rem; }
+.csw-doc small { display: block; font-size: 0.84rem; line-height: 1.35; color: var(--ink-soft); }
+
+.csw-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.csw-small { margin: 16px 0 0; font-size: 0.86rem; font-weight: 800; color: var(--ink-soft); }
+
+@media (max-width: 980px) {
+  .csw-steps { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
+  .csw-themes { grid-template-columns: repeat(3, 1fr); }
+  .csw-docs { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .csw-steps { grid-template-columns: 1fr; }
+  .csw-themes { grid-template-columns: repeat(2, 1fr); }
+  .csw { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csw-confetti i, .csw-tent { animation: none; }
+  .csw-confetti { display: none; }
+  .csw-steps li, .csw-theme, .csw-doc { transition: none; }
+}

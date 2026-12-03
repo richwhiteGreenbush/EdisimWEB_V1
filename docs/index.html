@@ -171,6 +171,112 @@
       <li>💻 Works on Chromebooks</li>
     </ul>
 
+    <!-- CS EDUCATION WEEK PROMO (per Rich, 2026-12-03): Pop-Up World, right under the wordmark, so it is the first
+         thing a teacher reads in the week. Everything links to the generated guide/pop-up-world.html (student card,
+         teacher plan, themes, worked example) or opens an official example in Stages by its persisted project id.
+         The countdown line and the kicker change by themselves: "starts in N days", "happening now", then an
+         evergreen line after Dec 13, 2026, because the project does not expire. It names the week, never "Hour
+         of Code" (edusim-hour-of-code-plan.md, section 0.1). Decoration holds still under reduced motion. -->
+    <section class="csw" id="pop-up-world" aria-labelledby="csw-title">
+      <div class="csw-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="csw-top">
+        <span class="csw-sticker" id="csw-kicker">🎉 Computer Science Education Week · Dec 7–13</span>
+        <span class="csw-count" id="csw-count" hidden></span>
+      </div>
+      <h2 class="csw-title" id="csw-title">
+        <span class="csw-tent" aria-hidden="true">🎪</span> Pop-Up World
+        <small>Code it in <b class="csw-2d">2D</b>. Walk into it in <b class="csw-3d">3D</b>.</small>
+      </h2>
+      <p class="csw-lead">A free <b>45-minute coding project</b> for grades 4–6 (and fun for anyone older). Students make a game,
+        story or animation in <b>Edusim Stages</b>, stand it up in an <b>Edusim 3D world</b>, then program three 3D models
+        that come alive when their stage sends one message word.</p>
+
+      <ol class="csw-steps">
+        <li style="--c: var(--blue);"><span class="csw-num">1</span><span class="csw-ico" aria-hidden="true">🎭</span><b>Code a stage</b><span>Blocks, sprites and one big moment in Edusim Stages, ending in <code>broadcast</code>.</span></li>
+        <li style="--c: var(--green);"><span class="csw-num">2</span><span class="csw-ico" aria-hidden="true">🌍</span><b>Pop it into 3D</b><span>Press 🌍 Convert to 3D World and the stage stands up in a world, still running.</span></li>
+        <li style="--c: var(--purple);"><span class="csw-num">3</span><span class="csw-ico" aria-hidden="true">🦖</span><b>Add three 3D models</b><span>From the Model Database: one always moving, one waiting for the word, one that talks back.</span></li>
+        <li style="--c: var(--red);"><span class="csw-num">4</span><span class="csw-ico" aria-hidden="true">🚀</span><b>Press play!</b><span>The 2D stage says the word, and the whole 3D world answers.</span></li>
+      </ol>
+
+      <h3 class="csw-sub">Six themes, each with a finished example to open and remix</h3>
+      <div class="csw-themes">
+          <a class="csw-theme" href="https://edusim3dweb.com/stages/?project=popup-mission-control" target="_blank" rel="noopener noreferrer">
+            <img src="assets/stages/popup-mission-control.jpg" width="640" height="480" alt="" loading="lazy" />
+            <span class="csw-theme-name">🚀 Mission Control</span>
+            <span class="csw-theme-line">Count down, then launch a 3D Saturn V</span>
+            <span class="csw-word">word: <b>launch</b></span>
+          </a>
+          <a class="csw-theme" href="https://edusim3dweb.com/stages/?project=popup-dino-escape" target="_blank" rel="noopener noreferrer">
+            <img src="assets/stages/popup-dino-escape.jpg" width="640" height="480" alt="" loading="lazy" />
+            <span class="csw-theme-name">🦖 Dino Escape</span>
+            <span class="csw-theme-line">Outrun the T. rex; the 3D dinosaurs answer</span>
+            <span class="csw-word">word: <b>escape</b></span>
+          </a>
+          <a class="csw-theme" href="https://edusim3dweb.com/stages/?project=popup-ocean-rescue" target="_blank" rel="noopener noreferrer">
+            <img src="assets/stages/popup-ocean-rescue.jpg" width="640" height="480" alt="" loading="lazy" />
+            <span class="csw-theme-name">🐙 Ocean Rescue</span>
+            <span class="csw-theme-line">Clean the reef and the whale cheers</span>
+            <span class="csw-word">word: <b>clean</b></span>
+          </a>
+          <a class="csw-theme" href="https://edusim3dweb.com/stages/?project=popup-band-night" target="_blank" rel="noopener noreferrer">
+            <img src="assets/stages/popup-band-night.jpg" width="640" height="480" alt="" loading="lazy" />
+            <span class="csw-theme-name">🎵 Band Night</span>
+            <span class="csw-theme-line">Clap for an encore from a 3D band</span>
+            <span class="csw-word">word: <b>encore</b></span>
+          </a>
+          <a class="csw-theme" href="https://edusim3dweb.com/stages/?project=popup-future-city" target="_blank" rel="noopener noreferrer">
+            <img src="assets/stages/popup-future-city.jpg" width="640" height="480" alt="" loading="lazy" />
+            <span class="csw-theme-name">🤖 Future City</span>
+            <span class="csw-theme-line">Deliver a package; the drone flies the next</span>
+            <span class="csw-word">word: <b>delivered</b></span>
+          </a>
+          <a class="csw-theme" href="https://edusim3dweb.com/stages/?project=popup-polar-party" target="_blank" rel="noopener noreferrer">
+            <img src="assets/stages/popup-polar-party.jpg" width="640" height="480" alt="" loading="lazy" />
+            <span class="csw-theme-name">🐧 Polar Party</span>
+            <span class="csw-theme-line">Start a party the polar bear joins</span>
+            <span class="csw-word">word: <b>party</b></span>
+          </a>
+      </div>
+
+      <div class="csw-docs">
+        <a class="csw-doc" href="guide/pop-up-world.html#student-card" style="--c: var(--sun);">
+          <span class="csw-doc-ico" aria-hidden="true">🖨️</span>
+          <span><b>Student project card</b><small>Step by step, with a plan to fill in and a check-off list. Prints on its own.</small></span>
+        </a>
+        <a class="csw-doc" href="guide/pop-up-world.html#teacher-plan" style="--c: var(--red);">
+          <span class="csw-doc-ico" aria-hidden="true">🍎</span>
+          <span><b>Teacher lesson plan</b><small>Goals, a 45-minute timeline, common snags and fixes. Prints on its own.</small></span>
+        </a>
+        <a class="csw-doc" href="guide/pop-up-world.html#example" style="--c: var(--blue);">
+          <span class="csw-doc-ico" aria-hidden="true">🧩</span>
+          <span><b>Worked example, block by block</b><small>Mission Control in real blocks and typed code, 2D and 3D.</small></span>
+        </a>
+      </div>
+
+      <div class="csw-cta">
+        <a class="btn btn-popup" href="guide/pop-up-world.html">🎪 See the whole project</a>
+        <a class="btn btn-stages" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer">🎭 Start in Edusim Stages</a>
+        <a class="btn btn-ghost" href="https://edusim3dweb.com/stages/?project=popup-mission-control" target="_blank" rel="noopener noreferrer">🚀 Open the Mission Control example</a>
+      </div>
+      <p class="csw-small">Free · No accounts · Runs in the browser · Works on Chromebooks</p>
+    </section>
+    <script>
+      (function () {
+        var start = new Date('2026-12-07T00:00:00'), end = new Date('2026-12-14T00:00:00'), now = new Date();
+        var count = document.getElementById('csw-count'), kicker = document.getElementById('csw-kicker');
+        if (now < start) {
+          var days = Math.ceil((start - now) / 86400000);
+          count.textContent = days === 1 ? '⏰ Starts tomorrow!' : '⏰ Starts in ' + days + ' days';
+          count.hidden = false;
+        } else if (now < end) {
+          count.textContent = '🟢 Happening now!';
+          count.hidden = false;
+        } else {
+          kicker.textContent = '💡 A free coding project for any week of the year';
+        }
+      })();
+    </script>
+
     <div class="pdoors" id="start" aria-label="The five parts of Edusim">
       <article class="pcard" style="--c: var(--orange);">
         <a class="pcard-pic" href="#edusim" tabindex="-1" aria-hidden="true"><img src="assets/screenshots/thumbs/world_park.jpg" alt="" loading="lazy" /></a>
