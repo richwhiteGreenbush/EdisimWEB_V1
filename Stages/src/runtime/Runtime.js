@@ -856,8 +856,21 @@ export class Runtime {
     return this.host.audio?.play(t, sound) ?? 0;
   }
 
+  // A broadcast is also offered to the host: hosted in a 3D world (src/stages3d/StageObject.js),
+  // the world hears it as if an object had said it, so a 3D model's `when an object says` starts.
   broadcast(message) {
+    this.host?.onBroadcast?.(message);
     return this.startHats('event_whenbroadcastreceived', (b) => b.inputs.BROADCAST.value === message);
+  }
+
+  // A message from OUTSIDE the project (a 3D object's `say` or `tell`). Matched the way the 3D
+  // app matches words, ignoring case and spaces at the ends, and never offered back to the host,
+  // so a message cannot bounce between the two forever.
+  receive(message) {
+    const key = String(message ?? '').trim().toLowerCase();
+    if (!key) return [];
+    return this.startHats('event_whenbroadcastreceived',
+      (b) => String(b.inputs.BROADCAST.value ?? '').trim().toLowerCase() === key);
   }
 
   touching(t, what) {

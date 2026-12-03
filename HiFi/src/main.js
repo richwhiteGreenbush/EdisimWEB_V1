@@ -486,7 +486,7 @@ const linkedWorldId = takeLinkedWorldId();
 const sharedWorldId = linkedWorldId ? null : takeSharedId();
 // An Edusim Stages project converted to a 3D world (?from-stages=<token>), as in the main app.
 const stagesToken = takeStagesToken();
-configureStages3D({ camera, cinema, domElement: canvas, menu, registry });
+configureStages3D({ camera, cinema, domElement: canvas, menu, registry, programManager });
 // The stats page's per-app overview (EdusimWorldDatabase/stats.php): this session opened HiFi, and
 // "built" and the stages-in-3D counts are keyed to /hifi/. The site's counter is absent in development
 // and for Do Not Track, and nothing here waits on it.
@@ -629,6 +629,6 @@ if (import.meta.env.DEV) {
     THREE, scene, camera, player, registry, worldStore, menu, menuActions, modelDatabase, worldDatabase, playIconManager, programManager, programEditor, objectMenu,
     microbit: microbitLink?.hub,
     constructionManager, primitiveMenu, buildGizmo, drawTool, importManager, webBrowserManager, markerTrail, cinema, vrView,
-    engine, bscene, bcamera, environment, terrain, pipeline, grass, water, lights, kit, natives, bridge, refreshGround, touchNav,
+    engine, bscene, bcamera, environment, terrain, pipeline, grass, water, lights, kit, natives, bridge, refreshGround, touchNav, stagesLink,
   };
 }

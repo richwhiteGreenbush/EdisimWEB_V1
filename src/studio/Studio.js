@@ -164,6 +164,7 @@ export class Studio {
       registry,
       programManager,
       markerTrail,
+      worldStore: this.app.worldStore,
       shared: {},
       lastPose: null,
       groundAt: (x, z) => self.app.groundHeightAt(x, z),
@@ -194,6 +195,7 @@ export class Studio {
     if (o.template === 'code') return DEMOS[o.demo]?.world || o.buildWorld;
     if (o.template === 'spotlight') return o.spotlightWorld;
     if (o.template === 'museum') return collectionById(o.collection).world;
+    if (o.template === 'popup' || o.template === 'stages') return 'empty';
     return o.worlds[0] || 'park';
   }
 

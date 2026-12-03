@@ -87,6 +87,11 @@ for (const id of ids) {
       }
     };
     for (const t of a.project.targets) for (const s of t.scripts) walk(s.blocks, t);
+    // A Pop-Up World project also hears its 3D models: a word a `world3d` program says is a broadcast too.
+    for (const m of spec.world3d || []) for (const line of String(m.program || '').split('\n')) {
+      const said = line.trim().match(/^say (.+)$/);
+      if (said) messages.add(said[1].trim());
+    }
     for (const m of heard) if (!messages.has(m)) out.problems.push(`nothing broadcasts "${m}"`);
     out.sprites = a.project.targets.length - 1;
     out.scripts = a.project.targets.reduce((n, t) => n + t.scripts.length, 0);

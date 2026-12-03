@@ -178,6 +178,14 @@ export function normalise(p) {
   for (const t of p.targets) for (const s of t.scripts) walk(s.blocks, (b) => { if (String(b.type).startsWith('microbit_')) ext.add('microbit'); });
   if (ext.size) p.extensions = [...ext];
   else delete p.extensions;
+  // Pop-Up World (an additive saved field): models to stand round the stage when it is converted to a
+  // 3D world, each { slot, model, name, program } with the program in the 3D app's Basic Beginner.
+  if (p.world3d !== undefined) {
+    const list = (Array.isArray(p.world3d) ? p.world3d : [])
+      .filter((m) => m && typeof m.model === 'string')
+      .map((m) => ({ slot: String(m.slot || ''), model: m.model, name: String(m.name || ''), program: String(m.program || '') }));
+    if (list.length) p.world3d = list; else delete p.world3d;
+  }
   p.monitors = Array.isArray(p.monitors) ? p.monitors : [];
   p.messages = Array.isArray(p.messages) ? p.messages : ['message1'];
   p.assets = Array.isArray(p.assets) ? p.assets : [];

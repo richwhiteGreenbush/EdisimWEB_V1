@@ -114,6 +114,26 @@
     <label class="nav-burger" for="nav-toggle"><span class="burger-box" aria-hidden="true"></span>Menu</label>
   </div>
 </nav>
+<!-- POP-UP WORLD (edusim-hour-of-code-plan.md): the Computer Science Education Week banner. Its words change
+     by themselves after Dec 13, 2026 to the evergreen line (the project does not expire), and the x hides it for
+     the session. It names the week, never "Hour of Code" as our own brand: see the plan, section 0.1. -->
+<div class="event-banner" id="event-banner" role="region" aria-label="Computer Science Education Week">
+  <a href="guide/pop-up-world.html"><span class="eb-icon" aria-hidden="true">🎪</span> <span class="eb-text"><b>Computer Science Education Week, Dec 7–13:</b> try <b>Pop-Up World</b>, a free 45-minute coding project for grades 4–6</span> <span aria-hidden="true">→</span></a>
+  <button type="button" class="eb-close" aria-label="Hide this message">×</button>
+</div>
+<script>
+  (function () {
+    var b = document.getElementById('event-banner');
+    try { if (sessionStorage.getItem('edusim.banner.popup') === 'hidden') { b.hidden = true; return; } } catch (e) {}
+    if (new Date() > new Date('2026-12-14T00:00:00')) {
+      b.querySelector('.eb-text').innerHTML = '<b>Pop-Up World:</b> a free 45-minute coding project for grades 4–6. Code it in 2D, walk into it in 3D';
+    }
+    b.querySelector('.eb-close').addEventListener('click', function () {
+      b.hidden = true;
+      try { sessionStorage.setItem('edusim.banner.popup', 'hidden'); } catch (e) {}
+    });
+  })();
+</script>
 <header class="hero" id="top">
   <!-- The sky. Everything in here is decoration: a sun, three clouds, two light orbs,
        and the four shapes every Edusim model is built from -- cube, sphere, cylinder and
@@ -536,6 +556,7 @@
         <a class="btn btn-primary" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer">🎭 Launch Edusim Stages</a>
         <a class="btn btn-ghost" href="guide/stages.html">📘 Projects and tutorials</a>
         <a class="btn btn-stages" href="guide/stages-projects.html">🗂️ Stages Project Database</a>
+        <a class="btn btn-popup" href="guide/pop-up-world.html">🎪 Pop-Up World: a 45-minute project</a>
       </div>
     </div>
   </section>
@@ -1145,6 +1166,7 @@
             <li><a href="guide/coding.html"><b>The Coding Blocks card</b><span>The blocks in four colours, and what each one does.</span></a></li>
             <li><a href="guide/stages.html"><b>Edusim Stages projects and tutorials</b><span>Eleven projects to play and remix, eight step-by-step tutorials, and how to walk into your project in 3D.</span></a></li>
             <li><a href="guide/index.html#stages-cards"><b>Fifteen Edusim Stages cards</b><span>One idea each, from a first script to clones, the pen, typed scripts and 3D worlds.</span></a></li>
+            <li><a href="guide/pop-up-world.html"><b>🎪 Pop-Up World</b><span>A 45-minute project for grades 4–6: code it in Stages, walk into it in 3D, then program three 3D models that react to it. With a printable student card.</span></a></li>
             <li><a href="guide/stages-projects.html"><b>Edusim Stages Project Database</b><span>Learning projects for grades 3 to 12, in science, maths, history, art and language. Search by grade and subject.</span></a></li>
             <li><a href="guide/text-coding.html"><b>The Typing Code card</b><span>Python-style code at Basic Beginner and Basic Pro, every command, and four programs to type first.</span></a></li>
             <li><a href="guide/microbit.html"><b>Edusim and the micro:bit</b><span>Plug in a BBC micro:bit V2 and tilt, shake and press it to control a world or a Stages project. Setting it up, every block, four projects.</span></a></li>
@@ -1190,6 +1212,7 @@
             <div><h3>For teachers</h3><p>Lesson plans and classroom know-how</p></div>
           </div>
           <ul class="res-list">
+            <li><a href="guide/pop-up-world.html#teacher-plan"><b>Pop-Up World lesson plan</b><span>A one-period coding project for Computer Science Education Week (or any week): goals, a 45-minute plan, snags and a checklist.</span></a></li>
             <li><a href="guide/teachers.html"><b>Lesson plans for every card and tutorial</b><span>Sixty-one plans, one class period each, tagged to NGSS, ISTE and CSTA.</span></a></li>
             <li><a href="https://edusim3dweb.com/worlds/world.php?slug=small-change#lesson-card"><b>Small Change lesson card</b><span>High school personal finance: a student worksheet and a quick teacher plan.</span></a></li>
             <li><a href="https://edusim3dweb.com/worlds/world.php?slug=stand-on-the-earth#lesson-card"><b>Stand on the Earth lesson cards</b><span>Moon phases and seasons from a walkable globe, in block code, with a student lesson guide and a teacher lesson card.</span></a></li>
@@ -1297,6 +1320,7 @@
             <li><a href="guide/futurecity.html">Build a Future City</a></li>
             <li><a href="guide/stages.html">Edusim Stages tutorials</a></li>
             <li><a href="guide/stages-projects.html">Stages Project Database</a></li>
+            <li><a href="guide/pop-up-world.html">Pop-Up World project</a></li>
             <li><a href="assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf" target="_blank" rel="noopener">The Edusim book (PDF) ↗</a></li>
             <li><a href="guide/tutorials.html">Build-along tutorials</a></li>
             <li><a href="guide/coding.html">Coding blocks card</a></li>

@@ -45,6 +45,9 @@ export function openGallery(app) {
     for (const [v, t] of BANDS) chip(bands, 'band', v, t);
     const subjects = body.querySelector('.pdb-subjects');
     chip(subjects, 'subject', 'all', 'Every subject');
+    // Pop-Up World (CS Education Week): the six examples that bring three programmed 3D models with
+    // them when converted. A chip of its own, first, so a class can find them in one press.
+    if (LIST.some((g) => g.popup)) chip(subjects, 'subject', 'popup', '🎪 Pop-Up World');
     for (const [s, icon] of SUBJECTS) if (LIST.some((g) => g.subject === s)) chip(subjects, 'subject', s, `${icon} ${s}`);
 
     const cards = LIST.map((entry) => {
@@ -52,6 +55,7 @@ export function openGallery(app) {
       card.innerHTML = `<div class="gal-pic" style="background-image:url('gallery/${entry.id}.jpg')"></div>
         <div class="gal-text"><span class="gal-kind">${escapeHtml(entry.kind)} · ${escapeHtml(gradeText(entry.grades))}</span><strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.blurb)}</span>
         ${entry.learn ? `<span class="gal-learn"><b>You'll learn:</b> ${escapeHtml(entry.learn)}</span>` : ''}
+        ${entry.popup ? `<span class="gal-learn"><b>🎪 Pop-Up World:</b> press 🌍 3D and three 3D models come with it, listening for "${escapeHtml(entry.popup.word)}".</span>` : ''}
         <span class="gal-subject">${SUBJECT_ICON[entry.subject] || ''} ${escapeHtml(entry.subject || '')}</span></div>
         <div class="modal-buttons" style="padding:0 12px 12px;justify-content:flex-start"></div>`;
       card.querySelector('.modal-buttons').append(
@@ -68,7 +72,7 @@ export function openGallery(app) {
         classroomLink(appLink(`?project=${entry.id}`), { text: '🎓 Classroom', className: 'btn btn-small btn-classroom', title: 'Assign in Google Classroom: post this project to a class as an assignment or material' }),
       );
       grid.appendChild(card);
-      const words = `${entry.title} ${entry.blurb} ${entry.learn || ''} ${entry.subject || ''} ${entry.kind}`.toLowerCase();
+      const words = `${entry.title} ${entry.blurb} ${entry.learn || ''} ${entry.subject || ''} ${entry.kind}${entry.popup ? ' pop-up popup hour of code' : ''}`.toLowerCase();
       return { entry, card, words };
     });
 
@@ -79,7 +83,7 @@ export function openGallery(app) {
       for (const { entry, card, words } of cards) {
         const g = entry.grades || [3, 12];
         const ok = g[0] <= hi && g[1] >= lo
-          && (state.subject === 'all' || entry.subject === state.subject)
+          && (state.subject === 'all' || entry.subject === state.subject || (state.subject === 'popup' && entry.popup))
           && terms.every((t) => words.includes(t));
         card.hidden = !ok;
         if (ok) shown++;

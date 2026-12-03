@@ -162,6 +162,19 @@ chips (3-5, 6-8, 9-12) and subject chips, learning projects first. The website h
   takes a frame; `stamp` on a hidden sprite draws nothing; a `picture` plan cannot click, so a project
   should do something visible on its own after the flag.
 
+## Pop-Up World (Computer Science Education Week)
+
+Per Rich (2026-12-03; plan: `../edusim-hour-of-code-plan.md`). Six examples in `learning/popup.js`
+(`popup-mission-control`, `-dino-escape`, `-ocean-rescue`, `-band-night`, `-future-city`, `-polar-party`; ids
+PERSISTED), each sending one message word at its big moment. A spec's `popup` puts it under the Project
+Database's **🎪 Pop-Up World** chip, and its `world3d` (three models: one always moving, one waiting for the
+word, one that talks) becomes `project.world3d`, an additive saved field `normalise()` cleans and the 3D app
+places on conversion. **A stage's broadcasts now reach the 3D world and the world's `say`s reach the stage**
+(root CLAUDE.md, Convert to 3D World): `host.onBroadcast` and `Runtime.receive()`. `check-learning` counts a
+word a `world3d` program says as a broadcast, so a `when I receive` for it is not reported unheard.
+Things it hit: a backdrop called "Stage" parses as the Stage target (Band Night's is "Concert"), and the 3D
+models must stand BESIDE the stage, since the Play camera hides anything in front of it.
+
 ## Share My Stage
 
 File, then Share My Stage, or the 🔗 Share button, opens the main app's `../src/share/ShareDialog.js`

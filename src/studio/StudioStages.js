@@ -40,7 +40,7 @@ const PLAN = [
 
 // --- small drawing helpers (the museum template's, kept local) ----------------------------------
 
-function rr(ctx, x, y, w, h, r) {
+export function rr(ctx, x, y, w, h, r) {
   const q = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + q, y);
@@ -51,18 +51,18 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function font(ctx, weight, size, family = FONT.body) {
+export function font(ctx, weight, size, family = FONT.body) {
   ctx.font = `${weight} ${Math.round(size)}px ${family}`;
 }
 
-function fit(ctx, text, maxW) {
+export function fit(ctx, text, maxW) {
   if (ctx.measureText(text).width <= maxW) return text;
   let t = text;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
   return `${t}…`;
 }
 
-function drawCursor(ctx, L, x, y, { alpha = 1, click = 0 } = {}) {
+export function drawCursor(ctx, L, x, y, { alpha = 1, click = 0 } = {}) {
   if (alpha <= 0.001) return;
   const k = (L.portrait ? 2.4 : 2.1) * L.u;
   ctx.save();
@@ -88,7 +88,7 @@ function drawCursor(ctx, L, x, y, { alpha = 1, click = 0 } = {}) {
   ctx.restore();
 }
 
-function cursorAt(keys, t) {
+export function cursorAt(keys, t) {
   if (t <= keys[0].t) return keys[0];
   for (let i = 1; i < keys.length; i++) {
     if (t < keys[i].t) {
@@ -101,7 +101,7 @@ function cursorAt(keys, t) {
   return keys[keys.length - 1];
 }
 
-function lerpPose(p, a, b) {
+export function lerpPose(p, a, b) {
   const k = smooth(clamp01(p));
   return { pos: a.pos.clone().lerp(b.pos, k), look: a.look.clone().lerp(b.look, k) };
 }
@@ -183,7 +183,7 @@ function showOnly(st, ids) {
 
 // Where the stage is held on screen while a window is up: the format's own subject spot, a little
 // lower on the tall formats so the step chip at the top does not cover the stage's top edge.
-function stageSpot(L) {
+export function stageSpot(L) {
   return { x: L.subject.x, y: L.subject.y + (L.portrait ? 0.055 : 0) };
 }
 
@@ -201,7 +201,7 @@ function frontOn(S, s, fill = S.L.portrait ? 0.64 : 0.88) {
 
 // --- the drawn windows ---------------------------------------------------------------------------
 
-function categoryOf(line) {
+export function categoryOf(line) {
   const t = line.trim();
   if (/^when |^broadcast/.test(t)) return 'events';
   if (/effect|^say|^think|costume|backdrop|size|^show|^hide|caption|layer/.test(t)) return 'looks';
@@ -215,11 +215,11 @@ function categoryOf(line) {
 
 // The script, one block per line as the Text view prints it, coloured by category and indented the
 // way it nests. `shown` is how many lines have snapped in; `edit` swaps one number for the typed one.
-function scriptLines(text) {
+export function scriptLines(text) {
   return text.split('\n').filter((l) => l.trim()).map((l) => ({ text: l.trim().replace(/:$/, ''), depth: (l.match(/^ */)[0].length) / 4 }));
 }
 
-function drawEditor(ctx, L, { title, sprite, lines, shown, alpha = 1, edit = null, flagGlow = 0, box = null }) {
+export function drawEditor(ctx, L, { title, sprite, lines, shown, alpha = 1, edit = null, flagGlow = 0, box = null }) {
   if (alpha <= 0.001) return null;
   const u = L.u;
   const fs = (L.portrait ? 31 : 25) * u;
@@ -302,7 +302,7 @@ function drawEditor(ctx, L, { title, sprite, lines, shown, alpha = 1, edit = nul
   return { box: b, flag, editRect };
 }
 
-function drawConvertDialog(ctx, L, { alpha = 1, pressed = false }) {
+export function drawConvertDialog(ctx, L, { alpha = 1, pressed = false }) {
   if (alpha <= 0.001) return null;
   const u = L.u;
   const w = Math.min(L.safe.x1 - L.safe.x0, 860 * u);

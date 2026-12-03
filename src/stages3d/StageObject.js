@@ -42,7 +42,12 @@ export const STAGE_SIZES = {
   huge: { step: 1 / 5, lift: 0, label: 'Huge' },
 };
 
-const ctx3d = { camera: null, cinema: null, domElement: null, menu: null, registry: null };
+// Pop-Up World's play camera: models within this many feet of a stage are framed with it, up to
+// PLAY_WIDEN times the stage's own width or height.
+const ACTOR_REACH = 40;
+const PLAY_WIDEN = 2.6;
+
+const ctx3d = { camera: null, cinema: null, domElement: null, menu: null, registry: null, programManager: null };
 
 // main.js (and HiFi's) hands these in once. Without them a stage still draws and animates; it just
 // cannot be played with keys.
@@ -127,10 +132,17 @@ class StageObject {
         clear: () => this.penLayer.clear(),
       },
       onAsk: () => this.updateAsk(),
+      // THE BRIDGE (Pop-Up World): a broadcast is heard by the 3D world as if an object had said it.
+      onBroadcast: (message) => this.toWorld(message),
       // The page's one micro:bit, so a converted micro:bit project plays in the world too.
       microbit: getMicrobit(),
     });
     if (project.extensions?.includes('microbit') && typeof document !== 'undefined') showMicrobitPill().catch(() => {});
+    // ...and the other way: a 3D object's `say` or `tell` reaches this project's `when I receive`.
+    // A world's intro stage takes no part either way: its scene words are its own business.
+    if (!record.intro && ctx3d.programManager) {
+      this.offWorld = ctx3d.programManager.onBroadcast((key, from, target) => this.fromWorld(key, from, target));
+    }
 
     this.root = new THREE.Group();
     this.root.name = `Stages: ${project.title}`;
@@ -611,6 +623,23 @@ class StageObject {
     if (watch) this.enterPlayMode();
   }
 
+  // --- the bridge to the 3D world ------------------------------------------------------------
+
+  toWorld(message) {
+    if (this.record.intro || !ctx3d.programManager) return;
+    const text = String(message ?? '').trim();
+    if (text) ctx3d.programManager.broadcast(text, this);
+  }
+
+  fromWorld(key, from, target) {
+    if (from === this) return; // our own broadcast, already heard inside the project
+    if (target != null && String(this.record.objectName ?? '').trim().toLowerCase() !== target) return;
+    const started = this.runtime.receive(key);
+    // A stage nobody has pressed Play on still answers: the message starts it running, without
+    // taking the camera or the keys (the way an intro stage autoplays).
+    if (started.length && !this.started) { this.started = true; this.acc = 0; this.audio.unlock?.(); }
+  }
+
   stop() {
     this.runtime.stopAll();
     this.started = false;
@@ -621,6 +650,7 @@ class StageObject {
   enterPlayMode() {
     const cinema = ctx3d.cinema;
     if (!cinema || this.playing) return;
+    this.actors = this.measureActors();
     const ok = cinema.take('Stages', this.playRig());
     if (!ok) return;
     this.playing = true;
@@ -683,8 +713,14 @@ class StageObject {
       chipLabel: '■ Stop playing',
       update(dt, ctx) {
         const aspect = ctx.camera.aspect || 16 / 9;
-        const fitH = (self.H / 2) / Math.tan(half);
-        const fitW = (self.W / 2) / (Math.tan(half) * aspect);
+        // Pop-Up World: the models a student has placed and programmed round the stage come into
+        // the frame too, so the world can be seen reacting while the project is played. Measured
+        // once, when play starts (`self.actors`), and never wider than PLAY_WIDEN times the stage,
+        // or a game on it becomes too small to play.
+        const kw = self.actors?.kw ?? 1;
+        const kh = self.actors?.kh ?? 1;
+        const fitH = (self.H / 2) * kh / Math.tan(half);
+        const fitW = (self.W / 2) * kw / (Math.tan(half) * aspect);
         const d = Math.max(fitH, fitW) * 1.24;
         self.root.updateMatrixWorld();
         if (self.layout === 'board') {
@@ -692,8 +728,10 @@ class StageObject {
           want.set(0, self.boardTop + d * 0.86, d * 0.74);
         } else {
           // Aimed a little below the middle, so the stage sits above the Stop playing button.
-          target.set(0, self.lift + self.H * 0.44, 0);
-          want.set(0, self.lift + self.H * 0.5, d);
+          // Raised by half of any extra height the models need, so a tall rocket beside the stage fits.
+          const up = (kh - 1) * (self.lift + self.H) / 2;
+          target.set(0, self.lift + self.H * 0.44 + up, 0);
+          want.set(0, self.lift + self.H * 0.5 + up, d);
         }
         self.root.localToWorld(target);
         self.root.localToWorld(want);
@@ -706,6 +744,41 @@ class StageObject {
       },
       end() { self.leavePlayMode(); },
     };
+  }
+
+  // How much wider and taller than the stage the play camera must see to take in every model with a
+  // program (or from the Model Database) standing within ACTOR_REACH feet of it. Only models beside or
+  // above the stage widen the view: one in front is between the camera and the stage, and is hidden.
+  measureActors() {
+    const { registry, programManager } = ctx3d;
+    if (!registry || this.record.intro) return null;
+    this.root.updateMatrixWorld();
+    const inv = this.root.matrixWorld.clone().invert();
+    const box = new THREE.Box3();
+    const p = new THREE.Vector3();
+    let halfW = this.W / 2;
+    let top = this.layout === 'board' ? this.H / 2 : this.lift + this.H;
+    for (const [id, item] of registry.items ?? []) {
+      const o = item.object3D;
+      if (!o || o === this.root || !o.visible) continue;
+      const rec = item.record;
+      const acts = rec?.kind === 'catalog-model' || rec?.program?.length || programManager?.programs?.has(id);
+      if (!acts) continue;
+      box.setFromObject(o);
+      if (box.isEmpty()) continue;
+      box.getCenter(p).applyMatrix4(inv);
+      if (Math.hypot(p.x, p.z) > ACTOR_REACH) continue;
+      if (this.layout === 'set' && p.z > 2 && Math.abs(p.x) < this.W / 2) continue;
+      for (const cx of [box.min.x, box.max.x]) for (const cy of [box.min.y, box.max.y]) for (const cz of [box.min.z, box.max.z]) {
+        p.set(cx, cy, cz).applyMatrix4(inv);
+        halfW = Math.max(halfW, Math.abs(p.x) + 1);
+        if (this.layout === 'set') top = Math.max(top, p.y + 1);
+        else halfW = Math.max(halfW, Math.abs(p.z) * (this.W / this.H) + 1);
+      }
+    }
+    const kw = Math.min(PLAY_WIDEN, halfW / (this.W / 2));
+    const kh = this.layout === 'set' ? Math.min(PLAY_WIDEN, top / (this.lift + this.H)) : 1;
+    return kw > 1.01 || kh > 1.01 ? { kw, kh } : null;
   }
 
   hideOccluders() {
@@ -800,6 +873,8 @@ class StageObject {
   }
 
   dispose() {
+    this.offWorld?.();
+    this.offWorld = null;
     this.leavePlayMode();
     if (ctx3d.cinema?.rigName === 'Stages' && ctx3d.cinema.rig?.subjectId === this.record.id) ctx3d.cinema.release({ restore: false });
     this.runtime.dispose();

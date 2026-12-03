@@ -28,6 +28,8 @@ Decide these and state them. Ask only if the answer really changes the video.
 | One world from several angles | `spotlight` | `--spotlight` |
 | Building from shapes | `build` | `--model`, `--build-world` |
 | Blocks, then JavaScript | `code` | `--demo` |
+| A Stages project that becomes a 3D world | `stages` | `tools/studio-stages-prep.mjs` first |
+| Pop-Up World: a 2D countdown launches a 3D rocket | `popup` | `tools/studio-stages-prep.mjs` first |
 
 Something none of these covers gets a new file of beats, like `StudioMuseum.js`: a beat is data plus
 `setup/update/pose/draw/teardown` (top of `StudioScripts.js`), and `buildPlan` gets a branch for it.

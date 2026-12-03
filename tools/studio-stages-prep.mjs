@@ -15,7 +15,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'studio-output/stages-projects');
 const URL_ = process.env.STAGES_URL || 'http://localhost:5193/';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-export const STUDIO_STAGES = ['water-cycle', 'volcano', 'moon-phases', 'polygon-turtle', 'kepler-orbits', 'pizza-fractions', 'galton-board', 'butterfly-garden', 'catch'];
+export const STUDIO_STAGES = ['water-cycle', 'volcano', 'moon-phases', 'polygon-turtle', 'kepler-orbits', 'pizza-fractions', 'galton-board', 'butterfly-garden', 'catch', 'popup-mission-control'];
 
 mkdirSync(OUT, { recursive: true });
 const { chromium } = await import(pathToFileURL(resolve(ROOT, 'book/node_modules/playwright-core/index.mjs')).href);
@@ -65,7 +65,7 @@ console.log('wrote gallery.json', gallery.length, 'projects');
 const scripts = await page.evaluate(async () => {
   const { LEARNING_SPECS } = await import('/src/templates/learning/index.js');
   const pick = (id, who) => LEARNING_SPECS.find((s) => s.id === id).scripts[who];
-  return { sun: pick('water-cycle', 'Sun'), polygon: pick('polygon-turtle', 'Stage') };
+  return { sun: pick('water-cycle', 'Sun'), polygon: pick('polygon-turtle', 'Stage'), popupButton: pick('popup-mission-control', 'Button') };
 });
 writeFileSync(resolve(OUT, 'scripts.json'), JSON.stringify(scripts));
 await browser.close();

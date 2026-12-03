@@ -555,7 +555,7 @@ const sharedWorldId = studioMode || inspectModelId || linkedWorldId ? null : tak
 // Edusim Stages: a project converted to a 3D world arrives as /app/?from-stages=<token>, read and
 // stripped here for the same reason as ?world= above. The stage itself is src/stages3d/.
 const stagesToken = studioMode || inspectModelId ? null : takeStagesToken();
-configureStages3D({ camera, cinema, domElement: canvas, menu, registry });
+configureStages3D({ camera, cinema, domElement: canvas, menu, registry, programManager });
 const stagesLink = studioMode || inspectModelId ? null : installStagesLink({
   registry, worldStore, menu, camera, groundHeightAt, loadPresetWorld,
   beforeLoad: () => { cinema.release(); buildGizmo.deactivate(); objectMenu.close(); primitiveMenu.close(); },

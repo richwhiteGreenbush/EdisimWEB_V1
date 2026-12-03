@@ -9,7 +9,11 @@
 // it is never a project or an address, the ?world= rule.
 import { CHANNEL, sweepHandoffs, takeHandoff, takeTokenParam } from '../../Stages/src/project/handoff.js';
 import { stageFootprint } from './StageObject.js';
-import { findPlacementSpot, framingDistance } from '../models/index.js';
+import * as THREE from 'three';
+import { findPlacementSpot, framingDistance, seatHeight } from '../models/index.js';
+import { MODEL_BY_ID } from '../models/catalog.js';
+import { compile } from '../textcode/index.js';
+import { rebaseRestPose } from '../RootMotion.js';
 import { PRESET_WORLDS } from '../WorldPresets.js';
 import { uuid } from '../Uuid.js';
 import { countStages3D } from '../BuildStats.js';
@@ -116,7 +120,10 @@ export function installStagesLink(deps) {
     await worldStore.rehydrateOne(record);
     await worldStore.saveObject(record);
     countStages3D(`converted-${layout}-${size}`);
-    menu?.toast(`"${title}" is standing in front of you. Click it and choose ▶ Play.`, { tone: 'success', duration: 7000 });
+    const models = await placePopUpModels({ stage: record, world3d: world3dOf(payload.projectText), layout, size, registry, worldStore, groundHeightAt });
+    menu?.toast(models
+      ? `"${title}" is standing in front of you, with ${models} models round it. Click the stage and choose ▶ Play.`
+      : `"${title}" is standing in front of you. Click it and choose ▶ Play.`, { tone: 'success', duration: 7000 });
     return true;
   }
 
@@ -143,3 +150,130 @@ function confirmReplace(title) {
   });
 }
 
+
+// --- Pop-Up World ---------------------------------------------------------------------------------
+//
+// A Stages project may carry `world3d` (Stages/src/templates/learning/popup.js): Model Database models
+// to stand beside the stage, each with a program in Basic Beginner. They arrive as ordinary
+// `catalog-model` records, typed programs and all, so a student can open any of them and read it.
+// Nothing about a record is new: the program is compiled here exactly as the Program panel compiles it.
+
+const POPUP_GAP = 3; // feet between the stage and a model, and between two models on one side
+const POPUP_SCALE = { small: 0.5, life: 1, huge: 2 };
+
+export function world3dOf(projectText) {
+  try {
+    const list = JSON.parse(projectText)?.world3d;
+    return Array.isArray(list) ? list.filter((m) => m && MODEL_BY_ID.has(m.model)).slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
+// The model's box in its own frame, whatever its root's scale (the arrival pop animates that).
+// A model that moves its own parts (an air taxi's rotors, an orrery's planets) is measured part by part
+// with each one's bounding SPHERE, which holds whatever angle the part has turned to.
+function ownBox(object3D) {
+  const box = new THREE.Box3();
+  const part = new THREE.Box3();
+  const sphere = new THREE.Sphere();
+  const toRoot = new THREE.Matrix4();
+  const loose = typeof object3D.userData?.tick?.update === 'function' || typeof object3D.userData?.tick === 'function';
+  object3D.updateMatrixWorld(true);
+  const inverse = object3D.matrixWorld.clone().invert();
+  object3D.traverse((node) => {
+    if (!(node.isMesh || node.isPoints || node.isLine) || !node.geometry?.attributes?.position) return;
+    toRoot.multiplyMatrices(inverse, node.matrixWorld);
+    if (loose) {
+      if (!node.geometry.boundingSphere) node.geometry.computeBoundingSphere();
+      sphere.copy(node.geometry.boundingSphere).applyMatrix4(toRoot);
+      sphere.getBoundingBox(part);
+    } else {
+      if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+      part.copy(node.geometry.boundingBox).applyMatrix4(toRoot);
+    }
+    box.union(part);
+  });
+  return box;
+}
+
+export async function placePopUpModels({ stage, world3d, layout, size, registry, worldStore, groundHeightAt }) {
+  if (!world3d?.length) return 0;
+  const fp = stageFootprint(layout, size);
+  const [sx, , sz] = stage.transform.position;
+  const yaw = stage.transform.rotation[1];
+  const cos = Math.cos(yaw);
+  const sin = Math.sin(yaw);
+  const toWorld = (lx, lz) => [sx + lx * cos + lz * sin, sz - lx * sin + lz * cos];
+  const k = POPUP_SCALE[size] ?? 1;
+  // Each side fills outward: 'left' then 'left2'. A model in front of a standing set would block it.
+  const edge = { left: fp.width / 2 + POPUP_GAP, right: fp.width / 2 + POPUP_GAP };
+  const order = ['left', 'right', 'left2', 'right2'];
+  const sorted = [...world3d].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
+  const taken = new Set([...registry.items.values()].map((i) => String(i.record?.objectName || '').toLowerCase()).filter(Boolean));
+  let placed = 0;
+  for (const m of sorted) {
+    const entry = MODEL_BY_ID.get(m.model);
+    const side = String(m.slot || '').startsWith('left') ? 'left' : 'right';
+    const compiled = compile(m.program || '', 1);
+    if (!compiled.ok) console.warn('[stages3d] Pop-Up World program did not compile', m.model, compiled.diagnostics);
+    const name = String(m.name || '').trim();
+    const record = {
+      id: uuid(),
+      kind: 'catalog-model',
+      createdAt: Date.now(),
+      model: entry.id,
+      connections: [],
+      transform: { position: [sx, groundHeightAt(sx, sz), sz], rotation: [0, yaw + (entry.yaw ?? 0), 0], scale: [1, 1, 1].map(() => (entry.scale ?? 1) * k) },
+      homeFromRecord: true,
+      ...(compiled.ok && compiled.blocks.length ? { program: compiled.blocks, programText: m.program, programLevel: 1, programMode: 'text' } : {}),
+      ...(name && !taken.has(name.toLowerCase()) ? { objectName: name } : {}),
+    };
+    if (record.objectName) taken.add(name.toLowerCase());
+    try {
+      await worldStore.rehydrateOne(record);
+    } catch (err) {
+      console.warn('[stages3d] could not place', m.model, err);
+      continue;
+    }
+    const object3D = registry.get(record.id)?.object3D;
+    if (!object3D) continue;
+    // Measured in the stage's frame (the model turned by its own catalogue yaw only), then stood with
+    // its inner edge POPUP_GAP from the stage or from the model before it, its middle level with the
+    // front of the stage.
+    const box = ownBox(object3D);
+    const scale = (entry.scale ?? 1) * k;
+    const yo = entry.yaw ?? 0;
+    const pts = [[box.min.x, box.min.z], [box.max.x, box.min.z], [box.min.x, box.max.z], [box.max.x, box.max.z]]
+      .map(([x, z]) => [(x * Math.cos(yo) + z * Math.sin(yo)) * scale, (-x * Math.sin(yo) + z * Math.cos(yo)) * scale]);
+    let minX = Math.min(...pts.map((p) => p[0]));
+    let maxX = Math.max(...pts.map((p) => p[0]));
+    let midZ = (Math.min(...pts.map((p) => p[1])) + Math.max(...pts.map((p) => p[1]))) / 2;
+    // A model its program turns needs room for that: one spinning on the spot for its whole turning
+    // circle (or an orrery's arms sweep across the edge of the stage), one that walks and turns round
+    // for its width mirrored.
+    if (/^\s*rotate\b/m.test(m.program || '')) {
+      const r = /^\s*move forward\b/m.test(m.program || '')
+        ? Math.max(Math.abs(minX), Math.abs(maxX))
+        : Math.max(...pts.map(([x, z]) => Math.hypot(x, z)));
+      minX = -r;
+      maxX = r;
+      if (!/^\s*move forward\b/m.test(m.program || '')) midZ = 0;
+    }
+    const lx = side === 'left' ? -edge.left - maxX : edge.right - minX;
+    if (side === 'left') edge.left += (maxX - minX) + POPUP_GAP; else edge.right += (maxX - minX) + POPUP_GAP;
+    const lz = fp.depth / 2 + 1 - midZ;
+    const [wx, wz] = toWorld(lx, lz);
+    object3D.position.set(wx, seatHeight(entry, object3D, wx, wz, object3D.rotation.y, groundHeightAt), wz);
+    // Mutated in place: `go back to start` (homeFromRecord) reads this very record.
+    record.transform.position = object3D.position.toArray();
+    // The arrival pop may be animating the root from a rest pose taken at the old spot.
+    rebaseRestPose(object3D, record.transform);
+    // The program started when the model was built, at the stage's own spot, and `go back to start`
+    // remembers where a program started: restarted here, its start is beside the stage, not in it.
+    if (record.program) worldStore.programManager?.startFromRecord(record.id, record, object3D);
+    await worldStore.saveObject(record);
+    placed++;
+  }
+  return placed;
+}

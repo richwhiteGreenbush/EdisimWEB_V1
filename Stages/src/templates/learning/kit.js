@@ -176,6 +176,9 @@ export async function buildLearning(spec, { scripts = true } = {}) {
     p.monitors.push({ id: `rep::${name.opcode}:${JSON.stringify(params)}`, kind: 'reporter', target: null, opcode: name.opcode, params, x, y, visible: true, mode });
   }
   if (spec.extensions?.length) p.extensions = [...spec.extensions];
+  // Pop-Up World (./popup.js): the models that stand round the stage when it is converted to a 3D
+  // world, with their programs. An additive saved field; ../../../../src/stages3d/link.js reads it.
+  if (spec.world3d?.length) p.world3d = spec.world3d.map(({ slot, model, name, program }) => ({ slot, model, name, program }));
   if (!scripts) return p;
   const stageVars = Object.keys(stage.variables);
   for (const [who, text] of Object.entries(spec.scripts || {})) {
@@ -201,7 +204,7 @@ export async function buildLearning(spec, { scripts = true } = {}) {
 export function galleryEntry(spec) {
   return {
     id: spec.id, kind: spec.kind, title: spec.title, blurb: spec.blurb, learn: spec.learn,
-    grades: spec.grades, subject: spec.subject, learning: true,
+    grades: spec.grades, subject: spec.subject, learning: true, ...(spec.popup ? { popup: spec.popup } : {}),
     build: () => buildLearning(spec), spec,
   };
 }

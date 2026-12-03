@@ -7,6 +7,7 @@ import { uuid } from '../Uuid.js';
 import { ambienceForTheme, styleById } from './StudioAudio.js';
 import { museumSpec } from './StudioMuseum.js';
 import { stagesSpec } from './StudioStages.js';
+import { popupSpec } from './StudioPopUp.js';
 import { DEFAULT_COLLECTION, collectionById } from './StudioCollections.js';
 import { MODELS } from '../models/catalog.js';
 import {
@@ -1215,6 +1216,7 @@ export const TEMPLATES = [
   { id: 'spotlight', label: 'Spotlight', hint: 'One world from several angles, with a fact on each shot' },
   { id: 'museum', label: 'Model Museum', hint: 'How to fill a hall from the Model Database, ending in a walk through it' },
   { id: 'stages', label: 'Edusim Stages', hint: 'Make a stage with blocks, convert it to a 3D world, and pick from the Project Database' },
+  { id: 'popup', label: 'Pop-Up World', hint: 'CS Education Week: a 2D countdown in Stages launches a real 3D rocket' },
 ];
 
 export const LENGTHS = [15, 30, 45, 60];
@@ -1226,6 +1228,7 @@ export const DEFAULT_WORDS = {
   code: { hook: 'Learn to *code* in 3D', sub: 'Blocks first — then real JavaScript', band: '' },
   spotlight: { hook: 'Step inside *{world}*', sub: 'Free, in any browser, no account', band: '' },
   museum: { hook: 'Build a *{title}*', sub: 'with the Edusim Model Database', band: '' },
+  popup: { hook: 'Code it in *2D*. Walk into it in *3D*.', sub: 'Pop-Up World · CS Education Week, Dec 7–13', band: '' },
   stages: { hook: 'From a *2D stage* to a *3D world*', sub: 'Edusim Stages: block coding for grades 3–12', band: '' },
 };
 
@@ -1270,6 +1273,9 @@ export function buildPlan(opts) {
 
   if (opts.template === 'museum') {
     ({ spec } = museumSpec({ collectionId, length: L, words, endBeat }));
+    gridBeats = 2;
+  } else if (opts.template === 'popup') {
+    ({ spec } = popupSpec({ length: L, words, endBeat }));
     gridBeats = 2;
   } else if (opts.template === 'stages') {
     ({ spec } = stagesSpec({ length: L, words, endBeat }));
@@ -1410,6 +1416,7 @@ export function postCopy(opts, plan) {
     code: 'Start with drag-and-drop blocks, then flip the very same program into real JavaScript.',
     spotlight: `${worldNames[0] || 'This world'} — one of the ready-made worlds in Edusim.`,
     stages: 'Make a game, story or animation with blocks in Edusim Stages, then convert it into a 3D world and walk into it. Or pick one from the Stages Project Database and change it.',
+    popup: 'Pop-Up World is a free 45-minute coding project for Computer Science Education Week, December 7–13, and any week after it. Students code a countdown in Edusim Stages, turn it into a 3D world, then program three 3D models that react to it. For grades 4–6. The student card and teacher plan are at https://edusim3dweb.com/guide/pop-up-world.html',
     museum: `Open the Model Database, search it, press Place. ${MODELS.length} ready-made models, from the human heart to the Saturn V, each with facts a teacher can read aloud.`,
   }[opts.template] || '';
 

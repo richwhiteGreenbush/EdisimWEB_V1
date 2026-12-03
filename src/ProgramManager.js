@@ -65,6 +65,17 @@ export class ProgramManager {
     // the board, so the app can show the micro:bit pill.
     this.microbit = null;
     this.onMicrobitProgram = null;
+
+    // Who else hears a broadcast: a converted Edusim Stages project standing in the world
+    // (src/stages3d/StageObject.js). Each listener is called as (key, from, target) after the
+    // world's own hats, with `from` the sender so a stage can ignore its own message.
+    this.broadcastListeners = new Set();
+  }
+
+  // Listen to every broadcast in the world. Returns the function that stops listening.
+  onBroadcast(fn) {
+    this.broadcastListeners.add(fn);
+    return () => this.broadcastListeners.delete(fn);
   }
 
   setObjectName(id, name) {
@@ -339,7 +350,9 @@ export class ProgramManager {
           .finally(() => { hat.running = false; });
       }
     }
-    void from;
+    for (const fn of [...this.broadcastListeners]) {
+      try { fn(key, from, target); } catch (err) { console.error('[broadcast listener]', err); }
+    }
   }
 
   stop(id) {

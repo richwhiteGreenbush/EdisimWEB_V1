@@ -177,6 +177,32 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   box-shadow: 0 5px 0 var(--ink);
 }
 
+/* Pop-Up World (CS Education Week): the event's own sunset gradient, from its project page. */
+.btn-popup {
+  background: linear-gradient(135deg, #3b2a8f, #ff5a8a 60%, #ffb347);
+  color: #fff;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+/* The Pop-Up World banner under the nav (index.html). One line, dismissible for the session. */
+.event-banner {
+  position: relative;
+  background: linear-gradient(90deg, #3b2a8f, #ff5a8a 55%, #ffb347);
+  color: #fff;
+  text-align: center;
+  padding: 0.55rem 2.8rem;
+  font-weight: 600;
+}
+.event-banner[hidden] { display: none; }
+.event-banner a { color: #fff; text-decoration: none; }
+.event-banner a:hover .eb-text, .event-banner a:focus-visible .eb-text { text-decoration: underline; }
+.event-banner .eb-close {
+  position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.2); border: 0; color: #fff; font-size: 1.3rem; line-height: 1;
+  width: 2rem; height: 2rem; border-radius: 50%; cursor: pointer;
+}
+.event-banner .eb-close:hover { background: rgba(255, 255, 255, 0.35); }
+
 .btn-ghost {
   background: #fff;
   color: var(--ink);

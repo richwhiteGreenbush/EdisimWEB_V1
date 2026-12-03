@@ -13,7 +13,8 @@ import grades35 from './grades35.js';
 import grades68 from './grades68.js';
 import grades912 from './grades912.js';
 import microbit from './microbit.js';
+import popup from './popup.js';
 
-export const LEARNING_SPECS = [...featured, ...earth, ...life, ...physical, ...math, ...humanities, ...coding, ...grades35, ...grades68, ...grades912, ...microbit];
+export const LEARNING_SPECS = [...popup, ...featured, ...earth, ...life, ...physical, ...math, ...humanities, ...coding, ...grades35, ...grades68, ...grades912, ...microbit];
 export const LEARNING = LEARNING_SPECS.map(galleryEntry);
 export { SUBJECTS } from './kit.js';
