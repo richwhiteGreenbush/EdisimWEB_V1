@@ -100,6 +100,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "site" ]; then
     --delete \
     --exclude '.DS_Store' \
     --exclude '* 2.*' \
+    --exclude '* 2/' \
     --exclude '_preview-check.html' \
     --exclude 'worlds/' \
     --exclude 'app/' \
@@ -141,6 +142,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "app" ]; then
     --delete \
     --exclude '.DS_Store' \
     --exclude '* 2.*' \
+    --exclude '* 2/' \
     --exclude 'dev/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_APP/"
@@ -166,6 +168,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "db" ]; then
     --delete \
     --exclude '.DS_Store' \
     --exclude '* 2.*' \
+    --exclude '* 2/' \
     --exclude 'data/worlds.sqlite*' \
     --exclude 'data/stats.sqlite*' \
     --exclude 'data/feedback.sqlite*' \
@@ -199,6 +202,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "hifi" ]; then
     --delete \
     --exclude '.DS_Store' \
     --exclude '* 2.*' \
+    --exclude '* 2/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/HiFi/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_HIFI/"
 fi
@@ -212,6 +216,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "hifidb" ]; then
     --delete \
     --exclude '.DS_Store' \
     --exclude '* 2.*' \
+    --exclude '* 2/' \
     --exclude 'data/worlds.sqlite*' \
     --exclude 'data/stats.sqlite*' \
     --exclude 'data/feedback.sqlite*' \
@@ -241,6 +246,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "stages" ]; then
     --delete \
     --exclude '.DS_Store' \
     --exclude '* 2.*' \
+    --exclude '* 2/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/Stages/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_STAGES/"
 fi
