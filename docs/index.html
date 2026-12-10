@@ -57,14 +57,16 @@
 <!-- ======================================================================
      EDUSIM, THE HOME PAGE (rebuilt per Rich, 2026-12-09)
      edusim3dweb.com is the launching point for Edusim's three toolkits, each with a front page of its own:
-       1. Build & Code   docs/build-and-code/   (the app, HiFi, the World and Model Databases, the lessons)
-       2. Stages         docs/edusim-stages/    (games, stories and animations with blocks)
-       3. Wonderhalls    /wonderhalls/          (giant 3D museums: WonderHalls/site/ plus the Natural History
+       1. Wonderhalls    /wonderhalls/          (giant 3D museums: WonderHalls/site/ plus the Natural History
                                                  and Air and Space museums, deployed by ./deploy.sh wonderhalls)
+       2. Build & Code   docs/build-and-code/   (the app, HiFi, the World and Model Databases, the lessons)
+       3. Stages         docs/edusim-stages/    (games, stories and animations with blocks)
+     They are in the order a kid's journey takes, per Rich: get curious, build and code it, tell its story
+     (the #together steps). Cards, bands, nav and the last buttons all keep that order.
      Hazel the owl is Edusim's mascot and stands in the logo.
        hero          Hazel and the wordmark, three toolkit cards (#start)
        #together     Curiosity first: how the three fit together
-       #build-and-code, #stages, #wonderhalls   one band per toolkit (Wonderhalls is the dark one)
+       #wonderhalls, #build-and-code, #stages   one band per toolkit (Wonderhalls is the dark one)
        #hazel        the mascot, in every costume
        #teachers     the research claim and what Edusim does not do
        #resources    the one list of everything (every sub-site's "All resources" link lands here)
@@ -85,9 +87,9 @@
     </a>
     <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the menu" />
     <ul class="nav-links">
+      <li><a href="#wonderhalls" style="--dot: #8a5cf5;">🏛️ Wonderhalls</a></li>
       <li><a href="#build-and-code" style="--dot: var(--orange);">🚀 Build &amp; Code</a></li>
       <li><a href="#stages" style="--dot: #3d8bf2;">🎭 Stages</a></li>
-      <li><a href="#wonderhalls" style="--dot: #8a5cf5;">🏛️ Wonderhalls</a></li>
       <li class="nav-sep" aria-hidden="true"></li>
       <li><a href="#hazel" style="--dot: #c8843c;">Hazel</a></li>
       <li><a href="#teachers" style="--dot: var(--red);">Teachers</a></li>
@@ -127,9 +129,9 @@
       </span>
       <span class="hero-tagline">A learning tool for curious minds</span>
     </h1>
-    <p class="hero-sub">Three free toolkits in your browser. <strong class="t-a">Build and code</strong> in a 3D world,
-      make <strong class="t-a2">games, stories and animations</strong> on a stage, and explore
-      <strong class="t-c">giant museums</strong>, with Hazel the owl to show you the way.</p>
+    <p class="hero-sub">Three free toolkits in your browser. Explore <strong class="t-c">giant museums</strong>,
+      <strong class="t-a">build and code</strong> in a 3D world, and make <strong class="t-a2">games, stories and
+      animations</strong> on a stage, with Hazel the owl to show you the way.</p>
     <ul class="hero-facts" aria-label="What it costs you">
       <li>🆓 Free</li>
       <li>🙈 No account</li>
@@ -139,8 +141,29 @@
     </ul>
 
     <div class="kits" id="start">
-      <article class="kit" style="--c: #ef8524; --on: #1e2a3a;">
+
+      <article class="kit" style="--c: #8a5cf5;">
         <span class="kit-num" aria-hidden="true">1</span>
+        <div class="kit-top">
+          <a class="kit-pic" href="https://edusim3dweb.com/wonderhalls/" tabindex="-1" aria-hidden="true"><img src="assets/wonderhalls/nhm_rotunda.jpg" alt="" width="1600" height="1000" /></a>
+          <img class="kit-hazel" src="assets/hazel.svg" alt="" width="200" height="236" />
+        </div>
+        <span class="kit-state">Open now</span>
+        <h2 class="kit-name"><a href="https://edusim3dweb.com/wonderhalls/"><small>Edusim</small>Wonderhalls</a></h2>
+        <p class="kit-tag">Curiosity first. Everything else follows.</p>
+        <p class="kit-line">Giant 3D museums you walk through. Stand under a T.&nbsp;rex, circle the Apollo&nbsp;11 command
+          module, and inspect every treasure up close, with Hazel leading the tours.</p>
+        <ul class="kit-parts" aria-label="The Wonderhalls">
+          <li>🦖 Natural History</li><li>🚀 Air and Space</li><li>🦉 Tours with Hazel</li>
+        </ul>
+        <div class="kit-actions">
+          <a class="btn kit-go" href="https://edusim3dweb.com/wonderhalls/">Explore Wonderhalls →</a>
+          <a class="kit-launch" href="https://edusim3dweb.com/wonderhalls/natural-history/" target="_blank" rel="noopener noreferrer">🦖 Open a museum</a>
+        </div>
+      </article>
+
+      <article class="kit" style="--c: #ef8524; --on: #1e2a3a;">
+        <span class="kit-num" aria-hidden="true">2</span>
         <div class="kit-top">
           <a class="kit-pic" href="build-and-code/index.html" tabindex="-1" aria-hidden="true"><img src="assets/screenshots/thumbs/world_moon.jpg" alt="" width="800" height="500" /></a>
           <img class="kit-hazel" src="build-and-code/assets/hazel.svg" alt="" width="200" height="250" />
@@ -160,7 +183,7 @@
       </article>
 
       <article class="kit" style="--c: #3d8bf2;">
-        <span class="kit-num" aria-hidden="true">2</span>
+        <span class="kit-num" aria-hidden="true">3</span>
         <div class="kit-top">
           <a class="kit-pic" href="edusim-stages/index.html" tabindex="-1" aria-hidden="true"><img src="edusim-stages/assets/shots/thumbs/editor_blocks.jpg" alt="" width="800" height="500" /></a>
           <img class="kit-hazel" src="edusim-stages/assets/hazel.svg" alt="" width="200" height="240" />
@@ -176,26 +199,6 @@
         <div class="kit-actions">
           <a class="btn kit-go" href="edusim-stages/index.html">Explore Stages →</a>
           <a class="kit-launch" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer">🎭 Open Stages</a>
-        </div>
-      </article>
-
-      <article class="kit" style="--c: #8a5cf5;">
-        <span class="kit-num" aria-hidden="true">3</span>
-        <div class="kit-top">
-          <a class="kit-pic" href="https://edusim3dweb.com/wonderhalls/" tabindex="-1" aria-hidden="true"><img src="assets/wonderhalls/nhm_rotunda.jpg" alt="" width="1600" height="1000" /></a>
-          <img class="kit-hazel" src="assets/hazel.svg" alt="" width="200" height="236" />
-        </div>
-        <span class="kit-state">Open now</span>
-        <h2 class="kit-name"><a href="https://edusim3dweb.com/wonderhalls/"><small>Edusim</small>Wonderhalls</a></h2>
-        <p class="kit-tag">Curiosity first. Everything else follows.</p>
-        <p class="kit-line">Giant 3D museums you walk through. Stand under a T.&nbsp;rex, circle the Apollo&nbsp;11 command
-          module, and inspect every treasure up close, with Hazel leading the tours.</p>
-        <ul class="kit-parts" aria-label="The Wonderhalls">
-          <li>🦖 Natural History</li><li>🚀 Air and Space</li><li>🦉 Tours with Hazel</li>
-        </ul>
-        <div class="kit-actions">
-          <a class="btn kit-go" href="https://edusim3dweb.com/wonderhalls/">Explore Wonderhalls →</a>
-          <a class="kit-launch" href="https://edusim3dweb.com/wonderhalls/natural-history/" target="_blank" rel="noopener noreferrer">🦖 Open a museum</a>
         </div>
       </article>
     </div>
@@ -237,78 +240,12 @@
   </div>
 </section>
 
-<!-- ============ 1. Build & Code ============ -->
-<section class="band kb-bc" id="build-and-code" aria-labelledby="bc-title">
-  <div class="wrap">
-    <div class="band-head reveal">
-      <span class="chapter-num" style="--c: var(--orange);"><b>1</b>Edusim Build &amp; Code</span>
-      <h2 id="bc-title">Build it. Code it. <span class="hl" style="--c: var(--orange);">Explore it.</span></h2>
-      <p>Four simple shapes stretch into anything you can imagine. Click anything in any world and press
-        <strong>Program</strong> to make it move, with blocks or Python-style code. Then open a world made for learning,
-        or drop in a beating heart, a T.&nbsp;rex or the Taj Mahal.</p>
-    </div>
-
-    <div class="gallery reveal">
-      <figure class="g-big"><img src="assets/screenshots/hifi_park.jpg" width="1600" height="1000" loading="lazy" alt="A stone park gate with a wrought-iron arch and cherry trees in blossom behind it, in Edusim HiFi." /><figcaption>The Park, in HiFi</figcaption></figure>
-      <figure><img src="assets/screenshots/thumbs/build_robot.jpg" width="800" height="500" loading="lazy" alt="A purple robot built from spheres and cylinders, with two lime-rimmed eye sensors." /><figcaption>Built from four shapes</figcaption></figure>
-      <figure><img src="build-and-code/assets/shots/program_text.jpg" width="520" height="300" loading="lazy" alt="A program typed in Basic Beginner: say Watch this!, repeat 4 times, move forward 10 feet, rotate 90 degrees, say Done!" /><figcaption>Blocks or typed code</figcaption></figure>
-      <figure><img src="assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="A hall of giant human organ models on lit plinths: a rib cage, lungs, a heart and a stomach cut open down the front." /><figcaption>Worlds made for learning</figcaption></figure>
-      <figure><img src="build-and-code/assets/shots/model_database_panel.jpg" width="1080" height="760" loading="lazy" alt="The Model Database panel inside Edusim, with cards for a heart, a brain, lungs and an animal cell, each with a Place button." /><figcaption>The Model Database</figcaption></figure>
-    </div>
-
-    <div class="tiles reveal" style="margin-top: 34px;">
-      <article class="tile" style="--c: var(--orange);"><span class="tile-icon" aria-hidden="true">🔨</span><h3>Build</h3><p>Drop a cube, a sphere, a cylinder or a pyramid, then stretch, turn, paint and join the pieces.</p></article>
-      <article class="tile" style="--c: var(--purple);"><span class="tile-icon" aria-hidden="true">🧩</span><h3>Code</h3><p>Blocks first, then Basic Beginner and Basic Pro: the same program, typed like Python.</p></article>
-      <article class="tile" style="--c: var(--green);"><span class="tile-icon" aria-hidden="true">🗺️</span><h3>Worlds</h3><p>Open a learning world with one click. Every one has coding challenges already standing in it.</p></article>
-      <article class="tile" style="--c: #2db2c4;"><span class="tile-icon" aria-hidden="true">🫀</span><h3>Models</h3><p>Hearts, dinosaurs, landmarks and whole cities, ready to spin, read and place.</p></article>
-    </div>
-
-    <div class="cta-row reveal">
-      <a class="btn btn-primary btn-big" href="build-and-code/index.html">🚀 Explore Build &amp; Code →</a>
-      <a class="btn btn-ghost" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">▶ Launch the app ↗</a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 2. Stages ============ -->
-<section class="band kb-st" id="stages" aria-labelledby="st-title">
-  <div class="wrap">
-    <div class="band-head reveal">
-      <span class="chapter-num" style="--c: #3d8bf2;"><b>2</b>Edusim Stages</span>
-      <h2 id="st-title">Got an idea? <span class="hl" style="--c: #3d8bf2;">Put it on the stage.</span></h2>
-      <p>Pick a sprite, drag a block, press the green flag. Stages is laid out the way anyone who has used Scratch
-        expects, and then it does the Edusim things: 3D models as sprites, worlds as backdrops, and a finished project
-        you can walk into in 3D.</p>
-    </div>
-
-    <div class="gallery reveal">
-      <figure class="g-big"><img src="edusim-stages/assets/shots/editor_blocks.jpg" width="1440" height="900" loading="lazy" alt="The Stages editor with the Water Cycle project open: the block palette on the left, the Sun's scripts in the middle, and the stage on the right with a sun, a mountain, the sea and a caption." /><figcaption>The editor</figcaption></figure>
-      <figure><img src="edusim-stages/assets/projects/catch.jpg" width="640" height="480" loading="lazy" alt="A green hero at the bottom of a hilly scene catching gold coins that fall from a blue sky." /><figcaption>Catch the Coins</figcaption></figure>
-      <figure><img src="edusim-stages/assets/projects/moon-trip.jpg" width="640" height="480" loading="lazy" alt="Riley and Robo the robot cheering on the grey lunar surface beside a spaceship, with the Earth in the black sky." /><figcaption>A Trip to the Moon</figcaption></figure>
-      <figure><img src="edusim-stages/assets/shots/thumbs/project_database.jpg" width="800" height="500" loading="lazy" alt="The Project Database inside Stages, with a search box, grade chips, subject chips and project cards." /><figcaption>The Project Database</figcaption></figure>
-      <figure><img src="edusim-stages/assets/shots/thumbs/stage3d_park.jpg" width="800" height="500" loading="lazy" alt="A Stages project standing on a toy-block stage in the Park, in a 3D world." /><figcaption>Your stage, in 3D</figcaption></figure>
-    </div>
-
-    <div class="tiles reveal" style="margin-top: 34px;">
-      <article class="tile" style="--c: #4c97ff;"><span class="tile-icon" aria-hidden="true">🎮</span><h3>Games and stories</h3><p>Games, stories, animations, art and quizzes, made with blocks you already know.</p></article>
-      <article class="tile" style="--c: #3fae5a;"><span class="tile-icon" aria-hidden="true">🗂️</span><h3>Projects for class</h3><p>Learning projects for grades 3 to 12 in every subject, searchable by grade.</p></article>
-      <article class="tile" style="--c: #cf63cf;"><span class="tile-icon" aria-hidden="true">🫀</span><h3>3D models as sprites</h3><p>Any model from Edusim's Model Database becomes a sprite you can turn round.</p></article>
-      <article class="tile" style="--c: #9966ff;"><span class="tile-icon" aria-hidden="true">🌍</span><h3>Into 3D</h3><p>Stand your finished project up in a 3D world, still running, and walk round it.</p></article>
-    </div>
-
-    <div class="cta-row reveal">
-      <a class="btn btn-stages btn-big" href="edusim-stages/index.html">🎭 Explore Stages →</a>
-      <a class="btn btn-ghost" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer">▶ Open Stages ↗</a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 3. Wonderhalls (the dark band) ============ -->
+<!-- ============ 1. Wonderhalls (the dark band) ============ -->
 <section class="band hifi kb-wh" id="wonderhalls" aria-labelledby="wh-title">
   <div class="stars" aria-hidden="true"></div>
   <div class="wrap">
     <div class="band-head reveal">
-      <span class="chapter-num" style="--c: #c2a6ff;"><b>3</b>Edusim Wonderhalls</span>
+      <span class="chapter-num" style="--c: #c2a6ff;"><b>1</b>Edusim Wonderhalls</span>
       <h2 id="wh-title">Giant museums, <span class="hl" style="--c: #c2a6ff;">built for wondering</span></h2>
       <p>A Wonderhall is one enormous building you walk through in your browser: a grand rotunda in the middle and
         colourful halls all round it, made for exploring longer and deeper than one lesson. Hazel meets you at the door.</p>
@@ -340,6 +277,72 @@
       <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/wonderhalls/">🏛️ Explore the Wonderhalls →</a>
       <a class="btn hifi-ghost" href="https://edusim3dweb.com/wonderhalls/natural-history/" target="_blank" rel="noopener noreferrer">🦖 Natural History ↗</a>
       <a class="btn hifi-ghost" href="https://edusim3dweb.com/wonderhalls/air-and-space/" target="_blank" rel="noopener noreferrer">🚀 Air and Space ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. Build & Code ============ -->
+<section class="band kb-bc" id="build-and-code" aria-labelledby="bc-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: var(--orange);"><b>2</b>Edusim Build &amp; Code</span>
+      <h2 id="bc-title">Build it. Code it. <span class="hl" style="--c: var(--orange);">Explore it.</span></h2>
+      <p>Four simple shapes stretch into anything you can imagine. Click anything in any world and press
+        <strong>Program</strong> to make it move, with blocks or Python-style code. Then open a world made for learning,
+        or drop in a beating heart, a T.&nbsp;rex or the Taj Mahal.</p>
+    </div>
+
+    <div class="gallery reveal">
+      <figure class="g-big"><img src="assets/screenshots/hifi_park.jpg" width="1600" height="1000" loading="lazy" alt="A stone park gate with a wrought-iron arch and cherry trees in blossom behind it, in Edusim HiFi." /><figcaption>The Park, in HiFi</figcaption></figure>
+      <figure><img src="assets/screenshots/thumbs/build_robot.jpg" width="800" height="500" loading="lazy" alt="A purple robot built from spheres and cylinders, with two lime-rimmed eye sensors." /><figcaption>Built from four shapes</figcaption></figure>
+      <figure><img src="build-and-code/assets/shots/program_text.jpg" width="520" height="300" loading="lazy" alt="A program typed in Basic Beginner: say Watch this!, repeat 4 times, move forward 10 feet, rotate 90 degrees, say Done!" /><figcaption>Blocks or typed code</figcaption></figure>
+      <figure><img src="assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="A hall of giant human organ models on lit plinths: a rib cage, lungs, a heart and a stomach cut open down the front." /><figcaption>Worlds made for learning</figcaption></figure>
+      <figure><img src="build-and-code/assets/shots/model_database_panel.jpg" width="1080" height="760" loading="lazy" alt="The Model Database panel inside Edusim, with cards for a heart, a brain, lungs and an animal cell, each with a Place button." /><figcaption>The Model Database</figcaption></figure>
+    </div>
+
+    <div class="tiles reveal" style="margin-top: 34px;">
+      <article class="tile" style="--c: var(--orange);"><span class="tile-icon" aria-hidden="true">🔨</span><h3>Build</h3><p>Drop a cube, a sphere, a cylinder or a pyramid, then stretch, turn, paint and join the pieces.</p></article>
+      <article class="tile" style="--c: var(--purple);"><span class="tile-icon" aria-hidden="true">🧩</span><h3>Code</h3><p>Blocks first, then Basic Beginner and Basic Pro: the same program, typed like Python.</p></article>
+      <article class="tile" style="--c: var(--green);"><span class="tile-icon" aria-hidden="true">🗺️</span><h3>Worlds</h3><p>Open a learning world with one click. Every one has coding challenges already standing in it.</p></article>
+      <article class="tile" style="--c: #2db2c4;"><span class="tile-icon" aria-hidden="true">🫀</span><h3>Models</h3><p>Hearts, dinosaurs, landmarks and whole cities, ready to spin, read and place.</p></article>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="build-and-code/index.html">🚀 Explore Build &amp; Code →</a>
+      <a class="btn btn-ghost" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">▶ Launch the app ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Stages ============ -->
+<section class="band kb-st" id="stages" aria-labelledby="st-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #3d8bf2;"><b>3</b>Edusim Stages</span>
+      <h2 id="st-title">Got an idea? <span class="hl" style="--c: #3d8bf2;">Put it on the stage.</span></h2>
+      <p>Pick a sprite, drag a block, press the green flag. Stages is laid out the way anyone who has used Scratch
+        expects, and then it does the Edusim things: 3D models as sprites, worlds as backdrops, and a finished project
+        you can walk into in 3D.</p>
+    </div>
+
+    <div class="gallery reveal">
+      <figure class="g-big"><img src="edusim-stages/assets/shots/editor_blocks.jpg" width="1440" height="900" loading="lazy" alt="The Stages editor with the Water Cycle project open: the block palette on the left, the Sun's scripts in the middle, and the stage on the right with a sun, a mountain, the sea and a caption." /><figcaption>The editor</figcaption></figure>
+      <figure><img src="edusim-stages/assets/projects/catch.jpg" width="640" height="480" loading="lazy" alt="A green hero at the bottom of a hilly scene catching gold coins that fall from a blue sky." /><figcaption>Catch the Coins</figcaption></figure>
+      <figure><img src="edusim-stages/assets/projects/moon-trip.jpg" width="640" height="480" loading="lazy" alt="Riley and Robo the robot cheering on the grey lunar surface beside a spaceship, with the Earth in the black sky." /><figcaption>A Trip to the Moon</figcaption></figure>
+      <figure><img src="edusim-stages/assets/shots/thumbs/project_database.jpg" width="800" height="500" loading="lazy" alt="The Project Database inside Stages, with a search box, grade chips, subject chips and project cards." /><figcaption>The Project Database</figcaption></figure>
+      <figure><img src="edusim-stages/assets/shots/thumbs/stage3d_park.jpg" width="800" height="500" loading="lazy" alt="A Stages project standing on a toy-block stage in the Park, in a 3D world." /><figcaption>Your stage, in 3D</figcaption></figure>
+    </div>
+
+    <div class="tiles reveal" style="margin-top: 34px;">
+      <article class="tile" style="--c: #4c97ff;"><span class="tile-icon" aria-hidden="true">🎮</span><h3>Games and stories</h3><p>Games, stories, animations, art and quizzes, made with blocks you already know.</p></article>
+      <article class="tile" style="--c: #3fae5a;"><span class="tile-icon" aria-hidden="true">🗂️</span><h3>Projects for class</h3><p>Learning projects for grades 3 to 12 in every subject, searchable by grade.</p></article>
+      <article class="tile" style="--c: #cf63cf;"><span class="tile-icon" aria-hidden="true">🫀</span><h3>3D models as sprites</h3><p>Any model from Edusim's Model Database becomes a sprite you can turn round.</p></article>
+      <article class="tile" style="--c: #9966ff;"><span class="tile-icon" aria-hidden="true">🌍</span><h3>Into 3D</h3><p>Stand your finished project up in a 3D world, still running, and walk round it.</p></article>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-stages btn-big" href="edusim-stages/index.html">🎭 Explore Stages →</a>
+      <a class="btn btn-ghost" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer">▶ Open Stages ↗</a>
     </div>
   </div>
 </section>
@@ -574,9 +577,9 @@
   <div class="wrap reveal">
     <h2>What are you curious about today?</h2>
     <div class="cta-row">
+      <a class="btn btn-halls btn-big" href="https://edusim3dweb.com/wonderhalls/">🏛️ Wonderhalls</a>
       <a class="btn btn-primary btn-big" href="build-and-code/index.html">🚀 Build &amp; Code</a>
       <a class="btn btn-stages btn-big" href="edusim-stages/index.html">🎭 Stages</a>
-      <a class="btn btn-halls btn-big" href="https://edusim3dweb.com/wonderhalls/">🏛️ Wonderhalls</a>
     </div>
   </div>
 </section>
@@ -602,9 +605,9 @@
         <div class="foot-col" style="--c: var(--orange);">
           <h2>Toolkits</h2>
           <ul>
+            <li><a href="https://edusim3dweb.com/wonderhalls/">Wonderhalls</a></li>
             <li><a href="build-and-code/index.html">Build &amp; Code</a></li>
             <li><a href="edusim-stages/index.html">Stages</a></li>
-            <li><a href="https://edusim3dweb.com/wonderhalls/">Wonderhalls</a></li>
             <li><a href="#hazel">Meet Hazel</a></li>
           </ul>
         </div>

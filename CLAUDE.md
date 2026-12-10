@@ -446,15 +446,18 @@ rather than writing a sitemap with the gallery missing. Switching it over picked
 Simon in the Land of Chalk Drawings (39) and Sunflower (42), which had been published but
 never given a card, so they had been out of the sitemap all along.
 
-**THE HOME PAGE IS THE HUB FOR EDUSIM'S THREE TOOLKITS** (rebuilt per Rich, 2026-12-09): **Build & Code**,
-**Stages** and **Wonderhalls**, each with a front page of its own. **Hazel the owl is Edusim's mascot and stands in
+**THE HOME PAGE IS THE HUB FOR EDUSIM'S THREE TOOLKITS** (rebuilt per Rich, 2026-12-09): **Wonderhalls**,
+**Build & Code** and **Stages**, each with a front page of its own. **That is the order of a kid's journey**, per
+Rich (get curious, build and code it, tell its story, the `#together` steps), and the hero cards, the numbered
+bands, the nav and the last buttons all keep it. **Hazel the owl is Edusim's mascot and stands in
 the home page's logo** (`docs/assets/hazel.svg` beside the live-text "Edusim" wordmark; `hazel-mark.svg`, her head,
 is the favicon and the nav mark). She wears a different hat on each front page: a hard hat for Build & Code, a
 director's beret for Stages, her scarf for the Wonderhalls (and a pilot's cap in Air and Space's 3D model).
 
 - **The home page** (`docs/index.html`, `docs/styles.css`): the hero (Hazel, the wordmark, three numbered toolkit
   cards, `.kits`, `id="start"`), `#together` (Curiosity first: get curious, build and code it, tell its story),
-  one band per toolkit (`#build-and-code`, `#stages`, `#wonderhalls`, the page's one DARK band, in violet),
+  one band per toolkit (`#wonderhalls`, the page's one DARK band, in violet, then `#build-and-code` and
+  `#stages`),
   `#hazel` (the mascot in every hat), `#teachers` (the research card, kept word for word), `#resources` and
   `#play`. **There is no Pop-Up World on it**, per Rich. The old page's sections live on the Build & Code page,
   and a script at the bottom forwards an old link (`#worlds`, `#learn`, `#book`, `#hifi`...) to the matching
