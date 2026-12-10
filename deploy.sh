@@ -273,6 +273,7 @@ fi
 if [ "$WHAT" = "all" ] || [ "$WHAT" = "wonderhalls" ]; then
   WH="$HERE/WonderHalls"
   WH_STAGE="$(mktemp -d)"; trap 'rm -rf "$WH_STAGE"' EXIT
+  mkdir -p "$WH_STAGE/api"   # the Mac's rsync 2.6.9 makes only the last folder of a path
   say "Wonderhalls: checking both museums before they ship"
   for m in NaturalHistoryMuseum AirandSpaceMuseum; do
     php "$WH/$m/api/tests/run.php" >/dev/null || { echo "$m: API tests failed" >&2; exit 1; }
