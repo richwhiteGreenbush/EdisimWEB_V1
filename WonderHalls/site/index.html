@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Edusim Wonderhalls — walk-in 3D museums for curious kids</title>
+<meta name="description" content="Edusim Wonderhalls are free 3D museums kids walk through in the browser: a Natural History Museum and an Air and Space Museum, each with 58 treasures to inspect up close, Hazel the owl as a guide, tours, quests, a journal and exhibits kids make themselves. No account needed." />
+<meta name="theme-color" content="#5b2fc0" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+<!-- Social preview: absolute URLs, because a scraper has no page to resolve a relative path against. -->
+<link rel="canonical" href="https://edusim3dweb.com/wonderhalls/" />
+<meta property="og:url" content="https://edusim3dweb.com/wonderhalls/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Edusim Wonderhalls" />
+<meta property="og:title" content="Edusim Wonderhalls — walk-in 3D museums for curious kids" />
+<meta property="og:description" content="Walk into a natural history museum or an air and space museum, right in your browser. Inspect 58 treasures in each, take a tour with Hazel the owl, and build an exhibit of your own. Free, with no account." />
+<meta property="og:image" content="https://edusim3dweb.com/wonderhalls/assets/shots/nhm_rotunda.jpg" />
+<meta property="og:image:width" content="1600" />
+<meta property="og:image:height" content="1000" />
+<meta property="og:image:alt" content="The grand rotunda of the Natural History Wonderhall: marble pillars, a painted tree-of-life dome and an elephant under the sunbeam." />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gluten:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="wonderhalls.css" />
+<!-- The site's own page counting and feedback popup, as every edusim3dweb.com page loads them.
+     Root-relative: this page lives only on edusim3dweb.com (not the GitHub Pages mirror of docs/). -->
+<script defer src="/assets/edusim-analytics.js"></script>
+<script defer src="/assets/edusim-feedback.js?v=20261128"></script>
+</head>
+<body>
+
+<!-- ======================================================================
+     EDUSIM WONDERHALLS, THE LANDING PAGE (per Rich, 2026-12-09)
+     Served at https://edusim3dweb.com/wonderhalls/. The museums are its
+     subfolders: natural-history/ and air-and-space/ (relative links).
+       hero            wordmark, "Curiosity first", the rotunda, four doors (#start)
+       #natural-history  1. open
+       #air-and-space    2. open (the one dark band)
+       #inside         what every Wonderhall has
+       #hazel          the guide
+       #connect        the hub and its spokes (models stay separate, per Rich)
+       #coming-soon    Technology History, World Geography
+       #teachers       class codes, launch pads, printables, privacy
+     The look is the Edusim home page's (docs/styles.css); wonderhalls.css COPIES
+     its tokens rather than linking them, the research.css rule.
+     ====================================================================== -->
+
+<a class="skip-link" href="#start">Skip to the museums</a>
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img class="brand-hazel" src="assets/favicon.svg" alt="" width="44" height="37" />
+      <span class="brand-word">Wonderhalls
+        <small>An Edusim museum world</small>
+      </span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the menu" />
+    <ul class="nav-links">
+      <li><a href="#natural-history" style="--dot: #e8892b;">🦖 Natural History</a></li>
+      <li><a href="#air-and-space" style="--dot: #3e5c9a;">🚀 Air &amp; Space</a></li>
+      <li><a href="#coming-soon" style="--dot: var(--purple);">✨ Coming soon</a></li>
+      <li class="nav-sep" aria-hidden="true"></li>
+      <li><a href="#hazel" style="--dot: #c8843c;">Hazel</a></li>
+      <li><a href="#teachers" style="--dot: var(--red);">Teachers</a></li>
+      <li><a class="nav-home" href="https://edusim3dweb.com/" style="--dot: var(--orange);">Edusim home</a></li>
+    </ul>
+    <a class="btn btn-primary nav-cta" href="#start"><span class="nav-cta-label">🏛️ Enter<span class="nav-cta-word"> a Wonderhall</span></span></a>
+    <label class="nav-burger" for="nav-toggle"><span class="burger-box" aria-hidden="true"></span><span class="burger-word">Menu</span></label>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky" aria-hidden="true">
+    <span class="sun"></span>
+    <span class="cloud cloud-1"></span>
+    <span class="cloud cloud-2"></span>
+    <span class="cloud cloud-3"></span>
+    <span class="emblem em-1" style="--c: #e8892b;">🦖</span>
+    <span class="emblem em-2" style="--c: #3e5c9a;">🚀</span>
+    <span class="emblem em-3" style="--c: #7b4fc9;">💎</span>
+    <span class="emblem em-4" style="--c: #1e7f96;">🐋</span>
+    <span class="emblem em-5" style="--c: #c23b3b;">✈️</span>
+    <span class="emblem em-6" style="--c: #7a4fc0;">🪐</span>
+  </div>
+
+  <div class="wrap hero-inner">
+    <a class="part-of" href="https://edusim3dweb.com/"><span class="po-word">Edusim</span> presents</a>
+    <!-- THE LOGO (per Rich: Hazel is in it). Hazel is assets/hazel.svg, drawn from her 3D model's own colours;
+         the word stays TEXT, as Edusim's wordmark does, so the h1's accessible name is still the brand line. -->
+    <h1 class="hero-logo">
+      <span class="lockup">
+        <span class="logo-hazel" aria-hidden="true">
+          <img src="assets/hazel.svg" alt="" width="200" height="236" />
+          <span class="hazel-bubble">Hoo! Come on in!</span>
+        </span>
+        <span class="wordmark" data-text="Wonderhalls">Wonderhalls</span>
+      </span>
+      <span class="hero-tagline">Curiosity first. Everything else follows.</span>
+    </h1>
+    <p class="hero-sub">Giant <strong class="t-a">3D museums</strong> you walk through in your browser. Stand under a
+      T.&nbsp;rex, step inside a space station, <strong class="t-b">inspect every treasure</strong> up close, and then
+      <strong class="t-c">make an exhibit of your own</strong>.</p>
+    <ul class="hero-facts" aria-label="What it costs you">
+      <li>🆓 Free</li>
+      <li>🙈 No account</li>
+      <li>⬇️ Nothing to install</li>
+      <li>🏛️ 58 treasures in each museum</li>
+      <li>🦉 Guided by Hazel the owl</li>
+    </ul>
+
+    <!-- The building is an inline SVG, drawn in the page's own sticker-book style: ink outlines, flat fills.
+         The banners between the columns are the halls' own colours from each museum's js/layout.js. -->
+    <svg class="rotunda" viewBox="0 0 800 430" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="g-dome" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d9c08a" />
+          <stop offset="0.45" stop-color="#fff4d6" />
+          <stop offset="1" stop-color="#c9a45c" />
+        </linearGradient>
+        <linearGradient id="g-stone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fffaf0" />
+          <stop offset="1" stop-color="#f1e4c6" />
+        </linearGradient>
+        <linearGradient id="g-col" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e6d5ae" />
+          <stop offset="0.4" stop-color="#fffaf0" />
+          <stop offset="1" stop-color="#d8c393" />
+        </linearGradient>
+        <radialGradient id="g-door" cx="0.5" cy="0.75" r="0.8">
+          <stop offset="0" stop-color="#fff1b8" />
+          <stop offset="0.55" stop-color="#ffc93c" />
+          <stop offset="1" stop-color="#e0832a" />
+        </radialGradient>
+      </defs>
+      <g stroke="#1e2a3a" stroke-width="3" stroke-linejoin="round">
+        <ellipse cx="400" cy="424" rx="360" ry="10" fill="rgba(16,40,63,0.22)" stroke="none" />
+        <!-- lantern and dome -->
+        <rect x="386" y="22" width="28" height="22" rx="3" fill="#ffc93c" />
+        <circle cx="400" cy="20" r="11" fill="#ffd95a" />
+        <path d="M250 172 A150 128 0 0 1 550 172 Z" fill="url(#g-dome)" />
+        <path d="M305 172 A95 128 0 0 1 495 172" fill="none" stroke-width="2.5" />
+        <path d="M352 172 A48 128 0 0 1 448 172" fill="none" stroke-width="2.5" />
+        <!-- drum -->
+        <rect x="236" y="168" width="328" height="50" fill="url(#g-stone)" />
+        <g fill="#2a4a7a" stroke-width="2.5">
+          <path d="M262 212 v-22 a9 9 0 0 1 18 0 v22 z" /><path d="M302 212 v-22 a9 9 0 0 1 18 0 v22 z" />
+          <path d="M342 212 v-22 a9 9 0 0 1 18 0 v22 z" /><path d="M440 212 v-22 a9 9 0 0 1 18 0 v22 z" />
+          <path d="M480 212 v-22 a9 9 0 0 1 18 0 v22 z" /><path d="M520 212 v-22 a9 9 0 0 1 18 0 v22 z" />
+        </g>
+        <!-- pediment and entablature -->
+        <polygon points="96,268 400,204 704,268" fill="url(#g-stone)" />
+        <circle cx="400" cy="246" r="13" fill="#ffc93c" stroke-width="2.5" />
+        <rect x="86" y="266" width="628" height="28" fill="#fff4d6" />
+        <text x="400" y="287" text-anchor="middle" stroke="none" fill="#1e2a3a" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="19" letter-spacing="9">WONDERHALLS</text>
+        <!-- columns (8), with the doorway in the middle bay -->
+        <path d="M368 392 v-62 a32 32 0 0 1 64 0 v62 z" fill="url(#g-door)" />
+        <g fill="url(#g-col)">
+          <rect x="120" y="300" width="26" height="86" /><rect x="190" y="300" width="26" height="86" />
+          <rect x="260" y="300" width="26" height="86" /><rect x="330" y="300" width="26" height="86" />
+          <rect x="444" y="300" width="26" height="86" /><rect x="514" y="300" width="26" height="86" />
+          <rect x="584" y="300" width="26" height="86" /><rect x="654" y="300" width="26" height="86" />
+        </g>
+        <g fill="#fff4d6" stroke-width="2.5">
+          <rect x="113" y="294" width="40" height="9" /><rect x="183" y="294" width="40" height="9" />
+          <rect x="253" y="294" width="40" height="9" /><rect x="323" y="294" width="40" height="9" />
+          <rect x="437" y="294" width="40" height="9" /><rect x="507" y="294" width="40" height="9" />
+          <rect x="577" y="294" width="40" height="9" /><rect x="647" y="294" width="40" height="9" />
+        </g>
+        <!-- hall banners -->
+        <g stroke-width="2.5">
+          <path d="M157 303 h22 v40 l-11 -8 l-11 8 z" fill="#e8892b" />
+          <path d="M227 303 h22 v40 l-11 -8 l-11 8 z" fill="#1e7f96" />
+          <path d="M297 303 h22 v40 l-11 -8 l-11 8 z" fill="#7b4fc9" />
+          <path d="M481 303 h22 v40 l-11 -8 l-11 8 z" fill="#3e5c9a" />
+          <path d="M551 303 h22 v40 l-11 -8 l-11 8 z" fill="#c8572a" />
+          <path d="M621 303 h22 v40 l-11 -8 l-11 8 z" fill="#3fa066" />
+        </g>
+        <!-- steps -->
+        <rect x="80" y="386" width="640" height="11" fill="#fff4d6" />
+        <rect x="60" y="397" width="680" height="11" fill="#f1e4c6" />
+        <rect x="40" y="408" width="720" height="11" fill="#e6d5ae" />
+      </g>
+    </svg>
+  </div>
+</header>
+
+<section class="band start" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--sun);">🏛️ Pick a door</span>
+      <h2 id="start-title">Two museums are <span class="hl" style="--c: var(--green);">open now</span>, and two more are on the way</h2>
+      <p>Each Wonderhall is one enormous building on one level: a grand rotunda in the middle, and colourful halls
+        all the way round it. Follow a coloured stripe on the floor to any hall, and you can always see the way back.</p>
+    </div>
+
+    <div class="doors">
+      <article class="door" style="--c: #e8892b;">
+        <a class="door-pic" href="natural-history/" tabindex="-1" aria-hidden="true"><img src="assets/shots/thumbs/nhm_deepTime.jpg" alt="" width="800" height="500" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">1</span>
+        <span class="door-icon" aria-hidden="true">🦖</span>
+        <span class="door-state is-open">Open now</span>
+        <h3 class="door-name"><a href="natural-history/">Natural History Museum</a></h3>
+        <p class="door-line">Dinosaurs, mammoths, a whale overhead, a walk-in geode and a room that glows under UV light.</p>
+        <div class="door-actions">
+          <a class="door-go" href="natural-history/">▶ Enter the museum</a>
+          <a class="door-more" href="#natural-history">More ↓</a>
+        </div>
+      </article>
+      <article class="door door-dark" style="--c: #3e5c9a;">
+        <a class="door-pic" href="air-and-space/" tabindex="-1" aria-hidden="true"><img src="assets/shots/thumbs/asm_moon.jpg" alt="" width="800" height="500" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">2</span>
+        <span class="door-icon" aria-hidden="true">🚀</span>
+        <span class="door-state is-open">Open now</span>
+        <h3 class="door-name"><a href="air-and-space/">Air and Space Museum</a></h3>
+        <p class="door-line">A Moon landing, a space shuttle, a station you walk inside, and the first planes that ever flew.</p>
+        <div class="door-actions">
+          <a class="door-go" href="air-and-space/">▶ Enter the museum</a>
+          <a class="door-more" href="#air-and-space">More ↓</a>
+        </div>
+      </article>
+      <article class="door door-soon" style="--c: #2db2c4;">
+        <div class="door-pic soon-pic soon-tech" aria-hidden="true"><span>⚙️</span><span>💡</span><span>🖥️</span></div>
+        <span class="door-num" aria-hidden="true">3</span>
+        <span class="door-icon" aria-hidden="true">⚙️</span>
+        <span class="door-state">Coming soon</span>
+        <h3 class="door-name">Technology History Museum</h3>
+        <p class="door-line">How people invented the things that changed the world, from the first tools to computers.</p>
+        <div class="door-actions"><a class="door-more" href="#coming-soon">Sneak peek ↓</a></div>
+      </article>
+      <article class="door door-soon" style="--c: var(--green);">
+        <div class="door-pic soon-pic soon-geo" aria-hidden="true"><span>🏔️</span><span>🌍</span><span>🏜️</span></div>
+        <span class="door-num" aria-hidden="true">4</span>
+        <span class="door-icon" aria-hidden="true">🌍</span>
+        <span class="door-state">Coming soon</span>
+        <h3 class="door-name">World Geography Museum</h3>
+        <p class="door-line">The shape of the Earth: mountains, rivers, deserts, oceans and the places people live.</p>
+        <div class="door-actions"><a class="door-more" href="#coming-soon">Sneak peek ↓</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 · NATURAL HISTORY ============ -->
+<section class="band museum nhm" id="natural-history" aria-labelledby="nhm-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #e8892b;"><b>1</b>Wonderhall</span>
+      <h2 id="nhm-title">The <span class="hl" style="--c: #e8892b;">Natural History</span> Museum</h2>
+      <p>Walk in under a painted <strong>tree-of-life dome</strong>, where an elephant stands in the sunbeam from the
+        oculus. Its branches point the way to seven halls, each with its own colour, its own painted ceiling and its own
+        sounds.</p>
+    </div>
+
+    <ul class="halls reveal" aria-label="The halls of the Natural History Museum">
+      <li style="--c: #e8892b;">🦕 Deep Time</li>
+      <li style="--c: #2fa39a;">🐚 FossiLab</li>
+      <li style="--c: #c8643c;">🪨 Human Origins</li>
+      <li style="--c: #d9a63a;">🦁 Mammals</li>
+      <li style="--c: #1e7f96;">🐋 Ocean Hall</li>
+      <li style="--c: #5fa845;">🦋 Insects</li>
+      <li style="--c: #7b4fc9;">💎 Gems &amp; Minerals</li>
+    </ul>
+
+    <div class="gallery reveal">
+      <figure class="g-big"><img src="assets/shots/nhm_rotunda.jpg" width="1600" height="1000" loading="lazy" alt="Looking up at the grand rotunda: an elephant on a round marble platform under a dome painted with a tree of life, ringed by pillars with gold capitals" /><figcaption>The grand rotunda</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/nhm_deepTime.jpg" width="800" height="500" loading="lazy" alt="The Deep Time hall under a sunset vault, with dinosaur skeletons and a timeline along the wall" /><figcaption>Deep Time</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/nhm_ocean.jpg" width="800" height="500" loading="lazy" alt="The Ocean Hall seen through a giant megalodon jaw, with a whale overhead and glowing tanks along the walls" /><figcaption>Ocean Hall</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/nhm_gems.jpg" width="800" height="500" loading="lazy" alt="The Gems and Minerals hall in violet: a purple amethyst, a dark geode and a glowing crystal cave at the far end" /><figcaption>Gems &amp; Minerals</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/nhm_mammals.jpg" width="800" height="500" loading="lazy" alt="The Mammals hall in savanna gold: a cheetah mid-sprint on a pedestal, with a giraffe, a bison and a polar bear on its ice" /><figcaption>Mammals</figcaption></figure>
+    </div>
+
+    <h3 class="treasure-head reveal">Treasures to find</h3>
+    <ul class="treasures reveal">
+      <li><span aria-hidden="true">🦖</span><b>T. rex vs. Triceratops</b> — the showstopper, at kid-eye level</li>
+      <li><span aria-hidden="true">👻</span><b>Ghost reconstructions</b> — a living mammoth fades in over its bones</li>
+      <li><span aria-hidden="true">🐋</span><b>A right whale</b> — full size, swimming over your head</li>
+      <li><span aria-hidden="true">🦑</span><b>A giant squid</b> — in its own long, glowing tank</li>
+      <li><span aria-hidden="true">🐜</span><b>A leafcutter ant colony</b> — cut open, with ants on the march</li>
+      <li><span aria-hidden="true">🔮</span><b>A walk-in geode</b> — step inside the crystals</li>
+      <li><span aria-hidden="true">🔦</span><b>The UV room</b> — flip a switch and the minerals glow</li>
+      <li><span aria-hidden="true">🦴</span><b>A dig pit</b> — brush the sand away to find the bones</li>
+    </ul>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="natural-history/">▶ Enter the Natural History Museum</a>
+      <a class="btn btn-ghost" href="natural-history/teacher.html">🏫 Teacher launch pad</a>
+    </div>
+    <p class="tours reveal">Hazel's tours here: <b>Giants</b> · <b>Survivors</b> · <b>Glow in the dark</b> · <b>Tiny wonders</b></p>
+  </div>
+</section>
+
+<!-- ============ 2 · AIR AND SPACE (the dark band) ============ -->
+<section class="band museum asm" id="air-and-space" aria-labelledby="asm-title">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #8fb3ff;"><b>2</b>Wonderhall</span>
+      <h2 id="asm-title">The <span class="hl hl-gold">Air and Space</span> Museum</h2>
+      <p>The dome is painted from <strong>blue sky to starry space</strong>, and the contrails across it lead to each
+        hall. The Apollo 11 command module waits under the sunbeam, and famous aircraft circle overhead.</p>
+    </div>
+
+    <ul class="halls reveal" aria-label="The halls of the Air and Space Museum">
+      <li style="--c: #6f8fd0;">🌕 Destination Moon</li>
+      <li style="--c: #9b7ae0;">🪐 Exploring the Planets</li>
+      <li style="--c: #2e86c1;">🛰️ Living in Space</li>
+      <li style="--c: #c8572a;">🛩️ The Big Hangar</li>
+      <li style="--c: #b8874a;">🎈 Early Flight</li>
+      <li style="--c: #c23b3b;">🛫 Pioneers of Flight</li>
+      <li style="--c: #3fa066;">💨 How Things Fly</li>
+    </ul>
+
+    <div class="gallery reveal">
+      <figure class="g-big"><img src="assets/shots/asm_rotunda.jpg" width="1600" height="1000" loading="lazy" alt="Looking up in the Milestones rotunda: the Apollo command module on its platform under a dome painted from blue sky to starry space, with an orange rocket plane hanging overhead" /><figcaption>The Milestones rotunda</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/asm_moon.jpg" width="800" height="500" loading="lazy" alt="Destination Moon: a lunar module standing on a patch of grey Moon ground under a night sky" /><figcaption>Destination Moon</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/asm_hangar.jpg" width="800" height="500" loading="lazy" alt="The Big Hangar: a space shuttle at the far end of a tall steel hall, with jets hanging overhead and orange stairs up to a jumbo jet" /><figcaption>The Big Hangar</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/asm_planets.jpg" width="800" height="500" loading="lazy" alt="Exploring the Planets: a violet hall where a giant orrery turns the planets round a glowing Sun, with a Mars rover beyond" /><figcaption>Exploring the Planets</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/asm_early.jpg" width="800" height="500" loading="lazy" alt="Early Flight: a wooden-floored hall under a summer-sky ceiling, with a striped hot-air balloon, an airship and a kite wall" /><figcaption>Early Flight</figcaption></figure>
+    </div>
+
+    <h3 class="treasure-head reveal">Treasures to find</h3>
+    <ul class="treasures reveal">
+      <li><span aria-hidden="true">🌕</span><b>A lunar module</b> — press a button and watch it lift off</li>
+      <li><span aria-hidden="true">🔥</span><b>A giant rocket engine</b> — taller than a giraffe, and it fires</li>
+      <li><span aria-hidden="true">🛰️</span><b>A space station module</b> — walk inside and see where astronauts sleep</li>
+      <li><span aria-hidden="true">🚀</span><b>A full-size space shuttle</b> — the showstopper of the Big Hangar</li>
+      <li><span aria-hidden="true">🪐</span><b>A walk-through orrery</b> — the planets orbit over your head</li>
+      <li><span aria-hidden="true">🛩️</span><b>The 1903 Wright Flyer</b> — the first powered flight lasted 12 seconds</li>
+      <li><span aria-hidden="true">💨</span><b>A wind tunnel</b> — tilt the wing and watch the smoke lines</li>
+      <li><span aria-hidden="true">🧑‍✈️</span><b>Cockpits you can sit in</b> — look at all those dials</li>
+    </ul>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="air-and-space/">▶ Enter the Air and Space Museum</a>
+      <a class="btn btn-ghost asm-ghost" href="air-and-space/teacher.html">🏫 Teacher launch pad</a>
+    </div>
+    <p class="tours reveal">Hazel's tours here include <b>Welcome to the Moon</b> · <b>Grand Tour of the Planets</b> ·
+      <b>A Day in Orbit</b> · <b>How People Learned to Fly</b> · <b>Brave Firsts</b> · <b>How Does a Plane Stay Up?</b></p>
+  </div>
+</section>
+
+<!-- ============ what every Wonderhall has ============ -->
+<section class="band inside" id="inside" aria-labelledby="inside-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--purple);">✨ In every Wonderhall</span>
+      <h2 id="inside-title">Don't just look. <span class="hl" style="--c: var(--purple);">Do something</span> with it.</h2>
+      <p>A Wonderhall is built for exploring longer and deeper than one lesson. Here is what is waiting inside.</p>
+    </div>
+    <div class="tiles reveal">
+      <article class="tile" style="--c: var(--orange);"><span class="tile-icon" aria-hidden="true">🔍</span><h3>Inspect up close</h3><p>Click any treasure. The hall dims, and you can spin it, zoom in and read its labelled parts.</p></article>
+      <article class="tile" style="--c: var(--green);"><span class="tile-icon" aria-hidden="true">📓</span><h3>Keep a journal</h3><p>Every treasure you inspect goes into your field journal (a flight log in Air and Space), with your own notes.</p></article>
+      <article class="tile" style="--c: #c8843c;"><span class="tile-icon" aria-hidden="true">🦉</span><h3>Take a tour</h3><p>Hazel the owl walks you from treasure to treasure on a themed tour, with a question or two on the way.</p></article>
+      <article class="tile" style="--c: var(--red);"><span class="tile-icon" aria-hidden="true">🏅</span><h3>Go on quests</h3><p>Scavenger hunts that send you across the museum, with badges and mission patches to collect.</p></article>
+      <article class="tile" style="--c: var(--blue);"><span class="tile-icon" aria-hidden="true">🖼️</span><h3>Make an exhibit</h3><p>Be the curator: choose treasures, arrange them, write the labels and share your exhibit with a code.</p></article>
+      <article class="tile" style="--c: #2db2c4;"><span class="tile-icon" aria-hidden="true">🧩</span><h3>Code the museum</h3><p>Museum Script lets you program spotlight tours, timelines and quiz stations inside the museum.</p></article>
+      <article class="tile" style="--c: var(--sun);"><span class="tile-icon" aria-hidden="true">🗳️</span><h3>Vote for new treasures</h3><p>Each museum has 58 treasures and two empty spots. Kids vote on what fills them.</p></article>
+      <article class="tile" style="--c: var(--purple);"><span class="tile-icon" aria-hidden="true">🌙</span><h3>Day and night</h3><p>The skylights follow your clock, and the museum glows softly after dark. Every hall has its own sounds, with captions.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Hazel ============ -->
+<section class="band hazel" id="hazel" aria-labelledby="hazel-title">
+  <div class="wrap hazel-grid">
+    <div class="hazel-pics reveal" aria-hidden="true">
+      <figure class="hz hz-1"><img src="assets/shots/hazel_nhm.jpg" width="520" height="620" loading="lazy" alt="" /><figcaption>In the Natural History Museum</figcaption></figure>
+      <figure class="hz hz-2"><img src="assets/shots/hazel_asm.jpg" width="520" height="620" loading="lazy" alt="" /><figcaption>In aviator goggles, in Air and Space</figcaption></figure>
+    </div>
+    <div class="hazel-copy reveal">
+      <span class="sticker" style="--c: #c8843c;">🦉 Your guide</span>
+      <h2 id="hazel-title">Meet <span class="hl" style="--c: #c8843c;">Hazel</span> the owl</h2>
+      <p>Hazel is waiting at the door of every Wonderhall. She shows you how to walk and look around, gives you a tip
+        in each hall, and leads the tours. In the Air and Space Museum she wears a pilot's cap, goggles and a white
+        scarf.</p>
+      <p>She is the face of Edusim, so look out for her in Edusim's other worlds too.</p>
+      <ul class="keys">
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk</li>
+        <li><b>Drag</b> to look around · <b>click the floor</b> to walk there</li>
+        <li><b>Click a treasure</b> (or press <kbd>I</kbd>) to inspect it</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the hub and its spokes ============ -->
+<section class="band connect" id="connect" aria-labelledby="connect-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--blue);">🔗 Part of Edusim</span>
+      <h2 id="connect-title">Get curious here. <span class="hl" style="--c: var(--blue);">Make something</span> everywhere else.</h2>
+      <p>Edusim has three parts. <strong>Build &amp; Code</strong> is a 3D world for building and programming,
+        <strong>Stages</strong> is where kids make games, stories and animations, and <strong>Wonderhalls</strong> is
+        where the curiosity starts. Each Wonderhall is a hub, and the rest of Edusim is where kids act on what they saw.</p>
+    </div>
+
+    <div class="hub reveal">
+      <div class="hub-center">
+        <span aria-hidden="true">🏛️</span>
+        <b>A Wonderhall</b>
+        <small>Halls, treasures, coded exhibits, a journal and Hazel</small>
+      </div>
+      <a class="spoke sp-1" href="https://edusim3dweb.com/app/" style="--c: var(--orange);">
+        <span class="sp-icon" aria-hidden="true">🚀</span>
+        <b>Lesson worlds</b>
+        <small>Doorways into short, focused Edusim worlds</small>
+        <span class="sp-state">On the way</span>
+      </a>
+      <a class="spoke sp-2" href="https://edusim3dweb.com/stages/" style="--c: #3373cc;">
+        <span class="sp-icon" aria-hidden="true">🎭</span>
+        <b>Edusim Stages</b>
+        <small>Projects kids make and share, shown as exhibits</small>
+        <span class="sp-state">On the way</span>
+      </a>
+      <div class="spoke sp-3" style="--c: #c8843c;">
+        <span class="sp-icon" aria-hidden="true">🦉</span>
+        <b>Hazel the owl</b>
+        <small>Guides kids through every hall</small>
+        <span class="sp-state is-live">Here now</span>
+      </div>
+      <a class="spoke sp-4" href="#teachers" style="--c: var(--red);">
+        <span class="sp-icon" aria-hidden="true">🚌</span>
+        <b>Field-trip mode</b>
+        <small>A teacher's class code starts the whole class on a tour</small>
+        <span class="sp-state is-live">Here now</span>
+      </a>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="https://edusim3dweb.com/app/">▶ Launch Edusim Build &amp; Code</a>
+      <a class="btn btn-stages" href="https://edusim3dweb.com/stages/">🎭 Open Edusim Stages</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ coming soon ============ -->
+<section class="band soon" id="coming-soon" aria-labelledby="soon-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--sun);">🚧 Under construction</span>
+      <h2 id="soon-title">Two new Wonderhalls are <span class="hl" style="--c: var(--sun);">coming soon</span></h2>
+      <p>The builders are at work. Each new museum gets its own grand rotunda, its own coloured halls and its own
+        treasures, and Hazel will be there to meet you.</p>
+    </div>
+
+    <div class="soon-grid">
+      <article class="soon-card reveal" style="--c: #2db2c4;">
+        <div class="soon-art soon-tech" aria-hidden="true">
+          <span class="gear g1">⚙️</span><span class="gear g2">⚙️</span>
+          <span class="bit b1">💡</span><span class="bit b2">📻</span><span class="bit b3">🖥️</span><span class="bit b4">🤖</span>
+        </div>
+        <div class="soon-body">
+          <span class="ribbon">Coming soon</span>
+          <h3>Technology History Museum</h3>
+          <p>Every machine started as someone's idea. Walk through the story of how people invented the things
+            that changed the world: from the first tools and the printing press to engines, electric light, radio,
+            computers and robots.</p>
+          <ul class="peek" aria-label="Things to look forward to">
+            <li>🔧 Inventions you can take apart</li>
+            <li>⚡ Machines that really move</li>
+            <li>💻 From counting tools to computers</li>
+          </ul>
+        </div>
+      </article>
+      <article class="soon-card reveal" style="--c: var(--green);">
+        <div class="soon-art soon-geo" aria-hidden="true">
+          <span class="globe">🌍</span>
+          <span class="bit b1">🏔️</span><span class="bit b2">🌋</span><span class="bit b3">🏜️</span><span class="bit b4">🌊</span>
+        </div>
+        <div class="soon-body">
+          <span class="ribbon">Coming soon</span>
+          <h3>World Geography Museum</h3>
+          <p>The shape of our planet, hall by hall. Climb mountains, follow rivers to the sea, cross deserts and
+            rainforests, and find out how the land shapes the way people live.</p>
+          <ul class="peek" aria-label="Things to look forward to">
+            <li>🗺️ Maps you can walk on</li>
+            <li>🏞️ Landforms up close</li>
+            <li>🧭 Every continent and ocean</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+    <p class="soon-note reveal">Want to know when they open? <a href="mailto:inventoriumlab@gmail.com?subject=Tell%20me%20when%20new%20Wonderhalls%20open">Send us a note</a> and we'll tell you.</p>
+  </div>
+</section>
+
+<!-- ============ teachers ============ -->
+<section class="band teachers" id="teachers" aria-labelledby="teach-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--red);">🍎 For teachers</span>
+      <h2 id="teach-title">A field trip with <span class="hl" style="--c: var(--red);">no bus</span></h2>
+      <p>Open the teacher launch pad, choose a hall or a tour, and put the class code on the projector. Students type the
+        code and start right where you chose.</p>
+    </div>
+
+    <div class="teach-grid reveal">
+      <article class="teach-card" style="--c: #e8892b;">
+        <h3>🦖 Natural History Museum</h3>
+        <ul>
+          <li><a href="natural-history/teacher.html">Teacher launch pad</a></li>
+          <li><a href="natural-history/print/worksheets.html">Printable worksheets</a></li>
+          <li><a href="natural-history/print/journal.html">Printable field journal</a></li>
+        </ul>
+      </article>
+      <article class="teach-card" style="--c: #3e5c9a;">
+        <h3>🚀 Air and Space Museum</h3>
+        <ul>
+          <li><a href="air-and-space/teacher.html">Teacher launch pad</a></li>
+          <li><a href="air-and-space/print/worksheets.html">Printable worksheets</a></li>
+          <li><a href="air-and-space/print/journal.html">Printable flight log</a></li>
+          <li><a href="air-and-space/print/coding.html">Museum Script coding cards</a></li>
+        </ul>
+      </article>
+      <article class="teach-card" style="--c: var(--green);">
+        <h3>🛡️ Safe for kids</h3>
+        <ul class="plain">
+          <li>No accounts and no sign-in.</li>
+          <li>No names, emails or personal information asked for.</li>
+          <li>Shared exhibits use a code and a made-up maker name.</li>
+          <li>No ads.</li>
+        </ul>
+        <a class="teach-link" href="https://edusim3dweb.com/privacy.html">Edusim's student privacy page →</a>
+      </article>
+    </div>
+
+    <p class="honest reveal">💻 <b>Built for a laptop or desktop</b> with 8&nbsp;GB of memory, in Chrome or Edge. The
+      museums are big, so the first visit takes a moment to load; after that, each hall streams in as you walk up to it.</p>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap reveal">
+    <h2>Which door will you open first?</h2>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-big" href="natural-history/">🦖 Natural History</a>
+      <a class="btn btn-night btn-big" href="air-and-space/">🚀 Air and Space</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="inventorium" href="https://inventoriumlabs.com/" target="_blank" rel="noopener noreferrer">
+      <span class="inv-bulb"><img src="assets/inventorium-labs-bulb.jpg" alt="" width="150" height="200" decoding="async" /></span>
+      <span class="inv-text">
+        <span class="inv-kicker">Edusim is a project by the</span>
+        <span class="inv-name"><span class="inv-inv">InventOrium</span> <span class="inv-labs">Labs</span> <span class="inv-team">Team</span></span>
+        <span class="inv-tag">Digital tools for the curious mind.</span>
+      </span>
+      <span class="inv-go">inventoriumlabs.com <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <span class="foot-logo"><img src="assets/hazel.svg" alt="" width="200" height="236" /><span class="brand-word">Wonderhalls <small>An Edusim museum world</small></span></span>
+        <p>Curiosity first. Everything else follows. Free, in your browser, no account needed.</p>
+        <a class="btn btn-primary" href="#start">🏛️ Enter a Wonderhall</a>
+      </div>
+      <nav class="foot-cols" aria-label="Site map">
+        <div class="foot-col" style="--c: #e8892b;">
+          <h2>Wonderhalls</h2>
+          <ul>
+            <li><a href="natural-history/">Natural History Museum</a></li>
+            <li><a href="air-and-space/">Air and Space Museum</a></li>
+            <li><a href="#coming-soon">Technology History (soon)</a></li>
+            <li><a href="#coming-soon">World Geography (soon)</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--orange);">
+          <h2>Edusim</h2>
+          <ul>
+            <li><a class="foot-home" href="https://edusim3dweb.com/">🏠 Edusim home</a></li>
+            <li><a href="https://edusim3dweb.com/app/">Build &amp; Code</a></li>
+            <li><a href="https://edusim3dweb.com/stages/">Edusim Stages</a></li>
+            <li><a href="https://edusim3dweb.com/worlds/">World Database</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--red);">
+          <h2>Teach</h2>
+          <ul>
+            <li><a href="natural-history/teacher.html">Natural History launch pad</a></li>
+            <li><a href="air-and-space/teacher.html">Air &amp; Space launch pad</a></li>
+            <li><a href="https://edusim3dweb.com/guide/teachers.html">Edusim lesson plans</a></li>
+            <li><a href="#feedback" data-edusim-feedback>💬 Share &amp; give feedback</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--green);">
+          <h2>Trust</h2>
+          <ul>
+            <li><a href="https://edusim3dweb.com/privacy.html">Student privacy</a></li>
+            <li><a href="https://edusim3dweb.com/research/index.html">The research</a></li>
+            <li><a href="https://edusim3dweb.com/schools/it-brief.html">IT brief</a></li>
+            <li><a href="https://edusim3dweb.com/index.html#resources">All resources</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <p class="foot-sub">The Wonderhalls are inspired by great museums but are not connected to any of them: every
+      building, painting and model here is original. · <a href="#top">Back to the top ↑</a></p>
+  </div>
+</footer>
+
+<script>
+  /* The menu is a CSS checkbox and works without JavaScript; this closes it after a link is chosen. */
+  (function () {
+    var toggle = document.getElementById('nav-toggle');
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      a.addEventListener('click', function () { toggle.checked = false; });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle.checked = false; });
+  })();
+
+  /* Reveal-on-scroll, additive only: the hidden state is set here, never by the stylesheet,
+     so without JavaScript (or with reduced motion) everything is simply visible. */
+  (function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('reveal-armed'); io.observe(el); });
+  })();
+
+  /* The nav lights up the section on screen. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var links = {};
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.toggle('is-here', k === en.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  })();
+</script>
+</body>
+</html>

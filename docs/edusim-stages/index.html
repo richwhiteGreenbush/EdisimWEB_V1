@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Edusim Stages — make games, stories and animations with blocks</title>
+<meta name="description" content="Edusim Stages is a free block-coding studio in the browser: make games, stories, animations and art on a stage of your own, open learning projects for grades 3 to 12, use Edusim's 3D models as sprites, and stand your finished project up in a 3D world. No account needed." />
+<meta name="theme-color" content="#2a6fd0" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+<!-- Social preview: absolute URLs, because a scraper has no page to resolve a relative path against.
+     The page lives in docs/edusim-stages/ and is served at /edusim-stages/, NOT under /stages/: the Stages
+     app's service worker owns everything under /stages/ and would cache this page in place of the app. -->
+<link rel="canonical" href="https://edusim3dweb.com/edusim-stages/" />
+<meta property="og:url" content="https://edusim3dweb.com/edusim-stages/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Edusim Stages" />
+<meta property="og:title" content="Edusim Stages — make games, stories and animations with blocks" />
+<meta property="og:description" content="Snap blocks together to make games, stories, animations and art. Open a learning project for any subject, bring in Edusim's 3D models, and walk into your finished project in 3D. Free, with no account." />
+<meta property="og:image" content="https://edusim3dweb.com/edusim-stages/assets/shots/editor_blocks.jpg" />
+<meta property="og:image:width" content="1440" />
+<meta property="og:image:height" content="900" />
+<meta property="og:image:alt" content="The Edusim Stages editor: colourful blocks on the left, a Water Cycle project on the stage on the right, with a sun, a mountain and a caption." />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="stylesheet" href="stages-site.css" />
+<!-- The site's own page counting and feedback popup, as every page in docs/ loads them. Relative,
+     because docs/ is also published to GitHub Pages under a subdirectory. -->
+<script defer src="../assets/edusim-analytics.js"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+</head>
+<body>
+
+<!-- ======================================================================
+     EDUSIM STAGES, THE FRONT PAGE (per Rich, 2026-12-09)
+     The Wonderhalls page's layout (WonderHalls/site/), in the Edusim home page's look.
+     The app itself is at https://edusim3dweb.com/stages/; every link to it is absolute
+     with a trailing slash, and a project link carries a GALLERY id (?project=<id>),
+     which is add-only, so these links keep working.
+       hero          wordmark with Hazel, a toy-block stage, four ways in (#start)
+       #make         1. games, stories, animations; blocks or text; what a stage can use
+       #projects     2. the Project Database, by grade and subject
+       #into-3d      3. Convert to 3D World (the one dark band)
+       #hazel        the guide (in the Wonderhalls now; coming to Stages)
+       #connect      Stages and the rest of Edusim
+       #teachers     guides, plans, privacy
+     Every project named here exists in Stages/src/templates (title, grades, subject, blurb
+     copied from its GALLERY entry). Keep it that way when either changes.
+     ====================================================================== -->
+
+<a class="skip-link" href="#start">Skip to the ways in</a>
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img class="brand-hazel" src="assets/favicon.svg" alt="" width="44" height="38" />
+      <span class="brand-word">Stages
+        <small>An Edusim creative studio</small>
+      </span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the menu" />
+    <ul class="nav-links">
+      <li><a href="#make" style="--dot: #4c97ff;">🎮 Make</a></li>
+      <li><a href="#projects" style="--dot: #3fae5a;">🗂️ Projects</a></li>
+      <li><a href="#into-3d" style="--dot: #9966ff;">🌍 Into 3D</a></li>
+      <li class="nav-sep" aria-hidden="true"></li>
+      <li><a href="#hazel" style="--dot: #c8843c;">Hazel</a></li>
+      <li><a href="#teachers" style="--dot: var(--red);">Teachers</a></li>
+      <li><a class="nav-home" href="https://edusim3dweb.com/" style="--dot: var(--orange);">Edusim home</a></li>
+    </ul>
+    <a class="btn btn-primary nav-cta" href="https://edusim3dweb.com/stages/"><span class="nav-cta-label">🎭 Open<span class="nav-cta-word"> Edusim Stages</span></span></a>
+    <label class="nav-burger" for="nav-toggle"><span class="burger-box" aria-hidden="true"></span><span class="burger-word">Menu</span></label>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky" aria-hidden="true">
+    <span class="sun"></span>
+    <span class="cloud cloud-1"></span>
+    <span class="cloud cloud-2"></span>
+    <span class="cloud cloud-3"></span>
+    <span class="emblem em-1" style="--c: #4c97ff;">🎮</span>
+    <span class="emblem em-2" style="--c: #9966ff;">🎬</span>
+    <span class="emblem em-3" style="--c: #cf63cf;">🎵</span>
+    <span class="emblem em-4" style="--c: #ffbf00;">🚩</span>
+    <span class="emblem em-5" style="--c: #3fae5a;">⭐</span>
+    <span class="emblem em-6" style="--c: #ff8c1a;">🤖</span>
+  </div>
+
+  <div class="wrap hero-inner">
+    <a class="part-of" href="https://edusim3dweb.com/"><span class="po-word">Edusim</span> presents</a>
+    <!-- THE LOGO: Hazel, Edusim's guide, in a director's beret, beside the wordmark. The word stays TEXT,
+         as Edusim's and the Wonderhalls' do, so the h1's accessible name is still the brand line. -->
+    <h1 class="hero-logo">
+      <span class="lockup">
+        <span class="logo-hazel" aria-hidden="true">
+          <img src="assets/hazel.svg" alt="" width="200" height="240" />
+          <span class="hazel-bubble">Hoo! Lights, camera, code!</span>
+        </span>
+        <span class="wordmark" data-text="Stages">Stages</span>
+      </span>
+      <span class="hero-tagline">Got an idea? Put it on the stage.</span>
+    </h1>
+    <p class="hero-sub">Make <strong class="t-a">games, stories and animations</strong> by snapping blocks together, on a
+      stage of your own. Open a project for any subject, <strong class="t-b">bring in Edusim's 3D models</strong>, and
+      when it is ready, <strong class="t-c">walk into it in a 3D world</strong>.</p>
+    <ul class="hero-facts" aria-label="What it costs you">
+      <li>🆓 Free</li>
+      <li>🙈 No account</li>
+      <li>⬇️ Nothing to install</li>
+      <li>💻 Works on a Chromebook</li>
+      <li>🧩 Blocks or typed text</li>
+      <li>🎒 Projects for grades 3–12</li>
+    </ul>
+
+    <!-- The stage is an inline SVG in the page's sticker-book style. It is the same stage a Stages project
+         stands on in a 3D world (src/stages3d/StageObject.js buildFurniture): a toy-block frame in the site's
+         six colours, a gold star and corner balls, a blue base with a yellow lip and footlights. The three
+         blocks are the real categories' colours. -->
+    <svg class="theatre" viewBox="0 0 800 430" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4da3ec" />
+          <stop offset="1" stop-color="#bfe0f5" />
+        </linearGradient>
+        <linearGradient id="g-curtain" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b8283f" />
+          <stop offset="0.5" stop-color="#e0455f" />
+          <stop offset="1" stop-color="#b8283f" />
+        </linearGradient>
+        <linearGradient id="g-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff6c8" stop-opacity="0.75" />
+          <stop offset="1" stop-color="#fff6c8" stop-opacity="0.05" />
+        </linearGradient>
+      </defs>
+      <g stroke="#1e2a3a" stroke-width="3" stroke-linejoin="round">
+        <ellipse cx="400" cy="424" rx="350" ry="10" fill="rgba(16,40,63,0.22)" stroke="none" />
+        <!-- the stage itself: a sky, hills and a wooden floor -->
+        <rect x="128" y="74" width="544" height="276" fill="url(#g-sky)" />
+        <circle cx="288" cy="128" r="20" fill="#ffd95a" />
+        <path d="M128 286 C210 246 300 262 380 280 S560 248 672 270 V350 H128 Z" fill="#5fbf6a" />
+        <path d="M128 312 H672 V350 H128 Z" fill="#c99a5b" />
+        <g stroke-width="2" fill="none" opacity="0.5"><path d="M128 324 H672 M128 337 H672" /></g>
+        <!-- the spotlight on the sprite -->
+        <polygon points="350,80 300,322 470,322 410,80" fill="url(#g-beam)" stroke="none" />
+        <!-- the sprite: a small robot, waving -->
+        <g>
+          <rect x="356" y="236" width="56" height="58" rx="12" fill="#ff8c1a" />
+          <rect x="364" y="194" width="40" height="38" rx="10" fill="#ffc66b" />
+          <circle cx="377" cy="212" r="5" fill="#1e2a3a" stroke="none" />
+          <circle cx="391" cy="212" r="5" fill="#1e2a3a" stroke="none" />
+          <path d="M376 223 q8 6 16 0" fill="none" stroke-width="2.5" />
+          <path d="M384 194 v-12" fill="none" /><circle cx="384" cy="178" r="5" fill="#ffbf00" />
+          <path d="M412 248 l20 -24" fill="none" stroke-width="7" stroke-linecap="round" />
+          <path d="M356 250 l-14 22" fill="none" stroke-width="7" stroke-linecap="round" />
+          <rect x="362" y="294" width="14" height="20" rx="4" fill="#445067" />
+          <rect x="392" y="294" width="14" height="20" rx="4" fill="#445067" />
+          <circle cx="384" cy="262" r="8" fill="#ffbf00" stroke-width="2.5" />
+        </g>
+        <!-- its speech bubble -->
+        <path d="M428 168 h98 a14 14 0 0 1 14 14 v20 a14 14 0 0 1 -14 14 h-62 l-18 16 l2 -16 h-20 a14 14 0 0 1 -14 -14 v-20 a14 14 0 0 1 14 -14 z" fill="#fff" stroke-width="2.5" />
+        <text x="475" y="199" text-anchor="middle" stroke="none" fill="#1e2a3a" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="17">Hello!</text>
+        <!-- the script that makes it happen: three real block colours -->
+        <g font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="13" stroke-width="2.5" transform="translate(-44 0)">
+          <path d="M452 100 q30 -16 62 0 h62 a6 6 0 0 1 6 6 v20 h-136 v-20 a6 6 0 0 1 6 -6 z" fill="#ffbf00" />
+          <text x="460" y="120" stroke="none" fill="#1e2a3a">when 🚩 clicked</text>
+          <path d="M446 126 h18 l6 6 h14 l6 -6 h92 v26 h-92 l-6 6 h-14 l-6 -6 h-18 z" fill="#4c97ff" />
+          <text x="460" y="144" stroke="none" fill="#fff">move 10 steps</text>
+        </g>
+        <!-- the curtains and the valance -->
+        <path d="M128 74 H238 C214 150 196 236 212 350 H128 Z" fill="url(#g-curtain)" />
+        <path d="M672 74 H562 C586 150 604 236 588 350 H672 Z" fill="url(#g-curtain)" />
+        <g fill="none" stroke="#8f1d30" stroke-width="2.5"><path d="M160 80 C154 180 150 260 158 346" /><path d="M192 80 C182 180 176 260 184 346" /><path d="M640 80 C646 180 650 260 642 346" /><path d="M608 80 C618 180 624 260 616 346" /></g>
+        <path d="M128 74 H672 V94 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -54 0 q-27 22 -55 0 Z" fill="#c42d4a" />
+        <!-- the toy-block frame, in the site's six colours -->
+        <g>
+          <rect x="88" y="74" width="40" height="46" fill="#e0455f" /><rect x="88" y="120" width="40" height="46" fill="#f2a541" />
+          <rect x="88" y="166" width="40" height="46" fill="#3fb37f" /><rect x="88" y="212" width="40" height="46" fill="#3d8bf2" />
+          <rect x="88" y="258" width="40" height="46" fill="#8a5cf5" /><rect x="88" y="304" width="40" height="46" fill="#ffc93c" />
+          <rect x="672" y="74" width="40" height="46" fill="#ffc93c" /><rect x="672" y="120" width="40" height="46" fill="#8a5cf5" />
+          <rect x="672" y="166" width="40" height="46" fill="#3d8bf2" /><rect x="672" y="212" width="40" height="46" fill="#3fb37f" />
+          <rect x="672" y="258" width="40" height="46" fill="#f2a541" /><rect x="672" y="304" width="40" height="46" fill="#e0455f" />
+          <rect x="88" y="38" width="104" height="36" fill="#3d8bf2" /><rect x="192" y="38" width="104" height="36" fill="#3fb37f" />
+          <rect x="296" y="38" width="104" height="36" fill="#e0455f" /><rect x="400" y="38" width="104" height="36" fill="#f2a541" />
+          <rect x="504" y="38" width="104" height="36" fill="#8a5cf5" /><rect x="608" y="38" width="104" height="36" fill="#3fb37f" />
+          <circle cx="88" cy="38" r="15" fill="#ffc93c" /><circle cx="712" cy="38" r="15" fill="#ffc93c" />
+          <path d="M400 -2 l9 18 20 3 -14.5 14 3.5 20 -18 -9.5 -18 9.5 3.5 -20 -14.5 -14 20 -3 z" fill="#ffc93c" transform="translate(0 6)" />
+        </g>
+        <!-- the base, its yellow lip and the footlights -->
+        <rect x="72" y="350" width="656" height="14" rx="4" fill="#ffc93c" />
+        <rect x="84" y="364" width="632" height="44" fill="#3d8bf2" />
+        <g fill="#7db4ff" stroke="none"><rect x="104" y="370" width="30" height="32" /><rect x="164" y="370" width="30" height="32" /><rect x="224" y="370" width="30" height="32" /><rect x="284" y="370" width="30" height="32" /><rect x="344" y="370" width="30" height="32" /><rect x="404" y="370" width="30" height="32" /><rect x="464" y="370" width="30" height="32" /><rect x="524" y="370" width="30" height="32" /><rect x="584" y="370" width="30" height="32" /><rect x="644" y="370" width="30" height="32" /></g>
+        <g stroke-width="2" fill="#fff1b8">
+          <circle cx="110" cy="357" r="5" /><circle cx="170" cy="357" r="5" /><circle cx="230" cy="357" r="5" /><circle cx="290" cy="357" r="5" />
+          <circle cx="350" cy="357" r="5" /><circle cx="410" cy="357" r="5" /><circle cx="470" cy="357" r="5" /><circle cx="530" cy="357" r="5" />
+          <circle cx="590" cy="357" r="5" /><circle cx="650" cy="357" r="5" /><circle cx="690" cy="357" r="5" />
+        </g>
+        <rect x="60" y="408" width="680" height="11" fill="#2a6fd0" />
+      </g>
+    </svg>
+  </div>
+</header>
+
+<section class="band start" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--sun);">🎭 Pick a way in</span>
+      <h2 id="start-title">Four ways to <span class="hl" style="--c: var(--blue);">get started</span></h2>
+      <p>Start with an empty stage, follow a tutorial one step at a time, open a ready-made project and look inside, or
+        make a Pop-Up World in about 45 minutes.</p>
+    </div>
+
+    <div class="doors">
+      <article class="door" style="--c: #4c97ff;">
+        <a class="door-pic" href="https://edusim3dweb.com/stages/" tabindex="-1" aria-hidden="true"><img src="assets/shots/thumbs/editor_blocks.jpg" alt="" width="800" height="500" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">1</span>
+        <span class="door-icon" aria-hidden="true">✏️</span>
+        <span class="door-state is-open">Start here</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/stages/">Make something new</a></h3>
+        <p class="door-line">A stage, sprites, backdrops and blocks, laid out the way anyone who has used Scratch will recognise.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/stages/">▶ Open Stages</a>
+          <a class="door-more" href="#make">More ↓</a>
+        </div>
+      </article>
+      <article class="door" style="--c: #ffab19;">
+        <a class="door-pic" href="https://edusim3dweb.com/guide/stages.html" tabindex="-1" aria-hidden="true"><img src="assets/projects/catch.jpg" alt="" width="640" height="480" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">2</span>
+        <span class="door-icon" aria-hidden="true">📘</span>
+        <span class="door-state">Step by step</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/guide/stages.html">Follow a tutorial</a></h3>
+        <p class="door-line">Eight tutorials inside the app, from a dancing robot to a platform game, and fifteen printable cards.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/guide/stages.html">▶ Tutorials</a>
+          <a class="door-more" href="#teachers">For class ↓</a>
+        </div>
+      </article>
+      <article class="door" style="--c: #3fae5a;">
+        <a class="door-pic" href="https://edusim3dweb.com/guide/stages-projects.html" tabindex="-1" aria-hidden="true"><img src="assets/shots/thumbs/project_database.jpg" alt="" width="800" height="500" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">3</span>
+        <span class="door-icon" aria-hidden="true">🗂️</span>
+        <span class="door-state">Grades 3–12</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/guide/stages-projects.html">Open a project</a></h3>
+        <p class="door-line">Learning projects for every subject. Press the green flag, then look inside: every script is there to change.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/guide/stages-projects.html">▶ Browse</a>
+          <a class="door-more" href="#projects">More ↓</a>
+        </div>
+      </article>
+      <article class="door door-dark" style="--c: #9966ff;">
+        <a class="door-pic" href="https://edusim3dweb.com/guide/pop-up-world.html" tabindex="-1" aria-hidden="true"><img src="assets/projects/popup-mission-control.jpg" alt="" width="640" height="480" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">4</span>
+        <span class="door-icon" aria-hidden="true">🎪</span>
+        <span class="door-state">45 minutes</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/guide/pop-up-world.html">Make a Pop-Up World</a></h3>
+        <p class="door-line">Make a stage, turn it into a 3D world, and watch three programmed models answer it.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/guide/pop-up-world.html">▶ Pop-Up World</a>
+          <a class="door-more" href="#into-3d">More ↓</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 · MAKE ============ -->
+<section class="band make" id="make" aria-labelledby="make-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #4c97ff;"><b>1</b>Make</span>
+      <h2 id="make-title">Games, stories, animations <span class="hl" style="--c: #4c97ff;">and more</span></h2>
+      <p>Pick a sprite, drag a block, press the green flag. Stages runs at Scratch's speed with Scratch's block names, so
+        a tutorial written for Scratch works here too. Then it does the Edusim things.</p>
+    </div>
+
+    <ul class="halls reveal" aria-label="Kinds of project">
+      <li style="--c: #4c97ff;">🎮 Games</li>
+      <li style="--c: #9966ff;">📖 Stories</li>
+      <li style="--c: #cf63cf;">🎬 Animations</li>
+      <li style="--c: #0fbd8c;">🎨 Art</li>
+      <li style="--c: #5cb1d6;">🔬 Simulations</li>
+      <li style="--c: #ff8c1a;">❓ Quizzes</li>
+    </ul>
+
+    <div class="gallery gallery-3 reveal">
+      <figure class="g-big"><img src="assets/shots/editor_blocks.jpg" width="1440" height="900" loading="lazy" alt="The Stages editor with the Water Cycle project open: the block palette on the left, the Sun's scripts in the middle, and the stage on the right with a sun, a mountain, the sea and a caption" /><figcaption>Blocks</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/editor_text.jpg" width="800" height="500" loading="lazy" alt="The same scripts in the Text view, written out as indented lines of code in the block colours" /><figcaption>The same scripts as text</figcaption></figure>
+      <figure><img src="assets/shots/thumbs/project_database.jpg" width="800" height="500" loading="lazy" alt="The Project Database inside Stages, with a search box, grade chips, subject chips and project cards" /><figcaption>The Project Database</figcaption></figure>
+    </div>
+
+    <h3 class="treasure-head reveal">Try one of these first</h3>
+    <div class="proj-grid reveal">
+      <article class="proj" style="--c: #4c97ff;">
+        <div class="proj-shot"><img src="assets/projects/catch.jpg" width="640" height="480" loading="lazy" alt="A green hero at the bottom of a hilly scene catching gold coins that fall from a blue sky" /><span class="proj-pin" aria-hidden="true">🪙</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">A game</span>
+          <h4>Catch the Coins</h4>
+          <p>Arrow keys to catch falling coins for 30 seconds. Clones, a score and a timer.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=catch">Catch the Coins <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #9966ff;">
+        <div class="proj-shot"><img src="assets/projects/moon-trip.jpg" width="640" height="480" loading="lazy" alt="Riley and Robo the robot cheering on the grey lunar surface beside a spaceship, with the Earth in the black sky" /><span class="proj-pin" aria-hidden="true">🚀</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">A story</span>
+          <h4>A Trip to the Moon</h4>
+          <p>Riley and Robo fly from the Park to the Moon, two of Edusim's own worlds.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=moon-trip">A Trip to the Moon <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #cf63cf;">
+        <div class="proj-shot"><img src="assets/projects/heart.jpg" width="640" height="480" loading="lazy" alt="A 3D model of a human heart on a stand against a starry night sky, with a caption about its four chambers" /><span class="proj-pin" aria-hidden="true">🫀</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">An Edusim model</span>
+          <h4>The Beating Heart</h4>
+          <p>The Model Database's heart as a sprite: it turns, it beats, and the facts come with it.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=heart">The Beating Heart <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #0fbd8c;">
+        <div class="proj-shot"><img src="assets/projects/patterns.jpg" width="640" height="480" loading="lazy" alt="A rainbow circle of overlapping five-pointed stars drawn with thin lines on a dark background" /><span class="proj-pin" aria-hidden="true">✨</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Art with the pen</span>
+          <h4>Star Patterns</h4>
+          <p>A star drawn 36 times with the pen, turning a little and changing colour each time.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=patterns">Star Patterns <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+
+    <h3 class="treasure-head reveal">Everything a stage needs</h3>
+    <div class="tiles reveal">
+      <article class="tile" style="--c: #ffbf00;"><span class="tile-icon" aria-hidden="true">🧩</span><h3>Blocks you know</h3><p>Motion, Looks, Sound, Events, Control and the rest, in the colours and the places you expect.</p></article>
+      <article class="tile" style="--c: #4c97ff;"><span class="tile-icon" aria-hidden="true">⌨️</span><h3>Read it as text</h3><p>Flip any sprite's scripts to the Text view to read and type them as code, then flip back.</p></article>
+      <article class="tile" style="--c: #cf63cf;"><span class="tile-icon" aria-hidden="true">🫀</span><h3>3D models as sprites</h3><p>Any model from Edusim's Model Database becomes a sprite with twelve costumes, one from each side.</p></article>
+      <article class="tile" style="--c: #3fae5a;"><span class="tile-icon" aria-hidden="true">🏞️</span><h3>Worlds as backdrops</h3><p>Put your story in the Park, on the Moon or on Dinosaur Island: Edusim's own worlds are backdrops.</p></article>
+      <article class="tile" style="--c: #9966ff;"><span class="tile-icon" aria-hidden="true">🐸</span><h3>Cartoons and sounds</h3><p>A library of free cartoon characters and scenery, and sounds made right in the app.</p></article>
+      <article class="tile" style="--c: #ff8c1a;"><span class="tile-icon" aria-hidden="true">🎬</span><h3>Save a video</h3><p>Turn a finished project into an MP4 video that plays anywhere, sound and all.</p></article>
+      <article class="tile" style="--c: #5cb1d6;"><span class="tile-icon" aria-hidden="true">🔗</span><h3>Share My Stage</h3><p>Make a link anyone can open. Ask a parent or teacher first, and take it down any time.</p></article>
+      <article class="tile" style="--c: #0f9fa8;"><span class="tile-icon" aria-hidden="true">📟</span><h3>Plug in a micro:bit</h3><p>Tilt it to steer, press its buttons, show pictures on its lights. No board? Use the one on screen.</p></article>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/stages/">🎭 Open Edusim Stages</a>
+      <a class="btn btn-ghost" href="https://edusim3dweb.com/guide/stages.html">📘 Projects and tutorials</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 · THE PROJECT DATABASE ============ -->
+<section class="band projects" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #3fae5a;"><b>2</b>The Project Database</span>
+      <h2 id="projects-title">A project for <span class="hl" style="--c: #3fae5a;">every subject</span>, grades 3 to 12</h2>
+      <p>Well over a hundred learning projects made by the Edusim team, to play, read and remix. Open one, press the green
+        flag, then look inside: every script is there to read and change. Search them, or pick a grade and a subject.</p>
+    </div>
+
+    <ul class="halls reveal" aria-label="Grade bands">
+      <li style="--c: #ffc93c;">🎒 Grades 3–5</li>
+      <li style="--c: #f2a541;">📓 Grades 6–8</li>
+      <li style="--c: #e0455f;">🎓 Grades 9–12</li>
+    </ul>
+    <ul class="halls subjects reveal" aria-label="Subjects">
+      <li style="--c: #3d8bf2;">🌍 Earth &amp; Space</li>
+      <li style="--c: #3fae5a;">🦋 Life Science</li>
+      <li style="--c: #5cb1d6;">⚛️ Physics &amp; Chemistry</li>
+      <li style="--c: #ffab19;">📐 Math</li>
+      <li style="--c: #c8843c;">🏛️ History &amp; Geography</li>
+      <li style="--c: #cf63cf;">🎨 Art &amp; Music</li>
+      <li style="--c: #9966ff;">📖 Language Arts</li>
+      <li style="--c: #0fbd8c;">💻 Coding</li>
+    </ul>
+
+    <div class="proj-grid proj-grid-3 reveal">
+      <article class="proj" style="--c: #ffc93c;">
+        <div class="proj-shot"><img src="assets/projects/water-cycle.jpg" width="640" height="480" loading="lazy" alt="A cartoon landscape with the sea, a mountain and a cloud, labelled Evaporation and Condensation, and a caption about vapour condensing into a cloud" /><span class="proj-pin" aria-hidden="true">💧</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Simulation · Grades 3–5</span>
+          <h4>The Water Cycle</h4>
+          <p>Heat the sea, build a cloud, make it rain. Click the Sun to turn up the heat.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=water-cycle">The Water Cycle <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #ffc93c;">
+        <div class="proj-shot"><img src="assets/projects/binary-bulbs.jpg" width="640" height="480" loading="lazy" alt="Four light bulbs worth 8, 4, 2 and 1, with the 8 and the 4 lit to make 12, a robot, and a caption about bits" /><span class="proj-pin" aria-hidden="true">💡</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Game · Grades 3–5</span>
+          <h4>Count in Binary</h4>
+          <p>Four light bulbs, worth 8, 4, 2 and 1. Click them on and off to make the number the robot asks for.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=binary-bulbs">Count in Binary <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #f2a541;">
+        <div class="proj-shot"><img src="assets/projects/bee-waggle-dance.jpg" width="640" height="480" loading="lazy" alt="A meadow seen from above with the hive and flower patches, beside a honeycomb where a bee dances" /><span class="proj-pin" aria-hidden="true">🐝</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Game · Grades 6–8</span>
+          <h4>The Bee Waggle Dance</h4>
+          <p>A honeybee dances on the comb to tell her sisters where the flowers are. Read the angle of her waggle and find the right patch.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=bee-waggle-dance">The Bee Waggle Dance <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #f2a541;">
+        <div class="proj-shot"><img src="assets/projects/caesar-cipher.jpg" width="640" height="480" loading="lazy" alt="A wooden cipher wheel of letters beside a secret codes panel where HELLO becomes KHOOR" /><span class="proj-pin" aria-hidden="true">🔐</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Game · Grades 6–8</span>
+          <h4>Secret Codes: the Caesar Cipher</h4>
+          <p>Turn the cipher wheel, write a secret message, and crack someone else's code by trying every key.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=caesar-cipher">Secret Codes: the Caesar Cipher <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #e0455f;">
+        <div class="proj-shot"><img src="assets/projects/newtons-cannon.jpg" width="640" height="480" loading="lazy" alt="The Earth in space with the paths of cannonballs orbiting and flying away from it, and the launch speed shown in kilometres a second" /><span class="proj-pin" aria-hidden="true">🌍</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Simulation · Grades 9–12</span>
+          <h4>Newton's Cannon</h4>
+          <p>Fire Isaac Newton's imaginary cannon faster and faster: it falls back, then it orbits, then it escapes Earth for ever.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=newtons-cannon">Newton's Cannon <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: #e0455f;">
+        <div class="proj-shot"><img src="assets/projects/cannon-arc.jpg" width="640" height="480" loading="lazy" alt="A cannon on a desert range aimed at a target, with angle, speed and range readouts and a FIRE button" /><span class="proj-pin" aria-hidden="true">🎯</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Game · Grades 9–12</span>
+          <h4>Cannonball Arc</h4>
+          <p>Set the angle and speed, fire, and land the cannonball on the target. Every shot leaves its arc behind to compare.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/stages/?project=cannon-arc">Cannonball Arc <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/guide/stages-projects.html">🗂️ Browse the Project Database</a>
+    </div>
+    <p class="tours reveal">Inside the app it is the <b>Projects</b> button. Opening a project asks before it replaces yours,
+      and <b>File → Save to your computer</b> keeps your own.</p>
+  </div>
+</section>
+
+<!-- ============ 3 · INTO 3D (the dark band) ============ -->
+<section class="band into3d" id="into-3d" aria-labelledby="into3d-title">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #c2a6ff;"><b>3</b>Into 3D</span>
+      <h2 id="into3d-title">Finished? Now <span class="hl hl-gold">walk into it</span>.</h2>
+      <p>Press <strong>🌍 3D</strong> and your project stands up in an Edusim 3D world, <strong>still running</strong>,
+        frame for frame the way it runs on the flat stage. Walk round it, then press <strong>▶ Play</strong> and your keys
+        and clicks go to your project.</p>
+    </div>
+
+    <div class="gallery gallery-3 reveal">
+      <figure class="g-big"><img src="assets/shots/stage3d_park.jpg" width="1600" height="1000" loading="lazy" alt="A Stages project standing in Edusim's 3D Park on a toy-block stage with a gold star on top, playing its introduction to the Park, beside the park's stone gate" /><figcaption>A stage in the Park</figcaption></figure>
+      <figure><img src="assets/projects/popup-mission-control.jpg" width="640" height="480" loading="lazy" alt="Pop-Up World: Mission Control, a rocket on its launch tower under a starry sky with a LAUNCH button" /><figcaption>Pop-Up World: Mission Control</figcaption></figure>
+      <figure><img src="assets/projects/popup-dino-escape.jpg" width="640" height="480" loading="lazy" alt="Pop-Up World: Dino Escape, a Tyrannosaurus in a jungle with a helicopter waiting to rescue the player" /><figcaption>Pop-Up World: Dino Escape</figcaption></figure>
+    </div>
+
+    <ul class="treasures treasures-3 reveal">
+      <li><span aria-hidden="true">🖼️</span><b>Stand it up or lay it down</b> — a stage like a theatre, or a board on the ground, small, life size or huge</li>
+      <li><span aria-hidden="true">▶️</span><b>Play it in 3D</b> — the arrow keys, the mouse and clicks all go to your project</li>
+      <li><span aria-hidden="true">✏️</span><b>Edit in Stages</b> — click the stage, change a script, and send it straight back</li>
+      <li><span aria-hidden="true">📣</span><b>The stage and the world talk</b> — a message from your stage starts programs in the 3D world, and the world can answer</li>
+      <li><span aria-hidden="true">🎪</span><b>Pop-Up World</b> — six example projects, each with three 3D models that come alive when your stage sends its word</li>
+      <li><span aria-hidden="true">🏞️</span><b>Every 3D world has one</b> — each Edusim world opens with a small stage that introduces it. Click it to see how it was made</li>
+    </ul>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/guide/pop-up-world.html">🎪 Make a Pop-Up World</a>
+      <a class="btn btn-ghost into3d-ghost" href="https://edusim3dweb.com/app/">🚀 Open Edusim Build &amp; Code</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Hazel ============ -->
+<section class="band hazel" id="hazel" aria-labelledby="hazel-title">
+  <div class="wrap hazel-grid">
+    <div class="hazel-spot reveal" aria-hidden="true">
+      <img src="assets/hazel.svg" alt="" width="200" height="240" />
+      <span class="spot-tag">Hazel, in her director's beret</span>
+    </div>
+    <div class="hazel-copy reveal">
+      <span class="sticker" style="--c: #c8843c;">🦉 Your guide</span>
+      <h2 id="hazel-title">Meet <span class="hl" style="--c: #c8843c;">Hazel</span> the owl</h2>
+      <p>Hazel is Edusim's guide. She already meets kids at the door of every Wonderhall and leads the tours there, and
+        she is on her way to Stages and to Build &amp; Code as their tutor. Until she arrives, here are her tips for a
+        first project.</p>
+      <ol class="tips">
+        <li><b>Press the green flag first.</b> Open a project and watch what it does before you change anything.</li>
+        <li><b>Change one number.</b> Make the coins fall faster or the star turn further, then press the flag again.</li>
+        <li><b>Make two sprites talk.</b> A <span class="chip-ev">broadcast</span> from one starts a
+          <span class="chip-ev">when I receive</span> on the other.</li>
+        <li><b>Keep your work.</b> <b>File → Save to your computer</b> makes a file you can open again anywhere.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Stages and the rest of Edusim ============ -->
+<section class="band connect" id="connect" aria-labelledby="connect-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--purple);">🔗 Part of Edusim</span>
+      <h2 id="connect-title">Get curious anywhere. <span class="hl" style="--c: var(--blue);">Make it</span> here.</h2>
+      <p>Edusim has three parts. <strong>Build &amp; Code</strong> is a 3D world for building and programming,
+        <strong>Wonderhalls</strong> are giant museums where curiosity starts, and <strong>Stages</strong> is where kids
+        turn what they found into games, stories and animations of their own.</p>
+    </div>
+
+    <div class="hub reveal">
+      <div class="hub-center">
+        <span aria-hidden="true">🎭</span>
+        <b>Edusim Stages</b>
+        <small>Games, stories, animations and art, made with blocks</small>
+      </div>
+      <a class="spoke sp-1" href="https://edusim3dweb.com/app/" style="--c: var(--orange);">
+        <span class="sp-icon" aria-hidden="true">🚀</span>
+        <b>Build &amp; Code</b>
+        <small>Convert to 3D World puts your project in a 3D world, still running</small>
+        <span class="sp-state is-live">Here now</span>
+      </a>
+      <a class="spoke sp-2" href="https://edusim3dweb.com/guide/models.html" style="--c: #cf63cf;">
+        <span class="sp-icon" aria-hidden="true">🫀</span>
+        <b>Model Database</b>
+        <small>Any of its 3D models becomes a sprite you can turn round</small>
+        <span class="sp-state is-live">Here now</span>
+      </a>
+      <a class="spoke sp-3" href="https://edusim3dweb.com/#wonderhalls" style="--c: var(--purple);">
+        <span class="sp-icon" aria-hidden="true">🏛️</span>
+        <b>Wonderhalls</b>
+        <small>Projects kids make and share, shown as exhibits in a museum</small>
+        <span class="sp-state">On the way</span>
+      </a>
+      <div class="spoke sp-4" style="--c: #c8843c;">
+        <span class="sp-icon" aria-hidden="true">🦉</span>
+        <b>Hazel the owl</b>
+        <small>Edusim's guide, coming to Stages as a tutor</small>
+        <span class="sp-state">On the way</span>
+      </div>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="https://edusim3dweb.com/stages/">🎭 Open Edusim Stages</a>
+      <a class="btn btn-ghost" href="https://edusim3dweb.com/app/">🚀 Launch Edusim Build &amp; Code</a>
+      <a class="btn btn-halls" href="https://edusim3dweb.com/#wonderhalls">🏛️ Peek at the Wonderhalls</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ teachers ============ -->
+<section class="band teachers" id="teachers" aria-labelledby="teach-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--red);">🍎 For teachers</span>
+      <h2 id="teach-title">A coding lesson for <span class="hl" style="--c: var(--red);">any subject</span></h2>
+      <p>Pick a learning project for the topic you are teaching, let the class play it, then have them change it. Or
+        follow a printable card from a first script to a finished game.</p>
+    </div>
+
+    <div class="teach-grid reveal">
+      <article class="teach-card" style="--c: #3fae5a;">
+        <h3>🗂️ Plan a lesson</h3>
+        <ul>
+          <li><a href="https://edusim3dweb.com/guide/stages-projects.html">The Project Database, by grade and subject</a></li>
+          <li><a href="https://edusim3dweb.com/guide/stages.html">Projects and tutorials</a></li>
+          <li><a href="https://edusim3dweb.com/guide/stage-first-script.html">Hands-On Guide cards, starting with Your First Script</a></li>
+          <li><a href="https://edusim3dweb.com/guide/teachers.html">Edusim lesson plans</a></li>
+        </ul>
+      </article>
+      <article class="teach-card" style="--c: #9966ff;">
+        <h3>🎪 Special projects</h3>
+        <ul>
+          <li><a href="https://edusim3dweb.com/guide/pop-up-world.html">Pop-Up World: student card and teacher plan</a></li>
+          <li><a href="https://edusim3dweb.com/guide/microbit.html">Using a BBC micro:bit</a></li>
+          <li><a href="https://edusim3dweb.com/guide/stage-text-view.html">The Text view: scripts as typed code</a></li>
+        </ul>
+      </article>
+      <article class="teach-card" style="--c: #3d8bf2;">
+        <h3>🛡️ Safe for kids</h3>
+        <ul class="plain">
+          <li>No accounts and no sign-in.</li>
+          <li>Never uses the camera or the microphone.</li>
+          <li>Projects stay on the student's own computer unless they save a file or choose to share.</li>
+          <li>Every project in the Project Database is made by the Edusim team. No ads.</li>
+        </ul>
+        <a class="teach-link" href="https://edusim3dweb.com/privacy.html">Edusim's student privacy page →</a>
+      </article>
+    </div>
+
+    <p class="honest reveal">💻 <b>Works on a Chromebook</b>, in Chrome or Edge, and keeps working offline after your
+      first visit.</p>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap reveal">
+    <h2>What will you put on the stage?</h2>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/stages/">🎭 Open Edusim Stages</a>
+      <a class="btn btn-stages btn-big" href="https://edusim3dweb.com/guide/stages-projects.html">🗂️ Open a project</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="inventorium" href="https://inventoriumlabs.com/" target="_blank" rel="noopener noreferrer">
+      <span class="inv-bulb"><img src="assets/inventorium-labs-bulb.jpg" alt="" width="150" height="200" decoding="async" /></span>
+      <span class="inv-text">
+        <span class="inv-kicker">Edusim is a project by the</span>
+        <span class="inv-name"><span class="inv-inv">InventOrium</span> <span class="inv-labs">Labs</span> <span class="inv-team">Team</span></span>
+        <span class="inv-tag">Digital tools for the curious mind.</span>
+      </span>
+      <span class="inv-go">inventoriumlabs.com <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <span class="foot-logo"><img src="assets/hazel.svg" alt="" width="200" height="240" /><span class="brand-word">Stages <small>An Edusim creative studio</small></span></span>
+        <p>Got an idea? Put it on the stage. Free, in your browser, no account needed.</p>
+        <a class="btn btn-primary" href="https://edusim3dweb.com/stages/">🎭 Open Edusim Stages</a>
+      </div>
+      <nav class="foot-cols" aria-label="Site map">
+        <div class="foot-col" style="--c: #4c97ff;">
+          <h2>Stages</h2>
+          <ul>
+            <li><a href="https://edusim3dweb.com/stages/">Open the app</a></li>
+            <li><a href="https://edusim3dweb.com/guide/stages-projects.html">Project Database</a></li>
+            <li><a href="https://edusim3dweb.com/guide/stages.html">Projects and tutorials</a></li>
+            <li><a href="https://edusim3dweb.com/guide/pop-up-world.html">Pop-Up World</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--orange);">
+          <h2>Edusim</h2>
+          <ul>
+            <li><a class="foot-home" href="https://edusim3dweb.com/">🏠 Edusim home</a></li>
+            <li><a href="https://edusim3dweb.com/app/">Build &amp; Code</a></li>
+            <li><a href="https://edusim3dweb.com/#wonderhalls">Wonderhalls</a></li>
+            <li><a href="https://edusim3dweb.com/worlds/">World Database</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--red);">
+          <h2>Teach</h2>
+          <ul>
+            <li><a href="https://edusim3dweb.com/guide/index.html">Hands-On Guide</a></li>
+            <li><a href="https://edusim3dweb.com/guide/teachers.html">Edusim lesson plans</a></li>
+            <li><a href="https://edusim3dweb.com/guide/microbit.html">micro:bit guide</a></li>
+            <li><a href="#feedback" data-edusim-feedback>💬 Share &amp; give feedback</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--green);">
+          <h2>Trust</h2>
+          <ul>
+            <li><a href="https://edusim3dweb.com/privacy.html">Student privacy</a></li>
+            <li><a href="https://edusim3dweb.com/research/index.html">The research</a></li>
+            <li><a href="https://edusim3dweb.com/schools/it-brief.html">IT brief</a></li>
+            <li><a href="https://edusim3dweb.com/index.html#resources">All resources</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <p class="foot-sub">Stages is laid out the way anyone who has used Scratch will recognise, but it is Edusim's own and is
+      not connected to Scratch. Cartoon characters are Kenney's free CC0 art. · <a href="#top">Back to the top ↑</a></p>
+  </div>
+</footer>
+
+<script>
+  /* The menu is a CSS checkbox and works without JavaScript; this closes it after a link is chosen. */
+  (function () {
+    var toggle = document.getElementById('nav-toggle');
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      a.addEventListener('click', function () { toggle.checked = false; });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle.checked = false; });
+  })();
+
+  /* Reveal-on-scroll, additive only: the hidden state is set here, never by the stylesheet,
+     so without JavaScript (or with reduced motion) everything is simply visible. */
+  (function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('reveal-armed'); io.observe(el); });
+  })();
+
+  /* The nav lights up the section on screen. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var links = {};
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.toggle('is-here', k === en.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  })();
+</script>
+</body>
+</html>

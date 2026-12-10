@@ -1,35 +1,28 @@
 /* ===========================================================
-   Edusim: Web Edition — marketing site (the 2026-10 redesign)
+   Edusim — the home page (docs/index.html), rebuilt per Rich, 2026-12-09
 
-   A sticker-book look: chunky ink outlines, hard offset shadows
-   in a bright colour, wavy edges between bands, and a sky full of
-   the four shapes every Edusim model is built from. Fun is the
-   brief; legibility is not negotiable, so every piece of text
-   sits on white or on a PALE tint of its colour, never on the
-   saturated colour itself.
+   edusim3dweb.com is now the launching point for Edusim's three toolkits: Build & Code
+   (docs/build-and-code/), Stages (docs/edusim-stages/) and the Wonderhalls
+   (WonderHalls/site/, served at /wonderhalls/ once deployed). Hazel the owl is the mascot
+   and stands in the logo.
 
-   The colours come from TWO sources, and the split between them
-   is deliberate:
+   This file is used by docs/index.html alone. It is made of three parts:
+   1. the look the three front pages share, copied from build-and-code.css (which came from
+      the Stages and Wonderhalls pages, which came from this file's own first version);
+   2. rules kept from the previous home page: the research card, the "does not do" box and
+      the #resources lists;
+   3. the hub's own pieces: the three toolkit cards, the journey, the Hazel line-up.
+   It is still the source of the brand TOKENS that research.css, database.css and the front
+   pages copy (they copy, never link): change brand tokens in all of them.
 
-   - The five accent colours are the app's own in-world palette
-     (src/config.js PALETTE_SWATCHES), and the block chips on
-     this page are BlockDefs.js CATEGORIES. They are not free
-     to restyle: the orange chip printed on an activity board
-     in the world is the orange block a student then drags, and
-     the page teaches that pairing. Retinting them here to suit
-     the logo would quietly break it.
-   - The environment colours -- sky and field -- are sampled
-     from the logo itself (docs/assets/edusim-logo.jpg), so the
-     hero is the same sky and the same blue poppy meadow the logo
-     was photographed in.
-
-   `--sun` is the one colour that is neither: it is decoration
-   (the sun in the hero, the teachers door, the resources band)
-   and never stands for anything in the app.
-
-   Only index.html uses this file. The sub-sites carry their own:
-   guide/guide.css, research/research.css and assets/doc.css.
+   Fonts are SELF-HOSTED in assets/fonts/ (SIL OFL, licence beside them), the apps' rule.
    =========================================================== */
+
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 500 700; font-display: swap; src: url(assets/fonts/fredoka-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 500 700; font-display: swap; src: url(assets/fonts/fredoka-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Gluten'; font-style: normal; font-weight: 800; font-display: swap; src: url(assets/fonts/gluten-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(assets/fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(assets/fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
   --red: #e0455f;
@@ -40,15 +33,8 @@
   --sun: #ffc93c;
   --cream: #fff9ec;
 
-  /* Straight off the logo: its sky reads #4da3ec at the top and hazes out toward the
-     horizon, and its field -- a blue poppy meadow, not a green lawn -- runs from #5892bb
-     in the distance to a deep #215784 underfoot. The orange poppies scattered through
-     that field are almost exactly the app palette's --orange, which is why the hero's
-     meadow is dotted with it. */
   --sky-top: #4da3ec;
   --sky-bottom: #9fcdec;
-  --grass-top: #5892bb;
-  --grass-bottom: #215784;
   --denim: #246c9d;
   --night: #10283f;
 
@@ -59,10 +45,32 @@
   --line: 3px solid var(--ink);
   --container: 1200px;
   --nav-h: 72px;
+
+  /* The Build & Code wordmark: Edusim's own amber ramp (docs/styles.css). */
+  --wm-1: #ffe0ad;
+  --wm-2: #f7ac47;
+  --wm-3: #ef8524;
+  --wm-4: #d9691a;
+  --wm-5: #b04f12;
+  --wm-cream: #fdf0d8;
+  --wm-glow: rgba(240, 150, 60, 0.55);
+
+  /* The block categories (Stages/src/blocks/defs.js), Scratch's own. */
+  --b-motion: #4c97ff;
+  --b-looks: #9966ff;
+  --b-sound: #cf63cf;
+  --b-events: #ffbf00;
+  --b-control: #ffab19;
+  --b-sensing: #5cb1d6;
+  --b-operators: #3fae5a;
+  --b-variables: #ff8c1a;
+  --b-pen: #0fbd8c;
+
+  --hazel: #8a5a32;
+  --hazel-scarf: #23877b;
 }
 
 * { box-sizing: border-box; }
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -82,38 +90,24 @@ h1, h2, h3, h4 {
 }
 
 p { margin: 0 0 1em; line-height: 1.6; }
-
-/* `height: auto` is load-bearing, not boilerplate. Every screenshot on this page
-   carries width/height attributes (they reserve layout space so nothing jumps as the
-   images load), and HTML maps those attributes to CSS *presentation hints* -- so
-   without this a 16:10 screenshot renders at its attribute height, stretched. */
+/* `height: auto` is load-bearing: the width/height attributes reserve space, and without it they stretch. */
 img { max-width: 100%; height: auto; display: block; }
-
 a { color: inherit; }
-
-code {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.9em;
-  background: rgba(30, 42, 58, 0.08);
-  padding: 0.05em 0.35em;
-  border-radius: 6px;
-}
-
-/* Author `display` rules beat the UA's [hidden], and the world finder hides cards and
-   whole categories with the attribute -- so it has to win outright. */
 [hidden] { display: none !important; }
-
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  margin: 0 0.1em;
+  border: 2px solid var(--ink);
+  border-bottom-width: 4px;
+  border-radius: 7px;
+  background: #fff;
+  font: 700 0.85em/1.3 "Fredoka", sans-serif;
+  text-align: center;
+}
 
 .skip-link {
   position: absolute;
@@ -129,19 +123,10 @@ code {
 }
 .skip-link:focus { top: 12px; }
 
-.wrap {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 24px;
-}
+.wrap { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+section[id] { scroll-margin-top: calc(var(--nav-h) + 12px); }
 
-/* Jump targets land under the sticky nav, not behind it. */
-section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 12px); }
-
-/* ---------- buttons ----------
-   Chunky and tactile: an ink outline, and a hard ink "edge" underneath that the button
-   sinks into when pressed. Text is ink on every fill -- ink on orange runs at 8:1, where
-   white on the same orange is about 2:1. */
+/* ---------- buttons (the home page's) ---------- */
 
 .btn {
   display: inline-flex;
@@ -160,86 +145,23 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
 }
-
-.btn-primary {
-  background: var(--orange);
-  color: var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
-}
-
-.btn-violet { background: #c4b0ff; }
-
-/* Edusim Stages' own blue, beside the hero's launch button (per Rich). Darker than the app's
-   #4c97ff so white text on it passes contrast. */
-.btn-stages {
-  background: #3373cc;
-  color: #fff;
-  box-shadow: 0 5px 0 var(--ink);
-}
-
-/* Pop-Up World (CS Education Week): the event's own sunset gradient, from its project page. */
-.btn-popup {
-  background: linear-gradient(135deg, #3b2a8f, #ff5a8a 60%, #ffb347);
-  color: #fff;
-  box-shadow: 0 5px 0 var(--ink);
-}
-
-/* The Pop-Up World banner under the nav (index.html). One line, dismissible for the session. */
-.event-banner {
-  position: relative;
-  background: linear-gradient(90deg, #3b2a8f, #ff5a8a 55%, #ffb347);
-  color: #fff;
-  text-align: center;
-  padding: 0.55rem 2.8rem;
-  font-weight: 600;
-}
-.event-banner[hidden] { display: none; }
-.event-banner a { color: #fff; text-decoration: none; }
-.event-banner a:hover .eb-text, .event-banner a:focus-visible .eb-text { text-decoration: underline; }
-.event-banner .eb-close {
-  position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.2); border: 0; color: #fff; font-size: 1.3rem; line-height: 1;
-  width: 2rem; height: 2rem; border-radius: 50%; cursor: pointer;
-}
-.event-banner .eb-close:hover { background: rgba(255, 255, 255, 0.35); }
-
-.btn-ghost {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: 0 5px 0 rgba(30, 42, 58, 0.28);
-}
-
+.btn-primary { background: var(--orange); color: var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.btn-stages { background: #3373cc; color: #fff; box-shadow: 0 5px 0 var(--ink); }
+.btn-night { background: #22406b; color: #fff; box-shadow: 0 5px 0 var(--ink); }
+.btn-ghost { background: #fff; color: var(--ink); box-shadow: 0 5px 0 rgba(30, 42, 58, 0.28); }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
 .btn-ghost:hover { box-shadow: 0 7px 0 rgba(30, 42, 58, 0.36); background: #fffaf0; }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-
 .btn-big { font-size: 1.22rem; padding: 17px 34px; }
 
-/* A label is `nowrap` so a phrase never breaks mid-sentence -- but the longest one
-   ("▶ Launch Edusim — it's free" at the big size) is wider than a 360px handset, so on
-   the narrowest screens it is allowed to wrap rather than run off the edge. */
-@media (max-width: 400px) {
+@media (max-width: 420px) {
   .btn { white-space: normal; text-align: center; }
-  .btn-big { font-size: 1.1rem; padding: 15px 24px; }
+  .btn-big { font-size: 1.08rem; padding: 15px 22px; }
 }
 
-.cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 46px;
-}
+.cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 44px; }
 
-/* ---------- nav ----------
-   One set of markup, three layouts: a full bar on a desktop, the same bar tightened on a
-   landscape tablet, and a drop-down panel on anything narrower. A panel is the only
-   layout that holds an arbitrary number of links on a phone -- trying to fit them on one
-   line at every width overflowed, and `body { overflow-x: hidden }` then CLIPPED the rest.
-
-   The toggle is a checkbox because the menu must work with no JavaScript: a hidden
-   checkbox is the one way to keep open/closed state in CSS alone, and unlike a bare label
-   it stays keyboard-reachable (Tab to it, Space to open). */
+/* ---------- nav (the home page's, one markup for three layouts) ---------- */
 
 .site-nav {
   position: sticky;
@@ -250,16 +172,15 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   border-bottom: var(--line);
 }
 
-/* A rainbow seam under the bar: the five palette colours, in BlockDefs order-ish. */
+/* The rainbow seam: the site's six colours, the ones Create Model's pieces are painted. */
 .site-nav::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -7px;
+  left: 0; right: 0; bottom: -7px;
   height: 4px;
   background: linear-gradient(90deg,
-    var(--red) 0 20%, var(--orange) 20% 40%, var(--sun) 40% 60%, var(--green) 60% 80%, var(--blue) 80% 100%);
+    var(--orange) 0 16.66%, var(--red) 16.66% 33.33%, var(--green) 33.33% 50%,
+    var(--blue) 50% 66.66%, var(--purple) 66.66% 83.33%, var(--sun) 83.33% 100%);
   pointer-events: none;
 }
 
@@ -272,41 +193,32 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   padding-bottom: 10px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  margin-right: auto;
-  text-decoration: none;
-  color: var(--ink);
-}
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; color: var(--ink); }
+.brand-hazel { width: 44px; height: auto; flex: none; transition: transform 0.2s ease; }
+.brand:hover .brand-hazel { transform: rotate(-8deg) scale(1.06); }
 
 .brand-word {
   font-family: "Gluten", "Fredoka", sans-serif;
   font-weight: 800;
   font-size: 1.5rem;
   line-height: 1.05;
-  color: #c25c14;
+  color: var(--wm-5);
   letter-spacing: 0.01em;
 }
-
-/* --denim: the brand's own letter colour, for the brand's own subtitle. At 0.62rem bold
-   it still clears 5.5:1 on the nav's cream. */
 .brand-word small {
   display: block;
   font-family: "Nunito", sans-serif;
   font-weight: 800;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--denim);
 }
 
-/* Base = the phone/tablet-portrait panel. The desktop bar is the override below. */
 .nav-links {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  left: 0; right: 0;
   list-style: none;
   margin: 7px 0 0;
   padding: 10px 24px 20px;
@@ -318,21 +230,11 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   background: var(--paper);
   border-bottom: var(--line);
   box-shadow: 0 20px 34px -16px rgba(30, 42, 58, 0.42);
-
-  /* visibility, not just max-height: a clipped-but-present link is still in the tab
-     order, so a keyboard user would tab into a menu they cannot see.
-
-     The 0s-with-a-delay timing is the whole trick. visibility is a DISCRETE property,
-     so a plain `transition: visibility 0.26s` flips it at the END of the duration in
-     both directions -- which means the links stay invisible for the entire opening
-     animation and the panel appears to unroll empty. Opening switches it at 0s;
-     closing delays the switch until the collapse has finished. */
   max-height: 0;
   overflow: hidden;
   visibility: hidden;
   transition: max-height 0.26s ease, visibility 0s linear 0.26s;
 }
-
 .nav-toggle:checked ~ .nav-links {
   max-height: min(75vh, 520px);
   overflow-y: auto;
@@ -350,36 +252,21 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   border-radius: 14px;
   transition: color 0.15s ease, background 0.15s ease;
 }
-
-/* Every link carries its own colour (--dot, set inline), shown as a dot in the phone
-   panel and as the underline on a desktop. */
 .nav-links a::before {
   content: "";
-  width: 12px;
-  height: 12px;
+  width: 12px; height: 12px;
   flex: none;
   border-radius: 50%;
   background: var(--dot, var(--orange));
   border: 2px solid var(--ink);
 }
+.nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); background: #fff2df; }
+.nav-sep { display: none; }
 
-.nav-links a:hover,
-.nav-links a:focus-visible {
-  color: var(--ink);
-  background: #fff3dc;
-}
+/* The way back to the home page is bold red and a little larger on every Edusim sub-site, per Rich. */
+.nav-links a.nav-home { font-weight: 700; color: #c42d4a; font-size: 1.06em; }
 
-/* The toggle itself is never seen -- but it must stay focusable, so it is moved out of
-   the way rather than `display: none`d, which would drop it from the tab order. */
-.nav-toggle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
+.nav-toggle { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .nav-burger {
   display: inline-flex;
   align-items: center;
@@ -392,73 +279,42 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   font-family: "Fredoka", sans-serif;
   font-weight: 600;
   font-size: 0.92rem;
-  color: var(--ink);
   cursor: pointer;
   user-select: none;
 }
-
 .nav-toggle:focus-visible ~ .nav-burger { outline: 3px solid var(--blue); outline-offset: 2px; }
-
-.burger-box,
-.burger-box::before,
-.burger-box::after {
-  width: 18px;
-  height: 2.5px;
-  border-radius: 2px;
-  background: var(--ink);
-}
-
+.burger-box, .burger-box::before, .burger-box::after { width: 18px; height: 2.5px; border-radius: 2px; background: var(--ink); }
 .burger-box { position: relative; transition: background 0.18s ease; }
-
-.burger-box::before,
-.burger-box::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  transition: transform 0.18s ease;
-}
-
+.burger-box::before, .burger-box::after { content: ""; position: absolute; left: 0; transition: transform 0.18s ease; }
 .burger-box::before { top: -6px; }
 .burger-box::after { top: 6px; }
-
 .nav-toggle:checked ~ .nav-burger .burger-box { background: transparent; }
 .nav-toggle:checked ~ .nav-burger .burger-box::before { transform: translateY(6px) rotate(45deg); }
 .nav-toggle:checked ~ .nav-burger .burger-box::after { transform: translateY(-6px) rotate(-45deg); }
 
-.nav-cta.btn {
-  padding: 9px 18px;
-  font-size: 0.92rem;
-  flex: none;
-  box-shadow: 0 4px 0 var(--ink);
-}
-
-/* The whole label is ONE flex item, and it has to be. `.btn` is `display: inline-flex`
-   with `gap: 8px`, so a bare `<span>Edusim</span>` beside the text becomes a second flex
-   item and the gap opens up inside the label. Wrapping both keeps the space a space. */
+.nav-cta.btn { padding: 9px 18px; font-size: 0.92rem; flex: none; box-shadow: 0 4px 0 var(--ink); }
 .nav-cta-label { white-space: nowrap; }
 
-/* A 360px handset cannot hold brand + the launch button + burger, and the launch button
-   is the one thing on this bar that must never be dropped -- so the subtitle goes first. */
-@media (max-width: 430px) {
+@media (max-width: 460px) {
+  .site-nav .wrap { gap: 8px; padding-left: 14px; padding-right: 14px; }
+  .brand { gap: 6px; }
   .brand-word small { display: none; }
-  .brand-word { font-size: 1.2rem; }
-  .nav-cta.btn { padding: 9px 13px; }
-  .nav-burger { padding: 9px 12px; }
-}
-
-@media (max-width: 359px) {
+  .brand-word { font-size: 1.15rem; }
+  .brand-hazel { width: 30px; }
+  .nav-cta.btn { padding: 8px 12px; }
   .nav-cta-word { display: none; }
+  .nav-burger { padding: 9px 11px; }
+  /* "Menu" stays the label's accessible name, but only the three bars are drawn. */
+  .burger-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
-/* Landscape tablet and up: back to one horizontal row. */
-@media (min-width: 960px) {
+@media (min-width: 1000px) {
   .nav-burger { display: none; }
-
   .nav-links {
     position: static;
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 20px;
     margin: 0;
     padding: 0;
     max-height: none;
@@ -467,29 +323,16 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
     background: none;
     border: none;
     box-shadow: none;
-    font-size: 1rem;
+    font-size: 0.98rem;
   }
-
-  .nav-links a {
-    padding: 6px 0 4px;
-    border-radius: 0;
-    color: var(--ink);
-    border-bottom: 4px solid transparent;
-  }
-
+  .nav-links a { padding: 6px 0 4px; border-radius: 0; color: var(--ink); border-bottom: 4px solid transparent; }
   .nav-links a::before { display: none; }
-
-  .nav-links a:hover,
-  .nav-links a:focus-visible {
-    background: none;
-    border-bottom-color: var(--dot, var(--orange));
-  }
+  .nav-links a:hover, .nav-links a:focus-visible, .nav-links a.is-here { background: none; border-bottom-color: var(--dot, var(--orange)); }
+  .nav-links a.nav-home { color: #c42d4a; }
+  .nav-sep { display: block; width: 2px; height: 22px; background: rgba(30, 42, 58, 0.18); }
 }
-
-/* The row only fits between 960 and 1119 if it is tightened. */
-@media (min-width: 960px) and (max-width: 1119px) {
-  .nav-links { gap: 15px; font-size: 0.92rem; }
-  .brand-word { font-size: 1.3rem; }
+@media (min-width: 1000px) and (max-width: 1159px) {
+  .nav-links { gap: 14px; font-size: 0.9rem; }
   .nav-cta-word { display: none; }
 }
 
@@ -499,233 +342,154 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   position: relative;
   overflow: hidden;
   text-align: center;
-  padding: 50px 0 clamp(70px, 8vw, 120px);
+  padding: 34px 0 0;
   background:
-    radial-gradient(900px 480px at 50% 26%, rgba(255, 255, 255, 0.38), transparent 70%),
-    linear-gradient(180deg, var(--sky-top) 0%, #7cbbee 52%, var(--sky-bottom) 100%);
+    radial-gradient(900px 480px at 50% 26%, rgba(255, 255, 255, 0.4), transparent 70%),
+    linear-gradient(180deg, var(--sky-top) 0%, #7cbbee 55%, var(--sky-bottom) 100%);
+}
+/* The meadow the building stands on, ending in paper so the next band needs no wave. */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 54px;
+  background: var(--paper);
+  border-top: 3px solid rgba(30, 42, 58, 0.12);
+  z-index: 1;
 }
 
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* --- the sky's decorations ------------------------------------------------- */
+.hero-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
 
 .sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 
 .sun {
   position: absolute;
-  top: 30px;
-  right: 6%;
-  width: 96px;
-  height: 96px;
+  top: 26px; right: 6%;
+  width: 90px; height: 90px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 38%, #fff8d6 0%, #ffd95a 46%, #ffb627 100%);
-  box-shadow:
-    0 0 0 12px rgba(255, 214, 90, 0.28),
-    0 0 0 26px rgba(255, 214, 90, 0.13),
-    0 0 80px 24px rgba(255, 200, 80, 0.45);
+  box-shadow: 0 0 0 12px rgba(255, 214, 90, 0.28), 0 0 0 26px rgba(255, 214, 90, 0.13), 0 0 80px 24px rgba(255, 200, 80, 0.45);
   animation: glow 5s ease-in-out infinite;
 }
 
 .cloud {
   position: absolute;
-  width: 150px;
-  height: 44px;
+  width: 150px; height: 44px;
   border-radius: 999px;
   background: #fff;
   opacity: 0.94;
   box-shadow: 0 12px 22px -14px rgba(30, 70, 120, 0.45);
   animation: drift 24s ease-in-out infinite alternate;
 }
-
-.cloud::before,
-.cloud::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  background: #fff;
-}
-
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: #fff; }
 .cloud::before { width: 68px; height: 68px; top: -32px; left: 22px; }
 .cloud::after { width: 50px; height: 50px; top: -22px; left: 76px; }
+.cloud-1 { top: 200px; left: 2%; }
+.cloud-2 { top: 70px; left: 70%; scale: 0.7; animation-duration: 30s; animation-delay: -8s; }
+.cloud-3 { top: 330px; right: 3%; scale: 0.85; animation-duration: 27s; animation-delay: -14s; }
 
-.cloud-1 { top: 210px; left: 2%; }
-.cloud-2 { top: 86px; left: 71%; scale: 0.7; animation-duration: 30s; animation-delay: -8s; }
-.cloud-3 { top: 360px; right: 3%; scale: 0.85; animation-duration: 27s; animation-delay: -14s; }
-
-/* The light orbs: the app's own in-world lamp, as a pair of fireflies. */
-.orb {
+/* Stickers drifting in the sky, each in a block category's colour. */
+.emblem {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  display: grid;
+  place-items: center;
+  width: 66px; height: 66px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 30%, #ffe89a 62%, rgba(255, 214, 90, 0) 72%);
-  box-shadow: 0 0 18px 8px rgba(255, 226, 130, 0.65);
-  animation: pulse 3.4s ease-in-out infinite;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 28%, #fff);
+  box-shadow: 4px 4px 0 var(--c);
+  font-size: 2rem;
+  animation: bob 6s ease-in-out infinite;
 }
+.em-1 { left: 8%; top: 120px; rotate: -8deg; }
+.em-2 { right: 7%; top: 236px; rotate: 8deg; animation-delay: -2s; }
+.em-3 { left: 15%; top: 300px; scale: 0.85; animation-delay: -3.5s; }
+.em-4 { right: 5%; top: 600px; animation-delay: -1s; }
+.em-5 { left: 3%; top: 440px; scale: 0.8; animation-delay: -4.5s; }
+.em-6 { right: 19%; top: 46px; scale: 0.75; animation-delay: -2.8s; }
 
-.orb-1 { left: 27%; top: 118px; }
-.orb-2 { right: 29%; top: 64px; animation-delay: -1.6s; }
-
-/* The four primitives. Each sits in a .float wrapper that bobs (`translate`) so the
-   shape inside is free to spin or rock with `transform`/`rotate` -- two animations on
-   one property would cancel each other. */
-.float { position: absolute; display: block; animation: bob 6s ease-in-out infinite; }
-
-.float-ball { left: 13%; top: 104px; animation-delay: -1s; }
-.float-cube { left: 7%; top: 330px; animation-delay: -3s; perspective: 520px; }
-.float-pyr  { right: 14%; top: 190px; animation-delay: -2s; }
-.float-can  { right: 8%; top: 372px; animation-delay: -4s; }
-
-.ball {
-  display: block;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fff 0 5%, #b3d1ff 15%, var(--blue) 52%, #1b52a8 100%);
-  border: 2.5px solid rgba(30, 42, 58, 0.55);
-  box-shadow: 0 22px 26px -18px rgba(16, 40, 80, 0.6);
-}
-
-.cube {
-  display: block;
-  position: relative;
-  width: 68px;
-  height: 68px;
-  transform-style: preserve-3d;
-  animation: spin 18s linear infinite;
-}
-
-.cube i {
-  position: absolute;
-  inset: 0;
-  border: 2.5px solid rgba(30, 42, 58, 0.6);
-  border-radius: 6px;
-}
-
-.cube i:nth-child(1) { transform: translateZ(34px); background: #f2a541; }
-.cube i:nth-child(2) { transform: rotateY(90deg) translateZ(34px); background: #df8a24; }
-.cube i:nth-child(3) { transform: rotateY(180deg) translateZ(34px); background: #f2a541; }
-.cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(34px); background: #c8741a; }
-.cube i:nth-child(5) { transform: rotateX(90deg) translateZ(34px); background: #ffcb7d; }
-.cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(34px); background: #b5640f; }
-
-.can {
-  display: block;
-  position: relative;
-  width: 62px;
-  height: 84px;
-  border-radius: 50% / 13px;
-  background: linear-gradient(90deg, #1d7650 0%, var(--green) 30%, #93e6bf 47%, var(--green) 64%, #1d7650 100%);
-  border: 2.5px solid rgba(30, 42, 58, 0.55);
-  animation: rock 7s ease-in-out infinite;
-}
-
-.can::before {
-  content: "";
-  position: absolute;
-  top: -2.5px;
-  left: -2.5px;
-  right: -2.5px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 45% 45%, #c6f4dd, #62cb9b 80%);
-  border: 2.5px solid rgba(30, 42, 58, 0.55);
-}
-
-.pyr {
-  display: block;
-  position: relative;
-  width: 90px;
-  height: 80px;
-  animation: rock 8s ease-in-out infinite reverse;
-}
-
-.pyr::before,
-.pyr::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.pyr::before { background: #b9a1ff; clip-path: polygon(50% 0, 62% 100%, 0 82%); }
-.pyr::after { background: #6a3fd6; clip-path: polygon(50% 0, 100% 86%, 62% 100%); }
-
-/* Below ~1100px the side margins are not wide enough for the shapes without them
-   sliding under the text; on a phone only the sun and the clouds stay. */
 @media (max-width: 1099px) {
-  .float-cube, .float-can, .orb { display: none; }
-  .float-ball { left: 4%; top: 40px; scale: 0.7; }
-  .float-pyr { right: 4%; top: 160px; scale: 0.7; }
+  .em-3, .em-5, .em-6 { display: none; }
+  .em-1 { left: 3%; top: 90px; scale: 0.75; }
+  .em-2 { right: 3%; top: 140px; scale: 0.75; }
+  .em-4 { right: 4%; top: 330px; scale: 0.7; }
 }
-
 @media (max-width: 760px) {
-  .float { display: none; }
-  .sun { width: 64px; height: 64px; top: 18px; right: 5%; }
+  .emblem { display: none; }
+  .sun { width: 60px; height: 60px; top: 14px; right: 5%; }
   .cloud-1 { top: 150px; left: -40px; scale: 0.7; }
   .cloud-2 { top: 40px; left: -30px; scale: 0.55; }
   .cloud-3 { display: none; }
 }
 
-@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -18px; } }
-@keyframes spin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
-@keyframes rock { 0%, 100% { rotate: -7deg; } 50% { rotate: 7deg; } }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -16px; } }
 @keyframes drift { from { translate: 0 0; } to { translate: 60px 0; } }
-@keyframes pulse { 0%, 100% { opacity: 0.55; scale: 0.85; } 50% { opacity: 1; scale: 1.1; } }
 @keyframes glow { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
-@keyframes twinkle { from { opacity: 0.35; } to { opacity: 0.8; } }
-@keyframes wiggle { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
-@keyframes pop { 0% { scale: 1; } 40% { scale: 1.03; } 100% { scale: 1; } }
+@keyframes hazel-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 0.85; } }
 
-/* ---------------------------------------------------------------------------
-   THE WORDMARK — the brand name as TEXT, in Gluten 800.
-
-   This replaced `assets/edusim-wordmark.jpg`. It is one real text node, so it is
-   selectable, searchable, translatable, and it scales with the reader's own font
-   size — none of which a JPEG did. The artwork itself is still in the repo and
-   still serves as the favicon, the apple-touch-icon and the og:image.
-
-   The amber ramp is not invented: it was sampled from the real artwork's own
-   letter pixels (152k of them) and hue-rotated -175deg from its blue to amber,
-   which is the recolour the brief asked for.
-   ------------------------------------------------------------------------- */
-
-:root {
-  --wm-1: #ffe0ad;   /* top highlight  */
-  --wm-2: #f7ac47;
-  --wm-3: #ef8524;
-  --wm-4: #d9691a;
-  --wm-5: #b04f12;   /* bottom shadow  */
-  --wm-cream: #fdf0d8;
-  --wm-glow: rgba(240, 150, 60, 0.55);
-}
-
-.hero h1.hero-logo {
-  margin: 0;
-  max-width: none;
-  color: inherit;
-  text-shadow: none;
-  line-height: 1;
-  display: flex;
-  flex-direction: column;
+/* "Edusim presents": the way home, in Edusim's own amber letters. */
+.part-of {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 5px 14px 5px 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 3px 3px 0 var(--orange);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  transform: rotate(-2deg);
+}
+.part-of:hover { transform: rotate(0deg) translateY(-2px); }
+.po-word { font: 800 1.15rem/1 "Gluten", "Fredoka", sans-serif; letter-spacing: 0.02em; text-transform: none; color: #c25c14; }
+
+/* ---------- THE LOGO: Hazel + the wordmark ----------
+   The wordmark is text, treated exactly as Edusim's is (styles.css explains each piece): a
+   gradient band-limited to the glyphs, a cream outline on its own layer BEHIND, and the glow
+   on the wrapper. Only the colours differ. */
+
+.hero h1.hero-logo { margin: 0; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+.hero-logo .lockup { display: inline-flex; align-items: flex-end; gap: 0.12em; font-size: clamp(2.6rem, 9.4vw, 6.4rem); }
+
+.logo-hazel { position: relative; flex: none; width: 1.36em; margin-bottom: -0.06em; }
+.logo-hazel img {
+  width: 100%;
+  filter: drop-shadow(0 6px 10px rgba(16, 52, 82, 0.35));
+  transform-origin: 50% 90%;
+  animation: hazel-bob 4.5s ease-in-out infinite;
 }
 
-/* The glow rides a WRAPPER, so it is cast by the cream-outlined silhouette. A
-   text-shadow glow is cast by the bare glyph and ends up smeared underneath the
-   outline, which reads as haze on the letters rather than light behind them. */
-.hero-logo .lockup {
-  display: inline-block;
-  filter:
-    drop-shadow(0 0 10px var(--wm-glow))
-    drop-shadow(0 0 26px rgba(240, 150, 60, 0.28))
-    drop-shadow(0 7px 14px rgba(16, 52, 82, 0.40));
+/* Her speech bubble: a sticker, off to the upper left. */
+.hazel-bubble {
+  position: absolute;
+  left: -0.4em; top: -0.62em;
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--hazel-scarf);
+  font: 700 clamp(0.72rem, 1.3vw, 0.95rem)/1.1 "Fredoka", sans-serif;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  color: var(--ink);
+}
+.hazel-bubble::after {
+  content: "";
+  position: absolute;
+  right: 18px; bottom: -9px;
+  width: 14px; height: 14px;
+  background: #fff;
+  border-right: 2.5px solid var(--ink);
+  border-bottom: 2.5px solid var(--ink);
+  transform: rotate(45deg);
 }
 
 .hero-logo .wordmark {
@@ -734,25 +498,16 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   white-space: nowrap;
   font-family: "Gluten", "Fredoka", "Nunito", system-ui, sans-serif;
   font-weight: 800;
-  font-size: clamp(3.2rem, 11vw, 6.6rem);
-  /* LOAD-BEARING: the gradient below is band-limited against a 1em box. Raise this
-     and the amber highlight slides off the tops of the letters. */
+  font-size: 1em;
   line-height: 1;
-  /* The cream outline fattens every glyph by half its width per side, eating a full
-     stroke-width out of each letter gap. This buys it back. */
-  letter-spacing: 0.045em;
-  padding: 0 0.1em;          /* room so the outline on E and m is not clipped */
-  /* The fallback fill, and it is never transparent — see the @supports note below. */
+  letter-spacing: 0.035em;
+  padding: 0 0.1em;
   color: var(--wm-4);
+  filter: drop-shadow(0 0 10px var(--wm-glow)) drop-shadow(0 0 24px rgba(240, 150, 60, 0.25)) drop-shadow(0 7px 14px rgba(16, 52, 82, 0.4));
 }
-
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .hero-logo .wordmark {
-    background-image: linear-gradient(180deg,
-      var(--wm-1) 0%, var(--wm-2) 22%, var(--wm-3) 52%, var(--wm-4) 82%, var(--wm-5) 100%);
-    /* Band-limited to the glyphs. Across the whole line box the burnt and dark stops
-       land BELOW the baseline where there is no letter to paint, and the wordmark
-       comes out washed-out mid-amber. */
+    background-image: linear-gradient(180deg, var(--wm-1) 0%, var(--wm-2) 22%, var(--wm-3) 52%, var(--wm-4) 82%, var(--wm-5) 100%);
     background-size: 100% 0.78em;
     background-position: 0 0.05em;
     background-repeat: no-repeat;
@@ -762,442 +517,89 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
     -webkit-text-fill-color: transparent;
   }
 }
-
-/* THE OUTLINE IS ITS OWN LAYER, BEHIND — and `paint-order: stroke fill` cannot do
-   this job, which is worth knowing before anyone "simplifies" it. With
-   background-clip:text the gradient IS the element background, and backgrounds paint
-   before every part of the text, so a -webkit-text-stroke on the same element always
-   lands on top of the gradient and swamps the letters in cream. */
 .hero-logo .wordmark::before {
   content: attr(data-text);
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 0; top: 0;
   z-index: -1;
   padding: 0 0.1em;
   color: transparent;
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 0.105em var(--wm-cream);
 }
-
-/* A transparent fill selects as an empty coloured bar, so selection restores a real one. */
 .hero-logo .wordmark::selection { background: var(--wm-5); color: var(--wm-cream); -webkit-text-fill-color: var(--wm-cream); }
-.hero-logo .wordmark::-moz-selection { background: var(--wm-5); color: var(--wm-cream); }
 
-/* The brand line under the letters. Deliberately NOT given the display treatment: at
-   this size a cream ring fills the counters, and unlike the wordmark (a logotype,
-   WCAG-exempt) this is ordinary prose held to full contrast. */
 .hero-logo .hero-tagline {
   font-family: "Gluten", "Fredoka", "Nunito", system-ui, sans-serif;
   font-weight: 700;
-  font-size: clamp(1.05rem, 2.5vw, 1.5rem);
-  letter-spacing: 0.01em;
+  font-size: clamp(1.1rem, 2.6vw, 1.6rem);
+  max-width: 100%;
+  padding: 0 12px;
+  text-wrap: balance;
   color: var(--ink);
-  -webkit-text-fill-color: currentColor;   /* this property INHERITS — see above */
-  background: none;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-/* Forced-colors forces `color` and drops `text-shadow`, but -webkit-text-fill-color,
-   -webkit-text-stroke and filter are non-standard and are NOT in that forced set — so
-   without this the fill stays transparent with nothing left behind it and the H1
-   vanishes for exactly the readers who can least afford it. */
+@media (max-width: 560px) {
+  .hero-logo .lockup { flex-direction: column; align-items: center; gap: 0; font-size: 11.2vw; }
+  .logo-hazel { width: 1.5em; margin: 0.5em 0 -0.06em; }
+  .hazel-bubble { left: 104%; right: auto; top: 0.35em; font-size: 0.85rem; white-space: normal; width: 7.2em; }
+  .hazel-bubble::after { right: auto; left: -8px; bottom: 12px; transform: rotate(135deg); }
+}
+
 @media (forced-colors: active) {
-  .hero-logo .wordmark,
-  .hero-logo .hero-tagline {
-    background: none;
-    color: CanvasText;
-    -webkit-text-fill-color: CanvasText;
-    -webkit-text-stroke: 0;
-    filter: none;
+  .hero-logo .wordmark, .hero-logo .hero-tagline {
+    background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; -webkit-text-stroke: 0; filter: none;
   }
   .hero-logo .wordmark::before { content: none; }
-  .hero-logo .lockup { filter: none; }
 }
 
-/* --- hero copy ------------------------------------------------------------- */
-
-/* Dark ink, not white: this paragraph sits over the pale lower half of the sky, where
-   white text runs at about 1.5:1. */
-.hero-sub {
-  max-width: 58ch;
-  margin: 22px auto 16px;
-  font-size: 1.18rem;
-  color: var(--ink);
-}
-
-/* The three verbs, each in its pillar's colour -- on a white chip, because the
-   saturated colours themselves are too light to carry text on a blue sky. */
+.hero-sub { max-width: 60ch; margin: 22px auto 16px; font-size: 1.18rem; color: var(--ink); }
 .hero-sub strong {
   padding: 0.02em 0.32em;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.85);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+.t-a { color: #9a4a06; }
+.t-a2 { color: #5b2fc0; }
+.t-b { color: #9a4a06; }
+.t-c { color: #17714a; }
 
-.t-build { color: #9a4a06; }
-.t-code { color: #5b2fc0; }
-.t-explore { color: #17714a; }
-
-.hero-facts {
-  list-style: none;
-  margin: 0 0 26px;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
+.hero-facts { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .hero-facts li {
   padding: 5px 13px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   border: 2px solid rgba(30, 42, 58, 0.16);
   font-weight: 800;
   font-size: 0.88rem;
 }
 
-.hero-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-}
+.theatre { position: relative; z-index: 2; width: min(760px, 100%); height: auto; margin: 10px auto -14px; }
 
-/* The three databases: big, side by side, straight under the launch button. Green
-   for the main gallery (the colour of the app's own World Database button), night-blue and gold for
-   HiFi (its own band's colours further down), and the guide's teal for the models. */
-.hero-dbs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  width: min(1120px, 100%);
-  margin-top: 26px;
-}
+/* ---------- bands ---------- */
 
-.hero-db {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px 14px 14px;
-  border-radius: 24px;
-  border: var(--line);
-  background: #e3f7ec;
-  box-shadow: 6px 6px 0 var(--green);
-  color: var(--ink);
-  text-align: left;
-  text-decoration: none;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-}
-
-.hero-db:hover,
-.hero-db:focus-visible { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--green); }
-
-.hero-db-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 58px;
-  height: 58px;
-  border-radius: 18px;
-  border: var(--line);
-  background: var(--green);
-  box-shadow: 3px 3px 0 var(--ink);
-  font-size: 1.9rem;
-  line-height: 1;
-  transform: rotate(-6deg);
-  transition: transform 0.2s ease;
-}
-
-.hero-db:hover .hero-db-icon { transform: rotate(6deg) scale(1.06); }
-
-.hero-db-text { flex: 1; min-width: 0; }
-
-.hero-db-text b {
-  display: block;
-  font-family: "Fredoka", sans-serif;
-  font-weight: 700;
-  font-size: 1.3rem;
-  line-height: 1.15;
-}
-
-.hero-db-text small { display: block; margin-top: 3px; font-size: 0.88rem; font-weight: 700; line-height: 1.35; color: var(--ink-soft); }
-
-.hero-db-go { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.4rem; }
-
-.hero-db-hifi {
-  background: linear-gradient(135deg, #17426a 0%, #0d2238 100%);
-  box-shadow: 6px 6px 0 var(--wm-2);
-  color: #fff;
-}
-
-.hero-db-hifi:hover,
-.hero-db-hifi:focus-visible { box-shadow: 9px 9px 0 var(--wm-2); }
-
-.hero-db-hifi .hero-db-icon {
-  background: linear-gradient(180deg, var(--wm-1), var(--wm-2));
-  color: #3a2406;
-}
-
-.hero-db-hifi .hero-db-text small { color: #cfe0ef; }
-.hero-db-hifi .hero-db-go { color: #ffd98a; }
-
-.hero-db-models {
-  background: #dff5f7;
-  box-shadow: 6px 6px 0 #1f8a99;
-}
-
-.hero-db-models:hover,
-.hero-db-models:focus-visible { box-shadow: 9px 9px 0 #1f8a99; }
-
-.hero-db-models .hero-db-icon { background: #1f8a99; }
-
-@media (max-width: 960px) {
-  .hero-dbs { grid-template-columns: 1fr; width: min(460px, 100%); }
-}
-
-.hero-research {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 4px 6px;
-  margin-top: 34px;
-  padding: 11px 22px;
-  background: #fff;
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 4px 4px 0 var(--purple);
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 0.98rem;
-  line-height: 1.45;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* The book announcement, above the wordmark. A sticker like the research pill, but red:
-   it is the one item in the hero that is new, and the only one that is for sale. The
-   little cover is the real one, tilted the way the big one is in #book. */
-.hero-book {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 100%;
-  margin-bottom: 24px;
-  padding: 6px 18px 6px 8px;
-  background: #fff;
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 4px 4px 0 var(--red);
-  color: var(--ink);
-  text-align: left;
-  text-decoration: none;
-  font-size: 0.98rem;
-  line-height: 1.35;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.hero-book:hover,
-.hero-book:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--red); }
-
-.hero-book img {
-  flex: none;
-  width: 28px;
-  height: 42px;
-  object-fit: cover;
-  border-radius: 2px 5px 5px 2px;
-  border: 1.5px solid var(--ink);
-  transform: rotate(-7deg);
-  transition: transform 0.2s ease;
-}
-
-.hero-book:hover img { transform: rotate(4deg) scale(1.08); }
-
-/* Ink on a pale tint of the red, never white on the red itself -- this file's rule. */
-.hb-new {
-  flex: none;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 2px solid var(--ink);
-  background: color-mix(in srgb, var(--red) 30%, #fff);
-  font-family: "Fredoka", sans-serif;
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hb-text b { color: #a8233b; }
-.hb-go { flex: none; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.2rem; }
-
-@media (max-width: 520px) {
-  .hero-book { border-radius: 22px; font-size: 0.9rem; gap: 10px; }
-  .hb-new { display: none; }
-}
-
-.hero-research strong { color: #5b2fc0; }
-.hero-research .hr-more { font-weight: 800; color: var(--denim); text-decoration: underline; text-underline-offset: 3px; }
-.hero-research:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--purple); }
-
-/* The four measured effect sizes, above the fold. Tabular figures: four numbers side by
-   side should agree on digit width. */
-.hero-evidence {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.he-fig {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 150px;
-  padding: 9px 14px 10px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 2px solid rgba(30, 42, 58, 0.18);
-  border-top: 6px solid var(--c);
-  border-radius: 16px;
-  transition: transform 0.15s ease;
-}
-
-.he-fig b {
-  font-family: "Fredoka", sans-serif;
-  font-weight: 700;
-  font-size: 1.28rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.he-fig small { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
-
-.hero-evidence:hover .he-fig { transform: translateY(-3px); }
-.hero-evidence:hover .he-fig:nth-child(even) { transform: translateY(3px); }
-
-@media (max-width: 430px) {
-  .he-fig { min-width: 0; flex: 1 1 calc(50% - 10px); }
-}
-
-/* --- postcards in the meadow ------------------------------------------------ */
-
-.postcards {
-  position: relative;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  margin-top: 48px;
-  max-width: 1100px;
-}
-
-.postcard {
-  position: relative;
-  margin: 0;
-  padding: 8px 8px 0;
-  background: #fff;
-  border-radius: 10px;
-  border: 2px solid rgba(30, 42, 58, 0.18);
-  box-shadow: 0 18px 30px -14px rgba(10, 34, 64, 0.6);
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform 0.2s ease;
-}
-
-/* A strip of coloured tape holding each one up. */
-.postcard::before {
-  content: "";
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  width: 74px;
-  height: 22px;
-  margin-left: -37px;
-  background: var(--c);
-  opacity: 0.8;
-  border-radius: 3px;
-  transform: rotate(-4deg);
-}
-
-.postcard img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 5px; }
-
-.postcard figcaption {
-  padding: 6px 4px 8px;
-  font-family: "Gluten", "Fredoka", sans-serif;
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--ink);
-}
-
-.postcard:hover { transform: rotate(0deg) translateY(-6px); }
-
-@media (max-width: 760px) {
-  .postcards { grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: 520px; }
-  .postcard:nth-child(n + 3) { display: none; }
-}
-
-/* The meadow. `slice` keeps the poppies round; the height clamp keeps the hills from
-   becoming a sliver on a phone or a wall on a 4K screen. */
-.hills {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: clamp(130px, 17vw, 250px);
-  display: block;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* ---------- bands ----------
-   Every section is a band with its own pale colour (--band), and every band but the
-   first rolls in over the one before it on a wavy edge: the ::before is the band's own
-   colour, masked to a wave, hanging off its top. */
-
-.band {
-  position: relative;
-  padding: 92px 0 100px;
-  background-color: var(--band, var(--paper));
-}
-
+.band { position: relative; padding: 88px 0 96px; background-color: var(--band, var(--paper)); }
 .band::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
+  left: 0; right: 0; bottom: 100%;
   height: 44px;
   background: var(--band, var(--paper));
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 44' preserveAspectRatio='none'%3E%3Cpath d='M0 44V24C120 6 240 2 360 12s240 28 360 24 240-24 360-28 240 6 360 20V44z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 44' preserveAspectRatio='none'%3E%3Cpath d='M0 44V24C120 6 240 2 360 12s240 28 360 24 240-24 360-28 240 6 360 20V44z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   pointer-events: none;
 }
-
-/* The first band follows the hero, whose own meadow already ends in paper. */
 .band.start::before { display: none; }
+.band.start { padding-top: 56px; }
 
-.band-head {
-  max-width: 780px;
-  margin: 0 auto 46px;
-  text-align: center;
-}
-
-.band-head h2 {
-  font-weight: 700;
-  font-size: clamp(2.05rem, 4.6vw, 3.15rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  margin: 0 0 16px;
-}
-
+.band-head { max-width: 800px; margin: 0 auto 42px; text-align: center; }
+.band-head h2 { text-wrap: balance; font-weight: 700; font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 16px; }
 .band-head p { font-size: 1.1rem; color: var(--ink-soft); }
 .band-head p:last-child { margin-bottom: 0; }
 
-/* A sticker: a pale tint of its colour with an ink outline and a hard shadow in the
-   full colour. Ink text on a 30% tint clears 9:1 for every palette colour, where white
-   on the saturated colour fails for four of the six. */
 .sticker {
   display: inline-flex;
   align-items: center;
@@ -1213,1098 +615,686 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
   font-size: 0.86rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--ink);
   transform: rotate(-2deg);
 }
 
-/* A highlighter swipe behind a heading's key words. */
 .hl {
   padding: 0 0.12em;
-  background: linear-gradient(180deg,
-    transparent 56%, color-mix(in srgb, var(--c, var(--sun)) 60%, transparent) 56%,
+  background: linear-gradient(180deg, transparent 56%, color-mix(in srgb, var(--c, var(--sun)) 60%, transparent) 56%,
     color-mix(in srgb, var(--c, var(--sun)) 60%, transparent) 92%, transparent 92%);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+.hl-gold { --c: #ffc93c; }
 
-/* ---------- 0 · the six doors ---------- */
-
-.start {
-  --band: var(--paper);
-  /* Confetti: five dots in the palette colours on one large tile. */
-  background-image:
-    radial-gradient(circle at 8% 18%, rgba(224, 69, 95, 0.2) 0 5px, transparent 6px),
-    radial-gradient(circle at 68% 30%, rgba(61, 139, 242, 0.2) 0 4px, transparent 5px),
-    radial-gradient(circle at 38% 78%, rgba(63, 179, 127, 0.22) 0 5px, transparent 6px),
-    radial-gradient(circle at 88% 74%, rgba(242, 165, 65, 0.26) 0 4px, transparent 5px),
-    radial-gradient(circle at 24% 52%, rgba(138, 92, 245, 0.18) 0 3px, transparent 4px);
-  background-size: 240px 240px;
-  padding-top: 64px;
-}
-
-.door-grid {
-  display: grid;
-  gap: 26px;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-}
-
-.door {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 26px 26px 22px;
-  border-radius: 28px;
-  border: var(--line);
-  background: color-mix(in srgb, var(--c) 20%, #fff);
-  box-shadow: 7px 7px 0 var(--c);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-/* A big soft disc of the door's colour in the corner. */
-.door::after {
-  content: "";
-  position: absolute;
-  top: -54px;
-  right: -54px;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background: var(--c);
-  opacity: 0.32;
-}
-
-.door-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  margin-bottom: 10px;
-  border-radius: 20px;
-  border: var(--line);
-  background: var(--c);
-  box-shadow: 3px 3px 0 var(--ink);
-  font-size: 2rem;
-  transform: rotate(-6deg);
-  transition: transform 0.2s ease;
-}
-
-.door-title { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
-.door-text { color: var(--ink-soft); line-height: 1.5; }
-
-.door-go {
-  margin-top: auto;
-  padding-top: 12px;
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--c);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
-}
-
-.door:hover,
-.door:focus-visible { transform: translate(-3px, -3px) rotate(-0.6deg); box-shadow: 10px 10px 0 var(--c); }
-.door:hover .door-icon,
-.door:focus-visible .door-icon { transform: rotate(6deg) scale(1.08); }
-
-.start-more {
-  margin: 40px 0 0;
-  text-align: center;
-  font-size: 1.08rem;
-  font-weight: 700;
-}
-
-.start-more a {
-  color: var(--denim);
-  font-weight: 800;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-/* ---------- 0½ · the book ----------
-   The print book, straight after the doors. A sky-tinted band, because the cover is a
-   sky; the cover itself is a physical object on the page -- tilted, with a spine shading
-   down its left edge and the page's hard ink shadow -- so it reads as a book you could
-   pick up rather than as one more screenshot. */
-
-.book {
-  --band: #e4f1fc;
-  background-image: radial-gradient(rgba(224, 69, 95, 0.13) 1.6px, transparent 1.8px);
-  background-size: 26px 26px;
-}
-
-.book-feature {
-  display: grid;
-  gap: 44px;
+.chapter-num {
+  display: inline-flex;
   align-items: center;
-}
-
-@media (min-width: 900px) {
-  .book-feature { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 64px; }
-}
-
-.book-art {
-  position: relative;
-  justify-self: center;
-  width: min(340px, 78%);
-  padding: 18px 0 8px;
-}
-
-.book-cover {
-  position: relative;
-  display: block;
-  border-radius: 4px 14px 14px 4px;
-  border: var(--line);
-  overflow: hidden;
-  box-shadow: 12px 12px 0 var(--ink);
-  transform: rotate(-4deg);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* The spine: a soft dark band and a crease down the bound edge. */
-.book-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 9%;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.06) 55%, rgba(255, 255, 255, 0.22) 70%, rgba(0, 0, 0, 0) 100%);
-  pointer-events: none;
-}
-
-.book-cover img { display: block; width: 100%; height: auto; }
-
-.book-cover:hover,
-.book-cover:focus-visible { transform: rotate(0deg) translateY(-6px); box-shadow: 16px 18px 0 var(--ink); }
-
-.book-burst {
-  /* Off the right-hand edge at the horizon, where the cover has only a cropped house:
-     anywhere higher and it sits on the cover's own wordmark. */
-  position: absolute;
-  top: 44%;
-  right: -44px;
-  z-index: 2;
-  display: grid;
-  place-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: var(--line);
-  background: var(--sun);
-  box-shadow: 4px 4px 0 var(--red);
-  font-family: "Gluten", "Fredoka", sans-serif;
-  font-weight: 800;
-  font-size: 1.45rem;
-  line-height: 1;
-  text-align: center;
-  transform: rotate(12deg);
-}
-
-.book-burst small { display: block; margin-top: 3px; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 0.8rem; }
-
-.book-copy h2 {
-  font-weight: 700;
-  font-size: clamp(2.05rem, 4.2vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  margin: 0 0 16px;
-}
-
-.book-lede { font-size: 1.12rem; color: var(--ink-soft); }
-
-.book-points {
-  list-style: none;
-  margin: 22px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.book-points li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  line-height: 1.5;
-}
-
-.book-points li > span:first-child {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  margin-top: -4px;
-  border-radius: 12px;
-  border: 2.5px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 32%, #fff);
-  box-shadow: 2px 2px 0 var(--c);
-  font-size: 1.15rem;
-}
-
-.book-parts {
-  list-style: none;
-  margin: 26px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-}
-
-.book-parts li {
-  padding: 9px 10px 10px;
-  border-radius: 14px;
-  border: 2px solid rgba(30, 42, 58, 0.18);
-  border-top: 6px solid var(--c);
-  background: #fff;
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  font-size: 1rem;
-  line-height: 1.2;
-}
-
-.book-parts small {
-  display: block;
-  font-family: "Nunito", sans-serif;
-  font-weight: 800;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+  font: 600 0.9rem "Fredoka", sans-serif;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-
-@media (max-width: 520px) {
-  .book-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-.book-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 18px;
-  margin-top: 30px;
-}
-
-.book-fine {
-  margin: 20px 0 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.book-fine strong { color: var(--ink); }
-
-/* Look inside: three real spreads. On a narrow screen they become a row to swipe, rather
-   than three screens of scrolling past pages too small to read anyway. */
-.book-inside { margin-top: 72px; }
-
-.book-inside h3 {
-  margin: 0 0 22px;
-  text-align: center;
-  font-size: 1.6rem;
-  font-weight: 700;
-}
-
-.spread-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.spread {
-  margin: 0;
-  padding: 10px 10px 0;
-  border-radius: 18px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 6px 6px 0 var(--c);
-}
-
-.spread img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 8px;
-  border: 1.5px solid rgba(30, 42, 58, 0.16);
-}
-
-.spread figcaption {
-  padding: 10px 4px 12px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--ink-soft);
-}
-
-.spread figcaption b {
-  display: inline-block;
-  margin-right: 6px;
-  padding: 1px 9px;
-  border-radius: 999px;
-  border: 2px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 32%, #fff);
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-@media (max-width: 899px) {
-  .spread-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(78%, 460px);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 4px 4px 14px;
-    margin: 0 -4px;
-  }
-  .spread { scroll-snap-align: start; }
-}
-
-@media (max-width: 600px) {
-  .book-feature { gap: 30px; }
-  .book-burst { width: 74px; height: 74px; font-size: 1.1rem; right: -22px; }
-  .book-cta .btn-big { width: 100%; }
-  .book-inside { margin-top: 52px; }
-  .spread-grid { grid-auto-columns: 88%; }
-}
-
-/* ---------- 1 · worlds ---------- */
-
-.worlds {
-  --band: #e8f7ef;
-  background-image: radial-gradient(rgba(63, 179, 127, 0.16) 1.6px, transparent 1.8px);
-  background-size: 24px 24px;
-}
-
-.hunt {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  border: 2.5px dashed var(--green);
-  background: #fff;
-  color: var(--ink) !important;
-  font-size: 1rem !important;
-}
-
-.db-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-  padding: 22px 28px;
-  border-radius: 28px;
-  border: var(--line);
-  background: linear-gradient(120deg, #1d5d8e 0%, #2b6cc0 100%);
-  box-shadow: 7px 7px 0 var(--green);
-  color: #fff;
-}
-
-.db-globe { font-size: 2.9rem; line-height: 1; animation: wiggle 5s ease-in-out infinite; }
-.db-text { flex: 1 1 340px; }
-.db-text h3 { margin: 0 0 4px; font-size: 1.45rem; color: #fff; }
-.db-text p { margin: 0; color: #e4f0ff; }
-
-/* Six topic shortcuts into the gallery's own ?tag= views. */
-.topics {
-  margin-top: 54px;
-  text-align: center;
-}
-
-.topics-title { font-size: 1.45rem; font-weight: 700; margin-bottom: 18px; }
-
-.topic-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-}
-
-.topic {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 100%;
-  padding: 14px 16px;
-  border-radius: 20px;
-  border: 2.5px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 26%, #fff);
-  box-shadow: 4px 4px 0 var(--c);
-  color: var(--ink);
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  font-size: 1.05rem;
-  text-decoration: none;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-}
-
-.topic span { font-size: 1.5rem; line-height: 1; }
-.topic:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 6px 6px 0 var(--c); }
-
-.worlds .db-cta { margin-top: 46px; }
-
-.world-grid {
-  display: grid;
-  gap: 26px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
-}
-
-.world-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 24px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 6px 6px 0 var(--accent, var(--green));
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.world-card:hover,
-.world-card:focus-within { transform: translate(-3px, -3px) rotate(-0.4deg); box-shadow: 9px 9px 0 var(--accent, var(--green)); }
-
-.world-shot {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-bottom: var(--line);
-  background: #cfe3f3;
-  overflow: hidden;
-}
-
-.world-shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.world-card:hover .world-shot img { transform: scale(1.06); }
-
-.world-pin {
-  position: absolute;
-  top: 10px;
-  left: 10px;
+.chapter-num b {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2.5px solid var(--ink);
-  background: #fff;
-  box-shadow: 3px 3px 0 var(--accent, var(--green));
-  font-size: 1.3rem;
-}
-
-.world-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 16px 18px 18px;
-}
-
-.world-kicker {
-  align-self: flex-start;
-  padding: 3px 11px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent, var(--green)) 22%, #fff);
-  border: 1.5px solid color-mix(in srgb, var(--accent, var(--green)) 60%, var(--ink));
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.world-body h3 { margin: 10px 0 6px; font-size: 1.24rem; font-weight: 700; }
-
-/* Three lines, then an ellipsis. The full text is still in the page -- a screen reader
-   and a search engine get every word, and the world's own gallery page carries it in
-   full one click away. */
-.world-body > p {
-  margin: 0 0 12px;
-  font-size: 0.93rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* margin-top: auto pins the button to the bottom of the card whatever the blurb's
-   length, so the buttons line up along each row. (The full world cards this page used
-   to carry put the auto margin on a row of chips instead; the featured cards have none.) */
-.world-open {
-  margin-top: auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 2.5px solid var(--ink);
-  background: color-mix(in srgb, var(--accent, var(--green)) 26%, #fff);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  font-size: 0.98rem;
-  text-align: center;
-  text-decoration: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
-}
-
-.world-open:hover { background: color-mix(in srgb, var(--accent, var(--green)) 45%, #fff); transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink); }
-.world-open:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-
-/* ---------- 2 · Edusim HiFi ----------
-   The one DARK band on the page, and deliberately: it is the premium edition, its
-   screenshots are the richest images on the site, and a dark surround is what a picture
-   wants. The colours are still the logo's own -- the deep field blue underfoot, run down
-   toward night -- so it reads as the same brand after dark rather than as another product. */
-
-.hifi-section {
-  --band: var(--grass-bottom);
-  background:
-    radial-gradient(1200px 520px at 50% -8%, rgba(77, 163, 236, 0.3), transparent 70%),
-    linear-gradient(180deg, var(--grass-bottom) 0%, #143a5c 38%, #0d2238 100%);
-  color: #eaf3fb;
-}
-
-.stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1.6px 1.6px at 30px 40px, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 120px 90px, #ffe7a8, transparent),
-    radial-gradient(1.8px 1.8px at 200px 30px, #fff, transparent),
-    radial-gradient(1.1px 1.1px at 260px 150px, #cfe6ff, transparent),
-    radial-gradient(1.5px 1.5px at 80px 180px, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 170px 220px, #ffe7a8, transparent);
-  background-size: 300px 260px;
-  animation: twinkle 3.5s ease-in-out infinite alternate;
-}
-
-.hifi-section .wrap { position: relative; z-index: 1; }
-.hifi-section .band-head h2 { color: #fff; }
-.hifi-section .band-head p { color: #cfe0ef; }
-.hifi-section .band-head p strong { color: #ffd98a; }
-
-.hifi-eyebrow {
-  background: linear-gradient(180deg, var(--wm-1), var(--wm-2));
-  color: #3a2406;
-  border-color: #3a2406;
-  box-shadow: 0 0 0 4px rgba(255, 217, 138, 0.22), 4px 4px 0 rgba(0, 0, 0, 0.35);
-}
-
-.hl-gold {
-  background: linear-gradient(180deg, transparent 58%, rgba(247, 172, 71, 0.55) 58%, rgba(247, 172, 71, 0.55) 92%, transparent 92%);
-}
-
-.hifi-points {
-  list-style: none;
-  margin: 0 auto 44px;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 12px;
-  max-width: 900px;
-}
-
-.hifi-points li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.hifi-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 26px;
-}
-
-@media (min-width: 700px) { .hifi-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1040px) { .hifi-grid { grid-template-columns: repeat(3, 1fr); } }
-
-.hifi-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 24px;
-  background: #0f2a44;
-  border: 2.5px solid rgba(159, 205, 236, 0.4);
-  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.6);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.hifi-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--wm-2);
-  box-shadow: 0 30px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(247, 172, 71, 0.2);
-}
-
-.hifi-shot { background: #081624; line-height: 0; }
-.hifi-shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-
-.hifi-body { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
-.hifi-body h3 { color: #fff; font-size: 1.25rem; margin: 0 0 6px; }
-.hifi-body p { color: #c5d8ea; font-size: 0.98rem; margin: 0 0 18px; }
-
-/* margin-top: auto pins the button to the bottom of the card whatever the blurb's
-   length, so the six buttons line up along each row. */
-.hifi-open {
-  margin-top: auto;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--wm-1), var(--wm-2));
-  color: #3a2406;
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  text-decoration: none;
-  transition: filter 0.15s ease, transform 0.15s ease;
-}
-
-.hifi-open:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.hifi-open:focus-visible, .hifi-note a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
-.hifi-section .cta-row { margin-top: 48px; }
-.hifi-section .btn-primary { box-shadow: 0 5px 0 #000; border-color: #000; }
-
-.hifi-section .hifi-ghost {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
-}
-
-.hifi-section .hifi-ghost:hover { background: rgba(255, 255, 255, 0.16); }
-
-.hifi-note {
-  max-width: 720px;
-  margin: 28px auto 0;
-  text-align: center;
-  color: #b9cee2;
-  font-size: 0.98rem;
-}
-
-.hifi-note a { color: #ffd98a; font-weight: 700; }
-
-/* ---------- 3 · build ---------- */
-
-.build {
-  --band: #fff0dc;
-  background-image: radial-gradient(rgba(242, 165, 65, 0.2) 1.6px, transparent 1.8px);
-  background-size: 26px 26px;
-}
-
-.build-steps {
-  list-style: none;
-  margin: 0;
-  padding: 18px 0 0;
-  display: grid;
-  gap: 30px 24px;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-}
-
-.build-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 14px 14px 18px;
-  border-radius: 26px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 6px 6px 0 var(--c);
-}
-
-/* A little app window round each screenshot: three traffic-light dots and a label. */
-.window {
-  overflow: hidden;
-  border-radius: 14px;
-  border: 2.5px solid var(--ink);
-  background: var(--ink);
-}
-
-.chrome {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 10px;
-  background: #26364a;
-  color: #d6e4f1;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.chrome i { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #e0453c; }
-.chrome i:nth-child(2) { background: #f2c14e; }
-.chrome i:nth-child(3) { background: #74c043; }
-
-.chrome span {
-  margin-left: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.window img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-
-.step-num {
-  position: absolute;
-  z-index: 2;
-  top: -18px;
-  left: -14px;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 40px; height: 40px;
   border-radius: 50%;
   border: var(--line);
   background: var(--c);
-  box-shadow: 3px 3px 0 var(--ink);
-  font-family: "Gluten", "Fredoka", sans-serif;
-  font-weight: 800;
-  font-size: 1.45rem;
   color: var(--ink);
+  font-size: 1.25rem;
+  letter-spacing: 0;
   transform: rotate(-8deg);
 }
 
-.build-step h3 { margin: 16px 4px 6px; font-size: 1.28rem; font-weight: 700; }
-.build-step p { margin: 0 4px 12px; font-size: 0.95rem; color: var(--ink-soft); line-height: 1.55; }
+/* ---------- the four ways in ---------- */
 
-.build-step .step-aside {
-  margin: auto 0 0;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--c) 18%, #fff);
-  color: var(--ink);
-  font-size: 0.86rem;
+.start {
+  background-image:
+    radial-gradient(circle at 8% 18%, rgba(224, 69, 95, 0.18) 0 5px, transparent 6px),
+    radial-gradient(circle at 68% 30%, rgba(61, 139, 242, 0.18) 0 4px, transparent 5px),
+    radial-gradient(circle at 38% 78%, rgba(63, 179, 127, 0.2) 0 5px, transparent 6px),
+    radial-gradient(circle at 88% 74%, rgba(242, 165, 65, 0.24) 0 4px, transparent 5px),
+    radial-gradient(circle at 24% 52%, rgba(138, 92, 245, 0.18) 0 3px, transparent 4px);
+  background-size: 260px 260px;
 }
 
-/* ---------- 4 · code ---------- */
+.doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+@media (max-width: 1099px) { .doors { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .doors { grid-template-columns: 1fr; } }
 
-.coding {
-  --band: #f1ebff;
-  background-image: radial-gradient(rgba(138, 92, 245, 0.16) 1.6px, transparent 1.8px);
-  background-size: 26px 26px;
-}
-
-.lane-grid { display: grid; gap: 30px; }
-@media (min-width: 900px) { .lane-grid { grid-template-columns: 1fr 1fr; } }
-
-.code-lane {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: 28px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 7px 7px 0 var(--c);
-}
-
-.lane-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.lane-head h3 { margin: 0; font-size: 1.4rem; font-weight: 700; }
-
-.lane-tag {
-  padding: 5px 14px;
-  border-radius: 999px;
-  border: 2.5px solid var(--ink);
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-
-.code-lane p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
-
-.code-blocks {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 2px dashed #d6dbe6;
-  background: #f7f8fb;
-}
-
-/* The block colours are BlockDefs.js CATEGORIES, exactly. Do not retint. */
-.cb {
-  display: inline-block;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.92rem;
-  border-radius: 10px;
-  padding: 0.36rem 0.85rem;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 2px 3px rgba(0, 0, 0, 0.16);
-}
-
-.cb b {
-  background: rgba(255, 255, 255, 0.92);
-  color: #2a2f36;
-  border-radius: 999px;
-  padding: 0 0.4em;
-  margin: 0 0.1em;
-}
-
-.cb.ctrl { background: #ffab19; }
-.cb.motion { background: #4c97ff; }
-.cb.look { background: #9966ff; }
-.cb.d1 { margin-left: 1.4rem; }
-
-/* The JavaScript editor, drawn in HTML so it stays sharp at every size. The token
-   colours are the in-app editor's own (src/JsProgram.js) — the page teaches the
-   palette the student will actually see. */
-.js-mock {
-  overflow: hidden;
-  border-radius: 16px;
-  border: 2.5px solid var(--ink);
-  background: #171c24;
-}
-
-.jsm-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #232b38; }
-.jsm-dot { width: 11px; height: 11px; border-radius: 50%; }
-
-.jsm-toggle {
-  margin-left: auto;
-  display: inline-flex;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 7px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #9aa7b2;
-}
-
-.jsm-toggle span { padding: 3px 10px; }
-.jsm-toggle .on { background: #3fae5a; color: #ffffff; }
-/* The typed-code mock is coloured by the editor's own highlighter (src/textcode/highlight.js):
-   command words carry their block's colour inline; these are the rest of its classes. */
-.jsm-code .tc-k { font-weight: 700; }
-.jsm-code .tc-v { color: #7fd99a; }
-.jsm-code .tc-n { color: #f7a26c; }
-.jsm-code .tc-s, .jsm-code .tc-t { color: #e6d38a; }
-.jsm-code .tc-c { color: #7a8895; font-style: italic; }
-
-.jsm-code {
-  margin: 0;
-  padding: 16px 18px 20px;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: #e8eef4;
-  overflow-x: auto;
-}
-
-.tok-k { color: #c792ea; }
-.tok-f { color: #82aaff; }
-.tok-n { color: #f78c6c; }
-.tok-s { color: #c3e88d; }
-.tok-c { color: #6b7d8c; font-style: italic; }
-
-.code-lane .code-notes {
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 2px solid #b8e6cf;
-  background: #ecfaf3;
-  color: var(--ink);
-  font-size: 0.93rem;
-}
-
-/* ---------- 5 · learn ---------- */
-
-.learn {
-  --band: #e5f0ff;
-  background-image: radial-gradient(rgba(61, 139, 242, 0.15) 1.6px, transparent 1.8px);
-  background-size: 26px 26px;
-}
-
-.anchor-alias { position: absolute; top: 0; }
-
-.tut-grid {
-  display: grid;
-  gap: 28px;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-}
-
-.tut-card {
-  display: flex;
-  flex-direction: column;
-  padding: 28px 26px 24px;
-  border-radius: 28px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 7px 7px 0 var(--c);
-}
-
-.tut-emoji {
-  display: grid;
-  place-items: center;
-  width: 70px;
-  height: 70px;
-  margin-bottom: 14px;
-  border-radius: 22px;
-  border: var(--line);
-  background: color-mix(in srgb, var(--c) 34%, #fff);
-  box-shadow: 3px 3px 0 var(--ink);
-  font-size: 2.1rem;
-  transform: rotate(-5deg);
-}
-
-.tut-card:hover .tut-emoji { animation: wiggle 0.6s ease-in-out 2; }
-
-.tut-card h3 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 700; }
-.tut-card > p { color: var(--ink-soft); margin-bottom: 12px; }
-
-.tut-card ul { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; }
-
-.tut-card li {
+.door {
   position: relative;
-  padding-left: 30px;
-  line-height: 1.45;
-}
-
-.tut-card li::before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 21px;
-  height: 21px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 45%, #fff);
-  font-size: 0.7rem;
-  font-weight: 900;
-}
-
-.tut-cta { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; }
-.tut-cta .btn { padding: 10px 18px; font-size: 0.96rem; }
-
-.guide-strip {
-  margin-top: 60px;
-  padding: 28px;
-  border-radius: 30px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 7px 7px 0 var(--blue);
-}
-
-.guide-strip-head h3 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 700; }
-.guide-strip-head p { margin: 0; color: var(--ink-soft); }
-
-.guide-cards {
-  list-style: none;
-  margin: 22px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(2, 1fr);
-}
-
-@media (min-width: 900px) { .guide-cards { grid-template-columns: repeat(4, 1fr); } }
-
-.guide-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow: hidden;
+  padding: 0 0 18px;
+  border-radius: 26px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 16%, #fff);
+  box-shadow: 7px 7px 0 var(--c);
+  transition: transform 0.18s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.18s ease;
+}
+.door:nth-child(odd):hover { transform: translateY(-6px) rotate(-1.2deg); }
+.door:nth-child(even):hover { transform: translateY(-6px) rotate(1.2deg); }
+.door:hover { box-shadow: 10px 12px 0 var(--c); }
+
+.door-dark { background: linear-gradient(160deg, #1f3a63, var(--night)); color: #fff; box-shadow: 7px 7px 0 #8fb3ff; }
+.door-dark:hover { box-shadow: 10px 12px 0 #8fb3ff; }
+
+.door-pic {
+  display: block;
+  aspect-ratio: 16 / 10;
+  margin: 10px 10px 0;
   border-radius: 18px;
   border: 2.5px solid var(--ink);
-  background: #fff;
-  box-shadow: 4px 4px 0 var(--c);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  overflow: hidden;
+  background: var(--c);
 }
+.door-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.door:hover .door-pic img { transform: scale(1.06); }
 
-.guide-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2.5px solid var(--ink); }
-.guide-card span { padding: 9px 12px; font-family: "Fredoka", sans-serif; font-weight: 600; }
-.guide-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c); }
-
-.guide-card-all {
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 120px;
-  background: color-mix(in srgb, var(--c) 32%, #fff);
-  text-align: center;
-}
-
-.guide-card-all .gc-all-icon { padding: 0; font-size: 2.4rem; line-height: 1; }
-
-.tut-note { margin: 34px 0 0; text-align: center; color: var(--ink-soft); font-weight: 600; }
-.tut-note a { color: var(--denim); font-weight: 800; }
-
-/* ---------- 6 · also in the box (and the teachers' tiles) ---------- */
-
-.more { --band: var(--paper); }
-
-.toy-grid {
-  display: grid;
-  gap: 22px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-
-/* Six tiles: three by two on a wide screen, never four-and-two-orphans. */
-@media (min-width: 900px) { .more .toy-grid { grid-template-columns: repeat(3, 1fr); } }
-
-.toy-grid-4 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 8px; }
-
-.toy {
-  padding: 22px 22px 20px;
-  border-radius: 24px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 5px 5px 0 var(--c);
-}
-
-.toy-icon {
+.door-num {
+  position: absolute;
+  top: -12px; left: -12px;
+  width: 38px; height: 38px;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  margin-bottom: 12px;
   border-radius: 50%;
+  border: var(--line);
+  background: var(--sun);
+  font: 700 1.2rem/1 "Fredoka", sans-serif;
+  color: var(--ink);
+  transform: rotate(-8deg);
+  z-index: 1;
+}
+.door-icon {
+  align-self: flex-end;
+  margin: -26px 14px 0 0;
+  width: 50px; height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 55%, #fff);
+  font-size: 1.55rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(6deg);
+  position: relative;
+}
+.door-state {
+  align-self: flex-start;
+  margin: -14px 16px 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fff3c4;
+  font: 700 0.75rem/1.2 "Fredoka", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.door-state.is-open { background: #c9f2dc; }
+.door-state.is-open::before { content: "● "; color: #1d9a5c; }
+
+.door-name { margin: 0 16px; font: 700 1.3rem/1.15 "Fredoka", sans-serif; }
+.door-name a { color: inherit; text-decoration: none; }
+.door-name a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.door-line { margin: 6px 16px 14px; font-size: 0.96rem; line-height: 1.4; color: var(--ink-soft); flex: 1; }
+.door-dark .door-line { color: #c8d6ea; }
+
+.door-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px; }
+.door-go {
+  padding: 8px 15px;
+  border-radius: 999px;
   border: 2.5px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 38%, #fff);
-  font-size: 1.7rem;
+  background: var(--orange);
+  box-shadow: 0 4px 0 var(--ink);
+  font: 600 0.95rem "Fredoka", sans-serif;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.door-go:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.door-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.door-dark .door-go { background: #ffc93c; }
+.door-more { white-space: nowrap; font: 600 0.92rem "Fredoka", sans-serif; color: var(--ink-soft); text-decoration: none; }
+.door-more:hover { color: var(--ink); text-decoration: underline; }
+.door-dark .door-more { color: #c8d6ea; }
+.door-soon .door-actions { justify-content: flex-start; }
+
+/* ---------- the Build band (light) and the HiFi band (the dark one) ---------- */
+
+.build {
+  --band: #fff4e2;
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(242, 165, 65, 0.18) 0 6px, transparent 7px),
+    radial-gradient(circle at 78% 64%, rgba(224, 69, 95, 0.12) 0 5px, transparent 6px),
+    radial-gradient(circle at 46% 88%, rgba(61, 139, 242, 0.14) 0 5px, transparent 6px);
+  background-size: 300px 300px;
 }
 
-.toy:hover .toy-icon { animation: wiggle 0.6s ease-in-out 2; }
-.toy h3 { margin: 0 0 6px; font-size: 1.18rem; font-weight: 700; }
-.toy p { margin: 0; color: var(--ink-soft); font-size: 0.96rem; line-height: 1.55; }
+.hifi { --band: var(--night); background: linear-gradient(180deg, #0c2034 0%, #13304e 60%, #1b3d62 100%); color: #fff; }
+.hifi::before { background: #0c2034; }
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 6% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 22% 38%, #fff, transparent),
+    radial-gradient(2px 2px at 38% 8%, #fff8d0, transparent), radial-gradient(1.2px 1.2px at 52% 30%, #fff, transparent),
+    radial-gradient(1.8px 1.8px at 68% 16%, #fff, transparent), radial-gradient(1.2px 1.2px at 84% 42%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 94% 8%, #d8e6ff, transparent), radial-gradient(1.2px 1.2px at 12% 66%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 30% 84%, #fff, transparent), radial-gradient(1.2px 1.2px at 58% 72%, #fff, transparent),
+    radial-gradient(2px 2px at 76% 90%, #fff8d0, transparent), radial-gradient(1.2px 1.2px at 90% 70%, #fff, transparent);
+  background-size: 520px 520px;
+  animation: twinkle 3.5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.hifi .wrap { position: relative; z-index: 1; }
+.hifi .band-head h2 { color: #fff; }
+.hifi .band-head p { color: #cfe0ef; }
+.hifi .band-head p strong { color: #ffd98a; }
+.hifi .chapter-num { color: #cfe0ef; }
 
-/* ---------- 7 · teachers ---------- */
+.halls { list-style: none; margin: 0 auto 36px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; }
+.halls li {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: color-mix(in srgb, var(--c) 26%, #fff);
+  box-shadow: 0 4px 0 var(--c);
+  font: 600 0.98rem "Fredoka", sans-serif;
+  color: var(--ink);
+}
+.halls li:nth-child(odd) { transform: rotate(-1.5deg); }
+.halls li:nth-child(even) { transform: rotate(1.5deg); }
 
-.teachers { --band: #fff6d8; }
+.gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+.gallery figure {
+  position: relative;
+  margin: 0;
+  border-radius: 20px;
+  border: var(--line);
+  overflow: hidden;
+  background: #0c2034;
+  box-shadow: 6px 6px 0 rgba(30, 42, 58, 0.18);
+}
+.gallery .g-big { grid-row: span 2; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; transition: transform 0.5s ease; }
+.gallery figure:hover img { transform: scale(1.04); }
+.gallery figcaption {
+  position: absolute;
+  left: 12px; bottom: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: rgba(255, 253, 247, 0.94);
+  font: 600 0.88rem "Fredoka", sans-serif;
+  color: var(--ink);
+}
+.hifi .gallery figure { border-color: #000; box-shadow: 6px 6px 0 rgba(143, 179, 255, 0.35); }
+@media (max-width: 860px) {
+  .gallery { grid-template-columns: 1fr 1fr; }
+  .gallery .g-big { grid-column: span 2; grid-row: auto; }
+}
 
-/* One sentence, set larger than body copy, because it is the positioning line. */
+.treasure-head { text-align: center; font-size: 1.5rem; margin: 46px 0 18px; }
+.treasures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.treasures li {
+  position: relative;
+  padding: 12px 14px 12px 50px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: #fff;
+  line-height: 1.4;
+  font-size: 0.97rem;
+}
+.treasures li > span { position: absolute; left: 13px; top: 11px; font-size: 1.5rem; line-height: 1; }
+.treasures b { font-family: "Fredoka", sans-serif; font-weight: 600; }
+.hifi .treasures li { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.35); color: #e3edf8; }
+.hifi .treasures b { color: #fff; }
+
+.tours { text-align: center; margin: 22px auto 0; max-width: 70ch; color: var(--ink-soft); font-size: 0.98rem; }
+.hifi .tours { color: #b9cde0; }
+.hifi .tours b { color: #ffd98a; }
+.hifi .btn-primary { background: #ffc93c; border-color: #000; box-shadow: 0 5px 0 #000; }
+.hifi .hifi-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.7); box-shadow: none; }
+.hifi .hifi-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+.hifi :focus-visible { outline-color: #ffd98a; }
+
+/* ---------- inside: the feature tiles ---------- */
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+@media (max-width: 1000px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
+.tile {
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  box-shadow: 6px 6px 0 var(--c);
+  transition: transform 0.18s cubic-bezier(.3, 1.6, .5, 1);
+}
+.tile:hover { transform: translateY(-5px) rotate(-1deg); }
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 54px; height: 54px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 50%, #fff);
+  font-size: 1.7rem;
+  transform: rotate(-6deg);
+}
+.tile h3 { font-size: 1.2rem; margin: 0 0 6px; }
+.tile p { margin: 0; font-size: 0.95rem; color: var(--ink-soft); line-height: 1.5; }
+
+/* ---------- Hazel ---------- */
+
+.hazel { --band: #f2fbf8; }
+.hazel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 860px) { .hazel-grid { grid-template-columns: 1fr; } }
+/* Hazel under a spotlight, on a little round stage: the page draws her, since she is not in the app yet. */
+.hazel-spot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 40px 0 0;
+}
+.hazel-spot::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 50%;
+  width: 70%; height: 92%;
+  translate: -50% 0;
+  background: linear-gradient(180deg, rgba(255, 233, 150, 0.85), rgba(255, 233, 150, 0.1));
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.hazel-spot img {
+  position: relative;
+  width: min(250px, 60%);
+  filter: drop-shadow(0 8px 10px rgba(30, 42, 58, 0.25));
+  transform-origin: 50% 90%;
+  animation: hazel-bob 4.5s ease-in-out infinite;
+}
+.hazel-spot::after {
+  content: "";
+  width: min(340px, 82%);
+  height: 34px;
+  margin-top: -18px;
+  border-radius: 50%;
+  border: var(--line);
+  background: radial-gradient(ellipse at 50% 30%, #7db4ff, #3d8bf2);
+  box-shadow: 0 6px 0 #2a6fd0;
+}
+.spot-tag {
+  position: absolute;
+  bottom: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  font: 600 0.85rem "Fredoka", sans-serif;
+  transform: rotate(-2deg) translateY(30px);
+  z-index: 1;
+}
+.tips { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: tip; display: grid; gap: 10px; }
+.tips li {
+  position: relative;
+  counter-increment: tip;
+  padding: 11px 14px 11px 52px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  background: #fff;
+  line-height: 1.45;
+}
+.tips li::before {
+  content: counter(tip);
+  position: absolute;
+  left: 11px; top: 9px;
+  width: 30px; height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--sun);
+  font: 700 1rem/1 "Fredoka", sans-serif;
+}
+/* A block named in a sentence, as the tutorials' chips are: the Events colour. */
+.chip-ev {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #ffbf00;
+  border: 2px solid #cc9900;
+  font: 600 0.9em/1.4 "Fredoka", sans-serif;
+  white-space: nowrap;
+}
+.hazel-copy h2 { font-weight: 700; font-size: clamp(2rem, 4.4vw, 3rem); }
+.hazel-copy p { font-size: 1.08rem; color: var(--ink-soft); }
+.keys { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.keys li { padding: 10px 14px; border-radius: 14px; border: 2.5px solid var(--ink); background: #fff; }
+
+/* ---------- connect: the hub ---------- */
+
+.connect { --band: #eef5ff; }
+.hub {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 26px 40px;
+  align-items: center;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.hub-center {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 30px 22px;
+  border-radius: 30px;
+  border: 4px solid var(--ink);
+  background: linear-gradient(160deg, #fff6e6, #ffe6bf);
+  box-shadow: 8px 8px 0 var(--orange), 0 0 0 10px rgba(242, 165, 65, 0.14);
+}
+.hub-center > span { font-size: 3.2rem; }
+.hub-center b { font: 700 1.6rem "Fredoka", sans-serif; }
+.hub-center small { color: var(--ink-soft); font-size: 0.98rem; font-weight: 700; }
+
+.spoke {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 12px;
+  padding: 16px 16px 14px;
+  border-radius: 20px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  box-shadow: 5px 5px 0 var(--c);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.18s ease;
+}
+a.spoke:hover { transform: translateY(-4px); }
+.sp-icon { grid-row: 1 / span 3; font-size: 2rem; align-self: center; }
+.spoke b { font: 700 1.12rem "Fredoka", sans-serif; }
+.spoke small { color: var(--ink-soft); font-size: 0.92rem; font-weight: 600; line-height: 1.35; }
+.sp-state {
+  justify-self: start;
+  margin-top: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fff3c4;
+  font: 700 0.72rem/1.3 "Fredoka", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sp-state.is-live { background: #c9f2dc; }
+.sp-1 { grid-column: 1; grid-row: 1; }
+.sp-2 { grid-column: 3; grid-row: 1; }
+.sp-3 { grid-column: 1; grid-row: 2; }
+.sp-4 { grid-column: 3; grid-row: 2; }
+/* The dashed lines from each spoke to the hub. */
+.sp-1::after, .sp-3::after, .sp-2::after, .sp-4::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 40px;
+  border-top: 3px dashed rgba(30, 42, 58, 0.45);
+}
+.sp-1::after, .sp-3::after { left: 100%; }
+.sp-2::after, .sp-4::after { right: 100%; }
+@media (max-width: 820px) {
+  .hub { grid-template-columns: 1fr 1fr; }
+  .hub-center { grid-column: 1 / span 2; grid-row: 1; }
+  .sp-1, .sp-2, .sp-3, .sp-4 { grid-column: auto; grid-row: auto; }
+  .spoke::after { display: none; }
+}
+@media (max-width: 520px) { .hub { grid-template-columns: 1fr; } .hub-center { grid-column: 1; } }
+
+/* ---------- teachers ---------- */
+
+.teachers { --band: #fff1f3; }
+.teach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+@media (max-width: 900px) { .teach-grid { grid-template-columns: 1fr; } }
+.teach-card {
+  padding: 22px 22px 20px;
+  border-radius: 22px;
+  border: var(--line);
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--c);
+}
+.teach-card h3 { font-size: 1.25rem; }
+.teach-card ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.teach-card ul.plain { list-style: "✓  "; }
+.teach-card a { color: #1f5ea8; font-weight: 700; }
+.teach-link { display: inline-block; margin-top: 12px; }
+.honest {
+  max-width: 760px;
+  margin: 34px auto 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 2.5px dashed rgba(30, 42, 58, 0.4);
+  background: #fff;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* ---------- final call ---------- */
+
+.final-cta {
+  padding: 70px 0 130px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--paper), #e9f3ff);
+}
+.final-cta h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.final-cta .cta-row { margin-top: 24px; }
+
+/* ---------- footer (the home page's, with the InventOrium badge) ---------- */
+
+.site-footer { background: var(--night); color: #d4e3f1; padding: 50px 0 34px; }
+
+.inventorium {
+  --inv-blue: #1b7cc4;
+  --inv-teal: #12a9b8;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px 20px;
+  width: fit-content;
+  max-width: 100%;
+  margin: -86px auto 40px;
+  padding: 14px 22px 14px 14px;
+  border: 3px solid transparent;
+  border-radius: 28px;
+  background:
+    linear-gradient(#fffdf6, #fffdf6) padding-box,
+    linear-gradient(100deg, #f2a541, #f26b3a, #8cc63f, #12a9b8, #1b7cc4, #8a5cf5, #f2a541) border-box;
+  background-size: 100% 100%, 300% 100%;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18), 0 18px 40px rgba(6, 20, 36, 0.45);
+  color: var(--ink);
+  text-decoration: none;
+  animation: inv-shimmer 9s linear infinite;
+  transition: transform 0.2s ease;
+}
+@keyframes inv-shimmer { to { background-position: 0 0, 300% 0; } }
+.inventorium:hover, .inventorium:focus-visible { transform: translateY(-4px) rotate(-0.6deg); }
+.inv-bulb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 78px; height: 78px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px #fff3d6, 0 0 22px 6px rgba(242, 165, 65, 0.55);
+}
+.inv-bulb img { width: 46px; }
+.inv-text { display: grid; gap: 2px; text-align: left; }
+.inv-kicker { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7a8c; }
+.inv-name { font: 700 1.7rem/1.1 "Fredoka", sans-serif; }
+.inv-inv { color: var(--inv-blue); }
+.inv-labs { color: var(--inv-teal); }
+.inv-team { color: #f26b3a; }
+.inv-tag { font-size: 0.98rem; font-weight: 700; color: #3c4a5c; }
+.inv-go {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--inv-blue), var(--inv-teal));
+  color: #fff;
+  font: 600 0.95rem "Fredoka", sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #0f5a92;
+}
+@media (max-width: 640px) {
+  .inventorium { flex-direction: column; text-align: center; padding: 16px 18px 18px; margin-top: -70px; }
+  .inv-text { text-align: center; }
+  .inv-name { font-size: 1.45rem; }
+}
+
+.foot-top { display: grid; gap: 36px; }
+@media (min-width: 900px) { .foot-top { grid-template-columns: 1fr 2.1fr; } }
+.foot-logo { display: flex; align-items: center; gap: 12px; }
+.foot-logo img { width: 64px; }
+.foot-brand .brand-word { color: #f7ac47; font-size: 2rem; }
+.foot-brand .brand-word small { color: #9fcdec; }
+.foot-brand p { margin: 12px 0 18px; color: #b9cde0; max-width: 34ch; }
+.foot-cols { display: grid; gap: 28px 20px; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(4, 1fr); } }
+.foot-col h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.05rem; color: #fff; }
+.foot-col h2::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.foot-col a { color: #cfe0ef; text-decoration: none; font-size: 0.95rem; }
+.foot-col a:hover, .foot-col a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.site-footer :focus-visible { outline-color: #ffd98a; }
+.foot-sub { margin: 38px 0 0; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.92rem; color: #a9c0d6; line-height: 1.8; }
+.foot-sub a { color: #ffd98a; font-weight: 700; }
+
+/* ---------- reveal, motion ---------- */
+
+.reveal-armed { opacity: 0; transform: translateY(26px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal-armed.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===========================================================
+   What is new on this page (the rest is the Wonderhalls page's)
+   =========================================================== */
+
+.btn-halls { background: #6a3fd6; color: #fff; box-shadow: 0 5px 0 var(--ink); }
+
+/* Galleries with fewer pictures: a big one and two stacked, or a big one and one. */
+.treasures-3 { margin-top: 28px; }
+@media (min-width: 900px) { .treasures-3 { grid-template-columns: repeat(3, 1fr); } }
+.gallery-3 { grid-template-columns: 2fr 1fr; }
+.gallery-2 { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto; align-items: start; }
+.gallery-2 .g-big { grid-row: auto; }
+.gallery-2 figure:not(.g-big) img { aspect-ratio: 4 / 3; }
+@media (max-width: 860px) {
+  .gallery-3, .gallery-2 { grid-template-columns: 1fr; }
+  .gallery-3 .g-big, .gallery-2 .g-big { grid-column: auto; }
+}
+
+.subjects { margin-top: -18px; }
+
+/* ---------- project cards (the home page's world cards, in each project's colour) ---------- */
+
+.proj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.proj-grid-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1060px) { .proj-grid, .proj-grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .proj-grid, .proj-grid-3 { grid-template-columns: 1fr; } }
+.proj {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: var(--line);
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--c);
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.18s ease;
+}
+.proj:hover { transform: translateY(-5px) rotate(-0.8deg); box-shadow: 8px 10px 0 var(--c); }
+.proj-shot { position: relative; border-bottom: var(--line); background: var(--c); }
+.proj-shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.proj-pin {
+  position: absolute;
+  right: 10px; bottom: -22px;
+  width: 46px; height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 45%, #fff);
+  font-size: 1.4rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(6deg);
+}
+.proj-body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
+.proj-kicker { font: 700 0.76rem/1.2 "Fredoka", sans-serif; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-soft); }
+.proj-body h4 { font-size: 1.22rem; margin: 6px 0 6px; padding-right: 30px; }
+.proj-body p { font-size: 0.95rem; line-height: 1.45; color: var(--ink-soft); flex: 1; }
+.proj-open {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: color-mix(in srgb, var(--c) 35%, #fff);
+  box-shadow: 0 4px 0 var(--ink);
+  font: 600 0.92rem/1.25 "Fredoka", sans-serif;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.proj-open:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.proj-open:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+.worlds {
+  --band: #effaf2;
+  background-image:
+    radial-gradient(circle at 14% 24%, rgba(63, 174, 90, 0.16) 0 6px, transparent 7px),
+    radial-gradient(circle at 82% 70%, rgba(255, 171, 25, 0.18) 0 5px, transparent 6px);
+  background-size: 300px 300px;
+}
+
+/* The dark band: HiFi, in the night blue the home page gives it. */
+.hifi { background: linear-gradient(180deg, #0c2034 0%, #13304e 60%, #1b3d62 100%); }
+.hifi::before { background: #0c2034; }
+.hifi .gallery figure { box-shadow: 6px 6px 0 rgba(255, 201, 60, 0.35); }
+.hifi .hifi-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+
+/* ===========================================================
+   Kept from the previous home page
+   =========================================================== */
+@keyframes pop { 0% { scale: 1; } 40% { scale: 1.03; } 100% { scale: 1; } }
 .wedge {
   position: relative;
   max-width: 880px;
@@ -2422,6 +1412,7 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
 .signup-icon { font-size: 2.8rem; line-height: 1; transform: rotate(-10deg); }
 .signup-copy { flex: 1 1 360px; }
 .signup-copy h3 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 700; }
+
 .signup-copy p { margin: 0; color: var(--ink-soft); }
 
 /* ---------- 8 · resources ---------- */
@@ -2534,817 +1525,179 @@ section[id], .res-group, .anchor-alias { scroll-margin-top: calc(var(--nav-h) + 
 .res-list-tight a { padding: 9px 10px; }
 .res-list-tight b { font-size: 0.98rem; }
 
-/* ---------- 9 · the last launch button ---------- */
 
-.final-cta {
-  position: relative;
-  overflow: hidden;
-  text-align: center;
-  padding: 110px 0 clamp(140px, 15vw, 220px);
-  background:
-    radial-gradient(800px 420px at 50% 40%, rgba(255, 255, 255, 0.35), transparent 70%),
-    linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
-}
+/* ===========================================================
+   The hub's own pieces
+   =========================================================== */
 
-/* The resources band's paper, hanging down into the sky as a wave -- the reverse of
-   the other bands, because this one has to clip its own hills. */
-.final-cta::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 44px;
-  background: var(--paper);
-  transform: scaleY(-1);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 44' preserveAspectRatio='none'%3E%3Cpath d='M0 44V24C120 6 240 2 360 12s240 28 360 24 240-24 360-28 240 6 360 20V44z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 44' preserveAspectRatio='none'%3E%3Cpath d='M0 44V24C120 6 240 2 360 12s240 28 360 24 240-24 360-28 240 6 360 20V44z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  z-index: 2;
-}
+/* "Edusim" is six letters, so the lockup runs big. */
+.hero-logo .lockup { font-size: clamp(3rem, 11vw, 8.2rem); }
+@media (max-width: 560px) { .hero-logo .lockup { font-size: 17vw; } }
 
-.final-cta .wrap { position: relative; z-index: 2; }
-.final-cta .cloud-1 { top: 120px; left: 4%; }
-.final-cta .cloud-2 { top: 70px; left: 74%; }
-.final-cta .float-ball { left: 12%; top: 230px; }
-.final-cta .float-pyr { right: 11%; top: 200px; }
-
-.final-cta h2 { font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 3.6rem); margin-bottom: 10px; }
-.final-cta p { font-size: 1.15rem; font-weight: 700; margin-bottom: 30px; }
-
-@media (max-width: 1099px) {
-  .final-cta .float { display: none; }
-}
-
-/* ---------- footer ---------- */
-
-.site-footer {
-  background: var(--night);
-  color: #d4e3f1;
-  padding: 50px 0 34px;
-}
-
-/* "A project by InventOrium Labs", per Rich: the first thing in the footer, centred and
-   lifted over the hills above it. The colours are the logo's own (bulb blue, teal, orange,
-   green), run round the border as a slow shimmer. The bulb is cut from the full-size logo
-   (MainLandingPage/logo.jpeg) and sits in a white disc because the cut has a white ground. */
-.inventorium {
-  --inv-blue: #1b7cc4;
-  --inv-teal: #12a9b8;
+/* ---------- the three toolkits, in the hero ---------- */
+.kits {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 14px 20px;
-  width: fit-content;
-  max-width: 100%;
-  margin: -86px auto 40px;
-  padding: 14px 22px 14px 14px;
-  border: 3px solid transparent;
-  border-radius: 28px;
-  background:
-    linear-gradient(#fffdf6, #fffdf6) padding-box,
-    linear-gradient(100deg, #f2a541, #f26b3a, #8cc63f, #12a9b8, #1b7cc4, #8a5cf5, #f2a541) border-box;
-  background-size: 100% 100%, 300% 100%;
-  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18), 0 18px 40px rgba(6, 20, 36, 0.45);
-  color: var(--ink);
-  text-decoration: none;
-  animation: inv-shimmer 9s linear infinite;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-@keyframes inv-shimmer {
-  to { background-position: 0 0, 300% 0; }
-}
-
-.inventorium:hover,
-.inventorium:focus-visible {
-  transform: translateY(-4px) rotate(-0.6deg);
-  box-shadow: 0 14px 0 rgba(0, 0, 0, 0.18), 0 24px 48px rgba(6, 20, 36, 0.5);
-}
-
-.inv-bulb {
-  flex: none;
   display: grid;
-  place-items: center;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 4px #fff3d6, 0 0 22px 6px rgba(242, 165, 65, 0.55);
-}
-
-.inv-bulb img { width: 46px; height: auto; display: block; transition: transform 0.25s ease; }
-.inventorium:hover .inv-bulb img,
-.inventorium:focus-visible .inv-bulb img { transform: scale(1.1) rotate(-6deg); }
-
-.inv-text { display: grid; gap: 2px; text-align: left; }
-
-.inv-kicker {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b7a8c;
-}
-
-.inv-name {
-  font-family: "Fredoka", sans-serif;
-  font-weight: 700;
-  font-size: 1.7rem;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-}
-
-.inv-inv { color: var(--inv-blue); }
-.inv-labs { color: var(--inv-teal); }
-.inv-team { color: #f26b3a; }
-
-.inv-tag { font-size: 0.98rem; font-weight: 700; color: #3c4a5c; }
-
-.inv-go {
-  flex: none;
-  align-self: center;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--inv-blue), var(--inv-teal));
-  color: #fff;
-  font-family: "Fredoka", sans-serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-  white-space: nowrap;
-  box-shadow: 0 3px 0 #0f5a92;
-}
-
-.inventorium:focus-visible { outline: 3px solid #ffd98a; outline-offset: 4px; }
-
-@media (max-width: 640px) {
-  .inventorium {
-    flex-direction: column;
-    text-align: center;
-    padding: 16px 18px 18px;
-    margin-top: -70px;
-  }
-  .inv-text { text-align: center; }
-  .inv-name { font-size: 1.45rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .inventorium { animation: none; transition: none; }
-  .inventorium:hover,
-  .inventorium:focus-visible { transform: none; }
-  .inv-bulb img { transition: none; }
-  .inventorium:hover .inv-bulb img,
-  .inventorium:focus-visible .inv-bulb img { transform: none; }
-}
-
-.foot-top { display: grid; gap: 36px; }
-@media (min-width: 900px) { .foot-top { grid-template-columns: 1fr 2.1fr; } }
-
-.foot-brand .brand-word { color: #ffb45e; font-size: 2rem; }
-.foot-brand .brand-word small { color: #9fcdec; }
-.foot-brand p { margin: 12px 0 18px; color: #b9cde0; max-width: 34ch; }
-
-.foot-cols { display: grid; gap: 28px 20px; grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(4, 1fr); } }
-
-.foot-col h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  font-size: 1.05rem;
-  color: #fff;
-}
-
-.foot-col h2::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--c);
-}
-
-.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.foot-col a { color: #cfe0ef; text-decoration: none; font-size: 0.95rem; }
-
-.foot-col a:hover,
-.foot-col a:focus-visible {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: var(--c);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.site-footer :focus-visible { outline-color: #ffd98a; }
-
-.foot-sub {
-  margin: 38px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.92rem;
-  color: #a9c0d6;
-  line-height: 1.8;
-}
-
-.foot-sub a { color: #ffd98a; font-weight: 700; }
-
-/* ---------- reveal-on-scroll ----------
-   The hidden state is applied by the script, never by this stylesheet alone: a page
-   that hides its content until JavaScript arrives is broken for everyone the moment
-   the script fails. Only containers reveal -- never the cards inside them, which have
-   hover transforms of their own that a reveal transition would fight. */
-
-.reveal-armed {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.reveal-armed.is-in { opacity: 1; transform: none; }
-
-/* ---------- motion, contrast, print ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-@media (forced-colors: active) {
-  .sky, .hills, .stars, .postcards { display: none; }
-  .door, .world-card, .res-group, .toy, .tut-card, .build-step, .code-lane, .spread, .book-parts li { border: 2px solid CanvasText; }
-}
-
-/* Printing defaults to print-color-adjust: economy, which drops background images AND
-   background colours — on gradient-clipped text that is a blank headline on paper. And a
-   cream outline on white paper is invisible anyway, so print gets its own honest version
-   of the wordmark, and the scenery stays on screen. */
-@media print {
-  .site-nav, .sky, .hills, .stars, .postcards, .world-tools, .final-cta, .skip-link { display: none !important; }
-  .band, .hifi-section { background: none !important; color: #000; padding: 24px 0; }
-  .band::before { display: none; }
-  .hifi-section .band-head h2, .hifi-body h3 { color: #000; }
-  .hifi-body p, .hifi-section .band-head p { color: #333; }
-  .door, .world-card, .res-group, .toy, .tut-card, .build-step, .code-lane, .research-card,
-  .hero-book, .book-cover, .spread, .book-burst { box-shadow: none !important; break-inside: avoid; }
-  .book-cover { transform: none; }
-  .spread-grid { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; }
-  .reveal-armed { opacity: 1 !important; transform: none !important; }
-  .hero-logo .wordmark {
-    background: none;
-    color: #9a4512;
-    -webkit-text-fill-color: #9a4512;
-  }
-  .hero-logo .wordmark::before { content: none; }
-  .hero-logo .lockup { filter: none; }
-  .hero-logo .hero-tagline { color: #000; -webkit-text-fill-color: #000; text-shadow: none; }
-}
-
-/* ---------- phones: two-up tiles ----------
-   Stacked one per row, the doors and the featured worlds alone were four phone-screens
-   of scrolling. On a phone they become two-up tiles -- the picture (or the icon) and the
-   name -- and every one is still the same single tap to where it goes. */
-@media (max-width: 600px) {
-  .band { padding: 72px 0 80px; }
-  .band-head { margin-bottom: 32px; }
-
-  .door-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .door { padding: 16px 14px 14px; border-radius: 22px; box-shadow: 5px 5px 0 var(--c); }
-  .door::after { width: 90px; height: 90px; top: -36px; right: -36px; }
-  .door-icon { width: 50px; height: 50px; font-size: 1.5rem; border-radius: 15px; margin-bottom: 6px; }
-  .door-title { font-size: 1.12rem; }
-  .door-text, .door-go { display: none; }
-
-  .world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .world-card { border-radius: 18px; box-shadow: 4px 4px 0 var(--accent, var(--green)); }
-  .world-pin { width: 34px; height: 34px; font-size: 1rem; top: 6px; left: 6px; }
-  .world-body { padding: 10px; }
-  .world-kicker, .world-body h3, .world-body > p { display: none; }
-  .world-open { padding: 8px 6px; font-size: 0.86rem; line-height: 1.2; box-shadow: 0 3px 0 var(--ink); }
-  .world-open span { display: none; }
-
-  .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .topic { padding: 12px 10px; font-size: 0.98rem; }
-
-  .hifi-body p { display: none; }
-  .hifi-body h3 { margin-bottom: 12px; }
-}
-
-/* ==========================================================================
-   THE 2026-11 REORGANISATION: the hero's five cards, the nav's chapter
-   highlight, chapter numbers, Edusim's tabs, and the Model Database shelf.
-   ========================================================================== */
-
-/* --- the nav: five products, then the three for people ----------------------- */
-.nav-sep { display: none; }
-.nav-links a.is-here { color: var(--ink); background: color-mix(in srgb, var(--dot) 22%, #fff); }
-@media (min-width: 960px) {
-  .nav-links { gap: 14px; font-size: 0.98rem; }
-  .nav-sep { display: block; width: 2px; height: 22px; background: rgba(30, 42, 58, 0.22); border-radius: 2px; }
-  .nav-links a { padding: 6px 10px 4px; border-radius: 999px; }
-  .nav-links a::before { width: 10px; height: 10px; }
-  .nav-links a.is-here { box-shadow: 0 3px 0 var(--dot); }
-}
-@media (min-width: 960px) and (max-width: 1199px) {
-  .nav-links { gap: 6px; font-size: 0.9rem; }
-  .nav-links a::before { display: none; }
-}
-
-/* --- the hero: five doors ---------------------------------------------------- */
-.hero-tagline { letter-spacing: 0.01em; }
-.hero .hero-facts { margin-top: 18px; }
-
-.pdoors {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px;
-  margin: 8px 0 22px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin: 40px auto 0;
   text-align: left;
 }
-
-.pcard {
+@media (max-width: 1020px) { .kits { grid-template-columns: 1fr; max-width: 580px; } }
+.kit {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 0 0 16px;
-  border-radius: 26px;
-  border: var(--line);
-  background: color-mix(in srgb, var(--c) 16%, #fff);
-  box-shadow: 7px 7px 0 var(--c);
+  padding: 14px 16px 20px;
+  border-radius: 30px;
+  border: 4px solid var(--ink);
+  background: color-mix(in srgb, var(--c) 15%, #fff);
+  box-shadow: 9px 9px 0 var(--c);
   transition: transform 0.18s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.18s ease;
 }
-.pcard:nth-child(odd):hover { transform: translateY(-6px) rotate(-1.5deg); }
-.pcard:nth-child(even):hover { transform: translateY(-6px) rotate(1.5deg); }
-.pcard:hover { box-shadow: 10px 12px 0 var(--c); }
-
-.pcard-dark { background: linear-gradient(160deg, #1c3556, var(--night)); color: #fff; box-shadow: 7px 7px 0 var(--wm-2); }
-.pcard-dark:hover { box-shadow: 10px 12px 0 var(--wm-2); }
-
-.pcard-pic {
-  display: block;
-  aspect-ratio: 4 / 3;
-  margin: 10px 10px 0;
-  border-radius: 18px;
-  border: 2.5px solid var(--ink);
-  overflow: hidden;
-  background: var(--c);
-}
-.pcard-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
-.pcard:hover .pcard-pic img { transform: scale(1.06); }
-.pcard-mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--ink); }
-
-.pcard-num {
+.kit:nth-child(1) { transform: rotate(-1deg); }
+.kit:nth-child(3) { transform: rotate(1deg); }
+.kit:hover { transform: translateY(-6px) rotate(0deg); box-shadow: 12px 14px 0 var(--c); }
+.kit-num {
   position: absolute;
-  top: -12px;
-  left: -12px;
-  width: 38px;
-  height: 38px;
+  top: -18px; left: -16px;
+  z-index: 3;
+  width: 48px; height: 48px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: var(--line);
-  background: var(--sun);
-  font: 700 1.2rem/1 "Fredoka", sans-serif;
-  color: var(--ink);
+  border: 3px solid var(--ink);
+  background: var(--c);
+  color: var(--on, #fff);
+  font: 700 1.5rem/1 "Fredoka", sans-serif;
   transform: rotate(-8deg);
 }
-
-.pcard-icon {
-  align-self: flex-end;
-  margin: -26px 14px 0 0;
-  width: 50px;
-  height: 50px;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  border: var(--line);
-  background: var(--c);
-  font-size: 1.55rem;
-  color: var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+.kit-top { position: relative; }
+.kit-pic { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 20px; border: 3px solid var(--ink); background: #dfe8f0; }
+.kit-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.kit:hover .kit-pic img { transform: scale(1.05); }
+/* Hazel, in this toolkit's costume, leaning out of the corner of its picture. */
+.kit-hazel {
+  position: absolute;
+  right: -12px; bottom: -34px;
+  width: 92px;
+  filter: drop-shadow(0 6px 6px rgba(30, 42, 58, 0.28));
   transform: rotate(6deg);
-  position: relative;
+  transition: transform 0.25s cubic-bezier(.3, 1.6, .5, 1);
 }
-.pcard-dark .pcard-icon { background: var(--wm-2); }
-
-.pcard-name { margin: 0 16px; font: 700 1.3rem/1.15 "Fredoka", sans-serif; }
-.pcard-name a { color: inherit; text-decoration: none; }
-.pcard-line { margin: 6px 16px 14px; font-size: 0.95rem; line-height: 1.35; color: var(--ink-soft); flex: 1; }
-.pcard-dark .pcard-line { color: #c8d6ea; }
-
-.pcard-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px; }
-.pcard-go {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 2.5px solid var(--ink);
-  background: var(--c);
-  box-shadow: 0 4px 0 var(--ink);
-  font: 600 1rem/1.1 "Fredoka", sans-serif;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-.pcard-go:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
-.pcard-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.pcard[style*="--blue"] .pcard-go { background: #3373cc; color: #fff; }
-.pcard-dark .pcard-go { background: var(--wm-2); }
-.pcard-more { font: 600 0.92rem "Fredoka", sans-serif; color: var(--ink-soft); text-decoration: none; }
-.pcard-more:hover { color: var(--ink); text-decoration: underline; }
-.pcard-dark .pcard-more { color: #c8d6ea; }
-
-/* Narrower screens: one swipeable row, the next card peeking in. */
-@media (max-width: 1099px) {
-  .pdoors {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(230px, 30%);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 16px 16px 22px;
-    margin: 0 -16px 14px;
-    width: calc(100% + 32px);
-    scrollbar-width: thin;
-  }
-  .pcard { scroll-snap-align: center; }
-}
-@media (max-width: 600px) { .pdoors { grid-auto-columns: 74%; } }
-
-.iam {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 30px;
-  font: 600 1.05rem "Fredoka", sans-serif;
-}
-.iam span { color: var(--ink); margin-right: 4px; }
-.iam a {
-  padding: 7px 15px;
-  border-radius: 999px;
-  border: 2.5px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 30%, #fff);
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.12s ease;
-}
-.iam a:hover { transform: translateY(-2px) rotate(-2deg); }
-
-/* --- chapter numbers on each product section ------------------------------- */
-.chapter-num {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 8px 14px 0;
-  padding: 4px 16px 4px 4px;
-  border-radius: 999px;
-  border: 2.5px solid var(--ink);
-  background: #fff;
-  box-shadow: 0 4px 0 var(--c);
-  font: 700 1rem/1 "Fredoka", sans-serif;
-  color: var(--ink);
-  vertical-align: middle;
-}
-.chapter-num b {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--c);
-  border: 2px solid var(--ink);
-  font-size: 1.05rem;
-}
-.hifi-section .chapter-num { background: var(--night); color: #fff; border-color: var(--wm-2); }
-
-/* --- chapter 1 and its tabs ------------------------------------------------- */
-.chapter-intro { --band: #fff3dc; padding-bottom: 0; }
-.chapter-intro::after { display: none; }
-.chapter-cta { margin-top: 22px; }
-.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.tabs [role="tab"] {
-  padding: 12px 24px;
-  border-radius: 18px 18px 0 0;
-  border: var(--line);
-  border-bottom-width: 0;
-  background: #fff;
-  font: 600 1.15rem "Fredoka", sans-serif;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transform: translateY(6px);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.tabs [role="tab"]:hover { transform: translateY(0); }
-.tabs [role="tab"][aria-selected="true"] {
-  background: var(--c);
-  color: var(--ink);
-  transform: translateY(0);
-  box-shadow: inset 0 -5px 0 rgba(30, 42, 58, 0.18);
-}
-.tab-panels > section { border-top: var(--line); padding-top: 60px; }
-.tab-panels > section::before { display: none; }
-.tab-panels > section[hidden] { display: none; }
-
-/* --- chapter 5: the Model Database ------------------------------------------ */
-.models-section { --band: #e4f7f9; }
-.shelf { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-@media (max-width: 1000px) { .shelf { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 640px) { .shelf { grid-template-columns: repeat(2, 1fr); } }
-.shelf-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 8px 10px;
-  border-radius: 20px;
-  border: var(--line);
-  background: #fff;
-  box-shadow: 5px 5px 0 #2db2c4;
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.16s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.16s ease;
-}
-.shelf-item:hover { transform: translateY(-5px) rotate(-1deg); box-shadow: 8px 9px 0 #2db2c4; }
-.shelf-item b { margin: 6px 4px 0; font: 600 1rem/1.15 "Fredoka", sans-serif; }
-.shelf-item small { margin: 0 4px; color: var(--ink-soft); font-size: 0.82rem; }
-.shelf-pic { position: relative; display: block; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #6c7a86; }
-.shelf-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* Point at a model and it turns: its 36-picture spin sheet, fetched only on hover. */
-.shelf-spin { position: absolute; inset: 0; opacity: 0; background-size: 600% 600%; }
-.shelf-item:hover .shelf-spin,
-.shelf-item:focus-visible .shelf-spin {
-  opacity: 1;
-  background-image: var(--spin);
-  animation: shelf-spin 3s infinite;
-  animation-timing-function: steps(1, end);
-}
-@media (prefers-reduced-motion: reduce) { .shelf-item:hover .shelf-spin { animation: none; opacity: 0; } }
-
-.type-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 34px auto 30px; max-width: 980px; }
-.type-chips a {
-  padding: 6px 13px;
+.kit:hover .kit-hazel { transform: rotate(-4deg) translateY(-6px); }
+.kit-state {
+  align-self: flex-start;
+  margin: 14px 0 0;
+  padding: 3px 11px;
   border-radius: 999px;
   border: 2px solid var(--ink);
-  background: color-mix(in srgb, var(--c) 24%, #fff);
-  color: var(--ink);
-  font: 600 0.95rem "Fredoka", sans-serif;
-  text-decoration: none;
-  transition: transform 0.12s ease, background 0.12s ease;
+  background: #c9f2d6;
+  font: 700 0.75rem/1.3 "Fredoka", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.type-chips a:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--c) 45%, #fff); }
+.kit-state.is-soon { background: #ffe9a3; }
+.kit-name { margin: 8px 0 0; font: 700 1.9rem/1.02 "Fredoka", sans-serif; }
+.kit-name a { color: var(--ink); text-decoration: none; }
+.kit-name small { display: block; font-size: 0.82rem; letter-spacing: 0.16em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 70%, #1e2a3a); }
+.kit-tag { margin: 6px 0 8px; font: 800 1.12rem/1.2 "Gluten", "Fredoka", cursive; color: color-mix(in srgb, var(--c) 72%, #1e2a3a); }
+.kit-line { margin: 0 0 12px; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.5; }
+.kit-parts { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-parts li { padding: 3px 10px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; font: 600 0.82rem/1.4 "Fredoka", sans-serif; }
+.kit-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.btn.kit-go { background: var(--c); color: var(--on, #fff); padding: 11px 20px; font-size: 1rem; }
+.kit-launch { font-weight: 800; color: color-mix(in srgb, var(--c) 62%, #1e2a3a); text-decoration: underline; text-underline-offset: 3px; }
 
-/* --- the break between products and people ----------------------------------- */
-.people-break {
-  background: var(--night);
-  border-top: var(--line);
-  border-bottom: var(--line);
-  padding: 18px 0;
-}
-.people-break .wrap { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 40px; }
-.people-break span { font: 700 clamp(1.2rem, 2.6vw, 1.7rem) "Fredoka", sans-serif; color: #fff; }
-.people-break span:nth-child(1) { color: #c4b0ff; }
-.people-break span:nth-child(2) { color: #ff9fae; }
-.people-break span:nth-child(3) { color: var(--sun); }
-
-@keyframes shelf-spin {
-  0.000% { background-position: 0% 0%; }
-  2.778% { background-position: 20% 0%; }
-  5.556% { background-position: 40% 0%; }
-  8.333% { background-position: 60% 0%; }
-  11.111% { background-position: 80% 0%; }
-  13.889% { background-position: 100% 0%; }
-  16.667% { background-position: 0% 20%; }
-  19.444% { background-position: 20% 20%; }
-  22.222% { background-position: 40% 20%; }
-  25.000% { background-position: 60% 20%; }
-  27.778% { background-position: 80% 20%; }
-  30.556% { background-position: 100% 20%; }
-  33.333% { background-position: 0% 40%; }
-  36.111% { background-position: 20% 40%; }
-  38.889% { background-position: 40% 40%; }
-  41.667% { background-position: 60% 40%; }
-  44.444% { background-position: 80% 40%; }
-  47.222% { background-position: 100% 40%; }
-  50.000% { background-position: 0% 60%; }
-  52.778% { background-position: 20% 60%; }
-  55.556% { background-position: 40% 60%; }
-  58.333% { background-position: 60% 60%; }
-  61.111% { background-position: 80% 60%; }
-  63.889% { background-position: 100% 60%; }
-  66.667% { background-position: 0% 80%; }
-  69.444% { background-position: 20% 80%; }
-  72.222% { background-position: 40% 80%; }
-  75.000% { background-position: 60% 80%; }
-  77.778% { background-position: 80% 80%; }
-  80.556% { background-position: 100% 80%; }
-  83.333% { background-position: 0% 100%; }
-  86.111% { background-position: 20% 100%; }
-  88.889% { background-position: 40% 100%; }
-  91.667% { background-position: 60% 100%; }
-  94.444% { background-position: 80% 100%; }
-  97.222% { background-position: 100% 100%; }
-}
-
-/* Under each "Pick a path" track: the list of every guide card and tutorial on that path. */
-.tut-more { display: inline-block; margin-top: 12px; font-weight: 800; font-size: 0.92rem; color: color-mix(in srgb, var(--c) 62%, #1d2433); text-decoration: underline; text-underline-offset: 3px; }
-.tut-more:hover { text-decoration-thickness: 2px; }
-
-/* === CS Education Week: the Pop-Up World promo under the wordmark (index.html #pop-up-world) ========
-   A white card with a rainbow edge, sitting on the hero's sky between the fact pills and the five
-   product cards. Confetti and the bobbing tent are decoration and hold still under reduced motion. */
-.csw {
+/* ---------- the journey: get curious, build it, tell it ---------- */
+.together { --band: #fff8ea; }
+.journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 46px; }
+@media (max-width: 900px) { .journey { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; gap: 52px; } }
+.jstep {
   position: relative;
-  width: 100%;
-  max-width: 1120px;
-  margin: 6px auto 34px;
-  padding: clamp(20px, 3vw, 34px) clamp(16px, 3vw, 36px) 26px;
-  border-radius: 30px;
-  background:
-    radial-gradient(520px 220px at 12% 0%, rgba(255, 201, 60, 0.22), transparent 70%),
-    radial-gradient(520px 240px at 92% 8%, rgba(138, 92, 245, 0.16), transparent 70%),
-    #fffdf7;
+  padding: 22px 22px 22px 22px;
+  border-radius: 26px;
   border: var(--line);
-  box-shadow: 0 8px 0 var(--ink), 0 22px 50px rgba(30, 42, 58, 0.22);
+  background: #fff;
+  box-shadow: 7px 7px 0 var(--c);
   text-align: center;
-  overflow: hidden;
-  isolation: isolate;
 }
-/* The rainbow band along the top: the palette in BlockDefs order-ish, like the nav's seam. */
-.csw::before {
-  content: "";
+.jstep img { width: 104px; margin: -62px auto 4px; display: block; filter: drop-shadow(0 6px 6px rgba(30, 42, 58, 0.22)); }
+.jstep .j-num { font: 700 0.8rem "Fredoka", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 70%, #1e2a3a); }
+.jstep h3 { margin: 4px 0 8px; font-size: 1.5rem; }
+.jstep p { margin: 0 0 12px; color: var(--ink-soft); }
+.jstep a { font-weight: 800; color: color-mix(in srgb, var(--c) 66%, #1e2a3a); }
+/* An arrow between each pair of steps: across on a wide screen, down on a narrow one. */
+.jstep:not(:last-child)::after {
+  content: "➜";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 10px;
-  background: linear-gradient(90deg, #e0455f, #f2a541, #ffc93c, #3fb37f, #3d8bf2, #8a5cf5, #ff5a8a);
+  right: -40px; top: 50%;
+  translate: 0 -50%;
+  font-size: 2rem;
+  color: var(--ink);
 }
-.csw-confetti { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.csw-confetti i {
-  position: absolute;
-  top: -20px;
-  width: 10px;
-  height: 14px;
-  border-radius: 3px;
-  opacity: 0.55;
-  animation: csw-fall 11s linear infinite;
+@media (max-width: 900px) {
+  .jstep:not(:last-child)::after { right: 50%; top: auto; bottom: -50px; translate: 50% 0; rotate: 90deg; }
 }
-.csw-confetti i:nth-child(1)  { left: 4%;  background: #e0455f; animation-delay: -1s; }
-.csw-confetti i:nth-child(2)  { left: 13%; background: #ffc93c; animation-delay: -6s; width: 8px; }
-.csw-confetti i:nth-child(3)  { left: 23%; background: #3d8bf2; animation-delay: -3s; border-radius: 50%; width: 10px; height: 10px; }
-.csw-confetti i:nth-child(4)  { left: 34%; background: #3fb37f; animation-delay: -9s; }
-.csw-confetti i:nth-child(5)  { left: 47%; background: #8a5cf5; animation-delay: -4.5s; border-radius: 50%; width: 9px; height: 9px; }
-.csw-confetti i:nth-child(6)  { left: 58%; background: #ff5a8a; animation-delay: -7.5s; }
-.csw-confetti i:nth-child(7)  { left: 69%; background: #f2a541; animation-delay: -2s; width: 8px; }
-.csw-confetti i:nth-child(8)  { left: 79%; background: #3d8bf2; animation-delay: -10s; }
-.csw-confetti i:nth-child(9)  { left: 88%; background: #3fb37f; animation-delay: -5s; border-radius: 50%; width: 10px; height: 10px; }
-.csw-confetti i:nth-child(10) { left: 96%; background: #e0455f; animation-delay: -8s; }
-@keyframes csw-fall {
-  0%   { transform: translateY(0) rotate(0deg); }
-  100% { transform: translateY(1100px) rotate(540deg); }
-}
+.journey-note { max-width: 760px; margin: 34px auto 0; text-align: center; color: var(--ink-soft); }
 
-.csw-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
-.csw-sticker, .csw-count {
+/* ---------- the three toolkit bands ---------- */
+.kb-bc { --band: #fff4e2; }
+.kb-st {
+  --band: #eaf3ff;
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(76, 151, 255, 0.16) 0 6px, transparent 7px),
+    radial-gradient(circle at 78% 64%, rgba(153, 102, 255, 0.14) 0 5px, transparent 6px),
+    radial-gradient(circle at 46% 88%, rgba(255, 191, 0, 0.18) 0 5px, transparent 6px);
+  background-size: 260px 260px;
+}
+/* The Wonderhalls are the page's dark band, in the violet of their wordmark rather than HiFi's navy. */
+.hifi.kb-wh { background: linear-gradient(180deg, #1a1440 0%, #261c5c 60%, #2f2470 100%); }
+.hifi.kb-wh::before { background: #1a1440; }
+.hifi .tile { color: var(--ink); }
+.hifi .tile h3 { color: var(--ink); }
+.hifi .tile p { color: var(--ink-soft, #45505e); }
+.kb-wh .gallery figure { box-shadow: 6px 6px 0 rgba(194, 166, 255, 0.45); }
+.kb-wh .halls li { color: var(--ink); }
+.soon-flag {
   display: inline-block;
+  margin: 0 0 14px;
   padding: 6px 16px;
   border-radius: 999px;
-  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 1rem;
-  border: 2px solid var(--ink);
-}
-.csw-sticker { background: linear-gradient(135deg, #3b2a8f, #ff5a8a 60%, #ffb347); color: #fff; transform: rotate(-1.5deg); box-shadow: 0 3px 0 var(--ink); }
-.csw-count { background: var(--sun); color: var(--ink); transform: rotate(1.5deg); box-shadow: 0 3px 0 var(--ink); }
-.csw-count[hidden] { display: none; }
-
-.csw-title {
-  margin: 14px 0 6px;
-  font-family: "Gluten", "Fredoka", sans-serif;
-  font-size: clamp(2.3rem, 5.4vw, 3.8rem);
-  line-height: 1.05;
-  color: #3b2a8f;
-  text-shadow: 3px 3px 0 #ffd1e0;
-}
-.csw-title small {
-  display: block;
-  margin-top: 8px;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
-  font-weight: 700;
+  border: 2.5px solid #000;
+  background: #ffc93c;
   color: var(--ink);
-  text-shadow: none;
+  font: 700 0.95rem "Fredoka", sans-serif;
+  box-shadow: 0 4px 0 #000;
+  transform: rotate(-2deg);
 }
-.csw-2d { color: #3d8bf2; }
-.csw-3d { color: #e0455f; }
-.csw-tent { display: inline-block; animation: csw-bob 2.4s ease-in-out infinite; }
-@keyframes csw-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+.kb-wh .hifi-note { margin-top: 26px; }
 
-.csw-lead { max-width: 760px; margin: 8px auto 20px; font-size: 1.08rem; line-height: 1.55; color: var(--ink-soft); }
-.csw-lead b { color: var(--ink); }
-
-.csw-steps {
-  list-style: none;
-  margin: 0 0 24px;
-  padding: 0;
+/* ---------- Hazel, the mascot, in all three costumes ---------- */
+.mascot { --band: #f2fbf8; }
+.trio { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; align-items: end; margin-top: 10px; }
+@media (max-width: 960px) { .trio { grid-template-columns: repeat(2, 1fr); } }
+.trio figure {
+  margin: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  text-align: left;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 14px 16px;
+  border-radius: 26px;
+  border: var(--line);
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  box-shadow: 6px 6px 0 var(--c);
+  text-align: center;
 }
-.csw-steps li {
-  position: relative;
-  padding: 16px 14px 14px;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--c) 13%, #fff);
-  border: 2px solid var(--c);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, var(--ink));
-  font-size: 0.93rem;
-  line-height: 1.4;
-  color: var(--ink-soft);
-  transition: transform 0.2s ease;
-}
-.csw-steps li:hover { transform: translateY(-3px) rotate(-0.6deg); }
-.csw-steps b { display: block; font-family: "Fredoka", sans-serif; font-size: 1.15rem; color: var(--ink); margin: 2px 0 4px; }
-.csw-num {
-  position: absolute;
-  top: -12px;
-  left: 12px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--c);
-  color: #fff;
-  font-family: "Fredoka", sans-serif;
-  font-weight: 700;
-  border: 2px solid var(--ink);
-}
-.csw-ico { float: right; font-size: 1.9rem; line-height: 1; }
-.csw-steps code { font-size: 0.85em; background: #ffbf00; color: #3a2a00; padding: 1px 6px; border-radius: 6px; }
+.trio img { width: min(150px, 80%); filter: drop-shadow(0 6px 6px rgba(30, 42, 58, 0.22)); animation: hazel-bob 4.5s ease-in-out infinite; }
+.trio figure:nth-child(2) img { animation-delay: -1.1s; }
+.trio figure:nth-child(3) img { animation-delay: -2.2s; }
+.trio .photo img { width: 100%; max-width: 190px; border-radius: 18px; border: 2.5px solid var(--ink); animation: none; filter: none; }
+.trio figcaption b { display: block; font: 700 1.1rem "Fredoka", sans-serif; }
+.trio figcaption span { font-size: 0.9rem; color: var(--ink-soft); }
+.mascot-copy { max-width: 780px; margin: 30px auto 0; text-align: center; color: var(--ink-soft); font-size: 1.05rem; }
+@media (prefers-reduced-motion: reduce) { .trio img, .kit-hazel { animation: none; transition: none; } }
 
-.csw-sub { margin: 4px 0 14px; font-family: "Fredoka", sans-serif; font-size: 1.25rem; color: var(--ink); }
-.csw-themes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 22px; }
-.csw-theme {
-  display: flex;
-  flex-direction: column;
-  padding: 6px 6px 10px;
-  border-radius: 18px;
-  background: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  text-decoration: none;
-  text-align: left;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.csw-theme:nth-child(odd) { transform: rotate(-1deg); }
-.csw-theme:nth-child(even) { transform: rotate(1deg); }
-.csw-theme:hover, .csw-theme:focus-visible { transform: translateY(-5px) rotate(0deg); box-shadow: 0 9px 0 var(--ink); }
-.csw-theme img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
-.csw-theme-name { margin: 7px 4px 2px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1rem; }
-.csw-theme-line { margin: 0 4px; font-size: 0.8rem; line-height: 1.3; color: var(--ink-soft); flex: 1; }
-.csw-word { align-self: flex-start; margin: 7px 4px 0; padding: 2px 8px; border-radius: 999px; background: #ffbf00; font-size: 0.74rem; color: #3a2a00; }
-
-.csw-docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
-.csw-doc {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--c) 16%, #fff);
-  border: 2px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  text-decoration: none;
-  text-align: left;
-  transition: transform 0.2s ease;
-}
-.csw-doc:hover, .csw-doc:focus-visible { transform: translateY(-3px); }
-.csw-doc-ico { font-size: 2rem; line-height: 1; }
-.csw-doc b { display: block; font-family: "Fredoka", sans-serif; font-size: 1.08rem; }
-.csw-doc small { display: block; font-size: 0.84rem; line-height: 1.35; color: var(--ink-soft); }
-
-.csw-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.csw-small { margin: 16px 0 0; font-size: 0.86rem; font-weight: 800; color: var(--ink-soft); }
-
-@media (max-width: 980px) {
-  .csw-steps { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
-  .csw-themes { grid-template-columns: repeat(3, 1fr); }
-  .csw-docs { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .csw-steps { grid-template-columns: 1fr; }
-  .csw-themes { grid-template-columns: repeat(2, 1fr); }
-  .csw { border-radius: 22px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .csw-confetti i, .csw-tent { animation: none; }
-  .csw-confetti { display: none; }
-  .csw-steps li, .csw-theme, .csw-doc { transition: none; }
-}
+/* ---------- the last launch buttons ---------- */
+.final-cta .cta-row { gap: 14px; }

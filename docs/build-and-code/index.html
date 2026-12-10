@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Edusim Build &amp; Code — build in 3D, code it, explore worlds made for learning</title>
+<meta name="description" content="Edusim Build & Code is a free 3D world in the browser: stretch simple shapes into anything, program it with blocks or Python-style code, open learning worlds from the World Database, place ready-made models from the Model Database, and explore in high fidelity with HiFi. No account needed." />
+<meta name="theme-color" content="#ef8524" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+<!-- Social preview: absolute URLs, because a scraper has no page to resolve a relative path against. -->
+<link rel="canonical" href="https://edusim3dweb.com/build-and-code/" />
+<meta property="og:url" content="https://edusim3dweb.com/build-and-code/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Edusim" />
+<meta property="og:title" content="Edusim Build &amp; Code — build it, code it, explore it" />
+<meta property="og:description" content="A free 3D world in your browser. Stretch shapes into anything, program it with blocks or Python-style code, and walk into worlds made for learning. No account, nothing to install." />
+<meta property="og:image" content="https://edusim3dweb.com/assets/screenshots/hifi_park.jpg" />
+<meta property="og:image:width" content="1600" />
+<meta property="og:image:height" content="1000" />
+<meta property="og:image:alt" content="A stone park gate with a wrought-iron arch, cherry trees in blossom behind it, in Edusim HiFi." />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="stylesheet" href="build-and-code.css" />
+<!-- The site's page counting and feedback popup, as every page in docs/ loads them. Relative, because
+     docs/ is also published to GitHub Pages under a subdirectory (the home page's rule). -->
+<script defer src="../assets/edusim-analytics.js"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+</head>
+<body>
+
+<!-- ======================================================================
+     EDUSIM BUILD & CODE, THE FRONT PAGE (per Rich, 2026-12-09)
+     edusim3dweb.com is becoming the hub for Edusim's three parts; each part has a front page of
+     its own: this one (docs/build-and-code/), Stages (Stages/site/) and the Wonderhalls
+     (WonderHalls/site/), in the Wonderhalls page's layout and the home page's look.
+     It cannot live at /app/, which IS the app.
+       hero          wordmark with Hazel in a hard hat, a build scene, five ways in (#start)
+       #build        1. Create Model: stretch, lift, join, render; and what else is in the box
+       #code         2. blocks, Basic Beginner and Basic Pro
+       #worlds       3. the World Database: eight featured worlds, topic links
+       #models       4. the Model Database: the spinning shelf, the types, Inspect
+       #hifi         5. Edusim HiFi (the one dark band; keeps the graphics-card honesty line)
+       #lessons      Hazel and the lessons: three paths, world guide cards, the book
+       #connect      Build & Code and the rest of Edusim
+       #teachers     plans, special projects, privacy
+     Rules it keeps, all the root CLAUDE.md's: links INTO the apps are absolute with a trailing
+     slash; links to the rest of docs/ are relative; a world link carries a GALLERY id keyed by
+     title (main gallery: Park 1, Voyage 7, Egypt 11, Solar 12, Robots 35, Volcano 37,
+     Wonderland 40, Butterfly 43; HiFi gallery: Park 1, Moon 4, Mars 5, Dinosaur 6,
+     Machu Picchu 21, Neighborhood 40); link text names the world; no world or model counts.
+     ====================================================================== -->
+
+<a class="skip-link" href="#start">Skip to the ways in</a>
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img class="brand-hazel" src="assets/favicon.svg" alt="" width="44" height="38" />
+      <span class="brand-word">Build &amp; Code
+        <small>An Edusim 3D world</small>
+      </span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the menu" />
+    <ul class="nav-links">
+      <li><a href="#build" style="--dot: var(--orange);">🔨 Build</a></li>
+      <li><a href="#code" style="--dot: var(--purple);">🧩 Code</a></li>
+      <li><a href="#worlds" style="--dot: var(--green);">🗺️ Worlds</a></li>
+      <li><a href="#models" style="--dot: #2db2c4;">🫀 Models</a></li>
+      <li><a href="#hifi" style="--dot: var(--blue);">✦ HiFi</a></li>
+      <li class="nav-sep" aria-hidden="true"></li>
+      <li><a href="#lessons" style="--dot: #c8843c;">Lessons</a></li>
+      <li><a href="#teachers" style="--dot: var(--red);">Teachers</a></li>
+      <li><a class="nav-home" href="https://edusim3dweb.com/" style="--dot: var(--orange);">Edusim home</a></li>
+    </ul>
+    <a class="btn btn-primary nav-cta" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer"><span class="nav-cta-label">🚀 Launch<span class="nav-cta-word"> Edusim</span></span></a>
+    <label class="nav-burger" for="nav-toggle"><span class="burger-box" aria-hidden="true"></span><span class="burger-word">Menu</span></label>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky" aria-hidden="true">
+    <span class="sun"></span>
+    <span class="cloud cloud-1"></span>
+    <span class="cloud cloud-2"></span>
+    <span class="cloud cloud-3"></span>
+    <span class="emblem em-1" style="--c: var(--orange);">🧱</span>
+    <span class="emblem em-2" style="--c: var(--purple);">💻</span>
+    <span class="emblem em-3" style="--c: var(--green);">🌍</span>
+    <span class="emblem em-4" style="--c: #2db2c4;">🫀</span>
+    <span class="emblem em-5" style="--c: var(--sun);">💡</span>
+    <span class="emblem em-6" style="--c: var(--blue);">🥽</span>
+  </div>
+
+  <div class="wrap hero-inner">
+    <a class="part-of" href="https://edusim3dweb.com/"><span class="po-word">Edusim</span> presents</a>
+    <!-- THE LOGO: Hazel, Edusim's tutor, in a builder's hard hat, beside the wordmark. The word stays TEXT,
+         as Edusim's, Stages' and the Wonderhalls' do, so the h1's accessible name is the brand line. -->
+    <h1 class="hero-logo">
+      <span class="lockup">
+        <span class="logo-hazel" aria-hidden="true">
+          <img src="assets/hazel.svg" alt="" width="200" height="250" />
+          <span class="hazel-bubble">Hoo! Let's build it!</span>
+        </span>
+        <span class="wordmark" data-text="Build &amp; Code">Build &amp; Code</span>
+      </span>
+      <span class="hero-tagline">Build it. Code it. Explore it.</span>
+    </h1>
+    <p class="hero-sub">A free 3D world in your browser. Stretch simple shapes into <strong class="t-a">anything you can
+      imagine</strong>, program it with <strong class="t-a2">blocks or Python-style code</strong>, and walk into
+      <strong class="t-c">worlds made for learning</strong>.</p>
+    <ul class="hero-facts" aria-label="What it costs you">
+      <li>🆓 Free</li>
+      <li>🙈 No account</li>
+      <li>⬇️ Nothing to install</li>
+      <li>💻 Works on a Chromebook</li>
+      <li>🧩 Blocks or Python-style code</li>
+      <li>🥽 VR view</li>
+    </ul>
+
+    <!-- The build scene is an inline SVG in the page's sticker-book style: a house made from Create Model's
+         four shapes, the roof wrapped in the build gizmo (blue box, corner handles, green lift ball) with its
+         hammer, and a robot running the program on the floating blocks, whose colours are BlockDefs.js's. -->
+    <svg class="theatre" viewBox="0 54 800 376" aria-hidden="true" focusable="false">
+      <g stroke="#1e2a3a" stroke-width="3" stroke-linejoin="round">
+        <ellipse cx="400" cy="420" rx="350" ry="10" fill="rgba(16,40,63,0.2)" stroke="none" />
+        <!-- the ground: a toy board of grass -->
+        <path d="M70 352 Q400 322 730 352 L730 384 Q400 414 70 384 Z" fill="#5aa843" />
+        <path d="M70 352 Q400 322 730 352 Q400 382 70 352 Z" fill="#8fd16a" />
+        <!-- the painted path the robot's program traces -->
+        <path d="M498 352 L620 352 L650 336 L528 336 Z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 7" />
+
+        <!-- the house: a stretched cube, a pyramid roof, a cylinder chimney -->
+        <rect x="140" y="232" width="170" height="112" fill="#ffc93c" />
+        <rect x="140" y="232" width="170" height="12" fill="#f7ac47" />
+        <rect x="202" y="282" width="42" height="62" rx="6" fill="#b8743c" />
+        <circle cx="236" cy="314" r="3" fill="#1e2a3a" stroke="none" />
+        <rect x="258" y="258" width="34" height="30" rx="3" fill="#bfe0f5" />
+        <path d="M275 258 V288 M258 273 H292" fill="none" stroke-width="2.5" />
+        <rect x="160" y="258" width="30" height="30" rx="3" fill="#bfe0f5" />
+        <rect x="270" y="168" width="22" height="46" fill="#3d8bf2" />
+        <ellipse cx="281" cy="168" rx="11" ry="4" fill="#9cc8ff" />
+        <polygon points="122,236 225,152 328,236" fill="#e0455f" />
+        <path d="M225 152 L225 236" fill="none" stroke-width="2" stroke-opacity="0.35" />
+        <!-- the build gizmo round the roof: see-through box, corner handles, the green lift ball -->
+        <rect x="114" y="146" width="222" height="96" rx="4" fill="rgba(61,139,242,0.16)" stroke="#3d8bf2" stroke-dasharray="8 6" />
+        <g fill="#e8f2ff" stroke-width="2.5">
+          <rect x="107" y="139" width="14" height="14" rx="3" />
+          <rect x="329" y="139" width="14" height="14" rx="3" />
+          <rect x="107" y="235" width="14" height="14" rx="3" />
+          <rect x="329" y="235" width="14" height="14" rx="3" />
+        </g>
+        <path d="M225 146 V112" fill="none" stroke="#3fae5a" stroke-width="4" />
+        <circle cx="225" cy="102" r="12" fill="#74c043" />
+        <!-- the hammer badge that floats over every build piece -->
+        <circle cx="372" cy="140" r="21" fill="#ef8524" />
+        <rect x="362" y="128" width="20" height="9" rx="2" fill="#4a5568" stroke-width="2" />
+        <rect x="369" y="137" width="6" height="17" rx="2" fill="#c98a4a" stroke-width="2" />
+
+        <!-- a sphere tree on a cylinder trunk -->
+        <rect x="88" y="290" width="14" height="58" fill="#8a5a32" />
+        <circle cx="95" cy="270" r="32" fill="#3fae5a" />
+        <circle cx="84" cy="260" r="9" fill="#74c043" stroke="none" />
+
+        <!-- the robot: spheres, two eye sensors, and the green play button of a programmed object -->
+        <ellipse cx="574" cy="346" rx="34" ry="7" fill="rgba(16,40,63,0.25)" stroke="none" />
+        <circle cx="574" cy="304" r="38" fill="#8a5cf5" />
+        <rect x="556" y="292" width="36" height="22" rx="6" fill="#2a2f3f" />
+        <circle cx="566" cy="303" r="3" fill="#74c043" stroke="none" />
+        <circle cx="582" cy="303" r="3" fill="#ffc93c" stroke="none" />
+        <circle cx="574" cy="248" r="27" fill="#8a5cf5" />
+        <circle cx="563" cy="246" r="9" fill="#fff" />
+        <circle cx="585" cy="246" r="9" fill="#fff" />
+        <circle cx="564" cy="247" r="4" fill="#1e2a3a" stroke="none" />
+        <circle cx="586" cy="247" r="4" fill="#1e2a3a" stroke="none" />
+        <circle cx="574" cy="200" r="15" fill="#3fae5a" />
+        <path d="M570 192 L582 200 L570 208 Z" fill="#fff" stroke="none" />
+        <!-- its program, as blocks -->
+        <path d="M636 210 C620 220 612 222 604 232" fill="none" stroke-width="2.5" stroke-dasharray="5 5" />
+        <rect x="604" y="64" width="12" height="124" fill="#ffab19" />
+        <rect x="604" y="64" width="146" height="32" rx="8" fill="#ffab19" />
+        <rect x="616" y="102" width="172" height="30" rx="8" fill="#4c97ff" />
+        <rect x="616" y="138" width="150" height="30" rx="8" fill="#4c97ff" />
+        <rect x="604" y="174" width="70" height="16" rx="6" fill="#ffab19" />
+      </g>
+      <g font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="16" fill="#fff">
+        <text x="618" y="86">repeat 4 times</text>
+        <text x="628" y="123">move forward 10 feet</text>
+        <text x="628" y="159">rotate 90 degrees</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<!-- ============ five ways in ============ -->
+<section class="band start" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--sun);">🚪 Pick a way in</span>
+      <h2 id="start-title">Five ways to <span class="hl" style="--c: var(--orange);">get started</span></h2>
+      <p>Build &amp; Code is the Edusim app and everything that goes with it: the worlds to open, the models to place, a
+        high-fidelity edition for strong computers, and lessons that say exactly what to click.</p>
+    </div>
+
+    <div class="doors doors-5">
+      <article class="door" style="--c: var(--orange);">
+        <a class="door-pic" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="../assets/screenshots/thumbs/build_robot.jpg" alt="" width="800" height="500" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">1</span>
+        <span class="door-icon" aria-hidden="true">🚀</span>
+        <span class="door-state is-open">Start here</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">The Edusim app</a></h3>
+        <p class="door-line">A 3D world in your browser. Build from shapes, program anything, save it and share it.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">▶ Launch</a>
+          <a class="door-more" href="#build">More ↓</a>
+        </div>
+      </article>
+      <article class="door" style="--c: var(--green);">
+        <a class="door-pic" href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="../assets/screenshots/thumbs/world_wonderland.jpg" alt="" width="800" height="500" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">2</span>
+        <span class="door-icon" aria-hidden="true">🗺️</span>
+        <span class="door-state">One click</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer">World Database</a></h3>
+        <p class="door-line">Worlds made for learning, each with coding challenges already standing in it.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer">▶ Browse</a>
+          <a class="door-more" href="#worlds">More ↓</a>
+        </div>
+      </article>
+      <article class="door" style="--c: #2db2c4;">
+        <a class="door-pic" href="../guide/models.html" tabindex="-1" aria-hidden="true"><img src="assets/shots/model_database_panel.jpg" alt="" width="1080" height="760" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">3</span>
+        <span class="door-icon" aria-hidden="true">🫀</span>
+        <span class="door-state">Spin, read, place</span>
+        <h3 class="door-name"><a href="../guide/models.html">Model Database</a></h3>
+        <p class="door-line">Hearts, dinosaurs, landmarks and whole cities, ready to drop into any world.</p>
+        <div class="door-actions">
+          <a class="door-go" href="../guide/models.html">▶ Explore</a>
+          <a class="door-more" href="#models">More ↓</a>
+        </div>
+      </article>
+      <article class="door door-dark" style="--c: var(--blue);">
+        <a class="door-pic" href="https://edusim3dweb.com/hifi/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="../assets/screenshots/hifi_moon.jpg" alt="" width="1600" height="1000" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">4</span>
+        <span class="door-icon" aria-hidden="true">✦</span>
+        <span class="door-state">Graphics card</span>
+        <h3 class="door-name"><a href="https://edusim3dweb.com/hifi/" target="_blank" rel="noopener noreferrer">Edusim HiFi</a></h3>
+        <p class="door-line">The same worlds in high fidelity, for a computer with a dedicated graphics card.</p>
+        <div class="door-actions">
+          <a class="door-go" href="https://edusim3dweb.com/hifi/" target="_blank" rel="noopener noreferrer">▶ Launch HiFi</a>
+          <a class="door-more" href="#hifi">More ↓</a>
+        </div>
+      </article>
+      <article class="door" style="--c: #c8843c;">
+        <a class="door-pic" href="../guide/index.html" tabindex="-1" aria-hidden="true"><img src="../assets/book/spread-build.jpg" alt="" width="1200" height="750" loading="lazy" /></a>
+        <span class="door-num" aria-hidden="true">5</span>
+        <span class="door-icon" aria-hidden="true">🦉</span>
+        <span class="door-state">With Hazel</span>
+        <h3 class="door-name"><a href="../guide/index.html">Lessons</a></h3>
+        <p class="door-line">Printable cards, build-alongs, lesson plans and a whole book, step by step.</p>
+        <div class="door-actions">
+          <a class="door-go" href="../guide/index.html">▶ Learn</a>
+          <a class="door-more" href="#lessons">More ↓</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. Build ============ -->
+<section class="band build" id="build" aria-labelledby="build-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: var(--orange);"><b>1</b>Build</span>
+      <h2 id="build-title">Four shapes. <span class="hl" style="--c: var(--orange);">Endless models.</span></h2>
+      <p>Open <strong>Menu → Create Model</strong> and drop a shape on the ground: a cube, a sphere, a cylinder or a
+        pyramid. A little <strong>🔨 hammer</strong> floats over it. The hammer is the whole toolbox: stretch the piece,
+        turn it, paint it, and join it to its neighbours.</p>
+    </div>
+
+    <ol class="steps4 reveal">
+      <li class="step" style="--c: var(--orange);">
+        <span class="step-num" aria-hidden="true">1</span>
+        <img src="../assets/screenshots/thumbs/build_stretch.jpg" width="800" height="500" loading="lazy" alt="A yellow cube stretched tall, wrapped in a see-through blue box with pale handles on all eight corners. A sphere and a cylinder stand beside it, each with a hammer icon above." />
+        <h3>Stretch it into shape</h3>
+        <p>Choose <strong>Stretch to Shape</strong> and drag a corner. A cube becomes a wall, a plank or a roof, and the
+          opposite corner stays put.</p>
+      </li>
+      <li class="step" style="--c: var(--green);">
+        <span class="step-num" aria-hidden="true">2</span>
+        <img src="../assets/screenshots/thumbs/build_lift.jpg" width="800" height="500" loading="lazy" alt="One yellow sphere lifted on top of a larger one, wrapped in the see-through blue box, with a green ball on a short stem floating above it: the lift handle." />
+        <h3>Lift it into place</h3>
+        <p>Drag the <strong>green ball</strong> to move a piece up, down or sideways. That is how a head goes on a body
+          and a roof goes on a house.</p>
+      </li>
+      <li class="step" style="--c: var(--blue);">
+        <span class="step-num" aria-hidden="true">3</span>
+        <img src="../assets/screenshots/thumbs/build_painted.jpg" width="800" height="500" loading="lazy" alt="A robot built from nine separate sphere and cylinder pieces, each with an orange hammer icon floating over it." />
+        <h3>Join the pieces</h3>
+        <p><strong>Connect to Primitive</strong> lists the pieces touching this one. Join them, and paint each with
+          <strong>Apply Texture</strong>: a colour, or a picture.</p>
+      </li>
+      <li class="step" style="--c: var(--purple);">
+        <span class="step-num" aria-hidden="true">4</span>
+        <img src="../assets/screenshots/thumbs/build_robot.jpg" width="800" height="500" loading="lazy" alt="The finished robot: a purple body of three overlapping spheres with a black chest panel, and a purple head carrying two lime-rimmed eye sensors." />
+        <h3>Press Render Model</h3>
+        <p>The pile of parts becomes <strong>one solid thing</strong> you can resize, program, save and copy. Your own
+          <code>.glb</code> models get the hammer too.</p>
+      </li>
+    </ol>
+
+    <h3 class="treasure-head reveal">Also in the box</h3>
+    <div class="tiles reveal">
+      <article class="tile" style="--c: var(--red);"><span class="tile-icon" aria-hidden="true">🎨</span><h3>Draw, and it inflates</h3><p>Paint a flat shape on the drawing pad and it puffs up into a 3D balloon.</p></article>
+      <article class="tile" style="--c: var(--orange);"><span class="tile-icon" aria-hidden="true">🖊️</span><h3>A 3D marker pen</h3><p>Put a pen on any object and it draws a line wherever its program takes it.</p></article>
+      <article class="tile" style="--c: var(--sun);"><span class="tile-icon" aria-hidden="true">💡</span><h3>Light orbs</h3><p>Drop real lights anywhere, and program their colours.</p></article>
+      <article class="tile" style="--c: var(--green);"><span class="tile-icon" aria-hidden="true">🖥️</span><h3>Web panels in-world</h3><p>Hang a live web page or a YouTube video on any wall.</p></article>
+      <article class="tile" style="--c: var(--blue);"><span class="tile-icon" aria-hidden="true">🥽</span><h3>VR view</h3><p>One menu click splits the screen for a headset or a phone viewer. Esc comes back.</p></article>
+      <article class="tile" style="--c: var(--purple);"><span class="tile-icon" aria-hidden="true">💾</span><h3>Save it. Share it.</h3><p>Your world saves itself as you go. Save it as one small file, or make a link with Share My World.</p></article>
+      <article class="tile" style="--c: #3373cc;"><span class="tile-icon" aria-hidden="true">🎭</span><h3>A stage in your world</h3><p>Create Stage opens Edusim Stages. A finished project comes back as a stage that still runs.</p></article>
+      <article class="tile" style="--c: #0f9fa8;"><span class="tile-icon" aria-hidden="true">📟</span><h3>Plug in a micro:bit</h3><p>Tilt it to steer, press its buttons, show pictures on its lights. No board? Use the one on screen.</p></article>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="../guide/builder.html">📄 The Model Builder card</a>
+      <a class="btn btn-ghost" href="../guide/tutorials.html">🛠️ Build-along projects →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. Code ============ -->
+<section class="band code" id="code" aria-labelledby="code-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: var(--purple);"><b>2</b>Code</span>
+      <h2 id="code-title">Two ways to write <span class="hl" style="--c: var(--purple);">the same program</span></h2>
+      <p>Click anything in any world and press <strong>Program</strong>. Start with drag-and-drop blocks. When you are
+        ready, pick <strong>Basic Beginner</strong> and your blocks turn into Python-style code you can read and type.
+        Switch back any time. Nothing is lost.</p>
+    </div>
+
+    <div class="lanes reveal">
+      <div class="lane" style="--c: #ffab19;">
+        <span class="lane-tag">Blocks</span>
+        <h3>Snap blocks together</h3>
+        <img src="assets/shots/program_blocks.jpg" width="520" height="300" loading="lazy" alt="The Program panel in Blocks view, with the Blocks, Basic Beginner and Basic Pro switch: a program that says Watch this!, repeats move forward 10 feet and rotate 90 degrees four times, then says Done!" />
+        <p>Control, Motion, Looks and Math blocks, in the colours and the places anyone who has met Scratch expects.
+          Every programmed object gets a <strong>green ▶</strong> above it, and programs save with the world.</p>
+      </div>
+      <div class="lane" style="--c: #3fae5a;">
+        <span class="lane-tag">Python-style code</span>
+        <h3>Or type it</h3>
+        <img src="assets/shots/program_text.jpg" width="520" height="300" loading="lazy" alt="The same program typed in Basic Beginner: six numbered lines, each command word in its block's colour: say Watch this!, repeat 4 times, move forward 10 feet, rotate 90 degrees, say Done!" />
+        <p><strong>Basic Beginner</strong> reads just like the blocks. <strong>Basic Pro</strong> adds the Python
+          habits: text in quotes, <code>=</code> and <code>==</code>. If a line has a problem, a card says what to change,
+          and <strong>Fix it</strong> can change it for you.</p>
+      </div>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="../guide/coding.html">📄 The Coding Blocks card</a>
+      <a class="btn btn-halls" href="../guide/text-coding.html">📄 The Typing Code card</a>
+      <a class="btn btn-ghost" href="https://edusim3dweb.com/app/?world=38" target="_blank" rel="noopener noreferrer">⚡ Python-Style Coding Basics →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. The World Database ============ -->
+<section class="band worlds" id="worlds" aria-labelledby="worlds-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: var(--green);"><b>3</b>World Database</span>
+      <h2 id="worlds-title">Worlds, ready to <span class="hl" style="--c: var(--green);">walk into</span></h2>
+      <p>Every world opens with one click, with no install and no sign-in, and every one has <strong>challenges already
+        standing in it</strong>: a board names something nearby, sets it a job, and shows the code to make it happen.</p>
+      <p class="hunt">🔎 Some worlds have secret doors hidden inside other worlds. Happy hunting.</p>
+    </div>
+
+    <div class="split reveal" style="--c: var(--green);">
+      <figure><img src="assets/shots/world_database_panel.jpg" width="1200" height="750" loading="lazy" alt="The World Database panel inside Edusim: a search box, a grade menu, topics down the left (Start Here, Science, Coding, Nature, Animals, Space, History, Building) and world cards with Open buttons, Dinosaur Island and The Moon first." /></figure>
+      <div>
+        <h3>Inside the app: Menu → World Database</h3>
+        <p>Search by topic or grade and open a world without leaving the app. If you have changed the world you are in,
+          Edusim asks before it replaces it.</p>
+        <p>On the web, the World Database has a page for every world, with what to find there and, for some, a lesson
+          card.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer">🌍 Open the World Database ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <ul class="halls reveal" aria-label="Browse by topic">
+      <li style="--c: var(--green);"><a href="https://edusim3dweb.com/worlds/?tag=starter" target="_blank" rel="noopener noreferrer">🌳 Starter worlds</a></li>
+      <li style="--c: var(--purple);"><a href="https://edusim3dweb.com/worlds/?tag=coding" target="_blank" rel="noopener noreferrer">🤖 Learn to code</a></li>
+      <li style="--c: var(--blue);"><a href="https://edusim3dweb.com/worlds/?tag=science" target="_blank" rel="noopener noreferrer">🔬 Science</a></li>
+      <li style="--c: var(--sun);"><a href="https://edusim3dweb.com/worlds/?tag=nature" target="_blank" rel="noopener noreferrer">🦋 Nature &amp; animals</a></li>
+      <li style="--c: var(--red);"><a href="https://edusim3dweb.com/worlds/?tag=space" target="_blank" rel="noopener noreferrer">🚀 Space</a></li>
+      <li style="--c: var(--orange);"><a href="https://edusim3dweb.com/worlds/?tag=history" target="_blank" rel="noopener noreferrer">🏛️ History &amp; places</a></li>
+    </ul>
+
+    <h3 class="treasure-head reveal">A few favourites</h3>
+    <div class="proj-grid proj-grid-4 reveal">
+      <article class="proj" style="--c: var(--green);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_park.jpg" width="800" height="500" loading="lazy" alt="Looking through a tall stone gate marked Franklin Park, down a flagstone path lined with pink blossom trees toward a wooden bandstand." /><span class="proj-pin" aria-hidden="true">🌳</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">You start here</span>
+          <h4>The Park</h4>
+          <p>A city park laid out the way the real ones were a century ago: a bandstand, a stone bridge, geese on the pond.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=1" target="_blank" rel="noopener noreferrer">The Park <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--purple);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_wonderland.jpg" width="800" height="500" loading="lazy" alt="A storybook meadow under a lavender sky: Alice waves beside the path, the White Rabbit holds up a golden pocket watch, and the Mad Hatter's tea table waits on the left." /><span class="proj-pin" aria-hidden="true">🐇</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Down the rabbit hole</span>
+          <h4>Alice in Wonderland</h4>
+          <p>The tea party, the White Rabbit, and a Cheshire Cat fading in and out on a program you can open and read.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=40" target="_blank" rel="noopener noreferrer">Alice in Wonderland <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--blue);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_robots.jpg" width="800" height="500" loading="lazy" alt="A large turquoise robot standing on a pale concrete pad marked 1 BLIP, with a workbench and a crate of spare parts behind it." /><span class="proj-pin" aria-hidden="true">🤖</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Five robots, five programs</span>
+          <h4>Robot Challenge World</h4>
+          <p>The challenges get harder down the avenue. The paint on each pad is the path its program should trace.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=35" target="_blank" rel="noopener noreferrer">Robot Challenge World <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--red);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_volcano.jpg" width="800" height="500" loading="lazy" alt="A stratovolcano with a quarter cut away, showing nested bands of rock, a glowing magma chamber and a bright conduit up to the crater." /><span class="proj-pin" aria-hidden="true">🌋</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Earth science</span>
+          <h4>Volcanoes &amp; Rocks</h4>
+          <p>A volcano with a quarter taken out, so the cut face shows the magma chamber, the conduit and every bed of lava and ash.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=37" target="_blank" rel="noopener noreferrer">Volcanoes &amp; Rocks <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--purple);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_butterfly.jpg" width="800" height="500" loading="lazy" alt="A path between giant flower borders: coneflowers and black-eyed Susans tower overhead while a monarch and two swallowtails fly above the path." /><span class="proj-pin" aria-hidden="true">🦋</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Twelve times life size</span>
+          <h4>The Butterfly Garden</h4>
+          <p>A monarch as wide as you are tall, five species in the air, and a walk from egg to butterfly.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=43" target="_blank" rel="noopener noreferrer">The Butterfly Garden <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--orange);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_solar.jpg" width="800" height="500" loading="lazy" alt="A lit walkway running into a starfield, with Earth on a plinth in front, an enormous banded Jupiter beyond it and ringed Saturn further on." /><span class="proj-pin" aria-hidden="true">🪐</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Sizes are true</span>
+          <h4>Solar System Walk</h4>
+          <p>Walk from the Sun out past Neptune, with the planets sized faithfully against each other.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=12" target="_blank" rel="noopener noreferrer">Solar System Walk <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--sun);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_egypt.jpg" width="800" height="500" loading="lazy" alt="The Great Sphinx seen head-on, with two pyramids of Giza rising behind it and a stela of painted hieroglyphs in the foreground." /><span class="proj-pin" aria-hidden="true">🐫</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">c. 2500 BC</span>
+          <h4>Ancient Egypt</h4>
+          <p>The Giza plateau, with the Sphinx in front and the pyramids behind it: the view everybody knows.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=11" target="_blank" rel="noopener noreferrer">Ancient Egypt <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="proj" style="--c: var(--red);">
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="A hall of giant human organ models on lit plinths: a rib cage, lungs, a red and blue heart and a stomach cut open down the front." /><span class="proj-pin" aria-hidden="true">🫀</span></div>
+        <div class="proj-body">
+          <span class="proj-kicker">Inside the human body</span>
+          <h4>Fantastic Voyage</h4>
+          <p>Shrunk down, you walk in along an artery to a hall of organs, each half whole and half cut open.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/app/?world=7" target="_blank" rel="noopener noreferrer">Fantastic Voyage <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. The Model Database ============ -->
+<section class="band models" id="models" aria-labelledby="models-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #2db2c4;"><b>4</b>Model Database</span>
+      <h2 id="models-title">Spin it. Read it. <span class="hl" style="--c: #2db2c4;">Place it.</span></h2>
+      <p>A beating heart, a T. rex, the Taj Mahal, a whole city on a table. Search, spin one round, read its card, and
+        drop it into your world with one click. Point at one to spin it.</p>
+    </div>
+
+    <div class="shelf reveal">
+      <a class="shelf-item" href="../guide/models.html#model-human-heart" style="--spin: url(../assets/models/spin/human-heart.webp);"><span class="shelf-pic"><img src="../assets/models/human-heart.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Human Heart</b><small>Human Body</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-tyrannosaurus-rex" style="--spin: url(../assets/models/spin/tyrannosaurus-rex.webp);"><span class="shelf-pic"><img src="../assets/models/tyrannosaurus-rex.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Tyrannosaurus rex</b><small>Plants &amp; Animals</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-saturn-v" style="--spin: url(../assets/models/spin/saturn-v.webp);"><span class="shelf-pic"><img src="../assets/models/saturn-v.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Saturn V Rocket</b><small>Earth &amp; Space</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-cutaway-volcano" style="--spin: url(../assets/models/spin/cutaway-volcano.webp);"><span class="shelf-pic"><img src="../assets/models/cutaway-volcano.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Cutaway Volcano</b><small>Earth &amp; Space</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-taj-mahal" style="--spin: url(../assets/models/spin/taj-mahal.webp);"><span class="shelf-pic"><img src="../assets/models/taj-mahal.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Taj Mahal</b><small>Landmarks</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-animal-cell" style="--spin: url(../assets/models/spin/animal-cell.webp);"><span class="shelf-pic"><img src="../assets/models/animal-cell.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Animal Cell</b><small>Human Body</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-solar-system-orrery" style="--spin: url(../assets/models/spin/solar-system-orrery.webp);"><span class="shelf-pic"><img src="../assets/models/solar-system-orrery.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Solar System Orrery</b><small>Earth &amp; Space</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-dna-helix" style="--spin: url(../assets/models/spin/dna-helix.webp);"><span class="shelf-pic"><img src="../assets/models/dna-helix.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>DNA Double Helix</b><small>Human Body</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-venice-diorama" style="--spin: url(../assets/models/spin/venice-diorama.webp);"><span class="shelf-pic"><img src="../assets/models/venice-diorama.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Venice</b><small>City Dioramas</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-grand-canyon" style="--spin: url(../assets/models/spin/grand-canyon.webp);"><span class="shelf-pic"><img src="../assets/models/grand-canyon.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>The Grand Canyon</b><small>World Geography</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-grain-windmill" style="--spin: url(../assets/models/spin/grain-windmill.webp);"><span class="shelf-pic"><img src="../assets/models/grain-windmill.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Grain Windmill</b><small>Build a Village</small></a>
+      <a class="shelf-item" href="../guide/models.html#model-maglev-train" style="--spin: url(../assets/models/spin/maglev-train.webp);"><span class="shelf-pic"><img src="../assets/models/maglev-train.webp" alt="" loading="lazy" width="360" height="360" /><span class="shelf-spin" aria-hidden="true"></span></span><b>Maglev Train</b><small>Build a Future City</small></a>
+    </div>
+
+    <div class="type-chips reveal" aria-label="The model types">
+      <a href="../guide/models.html" style="--c: #e4577a;">🫀 Human Body</a><a href="../guide/models.html" style="--c: #5fae57;">🦖 Plants & Animals</a><a href="../guide/models.html" style="--c: #5c8dea;">🪐 Earth & Space</a><a href="../guide/models.html" style="--c: #9c6ade;">⚛️ Chemistry & Physics</a><a href="../guide/models.html" style="--c: #2aa58f;">📐 Math & Geometry</a><a href="../guide/models.html" style="--c: #e39a33;">⚙️ Inventions & Transport</a><a href="../guide/models.html" style="--c: #2f9fb0;">🗺️ World Geography</a><a href="../guide/models.html" style="--c: #4f7fc4;">🏙️ City Dioramas</a><a href="../guide/models.html" style="--c: #c9a24d;">🏛️ Landmarks</a><a href="../guide/models.html" style="--c: #b9734a;">🏺 History & Artifacts</a><a href="../guide/models.html" style="--c: #d35fb7;">🎻 Arts & Music</a><a href="../guide/models.html" style="--c: #c8763b;">🏡 Build a Village</a><a href="../guide/models.html" style="--c: #4a6fd8;">🚦 Build a City</a><a href="../guide/models.html" style="--c: #b44fe0;">🚀 Build a Future City</a>
+    </div>
+
+    <div class="split reveal" style="--c: #2db2c4;">
+      <figure><img src="assets/shots/model_database_panel.jpg" width="1080" height="760" loading="lazy" alt="The Model Database panel inside Edusim: a search box, a grade menu, model types down the left, and cards for the human heart, brain, lungs, an animal cell, DNA, a skeleton, an eye and an ear, each with a Place button." /></figure>
+      <div>
+        <h3>Inside the app: Menu → Model Database</h3>
+        <p>Press <strong>Place</strong> and the model lands where you can see it. Every one gets the hammer, so you can
+          stretch it, and many come with a starter program to try.</p>
+        <p>On the web, every model has a card that turns slowly, and <strong>Inspect</strong> opens it alone in a room
+          of its own, without touching your world.</p>
+        <div class="cta-row">
+          <a class="btn btn-teal" href="../guide/models.html">🧭 Open the Model Database →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. HiFi (the one dark band) ============ -->
+<section class="band hifi" id="hifi" aria-labelledby="hifi-title">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="chapter-num" style="--c: #ffc93c;"><b>5</b>Edusim HiFi</span>
+      <h2 id="hifi-title">The same worlds, in <span class="hl" style="--c: #ffc93c;">high fidelity</span></h2>
+      <p><strong>Edusim HiFi</strong> is built for higher-end computers: a living sky that lights everything under it,
+        real shadows, grass and ferns you walk through, and models rebuilt in far finer detail. Everything else is the
+        Edusim you know: the worlds, the coding, Create Model, saving and sharing.</p>
+    </div>
+
+    <ul class="hifi-points reveal" aria-label="What Edusim HiFi adds">
+      <li>🌤️ A real sky, from noon to starlight</li>
+      <li>🌿 Grass, ferns and trees in leaf</li>
+      <li>🪨 Photographic stone, wood and metal</li>
+      <li>🌗 Soft shadows and lamps at dusk</li>
+    </ul>
+
+    <div class="proj-grid proj-grid-3 reveal">
+      <article class="proj">
+        <div class="proj-shot wide"><img src="../assets/screenshots/hifi_moon.jpg" width="1600" height="1000" loading="lazy" alt="The Apollo lunar module on the Moon, wrapped in gold foil, with the flag, the rover and the Earth in a black sky" /></div>
+        <div class="proj-body"><h4>The Moon</h4><p>Gold-foil lander, a rover with mesh wheels, and the Earth hanging in a black sky.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=4" target="_blank" rel="noopener noreferrer">The Moon in HiFi <span aria-hidden="true">→</span></a></div>
+      </article>
+      <article class="proj">
+        <div class="proj-shot wide"><img src="../assets/screenshots/hifi_mars.jpg" width="1600" height="1000" loading="lazy" alt="A glass habitation dome and its airlock on a red Martian plain scattered with rocks" /></div>
+        <div class="proj-body"><h4>On Mars</h4><p>A glazed dome you can walk into, a rover and a drill rig on a dusty plain.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=5" target="_blank" rel="noopener noreferrer">On Mars in HiFi <span aria-hidden="true">→</span></a></div>
+      </article>
+      <article class="proj">
+        <div class="proj-shot wide"><img src="../assets/screenshots/hifi_dinosaur.jpg" width="1600" height="1000" loading="lazy" alt="Tree ferns, a ginkgo and araucaria trees over a forest floor of ferns" /></div>
+        <div class="proj-body"><h4>Dinosaur Island</h4><p>Tree ferns, cycads, ginkgos and araucarias over a floor of ferns.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=6" target="_blank" rel="noopener noreferrer">Dinosaur Island in HiFi <span aria-hidden="true">→</span></a></div>
+      </article>
+      <article class="proj">
+        <div class="proj-shot wide"><img src="../assets/screenshots/hifi_park.jpg" width="1600" height="1000" loading="lazy" alt="A stone park gate with a wrought-iron arch, cherry trees in blossom behind it" /></div>
+        <div class="proj-body"><h4>The Park</h4><p>Stone, iron and timber you can read the grain of, and grass that parts as you walk.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=1" target="_blank" rel="noopener noreferrer">The Park in HiFi <span aria-hidden="true">→</span></a></div>
+      </article>
+      <article class="proj">
+        <div class="proj-shot wide"><img src="../assets/screenshots/hifi_machupicchu.jpg" width="1600" height="1000" loading="lazy" alt="Inca stone houses among golden tussock grass with snow-capped Andean peaks behind" /></div>
+        <div class="proj-body"><h4>Machu Picchu</h4><p>Golden puna grass, red-barked polylepis trees and cloud-wrapped peaks.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=21" target="_blank" rel="noopener noreferrer">Machu Picchu in HiFi <span aria-hidden="true">→</span></a></div>
+      </article>
+      <article class="proj">
+        <div class="proj-shot wide"><img src="../assets/screenshots/hifi_neighborhood.jpg" width="1600" height="1000" loading="lazy" alt="A small-town main street with painted houses, street trees in autumn colour and a trolley" /></div>
+        <div class="proj-body"><h4>The Neighborhood</h4><p>A model town in autumn colour, with lit windows and a trolley on Main Street.</p>
+          <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=40" target="_blank" rel="noopener noreferrer">The Neighborhood in HiFi <span aria-hidden="true">→</span></a></div>
+      </article>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="https://edusim3dweb.com/hifi/" target="_blank" rel="noopener noreferrer">✦ Launch Edusim HiFi</a>
+      <a class="btn btn-ghost hifi-ghost" href="https://edusim3dweb.com/hifiworlds/" target="_blank" rel="noopener noreferrer">🌍 Browse the HiFi Worlds Database</a>
+    </div>
+    <!-- The honesty line is load-bearing (root CLAUDE.md): keep it whenever HiFi is offered. -->
+    <p class="hifi-note reveal">HiFi is best on a recent computer with a dedicated graphics card. On a Chromebook, use
+      <a href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">the standard Edusim</a>: it has
+      the same worlds and tools, and a world saved in either edition opens in the other.</p>
+  </div>
+</section>
+
+<!-- ============ Hazel and the lessons ============ -->
+<section class="band hazel" id="lessons" aria-labelledby="lessons-title">
+  <div class="wrap">
+    <div class="hazel-grid">
+      <div class="hazel-spot reveal" aria-hidden="true">
+        <img src="assets/hazel.svg" alt="" width="200" height="250" />
+        <span class="spot-tag">Hazel, in her hard hat</span>
+      </div>
+      <div class="hazel-copy reveal">
+        <span class="sticker" style="--c: #c8843c;">🦉 Your tutor</span>
+        <h2 id="lessons-title">Learn with <span class="hl" style="--c: #c8843c;">Hazel</span> the owl</h2>
+        <p>Hazel is Edusim's tutor and guide. She leads the tours in the Wonderhalls, and here she has picked the
+          lessons: three paths for beginners, where every page is printable and every step says exactly what to click.
+          She is on her way into the app itself too. Until she arrives, here are her tips for a first visit.</p>
+        <ol class="tips">
+          <li><b>Look before you build.</b> Walk round the Park with the arrow keys, and drag to look around.</li>
+          <li><b>Read a board.</b> The activity boards in every world name an object and show the blocks to give it.</li>
+          <li><b>Change one number.</b> Open a program that is already running, change a number, and press Save.</li>
+          <li><b>Keep your work.</b> <b>Menu → Save World</b> makes one small file you can open again anywhere.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="paths reveal">
+      <div class="path" style="--c: var(--orange);">
+        <span class="path-kicker">Path 1</span>
+        <h3><span aria-hidden="true">🔨</span> Building</h3>
+        <p>Make your first models out of simple shapes.</p>
+        <ol>
+          <li>Build a snowman, a rocket, a robot and a house</li>
+          <li>Stretch, turn, lift and paint the pieces</li>
+          <li>Fuse them with Render Model</li>
+        </ol>
+        <a class="btn btn-primary" href="../guide/tutorials.html">Build-along tutorials</a>
+        <a class="more" href="../guide/index.html#path-building">Every card on this path →</a>
+      </div>
+      <div class="path" style="--c: var(--purple);">
+        <span class="path-kicker">Path 2</span>
+        <h3><span aria-hidden="true">🧩</span> Block coding</h3>
+        <p>Program anything with drag-and-drop blocks.</p>
+        <ol>
+          <li>Every block, on one card</li>
+          <li>Drive a square, build a heartbeat, make a crowd</li>
+          <li>Make two objects talk to each other</li>
+        </ol>
+        <a class="btn btn-primary" href="../guide/coding.html">The coding blocks card</a>
+        <a class="more" href="../guide/index.html#path-blocks">Every card on this path →</a>
+      </div>
+      <div class="path" style="--c: #3fae5a;">
+        <span class="path-kicker">Path 3</span>
+        <h3><span aria-hidden="true">⚡</span> Typing code</h3>
+        <p>Type the same programs in Python-style code.</p>
+        <ol>
+          <li>Two levels: Basic Beginner, then Basic Pro</li>
+          <li>Every command at both levels, on one card</li>
+          <li>A whole world of lessons: Python-Style Coding Basics</li>
+        </ol>
+        <a class="btn btn-primary" href="../guide/text-coding.html">The Typing Code card</a>
+        <a class="more" href="../guide/index.html#path-typing">Every card on this path →</a>
+      </div>
+    </div>
+
+    <h3 class="guides-head reveal">🗺️ A guide card for each world</h3>
+    <p class="reveal">What to find, what to read, and two coding challenges to try there, one printable page each.</p>
+    <ul class="guides reveal">
+      <li><a href="../guide/park.html" style="--c: var(--green);"><img src="../assets/screenshots/thumbs/world_park.jpg" width="800" height="500" loading="lazy" alt="" /><span>🌳 The Park</span></a></li>
+      <li><a href="../guide/museum.html" style="--c: var(--orange);"><img src="../assets/screenshots/thumbs/world_museum.jpg" width="800" height="500" loading="lazy" alt="" /><span>🖼️ The Museum</span></a></li>
+      <li><a href="../guide/library.html" style="--c: var(--purple);"><img src="../assets/screenshots/thumbs/world_library.jpg" width="800" height="500" loading="lazy" alt="" /><span>📚 The Library</span></a></li>
+      <li><a href="../guide/moon.html" style="--c: var(--blue);"><img src="../assets/screenshots/thumbs/world_moon.jpg" width="800" height="500" loading="lazy" alt="" /><span>🌙 The Moon</span></a></li>
+      <li><a href="../guide/mars.html" style="--c: var(--red);"><img src="../assets/screenshots/thumbs/world_mars.jpg" width="800" height="500" loading="lazy" alt="" /><span>🔴 On Mars</span></a></li>
+      <li><a href="../guide/dinosaur.html" style="--c: var(--green);"><img src="../assets/screenshots/thumbs/world_dinosaur.jpg" width="800" height="500" loading="lazy" alt="" /><span>🦖 Dinosaur Island</span></a></li>
+      <li><a href="../guide/voyage.html" style="--c: var(--red);"><img src="../assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="" /><span>🫀 Fantastic Voyage</span></a></li>
+      <li><a class="all" href="../guide/index.html#more-worlds" style="--c: var(--sun);"><b aria-hidden="true">🖨️</b><span>More worlds, and every printable card →</span></a></li>
+    </ul>
+
+    <div class="book-row reveal">
+      <a href="../assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf" target="_blank" rel="noopener"><img src="../assets/book/cover.jpg" alt="The cover of The Official Edusim Tutorial and Projects Book, Volume 1" loading="lazy" width="600" height="900" /></a>
+      <div>
+        <h3>📗 The Official Edusim Tutorial &amp; Projects Book</h3>
+        <p>Fifteen chapters of projects in full colour, free to read as a PDF. The app stays free too.</p>
+        <a class="btn btn-primary" href="../assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf" target="_blank" rel="noopener">📖 Read the book (PDF, 25&nbsp;MB) ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Build & Code and the rest of Edusim ============ -->
+<section class="band connect" id="connect" aria-labelledby="connect-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--purple);">🔗 Part of Edusim</span>
+      <h2 id="connect-title">Get curious anywhere. <span class="hl" style="--c: var(--orange);">Build it</span> here.</h2>
+      <p>Edusim has three parts. <strong>Build &amp; Code</strong> is a 3D world for building and programming,
+        <strong>Stages</strong> is where kids make games, stories and animations, and <strong>Wonderhalls</strong> are
+        giant museums where curiosity starts.</p>
+    </div>
+
+    <div class="hub reveal">
+      <div class="hub-center">
+        <span aria-hidden="true">🚀</span>
+        <b>Edusim Build &amp; Code</b>
+        <small>Build in 3D, code it, and explore worlds made for learning</small>
+      </div>
+      <a class="spoke sp-1" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer" style="--c: #3373cc;">
+        <span class="sp-icon" aria-hidden="true">🎭</span>
+        <b>Edusim Stages</b>
+        <small>Create Stage opens it, and Convert to 3D World brings a project back as a stage that still runs</small>
+        <span class="sp-state is-live">Here now</span>
+      </a>
+      <a class="spoke sp-2" href="https://edusim3dweb.com/worlds/my-links.php" target="_blank" rel="noopener noreferrer" style="--c: var(--green);">
+        <span class="sp-icon" aria-hidden="true">🔗</span>
+        <b>Share My World</b>
+        <small>A link anyone can open, and My shared links to keep track of them</small>
+        <span class="sp-state is-live">Here now</span>
+      </a>
+      <a class="spoke sp-3" href="https://edusim3dweb.com/#wonderhalls" style="--c: var(--purple);">
+        <span class="sp-icon" aria-hidden="true">🏛️</span>
+        <b>Wonderhalls</b>
+        <small>Doorways from a museum hall into short lesson worlds</small>
+        <span class="sp-state">On the way</span>
+      </a>
+      <div class="spoke sp-4" style="--c: #c8843c;">
+        <span class="sp-icon" aria-hidden="true">🦉</span>
+        <b>Hazel the owl</b>
+        <small>Edusim's tutor, coming into the app to guide the lessons</small>
+        <span class="sp-state">On the way</span>
+      </div>
+    </div>
+
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">🚀 Launch Edusim</a>
+      <a class="btn btn-stages" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer">🎭 Open Edusim Stages</a>
+      <a class="btn btn-halls" href="https://edusim3dweb.com/#wonderhalls">🏛️ Peek at the Wonderhalls</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ teachers ============ -->
+<section class="band teachers" id="teachers" aria-labelledby="teach-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--red);">🍎 For teachers</span>
+      <h2 id="teach-title">Made for <span class="hl" style="--c: var(--red);">learning</span></h2>
+      <p>Open a world for the topic you are teaching and let the class take its challenges, or run a lesson plan from a
+        printable card. Nothing to install, and nothing for a student to sign up for.</p>
+    </div>
+
+    <div class="teach-grid reveal">
+      <article class="teach-card" style="--c: var(--orange);">
+        <h3>📄 Plan a lesson</h3>
+        <ul>
+          <li><a href="../guide/teachers.html">Edusim lesson plans</a></li>
+          <li><a href="../guide/index.html">The Hands-On Guide: every printable card</a></li>
+          <li><a href="../guide/tutorials.html">Build-along tutorials</a></li>
+          <li><a href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer">World pages and lesson cards in the World Database</a></li>
+        </ul>
+      </article>
+      <article class="teach-card" style="--c: var(--purple);">
+        <h3>🎪 Special projects</h3>
+        <ul>
+          <li><a href="../guide/pop-up-world.html">Pop-Up World: student card and teacher plan</a></li>
+          <li><a href="../guide/microbit.html">Using a BBC micro:bit</a></li>
+          <li><a href="../guide/text-coding.html">The Typing Code card</a></li>
+          <li><a href="../research/index.html">The research library</a></li>
+        </ul>
+      </article>
+      <article class="teach-card" style="--c: var(--blue);">
+        <h3>🛡️ Safe for kids</h3>
+        <ul class="plain">
+          <li>No accounts, no sign-in and no chat.</li>
+          <li>Worlds save in the browser. Work leaves the computer only when a student saves a file or chooses to share.</li>
+          <li>Every world in the app's World Database is made by the Edusim team. No ads.</li>
+        </ul>
+        <a class="teach-link" href="../privacy.html">Edusim's student privacy page →</a>
+      </article>
+    </div>
+
+    <p class="honest reveal">💻 <b>Edusim runs in Chrome or Edge on a Chromebook.</b> For your IT team:
+      <a href="../schools/index.html">Edusim for schools</a>.</p>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap reveal">
+    <h2>What will you build today?</h2>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">🚀 Launch Edusim</a>
+      <a class="btn btn-stages btn-big" href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer">🗺️ Open a world</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="inventorium" href="https://inventoriumlabs.com/" target="_blank" rel="noopener noreferrer">
+      <span class="inv-bulb"><img src="../assets/inventorium-labs-bulb.jpg" alt="" width="150" height="200" decoding="async" /></span>
+      <span class="inv-text">
+        <span class="inv-kicker">Edusim is a project by the</span>
+        <span class="inv-name"><span class="inv-inv">InventOrium</span> <span class="inv-labs">Labs</span> <span class="inv-team">Team</span></span>
+        <span class="inv-tag">Digital tools for the curious mind.</span>
+      </span>
+      <span class="inv-go">inventoriumlabs.com <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <span class="foot-logo"><img src="assets/hazel.svg" alt="" width="200" height="250" /><span class="brand-word">Build &amp; Code <small>An Edusim 3D world</small></span></span>
+        <p>Build it. Code it. Explore it. Free, in your browser, no account needed.</p>
+        <a class="btn btn-primary" href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer">🚀 Launch Edusim</a>
+      </div>
+      <nav class="foot-cols" aria-label="Site map">
+        <div class="foot-col" style="--c: var(--orange);">
+          <h2>Build &amp; Code</h2>
+          <ul>
+            <li><a href="https://edusim3dweb.com/app/">Open the app</a></li>
+            <li><a href="https://edusim3dweb.com/worlds/">World Database</a></li>
+            <li><a href="../guide/models.html">Model Database</a></li>
+            <li><a href="https://edusim3dweb.com/hifi/">Edusim HiFi</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--purple);">
+          <h2>Edusim</h2>
+          <ul>
+            <li><a class="foot-home" href="https://edusim3dweb.com/">🏠 Edusim home</a></li>
+            <li><a href="https://edusim3dweb.com/stages/">Stages</a></li>
+            <li><a href="https://edusim3dweb.com/#wonderhalls">Wonderhalls</a></li>
+            <li><a href="https://edusim3dweb.com/worlds/my-links.php">My shared links</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--red);">
+          <h2>Learn &amp; teach</h2>
+          <ul>
+            <li><a href="../guide/index.html">Hands-On Guide</a></li>
+            <li><a href="../guide/teachers.html">Lesson plans</a></li>
+            <li><a href="../assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf">The book (PDF)</a></li>
+            <li><a href="#feedback" data-edusim-feedback>💬 Share &amp; give feedback</a></li>
+          </ul>
+        </div>
+        <div class="foot-col" style="--c: var(--green);">
+          <h2>Trust</h2>
+          <ul>
+            <li><a href="../privacy.html">Student privacy</a></li>
+            <li><a href="../research/index.html">The research</a></li>
+            <li><a href="../schools/it-brief.html">IT brief</a></li>
+            <li><a href="../index.html#resources">All resources</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <p class="foot-sub">Edusim's blocks are laid out the way anyone who has used Scratch will recognise, but Edusim is its
+      own and is not connected to Scratch. · <a href="#top">Back to the top ↑</a></p>
+  </div>
+</footer>
+
+<script>
+  /* The menu is a CSS checkbox and works without JavaScript; this closes it after a link is chosen. */
+  (function () {
+    var toggle = document.getElementById('nav-toggle');
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      a.addEventListener('click', function () { toggle.checked = false; });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle.checked = false; });
+  })();
+
+  /* Reveal-on-scroll, additive only: the hidden state is set here, never by the stylesheet,
+     so without JavaScript (or with reduced motion) everything is simply visible. */
+  (function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('reveal-armed'); io.observe(el); });
+  })();
+
+  /* The nav lights up the section on screen. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var links = {};
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.toggle('is-here', k === en.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  })();
+</script>
+</body>
+</html>

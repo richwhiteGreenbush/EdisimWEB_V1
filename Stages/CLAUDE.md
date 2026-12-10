@@ -11,6 +11,31 @@ npx vite --port 5193 --strictPort # dev server
 npm run build                     # Stages/dist, deployed by ../deploy.sh stages
 ```
 
+## The front page: `../docs/edusim-stages/` → https://edusim3dweb.com/edusim-stages/
+
+Per Rich (2026-12-09): a landing page for Stages, one of the three toolkit front pages the home page
+(edusim3dweb.com) points at. It was built in `Stages/site/` and moved into `docs/` so it deploys with the site
+(`./deploy.sh site`). `index.html`, `stages-site.css` (tokens copied rather than linked) and `assets/`. Hazel,
+Edusim's mascot, is in the logo in a director's beret (`assets/hazel.svg`; `favicon.svg` is its head). The
+wordmark ramp is blue, and the nav seam and sky stickers use the block category colours. "Into 3D" is its one
+dark band.
+
+- **It cannot live under `/stages/`.** The app's service worker answers every navigation in its scope and
+  caches the response as `./`, so a page at `/stages/home/` would replace the app's offline copy with itself.
+- **Its link home is `https://edusim3dweb.com/`**, absolute, as the bold raspberry 🏠 `nav-home` pill and the
+  footer's gold `foot-home` link, per Rich. Its Wonderhalls links go to the home page's `#wonderhalls` sneak
+  peek until the Wonderhalls are deployed.
+- **Links into the app are absolute** (`https://edusim3dweb.com/stages/?project=<id>`). Every project on it is
+  a real GALLERY entry, with title, grades, subject and blurb copied from `src/templates/`; keep them in step
+  when either changes.
+- **Hazel is not in the app yet**: the page says she is "on her way" to Stages as a tutor, and gives her tips
+  as page text. Change that line when she arrives.
+- **Fonts are self-hosted** (`assets/fonts/`). Scripts are `../assets/edusim-analytics.js` and
+  `../assets/edusim-feedback.js`, relative, like every `docs/` page.
+- **Pictures**: `assets/shots/` are real frames (the editor with The Water Cycle, its Text view, the Project
+  Database, and the Park's intro stage in 3D); `assets/projects/` are copies of `docs/assets/stages/`. Retake
+  them when the editor changes.
+
 ## What it is made of
 
 | Folder | What |

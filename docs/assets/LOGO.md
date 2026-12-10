@@ -52,3 +52,17 @@ Five things worth knowing before recutting any of these:
 
 The site's sky and field colors are sampled from this artwork; see the palette note at the
 top of `../styles.css`.
+
+## Hazel, the mascot (2026-12-09)
+
+Per Rich, Hazel the owl is Edusim's mascot and stands in the home page's logo, beside the live-text
+"Edusim" wordmark (the wordmark is not an image, so it stays readable, searchable and sharp).
+
+| File | Used by |
+| --- | --- |
+| `hazel.svg` | The home page's logo, the Wonderhalls card and the mascot section. Drawn from her 3D model's own colours (a copy of `WonderHalls/site/assets/hazel.svg`) |
+| `hazel-mark.svg` | Her head: the home page's favicon and nav mark |
+| `edusim-social-hazel.jpg` (1200 × 630) | The home page's `og:image` / `twitter:image`. Rendered from a small HTML page (Hazel, the wordmark in Gluten, the three toolkits) in headless Chrome |
+
+Her hats belong to each front page: a hard hat in `../build-and-code/assets/hazel.svg`, a director's beret in
+`../edusim-stages/assets/hazel.svg`. The E-mark files above are still used by the sub-sites and the apple-touch-icon.

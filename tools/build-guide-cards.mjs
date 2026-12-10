@@ -638,7 +638,7 @@ const allForPath = (k) => [
 ];
 const hubPaths = `    <section class="paths" id="paths">
       <h2 class="skills-head">Pick a path. Follow the steps.</h2>
-      <p class="skills-lead">Every new card and tutorial belongs to one of the three tracks on <a href="../index.html#learn">the home page</a>. Start with the track's own card, then work down its list.</p>
+      <p class="skills-lead">Every new card and tutorial belongs to one of the three tracks on <a href="../build-and-code/index.html#lessons">the Build &amp; Code page</a>. Start with the track's own card, then work down its list.</p>
       <div class="path-grid">
 ${Object.entries(PATHS).map(([k, p]) => `        <div class="path-col" id="path-${k}" style="--pc: ${p.colour};">
           <h3>${p.emoji} ${esc(p.name)}</h3>
