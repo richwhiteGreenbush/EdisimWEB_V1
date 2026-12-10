@@ -59,8 +59,8 @@
      edusim3dweb.com is the launching point for Edusim's three toolkits, each with a front page of its own:
        1. Build & Code   docs/build-and-code/   (the app, HiFi, the World and Model Databases, the lessons)
        2. Stages         docs/edusim-stages/    (games, stories and animations with blocks)
-       3. Wonderhalls    /wonderhalls/          (giant 3D museums; NOT DEPLOYED YET, so this page shows a
-                                                 sneak peek and links to no museum until it is)
+       3. Wonderhalls    /wonderhalls/          (giant 3D museums: WonderHalls/site/ plus the Natural History
+                                                 and Air and Space museums, deployed by ./deploy.sh wonderhalls)
      Hazel the owl is Edusim's mascot and stands in the logo.
        hero          Hazel and the wordmark, three toolkit cards (#start)
        #together     Curiosity first: how the three fit together
@@ -182,19 +182,20 @@
       <article class="kit" style="--c: #8a5cf5;">
         <span class="kit-num" aria-hidden="true">3</span>
         <div class="kit-top">
-          <a class="kit-pic" href="#wonderhalls" tabindex="-1" aria-hidden="true"><img src="assets/wonderhalls/nhm_rotunda.jpg" alt="" width="1600" height="1000" /></a>
+          <a class="kit-pic" href="https://edusim3dweb.com/wonderhalls/" tabindex="-1" aria-hidden="true"><img src="assets/wonderhalls/nhm_rotunda.jpg" alt="" width="1600" height="1000" /></a>
           <img class="kit-hazel" src="assets/hazel.svg" alt="" width="200" height="236" />
         </div>
-        <span class="kit-state is-soon">Opening soon</span>
-        <h2 class="kit-name"><a href="#wonderhalls"><small>Edusim</small>Wonderhalls</a></h2>
+        <span class="kit-state">Open now</span>
+        <h2 class="kit-name"><a href="https://edusim3dweb.com/wonderhalls/"><small>Edusim</small>Wonderhalls</a></h2>
         <p class="kit-tag">Curiosity first. Everything else follows.</p>
-        <p class="kit-line">Giant 3D museums you walk through. Stand under a T.&nbsp;rex, step inside a space station,
-          and inspect every treasure up close, with Hazel leading the tours.</p>
+        <p class="kit-line">Giant 3D museums you walk through. Stand under a T.&nbsp;rex, circle the Apollo&nbsp;11 command
+          module, and inspect every treasure up close, with Hazel leading the tours.</p>
         <ul class="kit-parts" aria-label="The Wonderhalls">
           <li>🦖 Natural History</li><li>🚀 Air and Space</li><li>🦉 Tours with Hazel</li>
         </ul>
         <div class="kit-actions">
-          <a class="btn kit-go" href="#wonderhalls">Take a peek ↓</a>
+          <a class="btn kit-go" href="https://edusim3dweb.com/wonderhalls/">Explore Wonderhalls →</a>
+          <a class="kit-launch" href="https://edusim3dweb.com/wonderhalls/natural-history/" target="_blank" rel="noopener noreferrer">🦖 Open a museum</a>
         </div>
       </article>
     </div>
@@ -216,7 +217,7 @@
         <span class="j-num">Step 1 · Wonderhalls</span>
         <h3>🔍 Get curious</h3>
         <p>Wander a giant museum, inspect a fossil or a spacecraft, and find the thing you want to know more about.</p>
-        <a href="#wonderhalls">Peek inside ↓</a>
+        <a href="https://edusim3dweb.com/wonderhalls/">Explore the Wonderhalls →</a>
       </li>
       <li class="jstep" style="--c: #ef8524;">
         <img src="build-and-code/assets/hazel.svg" alt="" width="200" height="250" />
@@ -303,23 +304,19 @@
 </section>
 
 <!-- ============ 3. Wonderhalls (the dark band) ============ -->
-<!-- NOT DEPLOYED YET: this band is a sneak peek and links to no museum. When /wonderhalls/ goes live, give it an
-     "Explore the Wonderhalls" button to /wonderhalls/, make the hero card's button go there, and point the
-     Build & Code and Stages pages' Wonderhalls links (now https://edusim3dweb.com/#wonderhalls) there too. -->
 <section class="band hifi kb-wh" id="wonderhalls" aria-labelledby="wh-title">
   <div class="stars" aria-hidden="true"></div>
   <div class="wrap">
     <div class="band-head reveal">
       <span class="chapter-num" style="--c: #c2a6ff;"><b>3</b>Edusim Wonderhalls</span>
-      <span class="soon-flag">🚧 Opening soon</span>
       <h2 id="wh-title">Giant museums, <span class="hl" style="--c: #c2a6ff;">built for wondering</span></h2>
       <p>A Wonderhall is one enormous building you walk through in your browser: a grand rotunda in the middle and
         colourful halls all round it, made for exploring longer and deeper than one lesson. Hazel meets you at the door.</p>
     </div>
 
     <ul class="halls reveal" aria-label="The Wonderhalls">
-      <li style="--c: #e8892b;">🦖 The Natural History Museum</li>
-      <li style="--c: #6f8fd0;">🚀 The Air and Space Museum</li>
+      <li style="--c: #e8892b;"><a href="https://edusim3dweb.com/wonderhalls/natural-history/">🦖 The Natural History Museum</a></li>
+      <li style="--c: #6f8fd0;"><a href="https://edusim3dweb.com/wonderhalls/air-and-space/">🚀 The Air and Space Museum</a></li>
       <li style="--c: #2db2c4;">⚙️ Technology History Museum (being built)</li>
       <li style="--c: var(--green);">🌍 World Geography Museum (being built)</li>
     </ul>
@@ -339,8 +336,11 @@
       <article class="tile" style="--c: #2db2c4;"><span class="tile-icon" aria-hidden="true">🧩</span><h3>Code the museum</h3><p>Museum Script lets you program spotlight tours, timelines and quiz stations inside the museum.</p></article>
     </div>
 
-    <p class="hifi-note reveal">🚧 The first two Wonderhalls are getting their finishing touches. Their doors open
-      right here, on this page, as soon as they are ready.</p>
+    <div class="cta-row reveal">
+      <a class="btn btn-primary btn-big" href="https://edusim3dweb.com/wonderhalls/">🏛️ Explore the Wonderhalls →</a>
+      <a class="btn hifi-ghost" href="https://edusim3dweb.com/wonderhalls/natural-history/" target="_blank" rel="noopener noreferrer">🦖 Natural History ↗</a>
+      <a class="btn hifi-ghost" href="https://edusim3dweb.com/wonderhalls/air-and-space/" target="_blank" rel="noopener noreferrer">🚀 Air and Space ↗</a>
+    </div>
   </div>
 </section>
 
@@ -462,6 +462,7 @@
         <ul class="res-list">
           <li><a href="build-and-code/index.html"><b>Edusim Build &amp; Code</b><span>The app, HiFi, both databases and the lessons, on one page.</span></a></li>
           <li><a href="edusim-stages/index.html"><b>Edusim Stages</b><span>Games, stories and animations with blocks, and the Project Database.</span></a></li>
+          <li><a href="https://edusim3dweb.com/wonderhalls/"><b>Edusim Wonderhalls</b><span>Giant 3D museums: Natural History, and Air and Space.</span></a></li>
           <li><a href="https://edusim3dweb.com/app/" target="_blank" rel="noopener noreferrer"><b>Launch Edusim ↗</b><span>The app itself. Runs in any browser, Chromebooks included.</span></a></li>
           <li><a href="https://edusim3dweb.com/worlds/" target="_blank" rel="noopener noreferrer"><b>Edusim World Database ↗</b><span>Every world, plus the ones classes share. Open or upload.</span></a></li>
           <li><a href="https://edusim3dweb.com/hifi/" target="_blank" rel="noopener noreferrer"><b>Edusim HiFi ↗</b><span>The high-fidelity edition, for computers with a graphics card.</span></a></li>
@@ -575,7 +576,7 @@
     <div class="cta-row">
       <a class="btn btn-primary btn-big" href="build-and-code/index.html">🚀 Build &amp; Code</a>
       <a class="btn btn-stages btn-big" href="edusim-stages/index.html">🎭 Stages</a>
-      <a class="btn btn-halls btn-big" href="#wonderhalls">🏛️ Wonderhalls</a>
+      <a class="btn btn-halls btn-big" href="https://edusim3dweb.com/wonderhalls/">🏛️ Wonderhalls</a>
     </div>
   </div>
 </section>
@@ -603,7 +604,7 @@
           <ul>
             <li><a href="build-and-code/index.html">Build &amp; Code</a></li>
             <li><a href="edusim-stages/index.html">Stages</a></li>
-            <li><a href="#wonderhalls">Wonderhalls</a></li>
+            <li><a href="https://edusim3dweb.com/wonderhalls/">Wonderhalls</a></li>
             <li><a href="#hazel">Meet Hazel</a></li>
           </ul>
         </div>

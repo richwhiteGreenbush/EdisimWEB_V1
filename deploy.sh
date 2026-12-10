@@ -12,6 +12,7 @@
 #   ./deploy.sh -n         # dry run: print every change, transfer nothing
 #   ./deploy.sh site       # marketing site only
 #   ./deploy.sh db         # world database only
+#   ./deploy.sh wonderhalls  # the Wonderhalls landing page and both museums
 #
 # Authentication is an SSH key (~/.ssh/edusim_pairserver). No password is stored in this
 # file, passed on a command line, or read from the environment -- see README/deploy notes.
@@ -38,6 +39,10 @@ REMOTE_HIFIDB="${REMOTE_HIFIDB:-/usr/home/richwhite/public_html/edusim3d.me/hifi
 # Edusim Stages (games, stories and animations with blocks), the fifth sibling. It has no gallery
 # of its own on the server: its official projects are built into the app.
 REMOTE_STAGES="${REMOTE_STAGES:-/usr/home/richwhite/public_html/edusim3d.me/stages}"
+# The Wonderhalls: the landing page and each museum's public/ in the docroot, and each museum's
+# PHP API (with its SQLite database and secret key) OUTSIDE the docroot, one folder per museum.
+REMOTE_WH="${REMOTE_WH:-/usr/home/richwhite/public_html/edusim3d.me/wonderhalls}"
+REMOTE_WH_API="${REMOTE_WH_API:-/usr/home/richwhite/wonderhalls-api}"
 
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/edusim_pairserver}"
 SSH_OPTS="-i $SSH_KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15"
@@ -55,6 +60,7 @@ for arg in "$@"; do
     hifi)   WHAT="hifi" ;;
     hifidb) WHAT="hifidb" ;;
     stages) WHAT="stages" ;;
+    wonderhalls) WHAT="wonderhalls" ;;
     *) echo "unknown argument: $arg" >&2; exit 2 ;;
   esac
 done
@@ -109,6 +115,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "site" ]; then
     `# Anchored with a leading /: an unanchored 'stages/' matches at ANY depth and silently` \
     `# left docs/assets/stages/ (the home page's Stages pictures) out of the upload.` \
     --exclude '/stages/' \
+    --exclude '/wonderhalls/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/docs/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_SITE/"
 fi
@@ -249,6 +256,49 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "stages" ]; then
     --exclude '* 2/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/Stages/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_STAGES/"
+fi
+
+# ---- Edusim Wonderhalls --------------------------------------------------------------------
+# /wonderhalls/ is WonderHalls/site/, with each museum's public/ under it:
+#   /wonderhalls/natural-history/  <- WonderHalls/NaturalHistoryMuseum/public/
+#   /wonderhalls/air-and-space/    <- WonderHalls/AirandSpaceMuseum/public/
+# Each museum's public/api/index.php is a one-line shim that, in the repo, requires
+# ../../api/public/index.php. Both museums under one folder would make those the SAME api/, so the
+# deployed shim is rewritten to require that museum's own API in $REMOTE_WH_API/<museum>/, outside
+# the docroot, where its database and secret.key cannot be downloaded. The repo is not changed.
+# A museum's api/data/ is never uploaded (the dev database and key stay on this machine; the server
+# makes its own on the first request) and never deleted (--delete leaves excluded paths alone).
+# wonderhalls/ is in the site rsync's exclude list above. Gate: each museum's API tests and asset
+# validation must pass, as its own pipeline/tools/bundle.sh requires.
+if [ "$WHAT" = "all" ] || [ "$WHAT" = "wonderhalls" ]; then
+  WH="$HERE/WonderHalls"
+  WH_STAGE="$(mktemp -d)"; trap 'rm -rf "$WH_STAGE"' EXIT
+  say "Wonderhalls: checking both museums before they ship"
+  for m in NaturalHistoryMuseum AirandSpaceMuseum; do
+    php "$WH/$m/api/tests/run.php" >/dev/null || { echo "$m: API tests failed" >&2; exit 1; }
+    npm --prefix "$WH/$m/pipeline" run validate --silent >/dev/null || { echo "$m: asset validation failed" >&2; exit 1; }
+  done
+  rsync -a --exclude '.DS_Store' --exclude '* 2.*' --exclude '* 2/' "$WH/site/" "$WH_STAGE/www/"
+  for pair in NaturalHistoryMuseum:natural-history AirandSpaceMuseum:air-and-space; do
+    m="${pair%%:*}"; slug="${pair##*:}"
+    rsync -a --exclude '.DS_Store' --exclude '* 2.*' --exclude '* 2/' --exclude 'embed-demo.html' \
+      "$WH/$m/public/" "$WH_STAGE/www/$slug/"
+    printf "<?php require '%s/%s/public/index.php'; // deploy.sh: this museum's API, outside the docroot\n" \
+      "$REMOTE_WH_API" "$slug" > "$WH_STAGE/www/$slug/api/index.php"
+    rsync -a --exclude '.DS_Store' --exclude '* 2.*' --exclude '* 2/' --exclude 'tests/' \
+      --exclude 'dev-router.php' --exclude '/data/' "$WH/$m/api/" "$WH_STAGE/api/$slug/"
+  done
+  say "Wonderhalls     ->  $REMOTE_HOST:$REMOTE_WH"
+  ssh $SSH_OPTS "$REMOTE_USER@$REMOTE_HOST" "mkdir -p '$REMOTE_WH' '$REMOTE_WH_API/natural-history/data' '$REMOTE_WH_API/air-and-space/data'"
+  rsync -az --human-readable --itemize-changes $DRY --delete \
+    -e "ssh $SSH_OPTS" "$WH_STAGE/www/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_WH/"
+  say "Wonderhalls API ->  $REMOTE_HOST:$REMOTE_WH_API"
+  rsync -az --human-readable --itemize-changes $DRY --delete --exclude '/*/data/' \
+    -e "ssh $SSH_OPTS" "$WH_STAGE/api/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_WH_API/"
+  if [ -z "$DRY" ]; then
+    ssh $SSH_OPTS "$REMOTE_USER@$REMOTE_HOST" \
+      "chmod 775 '$REMOTE_WH_API/natural-history/data' '$REMOTE_WH_API/air-and-space/data'"
+  fi
 fi
 
 say "Done${DRY:+ (dry run -- nothing was transferred)}"

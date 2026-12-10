@@ -51,9 +51,10 @@ Things any spoke work has to respect, because they are the other apps' rules:
   IT brief state for all of Edusim. Each Wonderhall's `Stage3-Builder-Guide.md` carries its own privacy rules.
 - **No museum, agency, airline or manufacturer branding, no copied art, no faces of real people** (each hall's rule 5).
 
-**Open questions to settle with Rich before building a spoke**: where the Wonderhalls are hosted (same origin as
-`/app/` and `/stages/` or not decides whether a Stages project can hand off through the shared IndexedDB, and whether
-the 🧩 Museum Script panel's allowed-origins list needs Edusim's), and what the Kids' Wing is.
+**Hosting is settled**: the Wonderhalls are on the same origin as `/app/` and `/stages/` (edusim3dweb.com), so a
+Stages project could hand off through the shared IndexedDB, as `/app/` and `/stages/` already do. **Still open with
+Rich before building a spoke**: whether the 🧩 Museum Script panel's allowed-origins list needs Edusim's, and what the
+Kids' Wing is.
 
 ## The landing page: `site/` → https://edusim3dweb.com/wonderhalls/
 
@@ -75,16 +76,20 @@ page's look, and it is what `/wonderhalls/` serves. It features the open museums
   `assets/shots/thumbs/` (800px). Retake them when a hall changes; the capture recipe is in the session note.
 - **Its link home is `https://edusim3dweb.com/`** (per Rich), as the bold raspberry 🏠 `nav-home` pill and the
   footer's gold `foot-home` link, the same as the other two toolkit front pages (`../docs/build-and-code/`,
-  `../docs/edusim-stages/`). Until this page is deployed, the home page shows the Wonderhalls as a sneak peek
-  (`#wonderhalls`, "Opening soon") and those two pages link there; repoint them all when it goes live.
+  `../docs/edusim-stages/`), which link here.
 - The page loads `/assets/edusim-analytics.js` and `/assets/edusim-feedback.js` like every edusim3dweb.com page.
   The popup may appear on `/wonderhalls/` itself; the museums do not load it, and must not.
 - Every fact on the page was checked against the museums' catalogues (`js/catalog.js`, `heroText/`, tours
   data). A treasure named on the page must exist in its museum; keep it that way when either changes.
-- **Not deployed yet.** Each museum's `public/api/index.php` requires `__DIR__/../../api/public/index.php`, so with
-  both museums under `/wonderhalls/` their two `api/` folders would both have to be `/wonderhalls/api/`, and
-  collide. That has to be settled (for example a shim path per museum) before `deploy.sh` gets a `wonderhalls`
-  target, and that target must join the site rsync's `--delete` exclude list.
+- **Deployed by `../deploy.sh wonderhalls`** (per Rich, 2026-12-09). It gates on each museum's API tests and
+  asset validation, as `pipeline/tools/bundle.sh` does, and stages a copy: `site/` at `/wonderhalls/`, each
+  museum's `public/` under it (without `embed-demo.html`), and each museum's `api/` (without `tests/`,
+  `dev-router.php` and `data/`) in `/usr/home/richwhite/wonderhalls-api/<natural-history|air-and-space>/`,
+  OUTSIDE the docroot. Each museum's `public/api/index.php` shim requires `__DIR__/../../api/...`, which for two
+  museums under one folder would be the same `api/`, so the staged shim is rewritten to require that museum's own
+  API by its absolute path. The repo's shim is unchanged, so local serving and `bundle.sh` still work. The server's
+  `api/data/` (database, `secret.key`, error log) is made there on the first request and is never uploaded or
+  deleted by a deploy. `wonderhalls/` is in the site rsync's `--delete` exclude list.
 
 ## Repository hygiene
 

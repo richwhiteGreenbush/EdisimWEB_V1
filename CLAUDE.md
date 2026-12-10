@@ -49,8 +49,8 @@ section's is.
 **Deploying it:** `./deploy.sh hifi` and `./deploy.sh hifidb` (both are part of a bare
 `./deploy.sh`) put `HiFi/dist/` at `/hifi/` and the gallery at `/hifiworlds/`, siblings of
 `/app/` and `/worlds/` in the one docroot. The site rsync's `--delete` exclude list now names
-all FIVE sibling directories (the fifth is `stages/`, below); a sixth payload has to join that list
-or `./deploy.sh site` deletes it. `./serve-local.sh` mounts the same layout locally.
+all SIX sibling directories (`stages/` and `wonderhalls/` are the newest); another payload has to join that
+list or `./deploy.sh site` deletes it. `./serve-local.sh` mounts the same layout locally.
 
 ## Edusim Stages lives in `Stages/`, and it does NOT run this app's blocks
 
@@ -469,12 +469,13 @@ director's beret for Stages, her scarf for the Wonderhalls (and a pilot's cap in
   or model counts, and the featured worlds' title-keyed ids.
 - **Stages: `docs/edusim-stages/`**, served at `/edusim-stages/` and deployed with the site (moved there from
   `Stages/site/`). See `Stages/CLAUDE.md`.
-- **Wonderhalls: `WonderHalls/site/`**, to be served at `/wonderhalls/`, and **NOT DEPLOYED YET** (the two
-  museums' `api/` folders would collide; see `WonderHalls/CLAUDE.md`). Until it is, the home page's
-  `#wonderhalls` band is a sneak peek with real frames from the museums (`docs/assets/wonderhalls/`) and links
-  to no museum, and the other front pages' Wonderhalls links point at `https://edusim3dweb.com/#wonderhalls`.
-  When it goes live: give the band and the hero card a button to `/wonderhalls/`, repoint those links, and add
-  `wonderhalls/` to the site rsync's `--delete` exclude list.
+- **Wonderhalls: `WonderHalls/site/`**, served at `/wonderhalls/`, with the Natural History Museum at
+  `/wonderhalls/natural-history/` and Air and Space at `/wonderhalls/air-and-space/`, all deployed by
+  `./deploy.sh wonderhalls` (also part of a bare `./deploy.sh`). Each museum's PHP API, with its SQLite
+  database and secret key, lives OUTSIDE the docroot in `/usr/home/richwhite/wonderhalls-api/<museum>/`, and
+  the deploy rewrites each museum's `api/index.php` shim to require it there (in the repo the two shims would
+  both reach the same `../../api`). See `WonderHalls/CLAUDE.md`. The home page's `#wonderhalls` band uses real
+  frames from the museums (`docs/assets/wonderhalls/`), and all three front pages link to `/wonderhalls/`.
 - **Every front page links home to `https://edusim3dweb.com/`** (absolute, per Rich, so it is right on the
   GitHub Pages mirror too) with a bold raspberry 🏠 pill (`a.nav-home`, the same rule appended to
   `build-and-code.css`, `stages-site.css` and `wonderhalls.css`) and a gold `foot-home` link in the footer.
