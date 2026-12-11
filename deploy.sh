@@ -179,6 +179,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "db" ]; then
     --exclude 'data/worlds.sqlite*' \
     --exclude 'data/stats.sqlite*' \
     --exclude 'data/feedback.sqlite*' \
+    --exclude 'data/stats-export.token' \
     --exclude 'data/worlds/*.json' \
     --exclude 'uploads/screenshots/*' \
     --exclude 'data/shared.sqlite*' \
@@ -227,6 +228,7 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "hifidb" ]; then
     --exclude 'data/worlds.sqlite*' \
     --exclude 'data/stats.sqlite*' \
     --exclude 'data/feedback.sqlite*' \
+    --exclude 'data/stats-export.token' \
     --exclude 'data/worlds/*.json' \
     --exclude 'uploads/screenshots/*' \
     --exclude 'lib/config.local.php' \
