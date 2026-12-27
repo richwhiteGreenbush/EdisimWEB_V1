@@ -421,6 +421,7 @@ solid-colour card each with buttons that peek at three trail stops, and a dice t
 the menu's Worlds link go to it. `#worlds`, the World Database chapter, keeps the panel's picture, the gallery's
 `?tag=` topic links and five more favorites (Alice 40, Volcanoes 37, Butterfly 43, Solar System 12, Egypt 11). Rules:
 
+- **The Grand Pavilion's wide card (`.ten-gate`) stands over the ten**, with its own gallery id in the link. It is not a `.tw`, so the peek buttons and the dice leave it alone.
 - **If the main ten change, change this band too**: it is static HTML and nothing fails if it drifts.
 - **Pictures come from `tools/ten-worlds-pictures.mjs`** into `docs/build-and-code/assets/ten/<key>_0..3.jpg`, each
   stop from its own viewpoint with the signs hidden. The folder is not called `worlds` because `deploy.sh site` skips every folder of that name.
@@ -739,6 +740,36 @@ What the rebuild taught, beyond the per-world notes:
 - **HiFi**: point lights cost it more, so `ThreeBridge.lampIntensity` flattens above 2, which stopped lit rooms washing out.
   A native HiFi model is keyed by prop name, so a rebuilt prop whose native is worse has to leave `native.js`.
 
+### The Grand Pavilion, and portals a student walks through (2026-12-27, per Rich)
+
+**A first visit starts here** (`BOOT_WORLD = 'pavilion'`, in BOTH `src/config.js` and `HiFi/src/config.js`): an old world's fair.
+Hazel stands under a glass dome with ten portals round her, one for each main world in Rich's order. An eleventh opens the World
+Database, and one on the avenue goes to My World. Eight booths outside each show one thing the app does. Anyone with a saved world still
+opens on their own. Layout `src/worlds/pavilion.js`, props `src/props/pavilion/` (`plan.js` holds the hall's measurements).
+
+- **A portal is one prop, `walk-portal`** (`{ world, title, subtitle, picture, accent, number, from }`), and **`src/portals/Portals.js` is
+  the one place that reads them**, in both editions. It tests the student crossing the doorway's plane and ignores jumps over 6ft and
+  every camera rig but Fly, so the trail's Next never falls through one. A click walks the student in. It is a different thing from the
+  older `world-portal` billboards, which are clicked and stay as they are.
+- **Coming back arrives at the door you left by**: `loadPresetWorld(name, { from })` and `doorwaySpawn()`.
+- **It asks first when `worldStore.hasChanges`** (`menu.askLeave`), because building a world replaces the one there and there is no undo.
+- **The way back in the ten worlds and My World is added by `buildPresetWorldRecords`** (`HUB_SPOKES` in `WorldPresets.js`), 17ft behind
+  the arrival, so turning round finds it. A layout can say `home: [x, z]` instead (the museum has a hedge there, the robots an arch).
+  A copy of a world saved before this has no portal back.
+- **`@worlds` as a portal's `world` opens the World Database** and goes nowhere.
+- **Portal pictures**: `node tools/portal-pictures.mjs` writes `public/portals/` and HiFi's copy. Retake one when its world's arrival changes.
+- **The Little Theatre is a real game**: kit.js's `stage()` places an official Stages project exported to `public/intros/theatre...json`
+  by `build-intros.mjs --project catch=theatre`.
+- **Over twelve stops, the trail map draws numbers only and lists the names beside them** (`many` in `TrailMap.js`, `.tm-many`).
+- `noShadow` on a record turns its shadow casting off (`WorldStore.addAndRun`). It is how 190 records stay in budget: the shadow pass was
+  the cost, and so was one world-globe model that took over two seconds to build.
+- **`EWD_MAIN_WORLDS` in both galleries now starts with `the-grand-pavilion`**, so `main` is 1 for it and 2 to 11 for the ten.
+
+**Checking it**: `node tools/check-portals.mjs [keys|extras]` walks into every portal and back with the real arrow keys (`APP_URL=` for HiFi;
+run several with different worlds). **Measured on the development Mac**: 802 calls / 1.36M drawn at the arrival, 300 to 500 calls
+elsewhere, 2 point lights, 65.5 KB world file. With the processor slowed four times, a first visit took 14.3s to be usable against 11.5s for
+The Park. **NOT YET TRIED ON AN i5/i7 CHROMEBOOK OR A REAL TABLET.** The print book still says the app opens in The Park.
+
 ### Prebuilt worlds: Park / Museum / Library / Moon / Mars / Dinosaur Island / Fantastic Voyage / the curriculum set / My World / (New York, Under the Sea)
 
 **THE MENU IS A BAR OF PICTURE BUTTONS ACROSS THE TOP** (`Menu.js` + `menu.css` + `MenuIcons.js`; designed and
@@ -782,8 +813,8 @@ The reason is arithmetic: the gallery holds more than forty worlds, every one op
 a better answer than any list.
 
 **What this costs, stated because it is easy to rediscover as a bug: `BOOT_WORLD` has no button
-of its own.** A first visit still builds the Park and a refresh still restores whatever the
-student did to it, but "give me a fresh Park" now means finding The Park in the World Database.
+of its own.** A first visit still builds it and a refresh still restores whatever the
+student did to it, but "give me a fresh one" now means finding The Grand Pavilion in the World Database.
 
 **`loadPreset` stays wired up regardless, and must.** World portals call it — the billboard
 behind the Library into 1940's New York, the one behind the Park's nature centre into Under
@@ -808,7 +839,7 @@ mixed-content limitation on `WEB_BROWSER_DEFAULT_URL` (an `http:` iframe in an `
 does not apply to them, and it is also why every `https://edusim3dweb.com/app/` link in `docs/`
 is fine on the **https** GitHub Pages mirror.
 
-**The Park is the boot world** (`config.js`'s `BOOT_WORLD`). A first visit — or any
+**The Park was the boot world until 2026-12-27; the Grand Pavilion is now** (`config.js`'s `BOOT_WORLD`). A first visit — or any
 visit where `rehydrateAll()` comes back with an empty registry — builds it via the same
 `loadPresetWorld()` helper the menu uses. It then persists like any other world, so a
 plain page refresh restores whatever the student actually did to it rather than

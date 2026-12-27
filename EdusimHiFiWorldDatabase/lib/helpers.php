@@ -148,11 +148,12 @@ function ewd_ip_hash(): string
 // of it, and the app's World Database panel (per Rich, 2026-12-26). By slug, since ids differ between databases
 // and a shared world with the same title gets a slug of its own.
 const EWD_MAIN_WORLDS = [
+    'the-grand-pavilion', // where a first visit starts, with a portal to each of the ten below
     'the-park', 'dinosaur-island', 'on-mars', 'the-moon', 'the-library',
     'the-museum', 'under-the-sea', 'fantastic-voyage', 'a-bug-s-life', 'robot-challenge-world',
 ];
 
-/** 1 to 10 for a main world, 0 for any other. */
+/** 1 for the Grand Pavilion, 2 to 11 for the ten main worlds, 0 for any other. */
 function ewd_main_rank(string $slug): int
 {
     $at = array_search($slug, EWD_MAIN_WORLDS, true);
@@ -324,6 +325,7 @@ function ewd_theme_labels(): array
 {
     return [
         'default'  => 'My World',
+        'pavilion' => 'The Grand Pavilion',
         'park'     => 'The Park',
         'museum'   => 'The Museum',
         'library'  => 'The Library',
@@ -349,6 +351,7 @@ function ewd_theme_emoji(string $theme): string
 {
     return [
         'default'  => '🌱',
+        'pavilion' => '🎪',
         'park'     => '🌳',
         'museum'   => '🖼️',
         'library'  => '📚',

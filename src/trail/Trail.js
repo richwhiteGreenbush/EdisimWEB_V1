@@ -192,19 +192,21 @@ export function installTrail({ registry, objectMenu, cinema, player, menu }) {
     menu.close?.();
     objectMenu.close?.();
     const title = map?.title || 'this world';
+    // A world with a lot of stops has its names in a list beside the map, so the map can be taller than it is wide.
+    const many = stops.length > 13, [W, H] = many ? [1080, 1240] : [1500, 900];
     panel = document.createElement('div');
-    panel.className = 'mb-veil tm-veil mb';
+    panel.className = `mb-veil tm-veil mb${many ? ' tm-many' : ''}`;
     panel.innerHTML = `
       <div class="mb-card tm-card" role="dialog" aria-modal="true" aria-label="Map of ${esc(title)}">
         <div class="tm-head"><h2>Map of ${esc(title)}</h2><button type="button" class="tm-close" aria-label="Close the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div>
-        <div class="tm-map"><canvas width="1500" height="900" aria-hidden="true"></canvas></div>
+        <div class="tm-map"><canvas width="${W}" height="${H}" aria-hidden="true"></canvas></div>
         <div class="tm-list">${stops.map((s, i) => `<button type="button" data-stop="${i}" style="--stop:${s.number ? stopColor(s.number, s.color) : '#1e2a3a'}"><i>${s.number || '★'}</i><span>${esc(s.title)}</span></button>`).join('')}</div>
       </div>`;
     const canvas = panel.querySelector('canvas');
     const holder = panel.querySelector('.tm-map');
     const draw = () => {
       const { x, z } = player.camera.position;
-      const { spots } = drawTrailMap(canvas.getContext('2d'), 1500, 900, {
+      const { spots } = drawTrailMap(canvas.getContext('2d'), W, H, {
         ...map, title: '', hint: false, stops: stops.slice(1), you: [x, z], heading: player.yaw,
       });
       holder.querySelectorAll('button').forEach((b) => b.remove());

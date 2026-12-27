@@ -1,7 +1,8 @@
 import { applyWorldTheme } from './SceneSetup.js';
 import { GROUND_NOW } from './OldGround.js';
 import { money } from './props/MoneyModel.js';
-import { expandTrail } from './worlds/kit.js';
+import { arrivalSpots, expandTrail, facing, prop } from './worlds/kit.js';
+import pavilionLayout from './worlds/pavilion.js';
 import parkLayout from './worlds/park.js';
 import museumLayout from './worlds/museum.js';
 import libraryLayout from './worlds/library.js';
@@ -70,6 +71,13 @@ import laboratoryLayout from './worlds/laboratory.js';
 // load -- the same approach light orbs and balloons already take.
 
 export const PRESET_WORLDS = {
+  // Where a first visit starts (config.js's BOOT_WORLD): the ten main worlds behind ten portals, and what
+  // Edusim can do in booths along a world's fair.
+  pavilion: {
+    label: 'The Grand Pavilion',
+    hint: 'A world\u2019s fair with a glowing portal to each of the ten main worlds, and a booth for everything Edusim can do',
+    build: pavilionLayout,
+  },
   microbitlab: {
     label: 'micro:bit Lab',
     hint: 'Two projects for a real BBC micro:bit (or the on-screen one): tilt it to steer a drawing robot, and shake it to shake a table of model buildings while a seismograph writes the record, all in block code',
@@ -389,11 +397,18 @@ function toRecord(item, groundHeightAt) {
   // See WorldStore.addAndRun and PlayIconManager.refresh. Same hygiene: only when set.
   if (item.programIdle) base.programIdle = true;
   if (item.programQuiet) base.programQuiet = true;
+  // Casts no shadow (WorldStore.addAndRun). A shadow is a second draw of the whole object, which is worth
+  // nothing on something heavy standing under a roof.
+  if (item.noShadow) base.noShadow = true;
   // A motion sticker (Motion.js): the ordinary `motion` a student gives an object from its menu.
   if (item.motion) base.motion = { speed: 1, ...item.motion };
 
   if (item.kind === 'catalog-model') return { ...base, kind: 'catalog-model', model: item.model, connections: [] };
   if (item.kind === 'light-orb') return { ...base, kind: 'light-orb', color: item.color };
+  if (item.kind === 'stages-project') return { ...base, kind: 'stages-project', title: item.title, layout: 'set', size: item.size, intro: item.intro, ...(item.autoplay ? { autoplay: true } : {}) };
+  // Real building pieces, hammers and all, and a thing already made out of them (Primitives.js).
+  if (item.kind === 'primitive') return { ...base, kind: 'primitive', shape: item.shape, color: item.color, connections: [], transform: { ...base.transform, scale: item.size || base.transform.scale } };
+  if (item.kind === 'built-model') return { ...base, kind: 'built-model', parts: item.parts, files: [] };
   // A browser panel carries no files either -- WebBrowserManager.createPanel() rebuilds
   // the whole thing from the URL, exactly as a light orb rebuilds from its colour.
   if (item.kind === 'web-browser') return { ...base, kind: 'web-browser', url: item.url };
@@ -407,6 +422,8 @@ function toRecord(item, groundHeightAt) {
   }
   return { ...base, kind: 'preset-prop', prop: item.prop, options: item.options || {} };
 }
+
+const HUB_SPOKES = new Set(['park', 'dinosaur', 'mars', 'moon', 'library', 'museum', 'sea', 'voyage', 'bugs', 'robots', 'empty']);
 
 // Builds the record list for a preset world.
 //
@@ -454,6 +471,17 @@ export function buildPresetWorldRecords(name, { groundHeightAt }) {
     },
     ...[...layout.items, ...trail].map((item) => toRecord(item, groundHeightAt)),
   ];
+  // The way back to the fair. Behind a student as they arrive, so that turning round is finding it, in the ten
+  // main worlds and in My World, which are the ones the Pavilion's own portals go to.
+  if (HUB_SPOKES.has(name)) {
+    const [x, z] = layout.home || arrivalSpots(layout.spawn).home;
+    records.push(toRecord(prop('walk-portal', x, z, {
+      y: layout.trail?.floorAt?.(x, z) || 0,
+      rotY: facing(x, z, layout.spawn.x, layout.spawn.z),
+      options: { world: 'pavilion', from: name, title: 'The Grand Pavilion', subtitle: 'Walk back to the fair', accent: '#d99a1c' },
+    }), groundHeightAt));
+  }
+
   // Every world's intro: an Edusim Stage near the spawn that plays as the student arrives
   // (src/stages3d/intros.js). A world with no spot in that table simply has none.
   const intro = introRecord(name, { label: preset.label, spawn: layout.spawn, groundHeightAt, ...(layout.intro === undefined ? {} : { at: layout.intro }) });

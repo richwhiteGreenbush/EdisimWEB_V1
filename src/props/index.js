@@ -10,6 +10,7 @@ import { LAB_EQUIPMENT } from './LabEquipmentProps.js';
 import { LAB_BUILDING } from './LabBuildingProps.js';
 import { BODY_PLACE } from './body/index.js';
 import { ROBOT_ARENA } from './robots/index.js';
+import { PAVILION } from './pavilion/index.js';
 import * as Museum from './MuseumProps.js';
 import { HALLS } from './halls/index.js';
 import * as Library from './LibraryProps.js';
@@ -983,6 +984,7 @@ export const PROP_BUILDERS = {
   ...BODY_PLACE,
   // Robot Challenge World (robots/).
   ...ROBOT_ARENA,
+  ...PAVILION,
   // Ancient Pompeii.
   'pompeii-temple': Pompeii.romanTemple,
   'pompeii-fountain': Pompeii.streetFountain,

@@ -112,6 +112,7 @@ export class WorldStore {
     // fifteen record kinds, including a balloon the student painted thirty seconds ago
     // and an imported model, with no per-kind code at all. Composed rather than chosen:
     // a GIF that bobs is a perfectly reasonable thing to make.
+    if (record.noShadow) object3D.traverse((node) => { if (node.isMesh) node.castShadow = false; });
     const stickerTick = stickerTickFor(record, object3D);
     const tick = composeTicks(extra.tick, stickerTick);
     this.registry.add(record.id, object3D, { ...extra, tick, baseTick: extra.tick, stickerTick, record });

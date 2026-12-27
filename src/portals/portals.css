@@ -1,0 +1,41 @@
+/* The light that fills the screen while a portal takes a student to another world (Portals.js). */
+#portal-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 44; /* over the menu and the camera chip, under a question card and the toasts */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #fff 0, color-mix(in srgb, var(--glow) 55%, #fff) 22%, var(--glow) 62%, color-mix(in srgb, var(--glow) 45%, #0c1420) 100%);
+  animation: portal-in 0.4s cubic-bezier(0.3, 0, 0.6, 1) both;
+  transition: opacity 0.5s ease;
+}
+#portal-veil.gone { opacity: 0; pointer-events: none; }
+#portal-veil i {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: min(78vmin, 640px); aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: center 42% / cover;
+  box-shadow: 0 0 0 10px #fff6, 0 0 90px 30px #fff9;
+  -webkit-mask: radial-gradient(circle, #000 52%, #0000 71%);
+  mask: radial-gradient(circle, #000 52%, #0000 71%);
+  animation: portal-grow 2.4s ease-out both;
+}
+#portal-veil p {
+  position: relative;
+  margin: 0;
+  padding: 12px 30px 14px;
+  max-width: 86vw;
+  border-radius: 24px;
+  background: #16202eeb;
+  color: #fff;
+  font-family: "Fredoka", "Trebuchet MS", sans-serif;
+  text-align: center;
+}
+#portal-veil span { display: block; font-size: 20px; font-weight: 500; opacity: 0.85; }
+#portal-veil b { display: block; font-size: clamp(30px, 6vmin, 54px); font-weight: 700; line-height: 1.08; }
+@keyframes portal-in { from { opacity: 0; clip-path: circle(6% at 50% 50%); } to { opacity: 1; clip-path: circle(100% at 50% 50%); } }
+@keyframes portal-grow { from { scale: 0.6; rotate: -7deg; } to { scale: 1.06; rotate: 0deg; } }
+#portal-veil.still, #portal-veil.still i { animation: none; }

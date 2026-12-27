@@ -27,6 +27,7 @@ function layer(set, hex, scale, { keepHue = 0, gain = 1 } = {}) {
 const OVERRIDES = {
   // Earth, daylight, open sky: the defaults. Listed only where something differs.
   park: { clouds: 0.42 },
+  pavilion: { clouds: 0.36 },
   // The Moon and Mars: stones scattered over the regolith at every scale, in the ground's colour.
   moon: { airless: true, hills: 1100, craters: true, scatter: 'rocks', scatterTint: 0x77756f },
   mars: { clouds: 0.1, cloudTint: 0xf0d2b8, sunsetTint: 0x6f9bd8, hills: 800, craters: true, zenithMix: 0.35, scatter: 'rocks', scatterTint: 0x7a4a36, scatterGain: 1.15 },

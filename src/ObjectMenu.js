@@ -137,10 +137,10 @@ export class ObjectMenu {
     //
     // The cost is that a portal cannot be resized, moved or programmed, since this is the
     // only path to that panel for a prop. That is the right trade for a door.
-    const portalWorld = this.registry.get(id)?.object3D?.userData?.portalWorld;
-    if (portalWorld) {
+    const portal = this.registry.get(id)?.object3D;
+    if (portal?.userData?.portalWorld) {
       this.close();
-      this.onPortalClick?.(portalWorld);
+      this.onPortalClick?.(portal.userData.portalWorld, portal);
       return;
     }
 

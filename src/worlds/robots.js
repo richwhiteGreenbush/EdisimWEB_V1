@@ -229,6 +229,7 @@ export default function robotLayout() {
   return {
     theme: 'robots',
     spawn: { x: 0, z: 102, yaw: 0 },
+    home: [0, 127], // under the arch they came in by
     items,
     trail: {
       title: 'Robot Challenge World',

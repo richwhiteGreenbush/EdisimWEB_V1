@@ -59,6 +59,12 @@ function ewd_teaching_table(): array
     return [
 
         // --- the seven worlds with a full lesson plan and a student card -------------
+        'the-grand-pavilion' => [
+            'band' => 'Grades 2–8',
+            'objective' => 'Find the way round a large place with a map, choose a world to study and say why, and read and change a short program someone else wrote.',
+            'standards' => 'ISTE 1.1 Empowered Learner, 1.5 Computational Thinker · CSTA 1B-AP-10, 1B-AP-12',
+            'lesson' => 'teachers.html', 'card' => 'coding.html',
+        ],
         'the-park' => [
             'band' => 'Grades 3–8',
             'objective' => 'Explain how a designed landscape shapes the way people move through and use it, and use a repeat loop to animate part of a food web.',

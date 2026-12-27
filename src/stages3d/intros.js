@@ -56,6 +56,7 @@ export const INTRO_SPOTS = {
   newyork: [12, 36.5, 0.34],
   observatory: [-4.7, 81],
   park: [-4.4, 1.7],
+  pavilion: [9.6, 135.5, 0.06],
   pompeii: [2.9, 93.9],
   redsquare: [3.9, 110.3],
   reef: [6.3, 60.1],

@@ -1623,6 +1623,14 @@ a.spoke:hover { transform: translateY(-4px); }
 @keyframes dice-roll { to { transform: rotate(360deg); } }
 .band-head .dice-says { min-height: 1.6em; margin: 12px 0 0; font: 600 1.1rem/1.6 "Fredoka", sans-serif; }
 
+/* The Grand Pavilion, over the ten it leads to. */
+.ten-gate { position: relative; display: flex; margin: 0 0 40px; border: var(--line); border-radius: 28px; background: linear-gradient(180deg, #fff3cf, #ffd978); box-shadow: 0 8px 0 var(--ink); overflow: hidden; }
+.ten-gate img { flex: 0 0 56%; width: 56%; min-height: 380px; object-fit: cover; border-right: var(--line); }
+.ten-gate-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 28px 32px; }
+.ten-gate h3 { margin: 0 0 10px; font: 700 clamp(1.8rem, 3.4vw, 2.7rem)/1.1 "Fredoka", sans-serif; }
+.ten-gate p:not(.tw-kicker) { margin: 0 0 14px; font-size: 1.08rem; line-height: 1.5; font-weight: 600; }
+.ten-gate .tw-kicker { font-size: 1.1rem; }
+.ten-gate:hover .tw-go { background: var(--sun); }
 .ten-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 22px; scroll-margin-top: calc(var(--nav-h) + 24px); }
 .tw {
   position: relative;
@@ -1739,6 +1747,9 @@ a.spoke:hover { transform: translateY(-4px); }
   .tw:nth-child(4n + 3) { rotate: none; }
 }
 @media (max-width: 760px) {
+  .ten-gate { flex-direction: column; }
+  .ten-gate img { flex: none; width: 100%; min-height: 0; height: auto; aspect-ratio: 16 / 10; border-right: 0; border-bottom: var(--line); }
+  .ten-gate-copy { padding: 18px 20px 24px; }
   .tw-wide { flex-direction: column; }
   .tw-wide .tw-pic, .tw-flip .tw-pic { flex: none; border: 0; border-bottom: var(--line); border-radius: 20px 20px 0 0; }
   .tw-wide .tw-pic img { height: auto; min-height: 0; aspect-ratio: 16 / 10; }

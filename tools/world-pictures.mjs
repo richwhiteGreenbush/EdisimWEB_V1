@@ -13,6 +13,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PHOTO = {
+  pavilion: [4, 134, 0, -40, 26, 9],
   dinosaur: [24, 94, 2, 72, 12, 4],
   christmas: [2.5, 11.5, -1.5, -14, 6.5],
   constellations: [0, 52, 0, 34, 11],

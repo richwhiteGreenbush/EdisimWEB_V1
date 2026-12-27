@@ -35,7 +35,7 @@ export const TERRAIN_SEGMENTS = 120; // ground mesh subdivisions per side
 // compatibility: it is exactly the old hardcoded terrain constants, so any world saved
 // before themes existed, or cleared back to nothing, looks precisely as it always did.
 export const DEFAULT_THEME = 'default';
-export const BOOT_WORLD = 'park';
+export const BOOT_WORLD = 'pavilion';
 
 export const WORLD_THEMES = {
   default: {
@@ -1093,6 +1093,28 @@ export const WORLD_THEMES = {
     stars: false,
   },
 
+  pavilion: {
+    // A world's fair on a clear summer morning. The hall, the avenue and the lawns are props; the theme is the
+    // sky, the park round the fairground and the light.
+    sky: 0x6fc0f0,
+    fogNear: 300,
+    fogFar: 900,
+    groundLow: 0x4f8f3c,
+    groundHigh: 0x93c95f,
+    // FLAT under the whole fair: the hall's floor and the avenue are single props, grounded once.
+    amplitude: 11,
+    flatRadius: 194,
+    blendRadius: 330,
+    hemiSky: 0xeaf5ff,
+    // Pale and warm: the showcases stand all the way round the hall and half of them look away from the sun.
+    hemiGround: 0xc4b9a4,
+    hemiIntensity: 1.7,
+    sunColor: 0xfff1d6,
+    sunIntensity: 2.3,
+    // Behind the visitor's left shoulder, so the front of the hall is lit and its arches throw shadows.
+    sunPosition: [-95, 175, 120],
+    stars: false,
+  },
   robots: {
     // A robotics arena on a bright morning. The arena floor, the stands and the lamps are props; the theme
     // is only the sky over them and the hills past the way in.

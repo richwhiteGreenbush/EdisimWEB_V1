@@ -24,7 +24,7 @@ export const ORB_ROSE = '#e0455f';
 export function prop(name, x, z, {
   y = 0, rotY = 0, rotX = 0, absoluteY = false, scale = 1, options = {}, program = null,
   programJs = null, homeFromRecord = false, programIdle = false, programQuiet = false,
-  text = null, level = 1, objectName = null, motion = null,
+  text = null, level = 1, objectName = null, motion = null, noShadow = false,
 } = {}) {
   // `text` ships a TYPED program: compiled to blocks here, at build time, with the text kept
   // beside them so the Program panel opens on what was written. A line that does not compile
@@ -41,7 +41,7 @@ export function prop(name, x, z, {
   return {
     kind: 'preset-prop', prop: name, options, x, z, y, rotY, rotX, absoluteY, scale,
     program, programJs, homeFromRecord, programIdle, programQuiet,
-    programText, programLevel: programText != null ? level : null, objectName, motion,
+    programText, programLevel: programText != null ? level : null, objectName, motion, noShadow,
   };
 }
 
@@ -77,6 +77,26 @@ export function block(type, params = {}, children) {
   Object.assign(b.params, params);
   if (children) b.children = children;
   return b;
+}
+
+// A real building piece with a hammer over it, as the Build button places one: 2 feet across, `size` in twos.
+export function shape(kind, x, z, { color = '#ffd23c', size = [1, 1, 1], rotY = 0, y = size[1] } = {}) {
+  return { kind: 'primitive', shape: kind, color, size, x, z, y, rotY };
+}
+
+// Something already built out of those pieces, as one object: what Render Model makes of a cluster.
+// `parts` are { shape, color, position, size, turn } with the origin on the ground under the middle.
+export function built(parts, x, z, options = {}) {
+  return {
+    ...prop('built-model', x, z, options), kind: 'built-model',
+    parts: parts.map(({ shape: s, color, position, size = [1, 1, 1], turn = [0, 0, 0] }) => ({ shape: s, color, fileIndex: null, position, rotation: turn, scale: size })),
+  };
+}
+
+// An Edusim Stage that is a thing to play with rather than the world's introduction: `key` names a project in
+// public/intros/, exactly as an intro stage's does.
+export function stage(key, x, z, { title = 'A stage', rotY = 0, y = 0, autoplay = false, size = 'small' } = {}) {
+  return { kind: 'stages-project', intro: key, title, autoplay, size, x, z, y, rotY };
 }
 
 export function orb(x, z, y, color = ORB_WHITE) {
@@ -195,6 +215,7 @@ export function arrivalSpots(spawn, mapSide = -1) {
     map: at(12.2, 8 * mapSide), // 33 degrees off the view
     intro: at(14.5, -9.6 * mapSide), // 33 degrees, on the other side
     kiosk: at(2.5, -13 * mapSide), // past the edge of the first view: turn and it is there
+    home: at(-17, 0), // straight behind: the portal back to the Grand Pavilion
   };
 }
 

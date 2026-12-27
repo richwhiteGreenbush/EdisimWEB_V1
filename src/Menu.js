@@ -413,18 +413,35 @@ export class Menu {
   // `save` is the app's own Save, which resolves true once the file is on its way. The question then
   // stays up: a browser can still block or lose a download, so clearing is always its own press.
   askClear({ save }) {
+    return this._askFirst({
+      title: 'Clear this world?', text: 'Everything in it will go away, and you can’t get it back.',
+      keep: 'Keep my world', go: `${ICONS.clear}Clear it`, tint: 'var(--mb-pink)', save,
+    });
+  }
+
+  // Walking through a portal builds another world where this one was (src/portals/Portals.js). Asked only when
+  // there is something of the student's own to lose. Resolves true to go.
+  askLeave({ to, save }) {
+    const name = String(to || 'another world').replace(/[&<>"]/g, '').replace(/^The /, 'the ');
+    return this._askFirst({
+      title: `Go to ${name}?`, text: 'You changed this world. Save it first, or your changes will go away.',
+      keep: 'Stay here', go: `${ICONS.worlds}Go now`, tint: 'var(--mb-blue)', save,
+    });
+  }
+
+  _askFirst({ title, text, keep, go, tint, save }) {
     this.close();
-    return this._card('Clear this world?', `<h2>Clear this world?</h2>
-      <p>Everything in it will go away, and you can’t get it back.</p>
+    return this._card(title, `<h2>${title}</h2>
+      <p>${text}</p>
       <div class="mb-go">
-        <button type="button" class="mb-big" data-answer="keep" style="--tint:var(--mb-green)">Keep my world</button>
+        <button type="button" class="mb-big" data-answer="keep" style="--tint:var(--mb-green)">${keep}</button>
         <button type="button" class="mb-big" data-answer="save" style="--tint:var(--mb-yellow)">${ICONS.save}Save first</button>
-        <button type="button" class="mb-big" data-answer="clear" style="--tint:var(--mb-pink)">${ICONS.clear}Clear it</button>
+        <button type="button" class="mb-big" data-answer="go" style="--tint:${tint}">${go}</button>
       </div>`,
     (veil, answer) => {
       const button = (name) => veil.querySelector(`[data-answer=${name}]`);
       button('keep').addEventListener('click', () => answer(false));
-      button('clear').addEventListener('click', () => answer(true));
+      button('go').addEventListener('click', () => answer(true));
       button('save').addEventListener('click', async () => {
         button('save').disabled = true;
         const saved = await save();

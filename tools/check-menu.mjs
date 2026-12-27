@@ -242,7 +242,7 @@ const PARTS = {
     await page.locator('.mb-card p', { hasText: 'downloads' }).waitFor({ timeout: 10000 });
     check('Save first downloads the world and still waits for an answer', /\.json$/.test(file.suggestedFilename()) && (await state(page)).count === full && !(await page.locator('[data-answer="save"]').isVisible()));
     check('and the red dot goes out', !(await page.locator('.mb-dot').isVisible()));
-    await page.locator('[data-answer="clear"]').click();
+    await page.locator('[data-answer="go"]').click();
     await page.waitForTimeout(500);
     check('Clear it clears it', (await state(page)).count === 0);
 

@@ -3,6 +3,8 @@
 // app AND in HiFi (each has its own public folder). Needs the Stages dev server on 5193.
 //
 //   node Stages/tools/build-intros.mjs [--only park,moon] [--shots dir]
+//   node Stages/tools/build-intros.mjs --project catch=theatre      an official project, for a stage that is a game to
+//                                                                  play (kit.js's stage()) rather than an introduction
 //
 // --shots photographs each intro at the start of every scene, so a person can LOOK at them.
 // It checks each spec first: the right number of finds, the length limits, a known presenter and
@@ -13,7 +15,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
-const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const onlyAt = args.indexOf('--only'); // --only park,moon or --only=park,moon
+const only = (onlyAt >= 0 ? args[onlyAt + 1] || '' : (args.find((a) => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);
+if (onlyAt >= 0 && !only.length) { console.error('--only needs world keys'); process.exit(1); }
 const shotsAt = args.indexOf('--shots');
 const shots = shotsAt >= 0 ? resolve(args[shotsAt + 1]) : null;
 const URL_ = process.env.STAGES_URL || 'http://localhost:5193/';
@@ -35,6 +39,20 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(URL_, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__stages?.project, null, { timeout: 30000 });
+
+const project = args.indexOf('--project');
+if (project >= 0) {
+  const [id, key] = args[project + 1].split('=');
+  const text = await page.evaluate(async (wanted) => {
+    const { GALLERY } = await import('/src/templates/index.js');
+    const { toFileText } = await import('/src/project/Project.js');
+    return toFileText(await GALLERY.find((g) => g.id === wanted).build());
+  }, id);
+  for (const dir of ['public/intros', 'HiFi/public/intros']) writeFileSync(resolve(ROOT, dir, `${key}.edusim-stages.json`), text);
+  console.log(`ok    ${key} is ${id}: ${(text.length / 1024).toFixed(0)} KB`);
+  await browser.close();
+  process.exit(0);
+}
 
 const specs = await page.evaluate(async () => {
   const { INTRO_SPECS } = await import('/src/templates/intros/index.js');

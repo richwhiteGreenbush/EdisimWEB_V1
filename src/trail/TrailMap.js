@@ -38,7 +38,10 @@ export function drawTrailMap(ctx, w, h, {
 
   // The land.
   const m = w * 0.022;
-  const box = { x: m, y: head + m * 0.6, w: w - 2 * m, h: h - head - foot - m * 1.2 };
+  // Past a dozen stops there is no room for a name beside every number: the numbers stay on the map and the
+  // names go in a list next to it. (The Map panel has its own list, of buttons.)
+  const many = stops.length > 12, list = many && title ? w * 0.4 : 0;
+  const box = { x: m, y: head + m * 0.6, w: w - 2 * m - list, h: h - head - foot - m * 1.2 };
   ctx.save();
   roundRect(ctx, box.x, box.y, box.w, box.h, w * 0.028);
   ctx.fillStyle = ground;
@@ -50,7 +53,7 @@ export function drawTrailMap(ctx, w, h, {
   const all = [[...you], ...stops.map((s) => [s.x, s.z]), ...path].map(flat);
   let x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
   let y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
-  const padX = w * 0.12, padTop = w * 0.055, padBottom = w * (title ? 0.092 : 0.07);
+  const padX = w * (many ? 0.05 : 0.12), padTop = w * 0.055, padBottom = w * (title ? 0.092 : 0.07);
   const scale = Math.min((box.w - 2 * padX) / Math.max(20, x1 - x0), (box.h - padTop - padBottom) / Math.max(20, y1 - y0));
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const midX = box.x + box.w / 2, midY = box.y + (box.h - padBottom + padTop) / 2;
@@ -95,7 +98,7 @@ export function drawTrailMap(ctx, w, h, {
   }
 
   // Labels: beside the disc, on whichever side is clearest.
-  const R = w * (title ? 0.031 : 0.0265);
+  const R = w * (title ? 0.031 : 0.0265) * (many ? (title ? 0.74 : 1.26) : 1);
   const marks = stops.map((s) => ({ s, p: at([s.x, s.z]) }));
   const youAt = at(you);
   const taken = marks.map(({ p }) => [p[0] - R, p[1] - R, p[0] + R, p[1] + R]);
@@ -128,7 +131,7 @@ export function drawTrailMap(ctx, w, h, {
   };
   // Those with most neighbours choose first.
   const crowd = (m) => marks.reduce((n, o) => n + (o !== m && Math.hypot(o.p[0] - m.p[0], o.p[1] - m.p[1]) < w * 0.16 ? 1 : 0), 0);
-  for (const { s, p } of [...marks].sort((a, b) => crowd(b) - crowd(a))) label(s.title, p, R);
+  if (!many) for (const { s, p } of [...marks].sort((a, b) => crowd(b) - crowd(a))) label(s.title, p, R);
   label('You are here', youAt, R * 1.2, true);
   ctx.strokeStyle = 'rgba(30, 42, 58, 0.55)';
   ctx.lineWidth = w * 0.0022;
@@ -201,6 +204,21 @@ export function drawTrailMap(ctx, w, h, {
     spots.push({ number: s.number, u: p[0] / w, v: p[1] / h });
   }
   ctx.restore();
+
+  if (list) {
+    const rowH = box.h / stops.length, x = w - m - list + w * 0.03, r = rowH * 0.43;
+    stops.forEach((s, i) => {
+      const y = box.y + rowH * (i + 0.5);
+      ctx.fillStyle = stopColor(s.number, s.color);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `700 ${r * 1.25}px ${FONT}`; ctx.fillText(String(s.number), x, y + r * 0.07);
+      ctx.fillStyle = ink; ctx.textAlign = 'left';
+      let t = rowH * 0.78;
+      do { ctx.font = `600 ${t}px ${FONT}`; t -= 1; } while (t > 8 && ctx.measureText(s.title).width > list - w * 0.075);
+      ctx.fillText(s.title, x + r + w * 0.012, y + rowH * 0.03);
+    });
+  }
 
   if (title) {
     let t = head * 0.6;

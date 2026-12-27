@@ -31,7 +31,7 @@ export const CLASSIC_EXTENT = 290;
 export const GROUND_SIZE = 440; // feet covered by the painted ground mask
 export const FAR_TERRAIN_RADIUS = 9000;
 
-export const BOOT_WORLD = 'park';
+export const BOOT_WORLD = 'pavilion';
 
 // Budgets. The main app is held to ~1.5M triangles and under 1000 draw calls a frame, because
 // its target is integrated graphics. HiFi targets current machines with discrete GPUs and is

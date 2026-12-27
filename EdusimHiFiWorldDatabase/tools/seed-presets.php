@@ -64,11 +64,22 @@ $SHOT_DIRS = [
  * chosen to be worth clicking -- a tag only one world has is a dead end.
  */
 $WORLDS = [
+    'pavilion' => [
+        'title' => 'The Grand Pavilion',
+        'tags'  => 'hifi, starter, official, building, indoors',
+        'description' =>
+            "The world every new visitor lands in: a world's fair under a great glass dome, with Hazel the owl in the "
+            . "middle of it. Round her stand ten glowing portals, one for each of the ten main worlds. Walk into one "
+            . "and you are there. Each of those worlds has a portal behind you as you arrive that brings you back.\n\n"
+            . "On the avenue outside, eight booths show what you can do in Edusim: build with shapes, place models, "
+            . "paint, light, code, fly over it all, put on a 2D Stage, and save and share your work. The rocket at the "
+            . "Builders' Yard is already programmed. Press its green arrow, then open the program and change it.",
+    ],
     'park' => [
         'title' => 'The Park',
         'tags'  => 'hifi, outdoors, nature, official, starter',
         'description' =>
-            "The world every new visitor lands in. A great meadow with a pond and a pair of Canada geese, "
+            "A great meadow with a pond and a pair of Canada geese, "
             . "a bandstand, a playground, a stone arch bridge, flower beds and the old bear dens, all laid "
             . "out the way a Victorian city park was: one path that loops all the way round, and something worth "
             . "walking to at every stop.\n\n"

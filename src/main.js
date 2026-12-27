@@ -34,6 +34,7 @@ import { Cinema, arrivalRig, flyRig } from './Cinema.js';
 import { configureStages3D } from './stages3d/StageObject.js';
 import { installStagesLink, takeStagesToken } from './stages3d/link.js';
 import { isIntroRecord } from './stages3d/intros.js';
+import { installPortals, doorwaySpawn, HUB_WORLD } from './portals/Portals.js';
 import { PhotoMode } from './PhotoMode.js';
 import { SettingsPanel } from './SettingsPanel.js';
 import { EYE_HEIGHT, PALETTE_SWATCHES, DEFAULT_THEME, BOOT_WORLD, WORLD_GALLERY_URL } from './config.js';
@@ -107,9 +108,12 @@ const constructionManager = new ConstructionManager({
 // `except` names props to leave out: an Edusim Stages project converted into My World arrives
 // without My World's three building signboards, which are about a different activity and would
 // stand between the student and their stage (src/stages3d/link.js).
-async function loadPresetWorld(name, { except = [], intro = true } = {}) {
+// `from` is the world a student has walked back from: they step out of its portal, not in at the gate.
+async function loadPresetWorld(name, { except = [], intro = true, from = null } = {}) {
   const built = buildPresetWorldRecords(name, { groundHeightAt });
-  const { spawn, label } = built;
+  const { label } = built;
+  const doorway = name === HUB_WORLD ? doorwaySpawn(built.records, from) : null;
+  const spawn = doorway || built.spawn;
   // `intro: false` leaves out the world's intro stage (src/stages3d/intros.js): a world built round a
   // student's own converted project should have only their stage in it.
   const records = built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop)) && (intro || !isIntroRecord(r)));
@@ -121,7 +125,7 @@ async function loadPresetWorld(name, { except = [], intro = true } = {}) {
   // length -- and until now that frame was delivered as a hard cut. The swoop ends
   // exactly on it, and arrivalRig returns null when the student has asked for no camera
   // movement, so this is also how that preference is honoured.
-  const swoop = arrivalRig(cinema, spawn);
+  const swoop = doorway ? null : arrivalRig(cinema, spawn);
   if (swoop) cinema.take('Arrival', swoop);
   // Anything with `when this world opens` on it starts now -- while the camera is still
   // flying in, which is exactly when a student should see it happen.
@@ -149,17 +153,21 @@ async function openSharedWorld(id) {
   await arriveInWorld(records, 'shared');
 }
 
-async function arriveInWorld(records, statsLabel) {
+function leaveWorld() {
   cinema.release();
   buildGizmo.deactivate();
   objectMenu.close();
   primitiveMenu.close();
-  const spawn = await worldStore.loadFromRecords(records);
-  setStatsWorld(statsLabel);
   setSunPhase(null);
   lastSunPhase = null;
   menu.resetSunSlider();
   player.setEyeHeight(EYE_HEIGHT);
+}
+
+async function arriveInWorld(records, statsLabel) {
+  leaveWorld();
+  const spawn = await worldStore.loadFromRecords(records);
+  setStatsWorld(statsLabel);
   // Stand them where the world says, and at the app's own default spot if it does not say --
   // which is every world file exported before spawns existed. Moving them at all is not
   // optional: they may be standing 150ft out in the fog of a world that no longer exists.
@@ -309,10 +317,11 @@ const menuActions = {
     }
   },
   loadWorldFile: () => loadWorldInput.click(),
-  loadPreset: (name) => {
+  loadPreset: (name, { from = null } = {}) => {
     menu.close();
     menu.toast('Building the world…');
-    loadPresetWorld(name)
+    leaveWorld();
+    return loadPresetWorld(name, { from })
       .then((label) => menu.toast(`${label} is ready — walk in and take a look.`, { tone: 'success' }))
       .catch((err) => {
         console.error(`Failed to load preset world "${name}":`, err);
@@ -513,7 +522,15 @@ const objectMenu = new ObjectMenu({
   // Clicking a world-portal billboard runs the same action Load World does. It is the
   // only way to reach a preset marked `hidden` -- 1940's New York is reachable from the
   // billboard behind the Library and from nowhere else.
-  onPortalClick: (name) => menuActions.loadPreset(name),
+  // A walk-in portal (props/pavilion/Portal.js) carries the student up to it and through.
+  onPortalClick: (name, object3D) => (object3D.userData.portalGate && portals ? portals.enter(object3D) : menuActions.loadPreset(name)),
+});
+// Walking through a portal: the student's own steps, watched against every gate in the world.
+const portals = studioMode || inspectModelId ? null : installPortals({
+  registry, player, cinema, menu, worldStore,
+  saveWorld: menuActions.saveWorld,
+  travel: (name, options) => menuActions.loadPreset(name, options),
+  openWorlds: menuActions.worldDatabase,
 });
 // The map, the numbered posts and the Map control, in any world that has a trail.
 const trail = studioMode || inspectModelId ? null : installTrail({ registry, objectMenu, cinema, player, menu });
@@ -706,7 +723,7 @@ timer.connect(document);
 if (import.meta.env.DEV) {
   window.__debug = {
     camera, player, renderer, scene, THREE, menu, registry, importManager, drawTool, stagesLink, cinema,
-    microbit: microbitLink?.hub, trail,
+    microbit: microbitLink?.hub, trail, portals,
     worldStore, objectMenu, touchNav, programManager, programEditor, playIconManager, speechBubbles,
     webBrowserManager, vrView, constructionManager, primitiveMenu, markerTrail, buildGizmo,
     motion, cinema, photoMode, settingsPanel, windUniforms, setWind, modelDatabase, worldDatabase,
@@ -753,6 +770,7 @@ function frame(dt, { render = true } = {}) {
   // its subject before programManager.tick() would be exactly one frame stale -- invisible
   // under `glide`, eight feet of lag under `forever { moveForward 8 }`.
   cinema.tick(dt);
+  portals?.tick(); // where the student now is, whoever moved them
   markerTrail.tick();
   playIconManager.tick();
   speechBubbles.tick();

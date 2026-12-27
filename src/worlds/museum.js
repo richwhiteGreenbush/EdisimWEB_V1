@@ -190,6 +190,7 @@ export default function museumLayout() {
   return {
     theme: 'museum',
     spawn: { x: 0, z: 112, yaw: 0 },
+    home: [0, 125], // in front of the hedge
     items,
     trail: {
       surface: 'carpet',

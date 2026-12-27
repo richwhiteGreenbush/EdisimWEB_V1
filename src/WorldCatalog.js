@@ -66,7 +66,7 @@ function revealsSecret(words, index) {
   return words.length >= 2 && words.every((word) => fieldScore(word, index.title, 1) > 0);
 }
 
-/** Best match first. With no query, the order the server sent: the ten main worlds, then most opened first. */
+/** Best match first. With no query, the order the server sent: the Grand Pavilion, the ten main worlds, then most opened first. */
 export function searchWorlds(query, worlds) {
   const words = wordsOf(query);
   if (!words.length) return worlds.filter((world) => !world.secret);

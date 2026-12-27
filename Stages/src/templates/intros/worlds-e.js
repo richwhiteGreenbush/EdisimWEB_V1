@@ -1,6 +1,20 @@
 // World intros (see ./kit.js for the spec). Keys are PERSISTED in every world's intro stage record.
 export default [
   {
+    key: 'pavilion',
+    title: 'The Grand Pavilion',
+    tagline: 'A world’s fair, with ten worlds to walk into',
+    presenter: 'toon-maya',
+    accent: '#d99a1c',
+    hello: 'Welcome to the fair! Hazel is inside.',
+    finds: [
+      ['✨', 'Walk into a glowing portal and you are there'],
+      ['🦉', 'Say hello to Hazel the owl under the dome'],
+      ['🎪', 'Every booth shows you something you can do'],
+    ],
+    code: 'Launch the rocket at the Builders’ Yard, then change it',
+  },
+  {
     key: 'solar',
     title: 'Solar System Walk',
     tagline: 'Walk from the Sun all the way to Neptune',

@@ -76,6 +76,7 @@ import { HiFiPanel } from './HiFiPanel.js';
 import { enableStagesStats, setStatsEdition } from '../../src/BuildStats.js';
 import { wireMicrobit } from '../../src/microbit/wire3d.js';
 import { installTrail } from '../../src/trail/Trail.js';
+import { installPortals, doorwaySpawn, HUB_WORLD } from '../../src/portals/Portals.js';
 
 // ---- HiFi keeps its own saved world -------------------------------------------------------
 // WorldStore opens the IndexedDB database named in the MAIN app's config, and IndexedDB is
@@ -152,9 +153,12 @@ const bridge = new ThreeBridge({ scene: bscene, threeScene: scene, pipeline, lig
 // `except` names props to leave out: an Edusim Stages project converted into My World arrives
 // without My World's three building signboards, which are about a different activity and would
 // stand between the student and their stage (src/stages3d/link.js).
-async function loadPresetWorld(name, { except = [], intro = true } = {}) {
+// `from`: as in the main app, a student walking back into the Pavilion steps out of the portal they went in by.
+async function loadPresetWorld(name, { except = [], intro = true, from = null } = {}) {
   const built = buildPresetWorldRecords(name, { groundHeightAt });
-  const { spawn, label } = built;
+  const { label } = built;
+  const doorway = name === HUB_WORLD ? doorwaySpawn(built.records, from) : null;
+  const spawn = doorway || built.spawn;
   // `intro: false` leaves out the world's intro stage (src/stages3d/intros.js): a world built round a
   // student's own converted project should have only their stage in it.
   const records = built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop)) && (intro || !isIntroRecord(r)));
@@ -162,7 +166,7 @@ async function loadPresetWorld(name, { except = [], intro = true } = {}) {
   worldReady = true; // here too: a load that overtook the boot's own has to lift the loading screen itself
   player.resetTo(spawn);
   // ?still=1 skips the arrival swoop: a screenshot wants the arrival FRAME, not the flight to it.
-  const swoop = params.has('still') ? null : arrivalRig(cinema, spawn);
+  const swoop = params.has('still') || doorway ? null : arrivalRig(cinema, spawn);
   if (swoop) cinema.take('Arrival', swoop);
   programManager.broadcast('start');
   lastSunPhase = null;
@@ -180,18 +184,22 @@ async function openSharedWorld(id) {
   await arriveInWorld(parseWorldPayload(await fetchShared(id)));
 }
 
-async function arriveInWorld(records) {
+function leaveWorld() {
   cinema.release();
   buildGizmo.deactivate();
   objectMenu.close();
   primitiveMenu.close();
-  const spawn = await worldStore.loadFromRecords(records);
-  worldReady = true;
   setSunPhase(null);
   environment.setPhase(null);
   lastSunPhase = null;
   menu.resetSunSlider();
   player.setEyeHeight(EYE_HEIGHT);
+}
+
+async function arriveInWorld(records) {
+  leaveWorld();
+  const spawn = await worldStore.loadFromRecords(records);
+  worldReady = true;
   player.resetTo(spawn || undefined);
   const swoop = params.has('still') ? null : arrivalRig(cinema, spawn || undefined);
   if (swoop) cinema.take('Arrival', swoop);
@@ -292,10 +300,11 @@ const menuActions = {
     }
   },
   loadWorldFile: () => loadWorldInput.click(),
-  loadPreset: (name) => {
+  loadPreset: (name, { from = null } = {}) => {
     menu.close();
     menu.toast('Building the world…');
-    return loadPresetWorld(name)
+    leaveWorld();
+    return loadPresetWorld(name, { from })
       .then((label) => menu.toast(`${label} is ready — walk in and take a look.`, { tone: 'success' }))
       .catch((err) => {
         console.error(`Failed to load preset world "${name}":`, err);
@@ -402,7 +411,14 @@ const drawTool = new DrawTool({ scene, camera, groundHeightAt, menu, registry, o
 const programEditor = new ProgramEditor({ registry, worldStore, programManager, menu, playIconManager });
 const objectMenu = new ObjectMenu({
   scene, camera, domElement: canvas, registry, menu, worldStore, programEditor, cinema, modelDatabase,
-  onPortalClick: (name) => menuActions.loadPreset(name),
+  onPortalClick: (name, object3D) => (object3D.userData.portalGate ? portals.enter(object3D) : menuActions.loadPreset(name)),
+});
+// Walking through a portal, as in the main app.
+const portals = installPortals({
+  registry, player, cinema, menu, worldStore,
+  saveWorld: menuActions.saveWorld,
+  travel: (name, options) => menuActions.loadPreset(name, options),
+  openWorlds: menuActions.worldDatabase,
 });
 // The map, the numbered posts and the Map control, in any world that has a trail.
 const trail = installTrail({ registry, objectMenu, cinema, player, menu });
@@ -580,6 +596,7 @@ engine.runRenderLoop(() => {
   motion.tick(dt);
   programManager.tick();
   cinema.tick(dt);
+  portals.tick();
   markerTrail.tick();
   playIconManager.tick();
   speechBubbles.tick();
@@ -634,7 +651,7 @@ engine.runRenderLoop(() => {
 if (import.meta.env.DEV) {
   window.__debug = {
     THREE, scene, camera, player, registry, worldStore, menu, menuActions, modelDatabase, worldDatabase, playIconManager, programManager, programEditor, objectMenu,
-    microbit: microbitLink?.hub, trail,
+    microbit: microbitLink?.hub, trail, portals,
     constructionManager, primitiveMenu, buildGizmo, drawTool, importManager, webBrowserManager, markerTrail, cinema, vrView,
     engine, bscene, bcamera, environment, terrain, pipeline, grass, water, lights, kit, natives, bridge, refreshGround, touchNav, stagesLink,
   };
