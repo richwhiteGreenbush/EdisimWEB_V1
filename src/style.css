@@ -388,16 +388,16 @@ html, body {
    workspace's right edge and the Save button, so the Program panel moves left to make room. */
 body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-overlay {
   justify-content: flex-start;
-  padding-left: max(12px, calc((100vw - 920px - 324px) / 2));
+  padding-left: max(12px, calc((100vw - 1080px - 324px) / 2));
 }
 
 body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-panel {
-  width: min(920px, calc(100vw - 348px));
+  width: min(1080px, calc(100vw - 348px));
 }
 
 #program-panel {
-  width: min(920px, 94vw);
-  height: min(640px, 88vh);
+  width: min(1080px, 95vw);
+  height: min(720px, 90vh);
   background: rgba(24, 28, 33, 0.98);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
@@ -463,6 +463,7 @@ body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-panel {
 
 /* Panels swapped by the toggle. These ids carry display rules of their own, which beat
    the UA's [hidden] default -- so hidden needs restating explicitly. */
+#program-cats[hidden],
 #program-palette[hidden],
 #program-workspace[hidden],
 #program-text-pane[hidden],
@@ -769,230 +770,6 @@ body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-panel {
   display: flex;
   gap: 10px;
   min-height: 0;
-}
-
-#program-palette {
-  /* Sized to the widest block template, which is now
-     "glide [10] feet over [2] seconds [smoothly]". The labels are nowrap, so a palette narrower than its
-     longest block overflows sideways rather than wrapping. Re-measure this whenever a longer
-     block is added. */
-  width: 376px;
-  flex-shrink: 0;
-  overflow-y: auto;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pe-palette-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pe-palette-heading {
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0 2px;
-}
-
-.pe-palette-section[hidden],
-.pe-add-microbit[hidden] {
-  display: none;
-}
-
-/* The micro:bit category's heading carries its Connect button. */
-.pe-palette-heading-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.pe-microbit-connect {
-  border: 0;
-  border-radius: 6px;
-  padding: 3px 9px;
-  background: #0f9fa8;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-}
-
-/* At the foot of the palette, where Scratch keeps its extension button. */
-.pe-add-microbit {
-  margin-top: 4px;
-  border: 1px dashed rgba(15, 159, 168, 0.7);
-  border-radius: 8px;
-  padding: 8px;
-  background: rgba(15, 159, 168, 0.12);
-  color: #7fe0e6;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pe-add-microbit:hover {
-  background: rgba(15, 159, 168, 0.22);
-}
-
-#program-workspace {
-  flex: 1;
-  overflow: auto;
-  background: #eef2f5;
-  border-radius: 8px;
-  padding: 14px;
-  position: relative;
-}
-
-.pe-empty-hint {
-  color: #7c8a94;
-  font-size: 13px;
-  padding: 8px 2px;
-}
-
-.pe-block-wrap {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 5px;
-}
-
-/* Smooth-edged pills, with no jigsaw nub on the top edge -- see the note in
-   ProgramEditor.renderBlockChrome(). The order they run in is carried by the stack
-   itself and by the drop indicator, so nothing is lost by dropping the tab, and the
-   highlight along the top edge does the same "this is a raised object" job the nub's
-   silhouette used to. */
-.pe-block {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 6px 11px;
-  border-radius: 11px;
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 1px 2px rgba(0, 0, 0, 0.16),
-    0 2px 6px rgba(15, 30, 45, 0.14);
-}
-
-.pe-label {
-  white-space: nowrap;
-}
-
-.pe-field {
-  width: 46px;
-  border: none;
-  border-radius: 10px;
-  padding: 2px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  color: #333;
-  background: rgba(255, 255, 255, 0.92);
-}
-
-/* Text fields carry a message rather than a number, so they need real room -- at the
-   number field's 46px "hello" does not fit, let alone anything a student would write.
-   They also read left-aligned: centred text in a wide box looks like a caption. */
-.pe-field-text {
-  width: 104px;
-  text-align: left;
-  font-weight: 500;
-}
-
-.pe-field[type='color'] {
-  width: 26px;
-  height: 20px;
-  padding: 0;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.pe-delete {
-  margin-left: auto;
-  width: 18px;
-  height: 18px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.2);
-  color: #fff;
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.pe-delete:hover {
-  background: rgba(0, 0, 0, 0.35);
-}
-
-/* The C-block's left arm. Rounded at both ends and inset a little so it reads as one
-   continuous stroke running from the header down to the footer, rather than as a bar
-   that stops dead. */
-.pe-body {
-  margin-left: 16px;
-  margin-top: -2px;
-  padding: 5px 0 5px 12px;
-  border-left: 5px solid var(--pe-cat-color, #999);
-  border-radius: 0 0 0 4px;
-  min-height: 10px;
-}
-
-.pe-body-empty {
-  color: #9aa5ab;
-  font-size: 11.5px;
-  font-style: italic;
-  padding: 4px 2px;
-}
-
-.pe-footer {
-  height: 11px;
-  width: 42px;
-  margin-top: -2px;
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-}
-
-.pe-ghost {
-  position: fixed;
-  z-index: 40;
-  pointer-events: none;
-  opacity: 0.9;
-  transform: scale(1.02);
-}
-
-.pe-ghost-delete {
-  opacity: 0.45;
-  filter: grayscale(0.6);
-}
-
-#program-drop-indicator {
-  position: fixed;
-  height: 4px;
-  border-radius: 2px;
-  /* Same accent blue used everywhere else (menu links, swatch selection ring),
-     not a one-off shade. */
-  background: #7dd3fc;
-  z-index: 36;
-  box-shadow: 0 0 6px rgba(125, 211, 252, 0.8);
-  pointer-events: none;
-}
-
-#program-drop-indicator[hidden] {
-  display: none;
 }
 
 #program-actions {
@@ -2045,83 +1822,6 @@ body.vr-active #toast-host {
 .om-field input[type='range'] {
   width: 128px;
   accent-color: #4ade80;
-}
-
-/* A short text field, for a block with two of them on one line. */
-.pe-field-short {
-  width: 62px;
-}
-
-/* A variable's own name: a word, so it reads left-aligned, in the block's own green family
-   so it is plainly not the same kind of box as a number. */
-.pe-field-name {
-  width: 56px;
-  font-weight: 700;
-  color: #1e5e30;
-  background: #e4f6e8;
-}
-
-/* The arrow beside a number field. Closed it is only the arrow, because the text of the
-   option is what the student sees once it is open. Options carry their own colour for that. */
-.pe-var-picker {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 18px;
-  padding: 0;
-  margin-left: -3px;
-  cursor: pointer;
-  color: transparent;
-  background: rgba(255, 255, 255, 0.55) center / 9px 6px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'%3E%3Cpath d='M0 0h9L4.5 6z' fill='%23333'/%3E%3C/svg%3E");
-}
-
-.pe-var-picker[hidden],
-.pe-field[hidden] {
-  display: none;
-}
-
-.pe-var-picker option {
-  color: #222;
-}
-
-/* Holding a variable, the picker IS the field: a pill showing the name. */
-.pe-var-picker.pe-var-active {
-  width: auto;
-  min-width: 30px;
-  max-width: 96px;
-  margin-left: 0;
-  padding: 2px 8px;
-  font-weight: 700;
-  color: #1e5e30;
-  background: #e4f6e8;
-  text-align: center;
-}
-
-/* A name nothing sets any more. */
-.pe-var-picker.pe-var-unknown {
-  color: #fff;
-  background: #d3433a;
-}
-
-/* A dropdown param inside a block. Sized and coloured to sit in a block pill exactly as
-   the number and text fields do -- a select that looks like a browser default reads as
-   part of the page rather than as part of the block. */
-.pe-field-select {
-  min-width: 84px;
-  padding: 1px 4px;
-  cursor: pointer;
-}
-
-/* The micro:bit's choices are phrases (`tilt left-right`, `is turned face down`), which 84px
-   cuts off mid-word, so its selects take the width of their longest option. */
-.pe-cat-microbit .pe-field-select:not(.pe-field-compact) {
-  width: auto;
-}
-
-/* An operator: one or two characters that do not need 84px. */
-.pe-field-compact {
-  width: auto;
-  min-width: 34px;
 }
 
 /* --- The settings panel ------------------------------------------------------- */

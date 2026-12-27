@@ -37,7 +37,7 @@ function commandTable() {
     const rows = one.map((c, i) => ({ c, pro: two[i] })).filter(({ c }) => c.category === category);
     out.push(`    <section class="qs">
       <div class="qs-head"><span class="qs-num" style="background:${CATEGORIES[category].fill}">${CATEGORIES[category].name[0]}</span>
-        <div><h3>${CATEGORIES[category].name}</h3>${category === 'microbit' ? '\n          <p>Only for a program that uses a BBC micro:bit (Add micro:bit, at the foot of the blocks). Each line here is one choice from its block; every other choice is written the same way.</p>' : ''}</div>
+        <div><h3>${CATEGORIES[category].name}</h3>${category === 'microbit' ? '\n          <p>Only for a program that uses a BBC micro:bit (Add micro:bit, under the block categories). Each line here is one choice from its block; every other choice is written the same way.</p>' : ''}</div>
       </div>
       <table class="forms">
         <thead><tr><th>Basic Beginner</th><th>Basic Pro</th></tr></thead>

@@ -37,9 +37,10 @@
      (WonderHalls/site/), in the Wonderhalls page's layout and the home page's look.
      It cannot live at /app/, which IS the app.
        hero          wordmark with Hazel in a hard hat, a build scene, five ways in (#start)
+       #ten-worlds   Rich's ten main worlds, in order: a card each, three places to peek at, and the dice
        #build        1. Build: stretch, lift, join, render; and what else is in the box
        #code         2. blocks, Basic Beginner and Basic Pro
-       #worlds       3. the World Database: eight featured worlds, topic links
+       #worlds       3. the World Database: the panel, topic links, five more favorites
        #models       4. the Model Database: the spinning shelf, the types, Inspect
        #hifi         5. Edusim HiFi (the one dark band; keeps the graphics-card honesty line)
        #lessons      Hazel and the lessons: three paths, world guide cards, the book
@@ -47,8 +48,8 @@
        #teachers     plans, special projects, privacy
      Rules it keeps, all the root CLAUDE.md's: links INTO the apps are absolute with a trailing
      slash; links to the rest of docs/ are relative; a world link carries a GALLERY id keyed by
-     title (main gallery: Park 1, Voyage 7, Egypt 11, Solar 12, Robots 35, Volcano 37,
-     Wonderland 40, Butterfly 43; HiFi gallery: Park 1, Moon 4, Mars 5, Dinosaur 6,
+     title (main gallery: Park 1, Museum 2, Library 3, Moon 4, Mars 5, Dinosaur 6, Voyage 7,
+     Sea 10, Egypt 11, Solar 12, Bugs 24, Robots 35, Volcano 37, Wonderland 40, Butterfly 43; HiFi gallery: Park 1, Moon 4, Mars 5, Dinosaur 6,
      Machu Picchu 21, Neighborhood 40); link text names the world; no world or model counts.
      ====================================================================== -->
 
@@ -65,7 +66,7 @@
     <ul class="nav-links">
       <li><a href="#build" style="--dot: var(--orange);">🔨 Build</a></li>
       <li><a href="#code" style="--dot: var(--purple);">🧩 Code</a></li>
-      <li><a href="#worlds" style="--dot: var(--green);">🗺️ Worlds</a></li>
+      <li><a href="#ten-worlds" style="--dot: var(--green);">🗺️ Worlds</a></li>
       <li><a href="#models" style="--dot: #2db2c4;">🫀 Models</a></li>
       <li><a href="#hifi" style="--dot: var(--blue);">✦ HiFi</a></li>
       <li class="nav-sep" aria-hidden="true"></li>
@@ -109,6 +110,7 @@
     <p class="hero-sub">A free 3D world in your browser. Stretch simple shapes into <strong class="t-a">anything you can
       imagine</strong>, program it with <strong class="t-a2">blocks or Python-style code</strong>, and walk into
       <strong class="t-c">worlds made for learning</strong>.</p>
+    <a class="btn btn-primary btn-big hero-pick" href="#ten-worlds">🗺️ Pick a world to explore ↓</a>
     <ul class="hero-facts" aria-label="What it costs you">
       <li>🆓 Free</li>
       <li>🙈 No account</li>
@@ -191,6 +193,121 @@
     </svg>
   </div>
 </header>
+
+<!-- ============ the ten main worlds ============
+     Rich's ten, in Rich's order: the same list as EWD_MAIN_WORLDS in the gallery's lib/helpers.php and the first
+     ten in the app's World Database. Ids are the MAIN gallery's. Each card's pictures are assets/ten/<key>_0..3.jpg,
+     from tools/ten-worlds-pictures.mjs, and data-peeks names them in that order (they are trail stops, so the names
+     must stay the ones on the signs in the world). -->
+<section class="band ten" id="ten-worlds" aria-labelledby="ten-title">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="sticker" style="--c: var(--red);">🌟 Start exploring</span>
+      <h2 id="ten-title">Ten big worlds. <span class="hl" style="--c: #fff;">Where to first?</span></h2>
+      <p>Click one and you are standing in it. Press <strong>Next</strong> to go from stop to
+        stop, and try the challenges on the way. Tap a card's little pictures to peek inside before you go.</p>
+      <div class="dice-row" hidden>
+        <button class="btn btn-dice" type="button" id="dice"><span class="dice-face" aria-hidden="true">🎲</span> Pick one for me!</button>
+        <p class="dice-says" id="dice-says" role="status"></p>
+      </div>
+    </div>
+
+    <ol class="ten-grid">
+      <li class="tw tw-wide" id="world-park" style="--c: #8fe07d;" data-name="The Park" data-key="park" data-peeks="⛲ Fountain Garden|🛝 The Playground|🦆 The Pond|🦋 Butterfly Meadow">
+        <div class="tw-pic"><img src="assets/ten/park_0.jpg" width="1100" height="688" loading="lazy" alt="A stone fountain with pink blossom trees on both sides, a small stone bridge and a hot air balloon in the sky." /><span class="tw-num" aria-hidden="true">1</span><span class="tw-where">⛲ Fountain Garden</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Start here</p>
+          <h3>The Park <span aria-hidden="true">🌳</span></h3>
+          <p class="tw-line">Find the geese on the pond, the bandstand and the playground. Then write a program that sends the geese out for a paddle.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=1" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open The Park</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw" id="world-dinosaur" style="--c: #ffb14d;" data-name="Dinosaur Island" data-key="dinosaur" data-peeks="🦖 T. rex Ridge|🥚 The Nest|🦕 Long-Neck Lagoon|🌋 Volcano Lookout">
+        <div class="tw-pic"><img src="assets/ten/dinosaur_0.jpg" width="720" height="450" loading="lazy" alt="A Tyrannosaurus rex on a rocky ridge with a smoking volcano behind it and pterosaurs in the sky." /><span class="tw-num" aria-hidden="true">2</span><span class="tw-where">🦖 T. rex Ridge</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Watch your step</p>
+          <h3>Dinosaur Island <span aria-hidden="true">🦖</span></h3>
+          <p class="tw-line">Stand next to a T. rex that is 13 feet tall at the hip. Then find the nest, the lagoon and the volcano.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=6" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open Dinosaur Island</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw" id="world-mars" style="--c: #ff9272;" data-name="On Mars" data-key="mars" data-peeks="🔴 The Dome|🛏️ Life Inside|🚁 Helicopter Hill|🛞 Rover Garage">
+        <div class="tw-pic"><img src="assets/ten/mars_0.jpg" width="720" height="450" loading="lazy" alt="An astronaut waving outside a glass dome marked Mars Base One on red Martian ground." /><span class="tw-num" aria-hidden="true">3</span><span class="tw-where">🔴 The Dome</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Pack a spacesuit</p>
+          <h3>On Mars <span aria-hidden="true">👩‍🚀</span></h3>
+          <p class="tw-line">Step inside a glass dome, program the little helicopter to fly, and see what is parked in the rover garage.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=5" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open On Mars</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw tw-dark" id="world-moon" style="--c: #26335c;" data-name="The Moon" data-key="moon" data-peeks="🚀 The Lunar Module|🛞 The Lunar Rover|🏠 Moon Base|🛰️ Launch Pad">
+        <div class="tw-pic"><img src="assets/ten/moon_0.jpg" width="720" height="450" loading="lazy" alt="The gold and silver lunar module on the Moon, with the Earth in a black sky full of stars." /><span class="tw-num" aria-hidden="true">4</span><span class="tw-where">🚀 The Lunar Module</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Earth is up in the sky</p>
+          <h3>The Moon <span aria-hidden="true">🌕</span></h3>
+          <p class="tw-line">Walk up to the gold lunar lander, look for the footprints, and send the Moon buggy out to hunt for rocks.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=4" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open The Moon</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw" id="world-library" style="--c: #8accff;" data-name="The Library" data-key="library" data-peeks="📖 The Reading Room|🧸 Story Corner|🌍 Maps and Globes|🛎️ The Welcome Desk">
+        <div class="tw-pic"><img src="assets/ten/library_0.jpg" width="720" height="450" loading="lazy" alt="A long reading room under a painted arched ceiling, with walls of books and a blue carpet down the middle." /><span class="tw-num" aria-hidden="true">5</span><span class="tw-where">📖 The Reading Room</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Shh! The cat is asleep</p>
+          <h3>The Library <span aria-hidden="true">📚</span></h3>
+          <p class="tw-line">Find the sleeping cat, flop into Story Corner, and spin the giant globe. There is a secret door, too.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=3" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open The Library</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw" id="world-museum" style="--c: #ff9fcb;" data-name="The Museum" data-key="museum" data-peeks="🏛️ The Great Hall|⚔️ Knights and Samurai|🎨 Paintings|🖌️ The Artist's Studio">
+        <div class="tw-pic"><img src="assets/ten/museum_0.jpg" width="720" height="450" loading="lazy" alt="A round hall with three stone dancers in the middle and a colorful mobile hanging over them." /><span class="tw-num" aria-hidden="true">6</span><span class="tw-where">🏛️ The Great Hall</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Knights and paint pots</p>
+          <h3>The Museum <span aria-hidden="true">🏛️</span></h3>
+          <p class="tw-line">Meet a knight and a samurai, set the giant mobile spinning, and make the glass crystals change color.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=2" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open The Museum</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw" id="world-sea" style="--c: #58dbe2;" data-name="Under the Sea" data-key="sea" data-peeks="🪸 Coral Garden|🐙 Octopus's Den|⚓ The Shipwreck|🐋 The Deep Edge">
+        <div class="tw-pic"><img src="assets/ten/sea_0.jpg" width="720" height="450" loading="lazy" alt="A wall of bright coral on white sand with a blue fish swimming over it and sunbeams coming down." /><span class="tw-num" aria-hidden="true">7</span><span class="tw-where">🪸 Coral Garden</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">Hold your breath</p>
+          <h3>Under the Sea <span aria-hidden="true">🐙</span></h3>
+          <p class="tw-line">Walk along the sea floor past an octopus, a clownfish and a shipwreck. Then look up. That is a whale!</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=10" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open Under the Sea</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw tw-dark" id="world-voyage" style="--c: #5f35c4;" data-name="Fantastic Voyage" data-key="voyage" data-peeks="❤️ The Heart|🧠 The Brain|👁️ Eyes and Ears|🦴 Bones and Muscles">
+        <div class="tw-pic"><img src="assets/ten/voyage_0.jpg" width="720" height="450" loading="lazy" alt="A giant red and blue heart standing under a huge glowing rib cage." /><span class="tw-num" aria-hidden="true">8</span><span class="tw-where">❤️ The Heart</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">You have been shrunk!</p>
+          <h3>Fantastic Voyage <span aria-hidden="true">❤️</span></h3>
+          <p class="tw-line">Now you are inside a body. Stand under the ribs beside a beating heart, a giant brain and an eye cut in half.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=7" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open Fantastic Voyage</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw" id="world-bugs" style="--c: #c9ea55;" data-name="A Bug's Life" data-key="bugs" data-peeks="🐜 The Ant Hill|🐝 Bee Balm|🍄 Toadstool Ring|🧺 The Picnic">
+        <div class="tw-pic"><img src="assets/ten/bugs_0.jpg" width="720" height="450" loading="lazy" alt="An ant hill as big as a house with ants round its door and grass towering behind it." /><span class="tw-num" aria-hidden="true">9</span><span class="tw-where">🐜 The Ant Hill</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">You are as small as an ant</p>
+          <h3>A Bug's Life <span aria-hidden="true">🐜</span></h3>
+          <p class="tw-line">The grass is as tall as a building and a strawberry is bigger than you are. Go and meet the neighbors.</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=24" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open A Bug's Life</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="tw tw-wide tw-flip" id="world-robots" style="--c: #c0a6ff;" data-name="Robot Challenge World" data-key="robots" data-peeks="🏟️ The Arena|📣 Echo's Signal|🔧 Robot Workshop|🏆 Robot Hall of Fame">
+        <div class="tw-pic"><img src="assets/ten/robots_0.jpg" width="1100" height="688" loading="lazy" alt="A giant white robot waving in the middle of an arena, with rows of colorful seats and flags behind it." /><span class="tw-num" aria-hidden="true">10</span><span class="tw-where">🏟️ The Arena</span></div>
+        <div class="tw-body">
+          <p class="tw-kicker">The big finish</p>
+          <h3>Robot Challenge World <span aria-hidden="true">🤖</span></h3>
+          <p class="tw-line">Blip, Spark, Turbo, Hopper and Echo are waiting on their pads for someone to program them. Each challenge is a bit harder than the last. Can you do all five?</p>
+          <a class="tw-go" href="https://edusim3dweb.com/app/?world=35" target="_blank" rel="noopener noreferrer">Let's go!<span class="sr-only"> Open Robot Challenge World</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+    </ol>
+
+    <p class="ten-more reveal"><a class="btn btn-ghost" href="#worlds">🗺️ There are more worlds. Show me! ↓</a></p>
+  </div>
+</section>
 
 <!-- ============ five ways in ============ -->
 <section class="band start" id="start" aria-labelledby="start-title">
@@ -370,17 +487,17 @@
   <div class="wrap">
     <div class="band-head reveal">
       <span class="chapter-num" style="--c: var(--green);"><b>3</b>World Database</span>
-      <h2 id="worlds-title">Worlds, ready to <span class="hl" style="--c: var(--green);">walk into</span></h2>
-      <p>Every world opens with one click, with no install and no sign-in, and every one has <strong>challenges already
-        standing in it</strong>: a board names something nearby, sets it a job, and shows the code to make it happen.</p>
+      <h2 id="worlds-title">Even more worlds to <span class="hl" style="--c: var(--green);">walk into</span></h2>
+      <p>The <a href="#ten-worlds">ten big worlds</a> are only the start. Every world opens with one click, with no install
+        and no sign-in, and nearly every one has <strong>challenges already standing in it</strong>: a board names something nearby, sets it a job, and shows the code to make it happen.</p>
       <p class="hunt">🔎 Some worlds have secret doors hidden inside other worlds. Happy hunting.</p>
     </div>
 
     <div class="split reveal" style="--c: var(--green);">
-      <figure><img src="assets/shots/world_database_panel.jpg" width="1200" height="750" loading="lazy" alt="The World Database panel inside Edusim: a search box, a grade menu, topics down the left (Start Here, Science, Coding, Nature, Animals, Space, History, Building) and world cards with Open buttons, Dinosaur Island and The Moon first." /></figure>
+      <figure><img src="assets/shots/world_database_panel.jpg" width="1200" height="750" loading="lazy" alt="The World Database panel inside Edusim: a search box, a grade menu, topics down the left (Start Here, Science, Coding, Nature, Animals, Space, History, Building) and, under The main worlds, cards with Open buttons for The Park, Dinosaur Island, On Mars, The Moon, The Library and The Museum." /></figure>
       <div>
         <h3>Inside the app: Worlds</h3>
-        <p>Search by topic or grade and open a world without leaving the app. If you have changed the world you are in,
+        <p>The ten main worlds come first. Search by topic or grade and open any world without leaving the app. If you have changed the world you are in,
           Edusim asks before it replaces it.</p>
         <p>On the web, the World Database has a page for every world, with what to find there and, for some, a lesson
           card.</p>
@@ -399,17 +516,8 @@
       <li style="--c: var(--orange);"><a href="https://edusim3dweb.com/worlds/?tag=history" target="_blank" rel="noopener noreferrer">🏛️ History &amp; places</a></li>
     </ul>
 
-    <h3 class="treasure-head reveal">A few favourites</h3>
-    <div class="proj-grid proj-grid-4 reveal">
-      <article class="proj" style="--c: var(--green);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_park.jpg" width="800" height="500" loading="lazy" alt="Looking through a tall stone gate marked Franklin Park, down a path to a stone fountain, with pink blossom trees on both sides." /><span class="proj-pin" aria-hidden="true">🌳</span></div>
-        <div class="proj-body">
-          <span class="proj-kicker">You start here</span>
-          <h4>The Park</h4>
-          <p>A city park laid out the way the real ones were a century ago: a bandstand, a stone bridge, geese on the pond.</p>
-          <a class="proj-open" href="https://edusim3dweb.com/app/?world=1" target="_blank" rel="noopener noreferrer">The Park <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
+    <h3 class="treasure-head reveal">More favorites</h3>
+    <div class="proj-grid proj-grid-5 reveal">
       <article class="proj" style="--c: var(--purple);">
         <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_wonderland.jpg" width="800" height="500" loading="lazy" alt="A storybook meadow under a lavender sky: Alice waves beside the path, the Mad Hatter waits at his tea table on the left, and a speech bubble on the right says I'm late!" /><span class="proj-pin" aria-hidden="true">🐇</span></div>
         <div class="proj-body">
@@ -417,15 +525,6 @@
           <h4>Alice in Wonderland</h4>
           <p>The tea party, the White Rabbit, and a Cheshire Cat fading in and out on a program you can open and read.</p>
           <a class="proj-open" href="https://edusim3dweb.com/app/?world=40" target="_blank" rel="noopener noreferrer">Alice in Wonderland <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-      <article class="proj" style="--c: var(--blue);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_robots.jpg" width="800" height="500" loading="lazy" alt="A giant white and teal robot waving from a round stage in an arena, with numbered robot pads behind it and a robot workshop on the right." /><span class="proj-pin" aria-hidden="true">🤖</span></div>
-        <div class="proj-body">
-          <span class="proj-kicker">Five robots, five programs</span>
-          <h4>Robot Challenge World</h4>
-          <p>The challenges get harder from pad 1 to pad 5. The paint on each pad is the path its program should trace.</p>
-          <a class="proj-open" href="https://edusim3dweb.com/app/?world=35" target="_blank" rel="noopener noreferrer">Robot Challenge World <span aria-hidden="true">→</span></a>
         </div>
       </article>
       <article class="proj" style="--c: var(--red);">
@@ -462,15 +561,6 @@
           <h4>Ancient Egypt</h4>
           <p>The Giza plateau, with the Sphinx in front and the pyramids behind it: the view everybody knows.</p>
           <a class="proj-open" href="https://edusim3dweb.com/app/?world=11" target="_blank" rel="noopener noreferrer">Ancient Egypt <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-      <article class="proj" style="--c: var(--red);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="A giant red and blue heart under a huge rib cage, with a brain, an eye, an ear and a skeleton round a winding path and red blood cells floating overhead." /><span class="proj-pin" aria-hidden="true">🫀</span></div>
-        <div class="proj-body">
-          <span class="proj-kicker">Inside the human body</span>
-          <h4>Fantastic Voyage</h4>
-          <p>Shrunk down, you stand under the ribs beside a beating heart, with giant organs all round you, some cut open.</p>
-          <a class="proj-open" href="https://edusim3dweb.com/app/?world=7" target="_blank" rel="noopener noreferrer">Fantastic Voyage <span aria-hidden="true">→</span></a>
         </div>
       </article>
     </div>
@@ -861,15 +951,84 @@
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('reveal-armed'); io.observe(el); });
   })();
 
+  /* The ten worlds: buttons that peek inside each one, and the dice. Both are made here, so without
+     JavaScript a card is simply its first picture and its link. */
+  (function () {
+    var cards = [].slice.call(document.querySelectorAll('.tw'));
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cards.forEach(function (card) {
+      var img = card.querySelector('img'), where = card.querySelector('.tw-where'), first = img.alt, name = card.dataset.name;
+      var row = document.createElement('div');
+      row.className = 'tw-peeks';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', 'Peek inside ' + name);
+      var url = function (n) { return 'assets/ten/' + card.dataset.key + '_' + n + '.jpg'; };
+      var buttons = card.dataset.peeks.split('|').map(function (label, n) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label.split(' ')[0];
+        b.title = label.slice(label.indexOf(' ') + 1);
+        b.setAttribute('aria-label', b.title);
+        b.setAttribute('aria-pressed', String(n === 0));
+        var show = function () {
+          if (b.getAttribute('aria-pressed') === 'true') return;
+          buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+          img.src = url(n);
+          img.alt = n ? b.title + ', in ' + name : first;
+          where.textContent = label;
+          if (!calm) { where.classList.remove('is-new'); void where.offsetWidth; where.classList.add('is-new'); }
+        };
+        b.addEventListener('click', show);
+        b.addEventListener('mouseenter', show);
+        row.appendChild(b);
+        return b;
+      });
+      card.querySelector('.tw-body').insertBefore(row, card.querySelector('.tw-go'));
+      /* The other pictures are fetched when someone reaches for the card, not with the page. */
+      card.addEventListener('pointerenter', function () { buttons.forEach(function (b, n) { if (n) new Image().src = url(n); }); }, { once: true });
+    });
+
+    var dice = document.getElementById('dice'), says = document.getElementById('dice-says'), rolling = false, last = -1;
+    dice.parentNode.hidden = false;
+    dice.addEventListener('click', function () {
+      if (rolling) return;
+      var pick; do { pick = Math.floor(Math.random() * cards.length); } while (pick === last);
+      last = pick;
+      cards.forEach(function (c) { c.classList.remove('is-lit', 'is-picked'); });
+      var land = function () {
+        rolling = false;
+        dice.classList.remove('is-rolling');
+        var card = cards[pick];
+        card.classList.add('is-picked');
+        says.textContent = 'You are off to ' + card.dataset.name + '!';
+        card.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        card.querySelector('.tw-go').focus({ preventScroll: true });
+      };
+      if (calm) return land();
+      rolling = true;
+      says.textContent = 'Rolling…';
+      dice.classList.add('is-rolling');
+      document.querySelector('.ten-grid').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      var hops = 10 + pick, at = 0;
+      (function hop() {
+        cards.forEach(function (c, n) { c.classList.toggle('is-lit', n === at % cards.length); });
+        if (at++ >= hops) return setTimeout(function () { cards[pick].classList.remove('is-lit'); land(); }, 260);
+        setTimeout(hop, 60 + Math.pow(at / hops, 3) * 220);
+      })();
+    });
+  })();
+
   /* The nav lights up the section on screen. */
   (function () {
     if (!('IntersectionObserver' in window)) return;
     var links = {};
     document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    links.worlds = links['ten-worlds'];
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        Object.keys(links).forEach(function (k) { links[k].classList.toggle('is-here', k === en.target.id); });
+        Object.keys(links).forEach(function (k) { links[k].classList.remove('is-here'); });
+        links[en.target.id].classList.add('is-here');
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });

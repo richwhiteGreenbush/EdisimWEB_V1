@@ -9,12 +9,17 @@ import { countProgram } from './BuildStats.js';
 import { compile, printBlocks, convert, LEVELS } from './textcode/index.js';
 import { highlight } from './textcode/highlight.js';
 import { completions } from './textcode/complete.js';
+import { DOME, blockPath, drawShapes, fitField, midShade, shapeElement } from './BlockShapes.js';
+import './blocks.css';
 
-const DROP_ZONE_MAX_DY = 260; // px -- beyond this, dropping means "delete", not "insert far away"
-const DROP_ZONE_X_SLOP = 24; // px of leftward slop so a slightly-off pointer still hits a zone
+const STACK_GAP = 24; // px between one script and the next, the same number as in blocks.css
+const EDGE_SCROLL = 44; // px from the top or bottom edge where a held block scrolls the workspace
+const LOOPS = new Set(['repeat', 'forever', 'repeatUntil']); // the ones Scratch draws a turning arrow on
 const ANALYZE_DELAY = 250; // ms after the last keystroke before the text is checked again
 const MAX_CARDS = 3; // VisualHedy's rule: the first problem prominent, never a wall of them
 const INDENT = '    ';
+const LOOP_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 12.6a6 6 0 0 1-11.4 2.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M17.7 6.2l4.1 7.2h-8.2z" fill="#fff"/></svg>';
+const isHat = (block) => !!BLOCK_DEFS[block?.type]?.hat;
 
 // What sits under the editor at each level: the level's whole idea in one line.
 const LEVEL_HINTS = {
@@ -106,16 +111,21 @@ export class ProgramEditor {
     const body = document.createElement('div');
     body.id = 'program-body';
 
+    this.catsEl = document.createElement('div');
+    this.catsEl.id = 'program-cats';
+    this.catsEl.setAttribute('aria-label', 'Kinds of block');
+
     this.paletteEl = document.createElement('div');
     this.paletteEl.id = 'program-palette';
     this.buildPalette();
+    this.paletteEl.addEventListener('scroll', () => this.markCategory());
 
     this.workspaceEl = document.createElement('div');
     this.workspaceEl.id = 'program-workspace';
 
     this.buildTextPane();
 
-    body.append(this.paletteEl, this.workspaceEl, this.textPane);
+    body.append(this.catsEl, this.paletteEl, this.workspaceEl, this.textPane);
 
     const actions = document.createElement('div');
     actions.id = 'program-actions';
@@ -138,11 +148,6 @@ export class ProgramEditor {
     panel.append(titleRow, body, actions, this.confirmEl, this.objectList);
     this.overlay.appendChild(panel);
     document.body.appendChild(this.overlay);
-
-    this.dropIndicator = document.createElement('div');
-    this.dropIndicator.id = 'program-drop-indicator';
-    this.dropIndicator.hidden = true;
-    this.overlay.appendChild(this.dropIndicator);
   }
 
   // The text editor: line numbers, then a transparent textarea stacked exactly over a
@@ -228,20 +233,39 @@ export class ProgramEditor {
   // a student presses Add micro:bit (or opens a program that already uses one). Scratch puts its
   // extensions behind the same button in the same place, and a palette that stays as it is for
   // the class without boards is the point.
+  //
+  // Down the side, one coloured circle per category. Pressing it brings that category's blocks up.
   buildPalette() {
+    this.sections = {};
+    this.catButtons = {};
     for (const categoryKey of ['control', 'motion', 'look', 'math', 'microbit']) {
       const category = CATEGORIES[categoryKey];
       const section = document.createElement('div');
       section.className = 'pe-palette-section';
+      this.sections[categoryKey] = section;
 
       const heading = document.createElement('div');
       heading.className = 'pe-palette-heading';
       heading.textContent = category.name;
       section.appendChild(heading);
 
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pe-cat-btn';
+      btn.dataset.cat = categoryKey;
+      const dot = document.createElement('span');
+      dot.className = 'pe-cat-dot';
+      dot.style.background = category.fill;
+      dot.style.borderColor = category.dark;
+      btn.append(dot, category.name);
+      btn.addEventListener('click', () => this.showCategory(categoryKey));
+      this.catButtons[categoryKey] = btn;
+      this.catsEl.appendChild(btn);
+
       if (categoryKey === 'microbit') {
         section.classList.add('pe-palette-microbit');
         section.hidden = true;
+        btn.hidden = true;
         heading.classList.add('pe-palette-heading-row');
         const connect = document.createElement('button');
         connect.type = 'button';
@@ -261,9 +285,9 @@ export class ProgramEditor {
       for (const type of PALETTE_ORDER) {
         const def = BLOCK_DEFS[type];
         if (def.category !== categoryKey) continue;
-        const el = this.renderBlockChrome(type, createBlockInstance(type).params, { paletteOnly: true });
+        const el = this.renderBlock(createBlockInstance(type), { paletteOnly: true });
         el.classList.add('pe-palette-block');
-        el.addEventListener('pointerdown', (e) => this.onPaletteDragStart(e, type));
+        el.addEventListener('pointerdown', (e) => this.onPaletteDragStart(e, type, el));
         section.appendChild(el);
       }
 
@@ -273,20 +297,46 @@ export class ProgramEditor {
     this.addMicrobitBtn = document.createElement('button');
     this.addMicrobitBtn.type = 'button';
     this.addMicrobitBtn.className = 'pe-add-microbit';
-    this.addMicrobitBtn.textContent = '+ Add micro:bit';
+    this.addMicrobitBtn.textContent = 'Add micro:bit';
     this.addMicrobitBtn.title = 'Blocks for a BBC micro:bit: its buttons, tilt and lights';
     this.addMicrobitBtn.addEventListener('click', () => {
       this.setMicrobitPalette(true);
-      this.microbitSection.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      this.showCategory('microbit');
     });
-    this.paletteEl.appendChild(this.addMicrobitBtn);
+    this.catsEl.appendChild(this.addMicrobitBtn);
   }
 
   // Shows or hides the micro:bit category. Not saved anywhere: a program that USES a micro:bit
   // block shows it every time it is opened, which is all decision D asks for.
   setMicrobitPalette(show) {
     this.microbitSection.hidden = !show;
+    this.catButtons.microbit.hidden = !show;
     this.addMicrobitBtn.hidden = show;
+    if (show) drawShapes(this.microbitSection);
+  }
+
+  showCategory(key) {
+    const top = this.paletteEl.scrollTop
+      + this.sections[key].getBoundingClientRect().top - this.paletteEl.getBoundingClientRect().top - 6;
+    // The last category cannot always reach the top, so for a moment the button pressed is right
+    // and the scroll position is not.
+    this.catHeldUntil = performance.now() + 900;
+    this.paletteEl.scrollTo({ top, behavior: 'smooth' });
+    this.lightCategory(key);
+  }
+
+  lightCategory(key) {
+    for (const [k, btn] of Object.entries(this.catButtons)) btn.classList.toggle('is-here', k === key);
+  }
+
+  markCategory() {
+    if (performance.now() < (this.catHeldUntil ?? 0)) return;
+    const line = this.paletteEl.getBoundingClientRect().top + 60;
+    let here = 'control';
+    for (const [key, section] of Object.entries(this.sections)) {
+      if (!section.hidden && section.getBoundingClientRect().top <= line) here = key;
+    }
+    this.lightCategory(here);
   }
 
   // --- opening / closing -----------------------------------------------------
@@ -450,6 +500,7 @@ export class ProgramEditor {
     const view = this.view;
     const typed = view === 1 || view === 2;
     const js = view === 'js';
+    this.catsEl.hidden = typed || js;
     this.paletteEl.hidden = typed || js;
     // A program typed with micro:bit lines comes back to Blocks with its category showing.
     if (view === 'blocks' && programUsesMicrobit(this.tree)) this.setMicrobitPalette(true);
@@ -477,6 +528,10 @@ export class ProgramEditor {
       requestAnimationFrame(() => this.textInput.focus());
     } else {
       this.cancelDrag();
+      // Sizes can only be read once the blocks are on screen.
+      drawShapes(this.paletteEl);
+      drawShapes(this.workspaceEl);
+      this.markCategory();
     }
   }
 
@@ -857,6 +912,7 @@ export class ProgramEditor {
   refreshVariablePickers() {
     const names = this.variableNames();
     for (const picker of this.workspaceEl.querySelectorAll('.pe-var-picker')) picker.refreshNames(names);
+    drawShapes(this.workspaceEl);
   }
 
   // Names this program reads that nothing sets: a name changed in one place and not another.
@@ -890,61 +946,66 @@ export class ProgramEditor {
     this.refreshVariablePickers();
   }
 
-  renderBlockList(blocks, container) {
-    for (const block of blocks) {
-      const wrap = document.createElement('div');
-      wrap.className = 'pe-block-wrap';
-      wrap.dataset.blockId = block.id;
-
-      const chrome = this.renderBlockChrome(block.type, block.params, {
-        onFieldChange: (key, value) => {
-          block.params[key] = value;
-        },
-        onDelete: () => this.deleteBlockById(block.id),
-      });
-      chrome.addEventListener('pointerdown', (e) => this.onWorkspaceDragStart(e, block.id));
-      wrap.appendChild(chrome);
-
-      const def = BLOCK_DEFS[block.type];
-      if (def.hasChildren) {
-        const body = document.createElement('div');
-        body.className = 'pe-body';
-        body.style.setProperty('--pe-cat-color', CATEGORIES[def.category].dark);
-        if (!block.children.length) {
-          const hint = document.createElement('div');
-          hint.className = 'pe-body-empty';
-          hint.textContent = 'drop blocks here';
-          body.appendChild(hint);
-        }
-        this.renderBlockList(block.children, body);
-        wrap.appendChild(body);
-
-        // The darker shade, matching the left arm above it rather than the header --
-        // arm and footer then read as one continuous bracket around the children.
-        const footer = document.createElement('div');
-        footer.className = 'pe-footer';
-        footer.style.background = CATEGORIES[def.category].dark;
-        wrap.appendChild(footer);
+  renderBlockList(blocks, container, opts = {}) {
+    blocks.forEach((block, i) => {
+      const el = this.renderBlock(block, opts);
+      // A `when` block starts a script of its own, so there is a gap before it and after it.
+      if (container === this.workspaceEl && i > 0 && (isHat(block) || isHat(blocks[i - 1]))) {
+        el.classList.add('pe-script-start');
       }
-
-      container.appendChild(wrap);
-    }
+      container.appendChild(el);
+    });
   }
 
-  // Builds the visual block element (used for both palette templates and live
-  // workspace blocks) from its type + current params.
+  // One block and everything inside it: the outline, the row of words, and for a block that holds
+  // others its mouth and the bar underneath. A `when` block's children simply hang below it.
+  renderBlock(block, { paletteOnly = false } = {}) {
+    const def = BLOCK_DEFS[block.type];
+    const category = CATEGORIES[def.category];
+    const wrap = document.createElement('div');
+    wrap.className = 'pe-block-wrap';
+    if (def.hat) wrap.classList.add('pe-hat');
+    if (block.type === 'forever') wrap.classList.add('pe-cap');
+    wrap.dataset.blockId = block.id;
+    wrap.style.setProperty('--fill', category.fill);
+    wrap.style.setProperty('--dark', category.dark);
+    wrap.style.setProperty('--mid', midShade(category.fill, category.dark));
+    wrap.appendChild(shapeElement());
+
+    wrap.appendChild(this.renderBlockChrome(block.type, block.params, paletteOnly ? { paletteOnly } : {
+      onFieldChange: (key, value) => {
+        block.params[key] = value;
+      },
+      onDelete: () => this.deleteBlockById(block.id),
+    }));
+
+    if (def.hasChildren) {
+      const body = document.createElement('div');
+      body.className = 'pe-body';
+      this.renderBlockList(block.children, body, { paletteOnly });
+      wrap.appendChild(body);
+      if (!def.hat) {
+        const footer = document.createElement('div');
+        footer.className = 'pe-footer';
+        if (LOOPS.has(block.type)) footer.innerHTML = LOOP_ARROW;
+        wrap.appendChild(footer);
+      }
+    }
+    if (!paletteOnly) wrap.addEventListener('pointerdown', (e) => this.onWorkspaceDragStart(e, block.id, wrap));
+    return wrap;
+  }
+
+  // The row of words and fields on a block, for the palette and for the workspace alike.
   renderBlockChrome(type, params, { paletteOnly = false, onFieldChange, onDelete } = {}) {
     const def = BLOCK_DEFS[type];
-    const category = CATEGORIES[def.category];
-
-    // No jigsaw nub on top: Scratch draws one because its blocks are a single bitmap
-    // per block with no gap between them, so the tab is what shows they interlock. Here
-    // every block is a rounded DOM pill with real spacing around it, and a 5px stub
-    // poking out of the top edge just read as a rendering artifact.
     const el = document.createElement('div');
     el.className = `pe-block pe-cat-${def.category}`;
-    el.style.background = `linear-gradient(180deg, ${category.fill} 0%, ${category.dark} 148%)`;
     el.dataset.type = type;
+    // A field is as wide as what is in it, so typing changes the size of the block.
+    const resize = (field) => {
+      fitField(field);
+      if (!paletteOnly) drawShapes(this.workspaceEl);
+    };
 
     for (const token of def.label) {
       if (token.text) {
@@ -974,7 +1035,11 @@ export class ProgramEditor {
         select.disabled = paletteOnly;
         select.addEventListener('pointerdown', (e) => e.stopPropagation());
         select.addEventListener('click', (e) => e.stopPropagation());
-        select.addEventListener('change', () => onFieldChange?.(token.field, select.value));
+        select.addEventListener('change', () => {
+          onFieldChange?.(token.field, select.value);
+          resize(select);
+        });
+        fitField(select);
         el.appendChild(select);
         continue;
       }
@@ -996,8 +1061,10 @@ export class ProgramEditor {
           const clean = cleanVariableName(nameInput.value);
           if (clean !== nameInput.value) nameInput.value = clean;
           onFieldChange?.(token.field, clean);
+          fitField(nameInput);
           this.refreshVariablePickers();
         });
+        fitField(nameInput);
         el.appendChild(nameInput);
         continue;
       }
@@ -1023,15 +1090,18 @@ export class ProgramEditor {
       input.disabled = paletteOnly;
       input.addEventListener('pointerdown', (e) => e.stopPropagation());
       input.addEventListener('click', (e) => e.stopPropagation());
-      // Text fields commit on every keystroke as well as on change. `change` alone means
-      // typing a message and dragging the block without leaving the field loses what was
-      // typed -- which for `say` is the entire content of the block.
+      // Fields commit on every keystroke as well as on change. `change` alone means typing
+      // something and dragging a block without leaving the field loses what was typed.
       const commit = () => {
         const value = schema.type === 'number' ? Number(input.value) : input.value;
         onFieldChange?.(token.field, value);
       };
       input.addEventListener('change', commit);
-      if (schema.type === 'text') input.addEventListener('input', commit);
+      input.addEventListener('input', () => {
+        // A number half typed (empty, or only a minus sign) reads as '' and is not a 0 yet.
+        if (schema.type !== 'number' || input.value !== '') commit();
+        resize(input);
+      });
       el.appendChild(input);
       if (schema.variable) {
         if (paletteOnly) {
@@ -1039,11 +1109,13 @@ export class ProgramEditor {
           if (named) {
             input.type = 'text';
             input.value = params[token.field];
+            input.classList.add('pe-var-active');
           }
         } else {
           el.appendChild(this.renderVariablePicker(input, schema, params[token.field], (value) => onFieldChange?.(token.field, value)));
         }
       }
+      fitField(input);
     }
 
     if (!paletteOnly) {
@@ -1091,6 +1163,7 @@ export class ProgramEditor {
       input.hidden = !!current;
       picker.classList.toggle('pe-var-active', !!current);
       picker.classList.toggle('pe-var-unknown', !!current && !names.includes(current));
+      fitField(picker);
     };
 
     picker.refreshNames = paint;
@@ -1102,6 +1175,7 @@ export class ProgramEditor {
         commit(current);
       } else {
         input.value = schema.default;
+        fitField(input);
         commit(schema.default);
       }
       this.refreshVariablePickers();
@@ -1132,75 +1206,146 @@ export class ProgramEditor {
   }
 
   // --- dragging --------------------------------------------------------------
+  //
+  // The block comes away in the hand exactly where it was taken hold of, a grey shape opens up
+  // where it would land, and letting go anywhere outside the workspace throws it away. A block
+  // brings along what is inside it, and the blocks below it close up.
 
-  onPaletteDragStart(e, type) {
+  onPaletteDragStart(e, type, el) {
     if (e.button !== 0 || this.drag) return;
     e.preventDefault();
-    this.beginDrag(e, createBlockInstance(type));
+    this.beginDrag(e, createBlockInstance(type), el.getBoundingClientRect(), null);
   }
 
-  onWorkspaceDragStart(e, blockId) {
+  onWorkspaceDragStart(e, blockId, el) {
     if (e.button !== 0 || this.drag) return;
     e.preventDefault();
+    e.stopPropagation(); // or the block this one is inside would come too
     const found = this.findParentArray(this.tree, blockId);
     if (!found) return;
+    const from = el.getBoundingClientRect();
+    const scroll = this.workspaceEl.scrollTop;
     const [block] = found.array.splice(found.index, 1);
     this.renderWorkspace();
-    this.beginDrag(e, block);
+    this.workspaceEl.scrollTop = scroll;
+    this.beginDrag(e, block, from, found);
   }
 
-  beginDrag(e, block) {
-    const ghost = this.renderBlockChrome(block.type, block.params, { paletteOnly: true });
+  beginDrag(e, block, from, origin) {
+    const ghost = this.renderBlock(block, { paletteOnly: true });
     ghost.classList.add('pe-ghost');
     document.body.appendChild(ghost);
+    drawShapes(ghost);
 
     this.drag = {
       block,
+      origin, // where it was, for a drag the browser takes away
       ghostEl: ghost,
       pointerId: e.pointerId,
+      holdX: e.clientX - from.left,
+      holdY: e.clientY - from.top,
+      x: e.clientX,
+      y: e.clientY,
       dropZone: null,
+      marker: this.makeMarker(block, ghost),
+      zones: this.computeDropZones(block),
     };
+    this.overlay.classList.add('pe-dragging');
 
     window.addEventListener('pointermove', this.onDragMove);
     window.addEventListener('pointerup', this.onDragEnd);
-
-    this.positionGhost(e.clientX, e.clientY);
-    this.updateDropZone(e.clientX, e.clientY);
-  }
-
-  positionGhost(clientX, clientY) {
-    if (!this.drag) return;
-    this.drag.ghostEl.style.left = `${clientX + 12}px`;
-    this.drag.ghostEl.style.top = `${clientY + 12}px`;
+    window.addEventListener('pointercancel', this.onDragEnd);
+    this.moveDrag();
+    this.edgeScroll();
   }
 
   onDragMove(e) {
     if (!this.drag || e.pointerId !== this.drag.pointerId) return;
-    this.positionGhost(e.clientX, e.clientY);
-    this.updateDropZone(e.clientX, e.clientY);
+    this.drag.x = e.clientX;
+    this.drag.y = e.clientY;
+    this.moveDrag();
   }
 
-  computeDropZones() {
+  moveDrag() {
+    const { ghostEl, x, y, holdX, holdY } = this.drag;
+    ghostEl.style.left = `${x - holdX}px`;
+    ghostEl.style.top = `${y - holdY}px`;
+    this.updateDropZone();
+  }
+
+  overWorkspace() {
+    const r = this.workspaceEl.getBoundingClientRect();
+    const { x, y } = this.drag;
+    return x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6;
+  }
+
+  // A held block near the top or bottom edge scrolls a long program along.
+  edgeScroll() {
+    const drag = this.drag;
+    const step = () => {
+      if (this.drag !== drag) return;
+      const r = this.workspaceEl.getBoundingClientRect();
+      if (this.overWorkspace()) {
+        const before = this.workspaceEl.scrollTop;
+        if (drag.y > r.bottom - EDGE_SCROLL) this.workspaceEl.scrollTop += 7;
+        else if (drag.y < r.top + EDGE_SCROLL) this.workspaceEl.scrollTop -= 7;
+        if (this.workspaceEl.scrollTop !== before) this.updateDropZone();
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Every place this block could go, measured ONCE as the drag starts and kept in the workspace's
+  // own scrolling coordinates. Measuring again later would measure the gap the marker has opened,
+  // and the marker would flicker between two places.
+  computeDropZones(dragged) {
     const zones = [];
+    const ws = this.workspaceEl.getBoundingClientRect();
+    const add = (array, index, x, y, container, fresh = false) => zones.push({
+      array, index, container, fresh,
+      before: container.querySelector(`:scope > .pe-block-wrap[data-block-id="${array[index]?.id}"]`),
+      x: x - ws.left + this.workspaceEl.scrollLeft,
+      y: y - ws.top + this.workspaceEl.scrollTop,
+    });
+    const rectOf = (container, block) => container
+      .querySelector(`:scope > .pe-block-wrap[data-block-id="${block.id}"]`).getBoundingClientRect();
+
+    // A `when` block starts a script, so it only goes between scripts, never into one.
+    if (isHat(dragged)) {
+      const rects = this.tree.map((block) => rectOf(this.workspaceEl, block));
+      this.tree.forEach((block, i) => {
+        if (i === 0 || isHat(block) || isHat(this.tree[i - 1])) add(this.tree, i, rects[i].left, rects[i].top, this.workspaceEl, i > 0);
+      });
+      const last = rects.at(-1);
+      if (last) add(this.tree, this.tree.length, last.left, last.bottom + STACK_GAP + DOME, this.workspaceEl, true);
+      else add(this.tree, 0, ws.left + 20, ws.top + 20 + DOME, this.workspaceEl);
+      return zones;
+    }
+
     const walk = (blocks, container) => {
-      const containerRect = container.getBoundingClientRect();
+      const top = container === this.workspaceEl;
       if (!blocks.length) {
-        zones.push({ array: blocks, index: 0, x: containerRect.left, y: containerRect.top + 6, width: containerRect.width });
+        const r = container.getBoundingClientRect();
+        if (top) add(blocks, 0, r.left + 20, r.top + 20, container);
+        else add(blocks, 0, r.left, r.top, container);
         return;
       }
       blocks.forEach((block, i) => {
-        const wrapEl = container.querySelector(`:scope > .pe-block-wrap[data-block-id="${block.id}"]`);
-        if (!wrapEl) return;
-        const headerEl = wrapEl.querySelector(':scope > .pe-block');
-        const headerRect = headerEl.getBoundingClientRect();
-        zones.push({ array: blocks, index: i, x: headerRect.left, y: headerRect.top, width: headerRect.width });
-        if (i === blocks.length - 1) {
-          zones.push({ array: blocks, index: i + 1, x: headerRect.left, y: headerRect.bottom, width: headerRect.width });
-        }
+        const r = rectOf(container, block);
+        // Above a `when` block there is only room for a new script, at the very top.
+        if (!isHat(block)) add(blocks, i, r.left, r.top, container);
+        else if (top && i === 0) add(blocks, 0, r.left, r.top - STACK_GAP - DOME, container);
         const def = BLOCK_DEFS[block.type];
+        const next = blocks[i + 1];
+        // Below this one, where a script or a mouth ends. Nothing follows `forever`: it never ends.
+        if ((!next || isHat(next)) && block.type !== 'forever') {
+          if (!isHat(block)) add(blocks, i + 1, r.left, r.bottom, container);
+          else if (!next) add(blocks, i + 1, r.left, r.bottom + STACK_GAP, container, true);
+        }
         if (def.hasChildren) {
-          const bodyEl = wrapEl.querySelector(':scope > .pe-body');
-          if (bodyEl) walk(block.children, bodyEl);
+          walk(block.children, container
+            .querySelector(`:scope > .pe-block-wrap[data-block-id="${block.id}"] > .pe-body`));
         }
       });
     };
@@ -1208,49 +1353,72 @@ export class ProgramEditor {
     return zones;
   }
 
-  updateDropZone(clientX, clientY) {
-    const zones = this.computeDropZones();
+  // The nearest place to the top left corner of the block in the hand.
+  updateDropZone() {
+    const drag = this.drag;
     let best = null;
-    let bestDist = Infinity;
-    for (const zone of zones) {
-      if (clientX < zone.x - DROP_ZONE_X_SLOP) continue;
-      const dy = Math.abs(clientY - zone.y);
-      if (dy > DROP_ZONE_MAX_DY) continue;
-      if (dy < bestDist) {
-        bestDist = dy;
-        best = zone;
+    if (this.overWorkspace()) {
+      const ws = this.workspaceEl.getBoundingClientRect();
+      const x = drag.x - drag.holdX - ws.left + this.workspaceEl.scrollLeft;
+      const y = drag.y - drag.holdY - ws.top + this.workspaceEl.scrollTop;
+      let bestCost = Infinity;
+      for (const zone of drag.zones) {
+        // How far to the left the block is counts a little, to tell an inner mouth from an outer.
+        const cost = Math.abs(y - zone.y) + Math.max(0, zone.x - x - 10) * 0.3;
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = zone;
+        }
       }
     }
-
-    this.drag.dropZone = best;
+    drag.ghostEl.classList.toggle('pe-ghost-delete', !best);
+    if (best === drag.dropZone) return;
+    drag.dropZone = best;
+    drag.marker.remove();
     if (best) {
-      this.dropIndicator.hidden = false;
-      this.dropIndicator.style.left = `${best.x}px`;
-      this.dropIndicator.style.top = `${best.y - 3}px`;
-      this.dropIndicator.style.width = `${best.width}px`;
-      this.drag.ghostEl.classList.remove('pe-ghost-delete');
-    } else {
-      this.dropIndicator.hidden = true;
-      this.drag.ghostEl.classList.add('pe-ghost-delete');
+      drag.marker.classList.toggle('pe-script-start', best.fresh);
+      best.container.insertBefore(drag.marker, best.before);
     }
+    drawShapes(this.workspaceEl);
+  }
+
+  // A grey copy of the block's outline.
+  makeMarker(block, ghost) {
+    const marker = document.createElement('div');
+    marker.className = `pe-marker${isHat(block) ? ' pe-hat' : ''}`;
+    const w = ghost.querySelector(':scope > .pe-block').offsetWidth;
+    const h = ghost.offsetHeight;
+    marker.style.width = `${w}px`;
+    marker.style.height = `${h}px`;
+    const shape = shapeElement();
+    shape.firstChild.setAttribute('d', blockPath({ w, h, hat: isHat(block), cap: block.type === 'forever' }));
+    marker.appendChild(shape);
+    return marker;
   }
 
   onDragEnd(e) {
     if (!this.drag || e.pointerId !== this.drag.pointerId) return;
-    const { block, dropZone } = this.drag;
-    if (dropZone) {
+    const { block, dropZone, origin } = this.drag;
+    if (e.type === 'pointercancel') {
+      // The browser took the pointer away (a system gesture, a call). Put the block back.
+      origin?.array.splice(origin.index, 0, block);
+    } else if (dropZone) {
       dropZone.array.splice(dropZone.index, 0, block);
     }
+    const scroll = this.workspaceEl.scrollTop;
     this.cancelDrag();
     this.renderWorkspace();
+    this.workspaceEl.scrollTop = scroll;
   }
 
   cancelDrag() {
     if (!this.drag) return;
     window.removeEventListener('pointermove', this.onDragMove);
     window.removeEventListener('pointerup', this.onDragEnd);
+    window.removeEventListener('pointercancel', this.onDragEnd);
     this.drag.ghostEl.remove();
-    this.dropIndicator.hidden = true;
+    this.drag.marker.remove();
+    this.overlay.classList.remove('pe-dragging');
     this.drag = null;
   }
 }

@@ -414,30 +414,24 @@ app's own default spot.
 *before* `loadFromRecords` wipes anything. A dead link toasts the reason and rehydrates
 whatever was already saved.
 
-**The Build & Code page FEATURES a few worlds; it does not list them** (the home page's 2026-10
-redesign, per Rich; the section moved to `docs/build-and-code/` when the home page became the hub). It used to carry a `.world-open` card for every published world — 38 by the
-end — and the worlds section alone was longer than the rest of the page put together. Now
-`#worlds` holds **eight featured cards** chosen for range (The Park 1, Alice in Wonderland
-40, Robot Challenge World 35, Volcanoes & Rocks 37, The Butterfly Garden 43, Solar System
-Walk 12, Ancient Egypt 11, Fantastic Voyage 7), then six **topic tiles** that link to the
-gallery's own `?tag=` views (`starter`, `coding`, `science`, `nature`, `space`, `history` —
-each verified to return worlds on the live site), then the World Database button. The
-gallery is the catalogue; the page is a taste of it. Rules the cards still keep:
+**The Build & Code page leads with the ten main worlds; it does not list the rest** (per Rich, 2026-12-27; before
+that it featured eight worlds, and before October every one of them, which was longer than the rest of the page).
+**`#ten-worlds`** is the first band under the hero and the page's loudest: `EWD_MAIN_WORLDS`, in Rich's order, one
+solid-colour card each with buttons that peek at three trail stops, and a dice that picks one. The hero's button and
+the menu's Worlds link go to it. `#worlds`, the World Database chapter, keeps the panel's picture, the gallery's
+`?tag=` topic links and five more favorites (Alice 40, Volcanoes 37, Butterfly 43, Solar System 12, Egypt 11). Rules:
 
-- **The card → id map is keyed by TITLE, not by position.** A positional map would
-  silently point a card at the wrong world instead of failing. Never feature a world that
-  is unpublished on production (13 Water Cycle, 28 A Rabbit's Den, 30 Whimsical World, as
-  of 2026-10-04) — a card for an unpublished id is a dead link.
-- **Link text is the world's own name**, not "open this world" — eight identical link
-  texts is what a screen reader reads out eight times.
-- **The `.world-open` button carries `margin-top: auto`** now that the featured cards have
-  no chip row, which is what lines the buttons up along each row. (The full cards put the
-  auto margin on `.world-chips` instead; giving both an auto margin splits the free space
-  and strands the chips under the paragraph.)
-- **The hunt line says "some worlds have secret doors"**, not "one world is not on this
-  list": with only eight cards on the page, every world but eight is "not on this list".
-  It is true of both portal worlds (1940's New York behind the Library, Under the Sea
-  behind the Park's nature centre), so neither is featured.
+- **If the main ten change, change this band too**: it is static HTML and nothing fails if it drifts.
+- **Pictures come from `tools/ten-worlds-pictures.mjs`** into `docs/build-and-code/assets/ten/<key>_0..3.jpg`, each
+  stop from its own viewpoint with the signs hidden. The folder is not called `worlds` because `deploy.sh site` skips every folder of that name.
+  `data-peeks` names them, so the names must be the signs' own.
+- **The card to id map is keyed by TITLE.** Never feature a world that is unpublished on production (13 Water
+  Cycle, 28 A Rabbit's Den, 30 Whimsical World, as of 2026-12-27): that card is a dead link.
+- **Link text names the world**, not only "Let's go!" ten times, which is what a screen reader would read out. The
+  ten carry the name in a `.sr-only` span.
+- **The link's `::after` covers the whole card and the peek buttons sit above it.** A test tool will refuse to click
+  the picture for that reason; click by position.
+- **The hunt line says "some worlds have secret doors"**, which is true of both portal worlds.
 
 **The sitemap no longer reads these cards.** `tools/build-sitemap.mjs` used to take the
 published gallery ids off the `.world-open` links; it now crawls the live gallery's paged
@@ -469,7 +463,7 @@ director's beret for Stages, her scarf for the Wonderhalls (and a pilot's cap in
   are absolute with a trailing slash, and its scripts are `../assets/edusim-*.js`. It reuses `../assets/`
   pictures and has its own `assets/shots/` (the in-app World Database and Model Database panels, the Program
   panel's Blocks and Basic Beginner views). It keeps the HiFi honesty line, the HiFi gallery's ids, no world
-  or model counts, and the featured worlds' title-keyed ids.
+  or model counts (the ten main worlds are a fixed list, not a count), and the worlds' title-keyed ids.
 - **Stages: `docs/edusim-stages/`**, served at `/edusim-stages/` and deployed with the site (moved there from
   `Stages/site/`). See `Stages/CLAUDE.md`.
 - **Wonderhalls: `WonderHalls/site/`**, served at `/wonderhalls/`, with the Natural History Museum at
@@ -5654,14 +5648,18 @@ drag-and-drop block editor. The pieces:
 - `BlockDefs.js` — the schema: block type → category/color, label tokens, and param
   defaults (`repeat`/`forever`/`wait`/`duplicate` control; `moveX/Y/Z`/`rotate` motion;
   `changeSize`/`changeColor` look). `createBlockInstance()`/`cloneBlockTree()` are the
-  only ways block instances get created — always with fresh `id`s. Blocks are rendered
-  as plain rounded pills with **no jigsaw nub on the top edge** — Scratch draws one
-  because its blocks are a single bitmap per block with no gap between them, so the tab
-  is what shows they interlock; here they are spaced DOM elements and a 5px stub poking
-  out of the top read as a rendering artifact. Order is carried by the stack itself and
-  by the drop indicator, so nothing is lost. Note `#program-palette`'s width is sized to
-  the widest block template (`duplicate [4] ft away`) — the labels are `nowrap`, so a
-  narrower palette overflows sideways rather than wrapping.
+  only ways block instances get created — always with fresh `id`s.
+- **The blocks are drawn in Scratch's shapes** (2026-12-27, per Rich): `BlockShapes.js` makes the outlines and
+  `blocks.css` the rest, for HiFi too. One SVG outline per block, worked out from the size its words came to, because a
+  border has to run round the notch and two overlapping boxes cannot do that. **Call `drawShapes()` after anything that
+  changes a block's size**, and only once the panel is on screen, since a hidden block measures 0. Fields are as wide as
+  their contents (`fitField()`, whose font must match `.pe-field`). Hats have a domed top and their children hang below
+  them; `forever` has no tab and nothing can be dropped after it; a hat drops only between scripts. The program is
+  still one ordered tree with no positions, so blocks do not float free as Scratch's do, and dragging a block takes what
+  is inside it but not what is below it. Drop places are measured ONCE as a drag starts: measuring again would measure
+  the gap the grey marker has opened, and it would flicker. `#program-palette`'s width is sized to the widest block
+  (`glide`), which `tools/check-block-editor.mjs` checks along with the whole student path, mouse and finger
+  (`APP_URL=` for HiFi, `--shots <folder>` for pictures).
 - `ProgramRunner.js` — a **generator-based** interpreter (`function*`). Every action
   yields once (`{type:'tick'}` or `{type:'wait', seconds}`) instead of running to
   completion, so a `forever` loop can be stepped one action per frame without ever
