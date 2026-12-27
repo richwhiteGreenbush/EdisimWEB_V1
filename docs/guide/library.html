@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <title>The Library — Edusim world guide</title>
-<meta name="description" content="A printable guide to The Library in Edusim: a glazed reading hall, the Dewey classification on the shelves, and a hidden billboard that takes you somewhere else entirely. Free, no account." />
+<meta name="description" content="A printable guide to The Library in Edusim: a reading room with a painted ceiling, the Dewey classification on the shelves, and a hidden billboard that takes you somewhere else entirely. Free, no account." />
 <link rel="canonical" href="https://edusim3dweb.com/guide/library.html" />
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
      it keeps. Relative rather than root-absolute, because docs/ is ALSO published to
      GitHub Pages under a subdirectory, where a leading slash is a 404. -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 <nav class="gnav no-print">
@@ -42,7 +42,7 @@
       <div class="ch-left">
         <span class="ch-kicker">World Card 3 of 22</span>
         <h1><span class="ch-emoji">📚</span> The Library</h1>
-        <p class="ch-tag">A public reading room with a glass roof, Dewey Decimal aisles, and a card catalog nobody under 30 has ever used.</p>
+        <p class="ch-tag">A public reading room with a painted ceiling, Dewey Decimal shelves, and a card catalog nobody under 30 has ever used.</p>
       </div>
       <button class="printbtn no-print" onclick="window.print()">🖨️ Print this card</button>
     </header>
@@ -50,24 +50,24 @@
     <p class="howto"><strong>Getting there:</strong>
       <a class="gbtn gbtn-world" href="https://edusim3dweb.com/app/?world=3" target="_blank" rel="noopener noreferrer">▶ Open The Library</a>
       <a class="gbtn gbtn-world gbtn-classroom" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fapp%2F%3Fworld%3D3" target="_blank" rel="noopener noreferrer" title="Post this world to a Google Classroom class">🎓 Assign in Google Classroom</a>
-      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">☰ Menu</span> → <span class="key">World Database</span> and search for <span class="key">The Library</span>.
-      You will be set down at the front gate. Look for the bright <span class="key">⚡ ACTIVITY</span> boards — there are two of them.
+      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">Worlds</span> and search for <span class="key">The Library</span>.
+      You will be set down on the blue carpet outside. Look for the bright <span class="key">⚡ ACTIVITY</span> boards — there are two of them. Press <span class="key">Next</span> to go to stop 4, Maps and Globes, and stop 6, Find a Book.
       <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/app/?world=3</span></span>
       <span class="howto-warn">Opening a world replaces whatever is currently in your copy — save first with
-      <span class="key">☰ Menu</span> → <span class="key">Save World</span> if you have something you want to keep.</span></p>
+      <span class="key">Save</span> if you have something you want to keep.</span></p>
 
     <div class="shots">
       <figure class="shot">
-        <img src="shots/library_1.jpg" alt="The reading room, looking toward the stacks. Follow the hanging signs to find your subject." loading="lazy" />
-        <figcaption>The reading room, looking toward the stacks. Follow the hanging signs to find your subject.</figcaption>
+        <img src="shots/library_1.jpg" alt="The front door, with a stone owl on each side. Follow the blue carpet in." loading="lazy" />
+        <figcaption>The front door, with a stone owl on each side. Follow the blue carpet in.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/library_2.jpg" alt="Activity 1 stands on the open floor near the circulation desk." loading="lazy" />
-        <figcaption>Activity 1 stands on the open floor near the circulation desk.</figcaption>
+        <img src="shots/library_2.jpg" alt="Activity 1 is in Maps and Globes, stop 4, beside the brass astrolabe." loading="lazy" />
+        <figcaption>Activity 1 is in Maps and Globes, stop 4, beside the brass astrolabe.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/library_3.jpg" alt="Activity 2 is over by the globe, near the story corner." loading="lazy" />
-        <figcaption>Activity 2 is over by the globe, near the story corner.</figcaption>
+        <img src="shots/library_3.jpg" alt="Activity 2 is in Find a Book, just behind the stop 6 sign." loading="lazy" />
+        <figcaption>Activity 2 is in Find a Book, just behind the stop 6 sign.</figcaption>
       </figure>
     </div>
 
@@ -76,28 +76,25 @@
       Click the object, choose <strong>Program</strong>, drag the blocks together in this order, then press <strong>Save</strong>.</p>
       <section class="qs">
         <div class="qs-head"><span class="qs-num">1</span>
-          <div><h3>Send the book cart back to the stacks</h3><p class="qs-target">Click the book cart → Program</p></div>
+          <div><h3>Give the globe a spin</h3><p class="qs-target">Click the big globe → Program. It has a program already, so open it</p></div>
         </div>
         <ol class="blocks">
             <li class="blk ctrl d0">forever</li>
-            <li class="blk ctrl d1">repeat 15 times</li>
-            <li class="blk motion d2">move forward -1 feet</li>
-            <li class="blk motion d1">rotate 180 degrees</li>
-            <li class="blk ctrl d1">repeat 15 times</li>
-            <li class="blk motion d2">move forward 1 feet</li>
-            <li class="blk motion d1">rotate 180 degrees</li>
+            <li class="blk motion d1">rotate 0.4 degrees</li>
         </ol>
-        <p class="qs-tip">💡 Notice the second loop uses <b>minus</b> one foot — a negative <b>move forward</b> reverses. You could write it the other way instead: <b>rotate 180 degrees</b> between the two loops and use a positive number both times, because <b>move forward</b> follows whichever way the cart is now pointing.</p>
+        <p class="qs-tip">💡 Change 0.4 to <b>3</b>. Which way does the real Earth turn: toward the east or the west?</p>
       </section>
       <section class="qs">
         <div class="qs-head"><span class="qs-num">2</span>
-          <div><h3>Give the globe a spin</h3><p class="qs-target">Click the globe → Program</p></div>
+          <div><h3>Send the book cart along the shelves</h3><p class="qs-target">Click the book cart → Program</p></div>
         </div>
         <ol class="blocks">
             <li class="blk ctrl d0">forever</li>
-            <li class="blk motion d1">rotate 1 degrees</li>
+            <li class="blk motion d1">glide 15 feet over 4 seconds</li>
+            <li class="blk motion d1">rotate 180 degrees</li>
+            <li class="blk ctrl d1">wait 1 seconds</li>
         </ol>
-        <p class="qs-tip">💡 The real Earth manages one full turn a day. Find a number that looks convincing rather than dizzying — and remember the globe is tilted, so it wobbles like the real thing.</p>
+        <p class="qs-tip">💡 The cart comes back because <b>rotate 180 degrees</b> turns it round. Can you change 15 so it reaches the very last shelf?</p>
       </section>
 
     <h2 class="sec">Then try these three</h2>
@@ -106,13 +103,13 @@
           <h4>Cart fleet</h4>
           <p>One cart is slow. Duplicate it into a fleet, then send them off — because each copy keeps the program but loses the duplicate block, they will all run the same route without breeding.</p>
           <ol class="blocks mini">
-            <li class="blk ctrl d0">repeat 4 times</li>
+            <li class="blk ctrl d0">repeat 2 times</li>
             <li class="blk ctrl d1">duplicate 4 ft away</li>
           </ol>
         </li>
         <li>
           <h4>Reading lamp mood</h4>
-          <p>Program a light orb above the tables to drift between two warm colours. Try to find the pair that actually makes the room feel like a library.</p>
+          <p>Add a light orb (<b>Build</b> → <b>Light</b>) in the reading room and program it to drift between two warm colours. Try to find the pair that actually makes the room feel like a library.</p>
           <ol class="blocks mini">
             <li class="blk ctrl d0">forever</li>
             <li class="blk look d1">change color to orange</li>
@@ -122,8 +119,8 @@
           </ol>
         </li>
         <li>
-          <h4>Shelf on the loose</h4>
-          <p>Make an entire bookshelf slide out of its row and back again. Librarians would not approve. Time how long one round trip takes, then work out its speed in feet per second.</p>
+          <h4>Card catalog on the loose</h4>
+          <p>Make the whole card catalog in Find a Book slide out from the wall and back again. Librarians would not approve. Time how long one round trip takes, then work out its speed in feet per second.</p>
           <ol class="blocks mini">
             <li class="blk ctrl d0">forever</li>
             <li class="blk ctrl d1">repeat 10 times</li>
@@ -138,13 +135,13 @@
 
     <aside class="fact">
       <h4>🤯 Worth knowing</h4>
-      <p>Before computers, every book had a typed card filed in those little drawers — by title, by author, and by subject. Finding one book meant opening three drawers. The Dewey Decimal System that the hanging signs use was invented in 1876 and is still running.</p>
+      <p>Before computers, every book had a typed card filed in those little drawers — by title, by author, and by subject. You could find a book by looking up any one of the three. The Dewey Decimal System that the shelves use was invented in 1876 and is still running.</p>
     </aside>
 
     <aside class="fact build-with-it">
       <h4>🔨 Build something here</h4>
       <p>Every world is a place to build in, not just to look at. Open
-        <span class="key">☰ Menu</span> → <span class="key">Create Model</span> and add something of your
+        <span class="key">Build</span> and add something of your
         own to this one — then click it and program it like everything else.
         <a href="builder.html">The Model Builder card</a> shows you how, and
         <a href="tutorials.html">the tutorials</a> walk you through four projects step by step.</p>

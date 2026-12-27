@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * These ten are not student submissions -- they are the app's own prebuilt worlds,
  * exported to ordinary world files so that anyone can download one, open it through
- * Menu > Load World > Load World File, and start rearranging it. That is the whole
+ * More > Open a saved world, and start rearranging it. That is the whole
  * point of putting them here: a preset stops being something you visit and becomes
  * something you can take apart.
  *
@@ -70,8 +70,8 @@ $WORLDS = [
         'description' =>
             "The world every new visitor lands in. A great meadow with a pond and a pair of Canada geese, "
             . "a bandstand, a playground, a stone arch bridge, flower beds and the old bear dens, all laid "
-            . "out the way a Victorian city park was: a main path with branches off it, and something worth "
-            . "walking to at the end of each one.\n\n"
+            . "out the way a Victorian city park was: one path that loops all the way round, and something worth "
+            . "walking to at every stop.\n\n"
             . "Two activity boards set coding challenges here — send the geese out for a paddle, and grow the "
             . "maple from a sapling. There is also a billboard hidden behind the nature centre. Find it and it "
             . "takes you somewhere else entirely.",
@@ -80,32 +80,32 @@ $WORLDS = [
         'title' => 'The Museum',
         'tags'  => 'hifi, art, indoors, official, building',
         'description' =>
-            "A skylit gallery with a plaza out front. The paintings are generated in the style of six art "
+            "A museum under a glass dome, with a plaza out front. The paintings are generated in the style of six art "
             . "movements — De Stijl, Colour Field, Post-Impressionist, Ukiyo-e, Pointillist and Geometric "
             . "Abstraction — and each frame carries a plaque naming the movement, so the room teaches what it "
             . "is showing you.\n\n"
-            . "The daylight is real: the roof has an actual opening in it and the sun comes through. Try "
-            . "setting the mobile turning, or making the glass study change colour.",
+            . "The daylight is real: the dome is clear and the sun comes through. Try setting the mobile "
+            . "turning, or making the glass crystals change colour.",
     ],
     'library' => [
         'title' => 'The Library',
         'tags'  => 'hifi, books, indoors, official, building',
         'description' =>
-            "A public reading room under a glazed lantern roof — stacks and stacks of books, Dewey Decimal "
-            . "signs on the aisle ends, a card catalog nobody under thirty has ever had to use, and a globe on "
-            . "its properly tilted axis.\n\n"
-            . "Send the book cart back to the stacks, or give the globe a spin. And go round the back of the "
+            "A public reading room under a painted, arched ceiling — stacks and stacks of books, Dewey Decimal "
+            . "signs over the shelves, a card catalog nobody under thirty has ever had to use, and a globe "
+            . "taller than you are.\n\n"
+            . "Send the book cart along the shelves, or give the globe a spin. And go round the back of the "
             . "hall: there is a billboard behind it that is a door to another world.",
     ],
     'moon' => [
         'title' => 'The Moon',
         'tags'  => 'hifi, space, official, science, vehicles',
         'description' =>
-            "Tranquility Base, at real size. The lunar module stands about twenty feet tall, the rover is its "
+            "An Apollo landing site, at real size. The lunar module stands about twenty feet tall, the rover is its "
             . "true ten feet long, and the flag and the footprints are where you would expect them.\n\n"
             . "The sky stays black at noon, because there is no air to scatter the light — and Earth hangs in "
-            . "it, which is the detail most people get wrong. Take the buggy out for rock samples, or set the "
-            . "Earth turning.",
+            . "it, which is the detail most people get wrong. Take the buggy out for rock samples, or make the "
+            . "Earth spin faster.",
     ],
     'mars' => [
         'title' => 'On Mars',
@@ -114,17 +114,18 @@ $WORLDS = [
             "A crewed outpost under a butterscotch sky. You walk in through a real airlock into the Habitation "
             . "Dome, where there is hydroponics growing under lights, life support, and a deck you can stand on "
             . "and look up through the glazing.\n\n"
-            . "Outside there is a rover, a relay dish, a scout copter and a dust devil crossing the plain. Send "
+            . "Outside there is a rover, a relay dish, a scout copter and dust devils crossing the plain. Send "
             . "the rover out on survey, or fly the copter.",
     ],
     'dinosaur' => [
         'title' => 'Dinosaur Island',
         'tags'  => 'hifi, dinosaurs, nature, official, science',
         'description' =>
-            "The last days of the Cretaceous, at full size — and every animal here really did live alongside "
-            . "the others. The Tyrannosaurus is forty-one feet from nose to tail and its hip is higher than a "
+            "The last days of the Cretaceous, at full size — and every animal here but one really did live alongside "
+            . "the others (the Stegosaurus is a visitor from a much older time). The Tyrannosaurus is forty feet "
+            . "from nose to tail and its hip is higher than a "
             . "grown-up's head, which is the sort of thing you only believe once you are standing next to it.\n\n"
-            . "There is also a Triceratops, a Quetzalcoatlus, a fossil dig with bones still in the trench, a "
+            . "There is also a herd of Triceratops, a Quetzalcoatlus, a fossil dig with bones still in the trench, a "
             . "lagoon and a volcano smoking on the horizon. Set the Triceratops grazing, or put the "
             . "Quetzalcoatlus on patrol.",
     ],
@@ -132,25 +133,24 @@ $WORLDS = [
         'title' => 'Fantastic Voyage',
         'tags'  => 'hifi, biology, science, official, indoors',
         'description' =>
-            "You have been shrunk. Walk in along an artery — a real tube you pass through, not a picture of one "
-            . "— under a rib cage with its cartilage and breastbone, and out into a hall of organs the size of "
-            . "cars.\n\n"
-            . "Every one of them is half whole and half cut open, the way a real anatomy hall shows you both at "
-            . "once: one lung sectioned so you can walk up to the bronchial tree standing inside it, a stomach "
-            . "opened down the front with its folds showing, a kidney sliced to a pale rind over dark pyramids, "
-            . "a cell with a wedge taken out of it. The heart is one piece with the red side and the blue side "
-            . "meeting along the real groove between them. Each system has its own colour — sky blue for "
+            "You have been shrunk. You have just come in along an artery — turn round and you can walk back into it, "
+            . "because it is a real tube and not a picture of one. Now you are inside a chest, with ribs rising on "
+            . "both sides to a spine overhead, in a hall of giant organs.\n\n"
+            . "Many of them are cut open, the way a real anatomy hall shows you the outside and the inside at "
+            . "once: one lung opened so you can see the airways branching inside it, an eye and an ear sliced "
+            . "through, a kidney sliced to a pale rind over dark pyramids. The cell is clear, so you can look "
+            . "straight in. The heart in the middle is already beating, with a red side and a blue side. "
+            . "Each system has its own colour — sky blue for "
             . "breathing, crimson for blood, amber for digestion, violet for nerves — so you can tell from "
             . "across the hall which exhibits belong together.\n\n"
-            . "Whole body systems are on labelled charts instead, because a system is a set of relationships "
-            . "and a diagram carries those better than a model does. Everything is enlarged about fifteen to "
-            . "twenty times, and every placard says the real size. Make the heart beat, or launch the micro-sub.",
+            . "Everything is enlarged many times over, and the placards tell you how big the real ones are. "
+            . "Change the heartbeat, or launch the micro-sub.",
     ],
     'empty' => [
         'title' => 'My World',
         'tags'  => 'hifi, building, starter, official, empty',
         'description' =>
-            "An open green field with nothing in it but five trees and three boards — and that is the point. "
+            "An open green field with nothing in it but five trees, three boards and a small stage — and that is the point. "
             . "Every other world is somewhere to visit; this one is somewhere to build, with an empty horizon "
             . "and no scenery to walk around while you work.\n\n"
             . "The three boards at the far side tell you what the place is for, walk you through building a "
@@ -171,25 +171,25 @@ $WORLDS = [
             . "building.\n\n"
             . "Two coding challenges: send the cab down Broadway and back, and fill the avenue with copies "
             . "of it.\n\n"
-            . "In the app this world is hidden: it has no menu entry at all, and the only way in is to find the "
-            . "billboard behind the Library and click it. Downloading it here is the other way in.",
+            . "In the app this world is a secret: the World Database does not list it, and the way in is to find "
+            . "the billboard behind the Library and click it. Opening it here is the other way in.",
     ],
     'sea' => [
         'title' => 'Under the Sea',
         'tags'  => 'hifi, ocean, nature, official, animals',
         'description' =>
-            "A tropical coral reef thirty feet down, modelled from a photograph. A wall of coral-covered rock "
-            . "on one side and open white sand on the other, with sunbeams coming down through a rippling "
+            "A tropical coral reef forty feet down. A wall of coral-covered rock "
+            . "straight ahead and open white sand round to the left, with sunbeams coming down through a rippling "
             . "surface, marine snow drifting in the water and reef sharks cruising overhead.\n\n"
             . "Four animals are built to be walked up to and looked at closely: a Caribbean reef shark you "
             . "stand underneath and see the mouth of, a green moray gaping in its cave — it has no gill covers, "
-            . "so that open mouth is it breathing — an octopus sprawled on the rubble with its arms webbed and "
+            . "so that open mouth is it breathing — an octopus sprawled on the sand with its arms webbed and "
             . "its bar-pupilled eye, and sea stars on the sand you have to crouch to see. Around them: a giant "
             . "clam with its mantle out, sea fans, anemones full of clownfish, sponges, urchins and shoals of "
             . "reef fish through the whole water column.\n\n"
             . "Two coding challenges: send the shark on patrol, and make the octopus change colour.\n\n"
-            . "Like 1940's New York, this world is hidden in the app — the only way in is the billboard behind "
-            . "the Park's nature centre.",
+            . "Further round the trail there are turtles, a shipwreck and a blue whale. And there is a secret way "
+            . "in: the billboard behind the Park's nature centre.",
     ],
 
     /*
@@ -225,7 +225,7 @@ $WORLDS = [
             "Walk from the Sun out past Neptune along a lit deck, with every planet, its moons, and a marker "
             . "giving the real distance from the Sun.\n\n"
             . "Size and distance are on two different scales here, and the signs say so — one scale cannot do "
-            . "both, because at a scale where Jupiter is big enough to walk around, Neptune would be forty miles "
+            . "both, because at a scale where Jupiter is big enough to walk around, Neptune would be a hundred miles "
             . "away. What is faithful is the planets against EACH OTHER: standing Earth next to Jupiter is the "
             . "whole exhibit. Uranus is tipped on its side, Saturn's rings are a sheet of ice as thin as a house "
             . "is tall, and the asteroid belt is mostly empty, which is not what films show.\n\n"
@@ -236,7 +236,7 @@ $WORLDS = [
         'tags'  => 'hifi, science, nature, official, starter',
         'description' =>
             "Evaporation, condensation, precipitation, collection and transpiration — as a loop you walk rather "
-            . "than a poster you read. Five big labelled arrows mark the stages, and a stone path joins them, so "
+            . "than a poster you read. Five big labelled arrows mark the stages, and a gravel path joins them, so "
             . "following the water all the way round brings you back where you started.\n\n"
             . "There is a sea with vapour rising off it, a field of cumulus clouds whose bases are all at exactly "
             . "the same height (that height is where the air got cold enough), one dark cloud that is actually "
@@ -248,14 +248,14 @@ $WORLDS = [
         'title' => 'Ancient Pompeii',
         'tags'  => 'hifi, history, official, building, science',
         'description' =>
-            "24 August, AD 79 — and the town is not a ruin. Every picture you have seen of Pompeii is broken "
+            "AD 79, the day Vesuvius erupted — and the town is not a ruin. Every picture you have seen of Pompeii is broken "
             . "wall stumps in bright sunshine, but the point of the place is that it was an ordinary working "
             . "town on an ordinary afternoon. So the houses stand, the bar is stocked, and Vesuvius is going up "
             . "behind them.\n\n"
             . "Walk the paved street and look down: the ruts worn into the basalt by cart wheels, and the raised "
             . "stepping stones across the road with gaps exactly an axle wide, because the street doubled as the "
-            . "drain. There is a forum, the oldest stone amphitheatre anywhere, painted walls, and — off to one "
-            . "side, where you come upon them rather than being shown them — the plaster casts.\n\n"
+            . "drain. There is a forum, the oldest stone amphitheatre anywhere, painted walls, and — at the "
+            . "last stop, in a quiet walled garden — the plaster casts.\n\n"
             . "Two coding challenges: raise the ash column, and send a cart up the street.",
     ],
     'davinci' => [
@@ -287,14 +287,14 @@ $WORLDS = [
             . "water, and the baggage heaped on the dock.\n\n"
             . "It is deliberately not grand. First and second class were inspected in their cabins and walked "
             . "straight off at Manhattan; only steerage came here, to a queue, a numbered tag pinned to your "
-            . "coat, and a doctor who looked at your eyes for thirty seconds. Read the manifest board and the "
+            . "coat, and a doctor who looked you over for a few seconds. Read the manifest board and the "
             . "line-inspection sign — and look at Liberty's feet, where the broken chain is. Almost nobody "
             . "sees it, because you cannot from the ground: she is stepping out of a broken shackle, and the "
             . "statue marks the end of slavery as much as independence.\n\n"
             . "By the doctor's desk there is a board showing the chalk letters — E for eyes, H for heart, X for "
             . "suspected mental illness. A letter chalked on your coat meant you were pulled aside for a second "
             . "look. About two in a hundred were sent back.\n\n"
-            . "Two coding challenges: bring the ship alongside, and light the torch.",
+            . "Two coding challenges: bring the ship alongside, and make Liberty answer its signal.",
     ],
     'capitol' => [
         'title' => 'The U.S. Capitol',
@@ -304,7 +304,7 @@ $WORLDS = [
             . "chamber wings, the great flight of inauguration steps, a reflecting pool, and the Washington "
             . "Monument off to one side.\n\n"
             . "Three things worth finding. The dome is markedly taller than it is wide, which is what separates "
-            . "it from every state house that copied it. The Washington Monument changes colour two thirds of "
+            . "it from every state house that copied it. The Washington Monument changes colour about a quarter of "
             . "the way up, because building stopped for 23 years and the marble never matched. And the Statue of "
             . "Freedom wears a feathered helmet rather than a liberty cap, because Jefferson Davis objected to "
             . "the cap — she was cast by Philip Reid, who was himself enslaved.\n\n"
@@ -330,7 +330,7 @@ $WORLDS = [
             "A sternwheel packet at a Mississippi landing about 1870, at golden hour. The boat is the world — "
             . "130 feet of it, with open galleries of turned posts and fretwork, tall forward chimneys, and a "
             . "paddle wheel as tall as two decks.\n\n"
-            . "Behind it is a cypress swamp: trees with hugely flared bases, their strange 'knees' standing up "
+            . "On the near bank is a cypress swamp: trees with hugely flared bases, their strange 'knees' standing up "
             . "out of the ground around them, and Spanish moss hanging off the branches — which is neither "
             . "Spanish nor a moss, but an air plant related to the pineapple.\n\n"
             . "The cotton bales on the levee are what the boat came for, and the sign does not skip what that "
@@ -352,7 +352,7 @@ $WORLDS = [
             . "The Arch of Constantine stands beside it, and most of the carving on it is older than the arch: "
             . "roundels lifted from a monument of Hadrian's, panels from Marcus Aurelius, faces recut to look "
             . "like Constantine.\n\n"
-            . "Two coding challenges: march a gladiator round the arena, and make two of them work together "
+            . "Two coding challenges: march a gladiator round the yard, and make two of them work together "
             . "using say and when-an-object-says.",
     ],
     'machupicchu' => [
@@ -412,19 +412,19 @@ $WORLDS = [
         'description' =>
             "The Elizabeth Tower seen from the south bank of the Thames — the view every photograph of it "
             . "is taken from — with the Palace of Westminster running away to the left and the bridge "
-            . "crossing in front.\n\n"
+            . "crossing the river to the right.\n\n"
             . "Almost all the modelling is in the tower. The four clock dials carry their real Roman "
             . "numerals (this clock uses IV, not the IIII most clock faces use) and the Latin line that "
             . "runs under each one: DOMINE SALVAM FAC REGINAM NOSTRAM VICTORIAM PRIMAM. Above them is the "
-            . "open belfry with its louvres, and above that the steep gilded cast-iron spire with the "
-            . "Ayrton Light at the top — lit, on the real building, whenever Parliament is sitting.\n\n"
+            . "open belfry with the great bell in it, and above that the iron roof and the steep gilded spire, with "
+            . "the Ayrton Light between them — lit, on the real building, whenever Parliament is sitting.\n\n"
             . "BIG BEN IS THE BELL. The name belongs to the 13.7-tonne hour bell inside the belfry, not to "
             . "the tower, which was simply the Clock Tower until 2012. That bell cracked within weeks of "
             . "being hung in 1859; rather than recast it they turned it slightly, fitted a lighter hammer "
             . "and left the crack, which is why its note has been slightly off ever since.\n\n"
-            . "A Routemaster drives a circuit along the embankment — click it and choose Program to see how "
-            . "it is done. It is four glides and four right-angle turns, which is exactly enough to close a "
-            . "square. Shown at about half size; the real tower is 316 feet.",
+            . "A Routemaster drives back and forth over the bridge — click it and choose Program to see how "
+            . "it is done. It is two glides and two right-angle turns, repeated twice, which is exactly enough "
+            . "to close a rectangle. Shown at about half size; the real tower is 316 feet.",
     ],
 
     'warren' => [
@@ -440,7 +440,7 @@ $WORLDS = [
             . "is how it judges whether a gap is big enough in the dark. The hind foot is long and lies "
             . "FLAT along the ground rather than standing on toes, and the white tail is a signal flag: "
             . "flashed while running, it tells every other rabbit in the field to bolt. One adult is "
-            . "sitting up alert, one is feeding with its ears laid back, and two kits are out by a burrow "
+            . "sitting up alert, two are down low with their ears laid back, and two kits are out by a burrow "
             . "mouth — young rabbits have ears that are still too short for their heads.\n\n"
             . "In the cut bank you can follow the runs: the wide ones are corridors, the narrow blind ones "
             . "are bolt holes that stop just under the turf so a rabbit can burst out of the ground "
@@ -506,7 +506,7 @@ $WORLDS = [
             . "trusses, solar arrays and radiators.\n\n"
             . "THIS WORLD IS A BUILD YARD. Five marked bays are painted on the deck, each with a colour and "
             . "a number, and each with a board beside it setting out what to construct there out of "
-            . "primitives from Menu ▸ Create Model:\n\n"
+            . "shapes from the Build button:\n\n"
             . "1. HABITAT (blue) — a habitation module: a long cylinder, two domed end caps, a colour band "
             . "and a window pushed right through the wall.\n"
             . "2. POWER (amber) — a solar array wing, and the challenge is getting both blankets level. "
@@ -533,7 +533,7 @@ $WORLDS = [
             . "The NUCLEUS is cut open so you can walk up to the opening and look inside at the nucleolus and "
             . "the loose threads of chromatin — not neat X-shaped chromosomes, because those only exist while "
             . "a cell is dividing. Gold rings dotted over its surface are the nuclear pores. A MITOCHONDRION "
-            . "lies open lengthwise beside it so the folded cristae are visible, which is the whole reason it "
+            . "lies open lengthwise so the folded cristae are visible, which is the whole reason it "
             . "can release as much energy as it does. The ROUGH ER runs right up against the nucleus, because "
             . "the two are genuinely joined; every blue bead on its sheets is a ribosome, and that is the only "
             . "thing that makes it rough. The GOLGI BODY is a curved stack of sacs with vesicles pinching off "
@@ -574,7 +574,7 @@ $WORLDS = [
         'tags'  => 'hifi, space, science, official, outdoors, coding',
         'description' =>
             "A dark observing field on a winter night, with eight constellations on walk-up boards "
-            . "down an avenue — and the same eight stars overhead, in the same arrangement, because "
+            . "— and four of them overhead too, in the same arrangement, because "
             . "both come out of one table of real positions, magnitudes and colours.\n\n"
             . "THE BOARDS ARE NOT POSTERS. Each one carries its constellation as real glowing stars "
             . "standing an inch off the panel, sized by how bright the star actually is and coloured "
@@ -591,7 +591,7 @@ $WORLDS = [
             . "A row of seven glowing globes shows the whole spectral sequence, O to M, hottest to "
             . "coolest, with a real star named for each.\n\n"
             . "THREE THINGS ARE ALREADY MOVING and all three are ordinary Edusim programs you can "
-            . "open: the brass armillary sphere turning at the head of the avenue, the star wheel "
+            . "open: the brass armillary sphere straight ahead as you arrive, the star wheel "
             . "going round a year, and a meteor crossing the sky every few seconds. Speed the sphere "
             . "up and watch a day go past; shorten the meteor's wait and you have a shower.",
     ],
@@ -616,12 +616,12 @@ $WORLDS = [
             . "big one. Nobody looks through it: the light goes to a cooled camera, and the astronomer "
             . "sits at the desk inside reading the two screens.\n\n"
             . "Outside there is a second student dome, a radio dish sweeping the sky, an all-sky "
-            . "cloud camera, a weather mast, and a wooden Dobsonian on the lawn — the cheap kind "
+            . "cloud camera, a weather station, and a wooden Dobsonian on the lawn — the cheap kind "
             . "anybody can own, which is the point of it being there. Placards cover why domes sit "
-            . "on dry hills, why the vents are open hours before dark, why every light on site is "
-            . "red, and how a 36-inch mirror gathers about seventeen thousand times as much light as "
+            . "on dry hills, why the vents are open hours before dark, why some telescopes go up "
+            . "into space, and how a 36-inch mirror gathers about seventeen thousand times as much light as "
             . "your eye.\n\n"
-            . "Turn round when you come out. Orion is behind you, at exactly the bearing the "
+            . "Look up when you come out. Orion is ahead of you, at exactly the bearing the "
             . "telescope is pointed — and the screen inside says the target is M42, the nebula in "
             . "its sword.",
     ],
@@ -632,20 +632,19 @@ $WORLDS = [
         'description' =>
             "An ant colony, and you are the size of an ant. A blade of grass is a fifty-foot tower, a pebble "
             . "is a boulder and a breadcrumb is something you would need help to carry.\n\n"
-            . "This one is a workshop rather than a place to look at. An avenue runs from where you arrive "
-            . "down to the nest, with FIVE BUILDING challenges along the left and FIVE CODING challenges "
-            . "along the right — bridge the water drop, build a worker ant, raise a grain store, lean a "
-            . "ladder up to a fallen leaf, and invent a bug of your own; then send an ant down the scent "
-            . "trail, run a forager's round trip, make one ant signal another, carry a crumb home, and get "
-            . "the ladybird off the leaf. The whole middle of the avenue is left empty on purpose, because "
-            . "that is where your own pieces land.\n\n"
-            . "Cut into the soil beside the mound is a section through the nest: the nursery near the top "
+            . "This one is a workshop as well as a place to look at. A trail loops round the ant hill, with "
+            . "FIVE BUILDING challenges and FIVE CODING challenges along it — build a worker ant, raise a "
+            . "grain store, lean a ladder up to a fallen leaf, bridge the water drop, and invent a bug of "
+            . "your own; and run a forager's round trip, send an ant down the scent trail, get the ladybird "
+            . "off the leaf, make one ant signal another, and carry a crumb home. The ground in front of "
+            . "each board is left empty on purpose, because that is where your own pieces land.\n\n"
+            . "At stop 2 the soil is cut open to show a section through the nest: the nursery near the top "
             . "where the sun warms it, the seed store in the middle, the queen deep down, and the rubbish "
             . "heap kept well away from the food. There is no leader anywhere in it. An ant that finds food "
             . "walks home laying a scent trail; a shorter route gets walked more often, so it gets stronger "
             . "faster, and the colony ends up on the best path without a single ant ever comparing two "
             . "routes.\n\n"
-            . "Out on the clover there is a herd of aphids being farmed for honeydew — real agriculture, "
+            . "By Ladybird Leaf there is a herd of aphids being farmed for honeydew — real agriculture, "
             . "fifty million years older than ours.",
     ],
     'seattle' => [
@@ -674,17 +673,17 @@ $WORLDS = [
         'description' =>
             "Five programmable robots standing on painted test pads, one challenge each, and each one "
             . "harder than the last.\n\n"
-            . "Walk down the avenue and the challenges get harder as you go. Blip, nearest, is three blocks "
+            . "Walk round the arena and the challenges get harder as you go. Blip, on pad 1, is three blocks "
             . "in a row and no loop at all. Spark spins on the spot — one block inside a `forever`. Turbo "
             . "drives the square painted on its pad, which is where you meet nested loops and the idea that "
             . "360 divided by the number of sides gives you the turn. Hopper patrols a course and hops at "
-            . "every corner, mixing motion, control and looks in one program. And Echo, at the far end, is "
-            . "the only challenge that needs two robots: it waits for a signal, and you have to go back and "
-            . "give Hopper something to say.\n\n"
+            . "every corner, mixing motion and control in one program. And Echo, on pad 5, is "
+            . "the only challenge that needs two robots: it waits for a signal, and you have to give Hopper "
+            . "next door something to say.\n\n"
             . "The paint on each pad is the path that pad's program actually traces, so each robot starts on "
             . "a corner of its own course and a program that comes back to the wrong place is something you "
             . "can see rather than something you have to remember.\n\n"
-            . "Two things are already running when you arrive — the gear pylon and the ball run — because "
+            . "One program is already running when you arrive — on the spiral ball run by the gears — because "
             . "the easiest way to learn a program is to open one somebody else wrote and change a number. "
             . "Each robot is about six and a half feet tall, roughly twelve times the size of the real "
             . "classroom robot it is built after, and the placard by pad 1 says so.",
@@ -700,17 +699,18 @@ $WORLDS = [
             . "globe on it, the curved entry canopy, the twin green barrel vaults, the long wing and the "
             . "gable end with its arched window. The doorway under the canopy is a real opening \u{2014} "
             . "walk straight through it.\n\n"
-            . "Inside are fifteen exhibits: a plasma globe, a Van de Graaff generator, a Foucault "
+            . "Inside are eleven exhibits: a plasma globe, a Van de Graaff generator, a Foucault "
             . "pendulum with a ring of pegs to knock over, Newton's cradle, a lab bench with microscopes "
             . "and glassware, a wall-sized periodic table, a demonstration wind turbine, an orrery, a DNA "
-            . "helix, an animal cell, an armillary sphere, a sounding rocket, a Mars rover, a robot arm "
-            . "and a chart table. Five robots stand along the back wall.\n\n"
+            . "helix, an animal cell and a robot arm. Five robots stand along the back wall. Four more "
+            . "exhibits stand out on the front terrace: an armillary sphere, a sounding rocket, a Mars "
+            . "rover and a chart table.\n\n"
             . "Three coding challenges, all pointed at exhibits: turn the wind turbine, set the planets "
             . "going, and drive a robot out of the bay. Everything in the hall can be clicked and "
             . "programmed, including the robots.\n\n"
             . "The building is at about two thirds of the real one's 220 feet of frontage, because the "
             . "world is only 390 feet across and you have to be able to stand back far enough to see all "
-            . "of it. The placard by the door says so.",
+            . "of it. The placard by the path says so.",
     ],
     'jsbasics' => [
         // Retitled from "JavaScript Basics" when text coding replaced JavaScript. `slug`
@@ -724,7 +724,7 @@ $WORLDS = [
             . "it is right there, written in Python-style text.\n\n"
             . "The Code Beacon anchors the world: a lighthouse whose lamp is a separate object "
             . "running two lines, forever and rotate 2 degrees. The tower stands still, the light "
-            . "sweeps, and the placard at the door tells you exactly which lines make that happen "
+            . "sweeps, and the placard in front of it tells you exactly which lines make that happen "
             . "\u{2014} change the 2 and the beam changes speed.\n\n"
             . "Five lessons line the path, easy first, each taught by a working machine beside a "
             . "board showing its code in real editor colours. Lesson 1: one line, one action "
@@ -754,12 +754,12 @@ $WORLDS = [
             . "of the field.\n\n"
             . "The other half of the world is the rock cycle: twelve specimens big enough to walk around, "
             . "grouped by class on colour-coded plinths \u{2014} crimson for igneous, amber for sedimentary, "
-            . "violet for metamorphic \u{2014} and laid out left to right in the order the cycle runs. Each "
+            . "violet for metamorphic \u{2014} and laid out along the path in the order the cycle runs. Each "
             . "one is built around the single feature that identifies it: basalt's columns, obsidian's "
             . "glassy fracture, pumice's gas holes, granite's three minerals, sandstone's beds, an ammonite "
             . "in the limestone, shale splitting into sheets, the rounded river pebbles in a conglomerate, "
             . "folded banding in gneiss, veins in marble, slate's cleavage and the mica sparkle in schist. "
-            . "A wall chart at the end of the arc draws how they turn into one another.\n\n"
+            . "A wall chart at the last stop draws how they turn into one another.\n\n"
             . "Three coding challenges: send a lava flow down the mountain, cycle a rock through the three "
             . "classes, and make the ash plume breathe.",
     ],
@@ -778,7 +778,7 @@ $WORLDS = [
             . "watch for the boy in the porthole. Both run marker-block programs you can open, "
             . "read and change; the kite is swaying on a program too.\n\n"
             . "Then the land invites you to draw back. The easel and the DRAW IT board show the "
-            . "trick: Menu \u{25B8} Create Model \u{25B8} Load Object \u{25B8} Draw, paint "
+            . "trick: press Build, then Draw, paint "
             . "something bright, press Done \u{2014} and your flat drawing puffs up into a 3D "
             . "thing standing in the grass, exactly the way everything else here arrived. Give it "
             . "the marker blocks and it draws too.\n\n"
@@ -813,7 +813,7 @@ $WORLDS = [
         'tags'    => 'nature, animals, insects, plants, science, coding, building, official',
         'description' =>
             "A nectar garden twelve times life size, with thirty butterflies flying through "
-            . "it. At this scale a monarch is as wide as you are tall, so you can stand on "
+            . "it. At this scale a monarch is nearly four feet across, so you can stand on "
             . "the path and read the black veins and the white spots in its wing as it goes "
             . "past \u{2014} and watch it flutter, because a butterfly beats its wings about "
             . "nine times a second, slowly enough to see every stroke.\n\n"
@@ -871,9 +871,9 @@ $WORLDS = [
         'tags'    => 'story, reading, characters, coding, imagination, official',
         'description' =>
             "Alice is waving hello, and everyone else is exactly as you left them in the book. "
-            . "The White Rabbit stands on the path in his pinstriped waistcoat, holding up his "
+            . "The White Rabbit stands by the path in his pinstriped waistcoat, holding up his "
             . "pocket watch and announcing that he is late \u{2014} the burrow he is late FOR is "
-            . "the dark hole under the mound behind him, with a tiny door ajar inside and a "
+            . "the dark hole under the mound behind him, with a tiny door ajar at its mouth and a "
             . "DRINK ME bottle waiting on a glass table beside it.\n\n"
             . "The mad tea party is fully laid: a long cloth crowded with teapots, a leaning "
             . "tower of cups and a two-tier cake stand, mismatched heart-backed chairs, and the "

@@ -182,6 +182,9 @@ export function photoMap(file, { repeat = 1, repeatY = null, neutralize = 0, lum
 
   loadImage(BASE + file).then((image) => {
     if (!image) return; // stays as the overlay alone -- i.e. exactly as it looked before
+    // three allocates a texture's storage once, at the size it was first drawn at, and that was the 1x1 stand-in.
+    // Without this the photo never appears on anything drawn before it arrived, with one GL warning to say so.
+    texture.dispose();
     texture.image = overlay
       ? composited(image, overlay, neutralize, overlayTiles)
       : neutralize > 0

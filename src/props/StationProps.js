@@ -527,18 +527,6 @@ export function stationDeck({ width = 150, depth = 150, seed = 45 } = {}) {
       ctx.fillStyle = `rgba(200,208,216,${randomIn(rng, 0.03, 0.13).toFixed(3)})`;
       ctx.fillRect(randomIn(rng, 0, w), randomIn(rng, 0, h), 2, 2);
     }
-
-    // Hazard border round the whole deck.
-    const stripeW = 34;
-    for (let i = 0; i < w / stripeW + 8; i++) {
-      ctx.save();
-      ctx.translate(i * stripeW, 0);
-      ctx.rotate(0.5);
-      ctx.fillStyle = i % 2 ? '#f2b134' : '#22262b';
-      ctx.fillRect(-stripeW, -20, stripeW, 46);
-      ctx.fillRect(-stripeW, h - 26, stripeW, 46);
-      ctx.restore();
-    }
   });
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
@@ -552,6 +540,29 @@ export function stationDeck({ width = 150, depth = 150, seed = 45 } = {}) {
   m.receiveShadow = true;
   m.castShadow = false;
   g.add(m);
+
+  // Hazard border round the whole deck. Painted into the plating it came round again with every tile,
+  // as two striped lanes across the middle.
+  const hazard = canvasTexture(128, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#f2b134';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#22262b';
+    for (const x of [0, w]) { ctx.beginPath(); ctx.moveTo(x - 32, h); ctx.lineTo(x, 0); ctx.lineTo(x + 32, 0); ctx.lineTo(x, h); ctx.fill(); }
+  });
+  hazard.wrapS = THREE.RepeatWrapping;
+  const strips = [];
+  for (const [len, off, turn] of [[width, depth / 2 - 1.5, 0], [width, depth / 2 - 1.5, Math.PI], [depth, width / 2 - 1.5, Math.PI / 2], [depth, width / 2 - 1.5, -Math.PI / 2]]) {
+    const strip = new THREE.PlaneGeometry(len, 1.8);
+    const uv = strip.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.round(len / 3.6));
+    strip.rotateX(-Math.PI / 2);
+    strip.translate(0, 0.08, off);
+    strip.rotateY(turn);
+    strips.push({ geometry: strip, color: 0xffffff });
+  }
+  const border = mergedMesh(strips, { map: hazard, roughness: 0.8 });
+  border.castShadow = false;
+  g.add(border);
   return g;
 }
 

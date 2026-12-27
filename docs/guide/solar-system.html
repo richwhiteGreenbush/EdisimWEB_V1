@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <title>Solar System Walk — Edusim world guide</title>
-<meta name="description" content="A printable guide to Solar System Walk in Edusim: walk from the Sun to Neptune, spin Jupiter, send a comet round the Sun, and three more challenges. Free, in your browser." />
+<meta name="description" content="A printable guide to Solar System Walk in Edusim: walk from the Sun to Neptune, spin Jupiter, send a comet in and back out, and three more challenges. Free, in your browser." />
 <link rel="canonical" href="https://edusim3dweb.com/guide/solar-system.html" />
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +17,7 @@
      identifiers, no third-party script. See docs/assets/edusim-analytics.js. Relative rather
      than root-absolute, because docs/ is ALSO published to GitHub Pages under a subdirectory. -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 <nav class="gnav no-print">
@@ -50,24 +50,24 @@
     <p class="howto"><strong>Getting there:</strong>
       <a class="gbtn gbtn-world" href="https://edusim3dweb.com/app/?world=12" target="_blank" rel="noopener noreferrer">▶ Open Solar System Walk</a>
       <a class="gbtn gbtn-world gbtn-classroom" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fapp%2F%3Fworld%3D12" target="_blank" rel="noopener noreferrer" title="Post this world to a Google Classroom class">🎓 Assign in Google Classroom</a>
-      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">☰ Menu</span> → <span class="key">World Database</span> and search for <span class="key">Solar System Walk</span>.
-      You arrive at the near end of the walk with the Sun ahead of you. The two ⚡ ACTIVITY boards stand either side of the path just in front, and the planets run away from you down the walk: Mercury first, Neptune and Pluto right at the far end.
+      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">Worlds</span> and search for <span class="key">Solar System Walk</span>.
+      You arrive at the near end of the walk with the Sun ahead of you. The planets run away from you down the walk: Mercury first, Neptune and Pluto right at the far end. Press <span class="key">Next</span> to go to stop 3 for Activity 2, by the comet, and stop 6 for Activity 1, by Jupiter.
       <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/app/?world=12</span></span>
       <span class="howto-warn">Opening a world replaces whatever is currently in your copy — save first with
-      <span class="key">☰ Menu</span> → <span class="key">Save World</span> if you have something you want to keep.</span></p>
+      <span class="key">Save</span> if you have something you want to keep.</span></p>
 
     <div class="shots">
       <figure class="shot">
-        <img src="shots/solar-system_1.jpg" alt="Arriving: the Sun ahead, with an activity board on each side of it." loading="lazy" />
-        <figcaption>Arriving: the Sun ahead, with an activity board on each side of it.</figcaption>
+        <img src="shots/solar-system_1.jpg" alt="Arriving: the Sun ahead, with the map of the walk on the left." loading="lazy" />
+        <figcaption>Arriving: the Sun ahead, with the map of the walk on the left.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/solar-system_2.jpg" alt="Activity 1, in front of the Sun and the planets." loading="lazy" />
-        <figcaption>Activity 1, in front of the Sun and the planets.</figcaption>
+        <img src="shots/solar-system_2.jpg" alt="Activity 1 at stop 6, with Saturn behind it." loading="lazy" />
+        <figcaption>Activity 1 at stop 6, with Saturn behind it.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/solar-system_3.jpg" alt="Activity 2 stands behind the big Solar System sign." loading="lazy" />
-        <figcaption>Activity 2 stands behind the big Solar System sign.</figcaption>
+        <img src="shots/solar-system_3.jpg" alt="Activity 2 at stop 3, with the comet on its left and Jupiter behind." loading="lazy" />
+        <figcaption>Activity 2 at stop 3, with the comet on its left and Jupiter behind.</figcaption>
       </figure>
     </div>
 
@@ -76,7 +76,7 @@
       Click the object, choose <strong>Program</strong>, drag the blocks together in this order, then press <strong>Save</strong>.</p>
       <section class="qs">
         <div class="qs-head"><span class="qs-num">1</span>
-          <div><h3>Spin Jupiter</h3><p class="qs-target">Walk down to Jupiter, click it → Program.</p></div>
+          <div><h3>Spin Jupiter</h3><p class="qs-target">Click Jupiter → Program.</p></div>
         </div>
         <ol class="blocks">
             <li class="blk ctrl d0">forever</li>
@@ -104,24 +104,21 @@
         </div>
         <ol class="blocks">
             <li class="blk ctrl d0">forever</li>
-            <li class="blk motion d1">move forward 30 feet</li>
-            <li class="blk ctrl d1">wait 1 seconds</li>
-            <li class="blk motion d1">move forward 30 feet</li>
+            <li class="blk motion d1">glide 40 feet over 2 seconds</li>
+            <li class="blk motion d1">glide -40 feet over 6 seconds</li>
             <li class="blk ctrl d1">wait 3 seconds</li>
         </ol>
-        <p class="qs-tip">💡 A real comet moves fastest when it is closest to the Sun and crawls when it is far away, which is why it spends most of its life out in the cold. Make the outbound wait much longer than the inbound one and you have modelled that.</p>
+        <p class="qs-tip">💡 A real comet moves fastest when it is closest to the Sun and crawls when it is far away, which is why it spends most of its life out in the cold. Make the wait much longer and you have modelled that.</p>
         <details class="typed"><summary>⚡ Or type it</summary>
           <div class="typed-cols">
             <div><span class="typed-level">Basic Beginner</span><pre class="typed-code">forever
-    move forward 30 feet
-    wait 1 seconds
-    move forward 30 feet
+    glide 40 feet over 2 seconds
+    glide -40 feet over 6 seconds
     wait 3 seconds
 </pre></div>
             <div><span class="typed-level">Basic Pro</span><pre class="typed-code">forever
-    move forward 30
-    wait 1
-    move forward 30
+    glide 40 over 2
+    glide -40 over 6
     wait 3
 </pre></div>
           </div>
@@ -152,12 +149,12 @@
         </li>
         <li>
           <h4>Draw the comet’s trip</h4>
-          <p>Put a marker on the comet from Activity 2 and make the leg near the Sun quick and the leg out in the cold slow. The line it leaves behind shows the path. If it sets off the wrong way, add <b>rotate 180 degrees</b> at the top.</p>
+          <p>Put a marker on the comet from Activity 2 and send it in towards the Sun quickly and back out slowly. The line it leaves behind shows the path. Watch the tail: it points away from the Sun both ways.</p>
           <ol class="blocks mini">
             <li class="blk look d0">marker color blue</li>
             <li class="blk look d0">marker down</li>
             <li class="blk motion d0">glide 40 feet over 2 seconds</li>
-            <li class="blk motion d0">glide 40 feet over 8 seconds</li>
+            <li class="blk motion d0">glide -40 feet over 6 seconds</li>
             <li class="blk look d0">marker up</li>
             <li class="blk ctrl d0">wait 2 seconds</li>
             <li class="blk motion d0">go back to start</li>
@@ -172,7 +169,7 @@
 
     <aside class="fact build-with-it">
       <h4>🔨 Build something here</h4>
-      <p>There is plenty of empty space between the planets. Open <span class="key">☰ Menu</span> → <span class="key">Model Database</span> and place the Voyager Space Probe beside Uranus: Voyager 2 flew past it in 1986. Then add an info sign of your own saying what the probe saw there.</p>
+      <p>There is plenty of empty space between the planets. Open <span class="key">Models</span> and place the Mars Rover beside Mars (stop 5). Then add an info sign of your own saying what a rover does there.</p>
     </aside>
 
     <section class="legend">

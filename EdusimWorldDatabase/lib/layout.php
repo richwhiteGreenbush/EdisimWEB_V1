@@ -175,7 +175,7 @@ function ewd_footer(): void
     </div>
     <p class="footer-fine">
       Worlds here were built by the people who shared them. Download one, open it with
-      <strong>Load World ▸ Load World File</strong>, and it is yours to change.
+      <strong>More ▸ Open a saved world</strong>, and it is yours to change.
     </p>
   </div>
 </footer>

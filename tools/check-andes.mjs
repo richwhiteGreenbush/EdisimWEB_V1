@@ -18,7 +18,7 @@ import * as THREE from 'three';
 // PropKit's relief()/canvasTexture() need a canvas; nothing here reads the pixels back.
 const ctx = {
   createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-  putImageData() {}, fillRect() {}, clearRect() {}, drawImage() {}, save() {}, restore() {},
+  putImageData() {}, fillRect() {}, clearRect() {}, clip() {}, rect() {}, setLineDash() {}, drawImage() {}, save() {}, restore() {},
   beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, fill() {}, stroke() {},
   translate() {}, rotate() {}, scale() {}, setTransform() {}, fillText() {},
   quadraticCurveTo() {}, bezierCurveTo() {},

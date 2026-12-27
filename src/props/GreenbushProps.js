@@ -8,6 +8,7 @@ import {
   roundedOutline, ringPts, put, smoothNoise3,
 } from './LoftKit.js';
 import { greenbushMark } from './ObservatoryProps.js';
+import { reducedMotion } from '../Settings.js';
 
 // The Greenbush Science Center, Girard, Kansas -- the building this whole app is made in,
 // modelled from a photograph of its front elevation.
@@ -1123,26 +1124,45 @@ export function flagPole({ seed = 47, height = 32, flag = true } = {}) {
   put(parts, lathed(closed([[1.5, 0], [1.5, 0.6], [1.0, 0.95], [0.36, 1.5], [0.22, height]]), { segments: 20 }),
     SHELL.steel);
   put(parts, ball(0.42, 14), 0xd8b25a, [0, height + 0.2, 0]);
-  if (flag) {
-    const stripes = 13;
-    for (let i = 0; i < stripes; i++) {
-      const t = i / stripes;
-      put(parts, solidSurface({
-        nu: 12, nv: 2,
-        point: (u, v) => {
-          const x = 0.25 + u * 9.5;
-          return [x, height - 2.2 - (t + v / stripes) * 5.6, Math.sin(u * 4.2) * (0.25 + u * 0.9)];
-        },
-        thick: () => 0.035,
-      }), i % 2 ? 0xc8102e : 0xf4f2ec);
-    }
-    put(parts, solidSurface({
-      nu: 8, nv: 2,
-      point: (u, v) => [0.25 + u * 3.9, height - 2.2 - v * 3.0, Math.sin(u * 4.2) * (0.25 + u * 0.55)],
-      thick: () => 0.045,
-    }), 0x1c3a70);
+  const g = group(mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.5, metalness: 0.35 })));
+  if (!flag) return g;
+
+  const cloth = [];
+  const stripes = 13;
+  const swell = (u) => Math.sin(u * 4.2) * (0.25 + u * 0.9);
+  for (let i = 0; i < stripes; i++) {
+    const t = i / stripes;
+    put(cloth, solidSurface({
+      nu: 16, nv: 2,
+      point: (u, v) => [0.25 + u * 9.5, height - 2.2 - (t + v / stripes) * 5.6, swell(u)],
+      thick: () => 0.035,
+    }), i % 2 ? 0xc8102e : 0xf4f2ec);
   }
-  return group(mesh(mergeParts(parts), standard({
-    vertexColors: true, roughness: 0.5, metalness: 0.35,
-  })));
+  put(cloth, solidSurface({
+    nu: 8, nv: 2,
+    point: (u, v) => [0.25 + u * 3.9, height - 2.2 - v * 3.0, swell(u * 3.9 / 9.5)],
+    thick: () => 0.075,
+  }), 0x1c3a70);
+  const banner = mesh(mergeParts(cloth), standard({ vertexColors: true, roughness: 0.85, metalness: 0 }));
+  g.add(banner);
+
+  // The flag flies: a wave runs out along the cloth, growing from nothing at the pole.
+  const position = banner.geometry.attributes.position;
+  position.setUsage(THREE.DynamicDrawUsage);
+  const rest = position.array.slice();
+  let clock = 0;
+  g.userData.tick = {
+    update: (dt) => {
+      if (reducedMotion()) return;
+      clock = (clock + Math.min(dt, 0.1)) % (Math.PI * 200);
+      for (let i = 0; i < position.count; i++) {
+        const u = Math.max(0, (rest[i * 3] - 0.25) / 9.5);
+        position.array[i * 3 + 2] = rest[i * 3 + 2] - swell(u) + Math.sin(u * 5.2 - clock * 3.4) * (0.08 + u * 0.85) * Math.min(1, u * 6);
+      }
+      position.needsUpdate = true;
+      banner.geometry.computeVertexNormals();
+    },
+    dispose: () => {},
+  };
+  return g;
 }

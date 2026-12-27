@@ -895,3 +895,183 @@ export function drawEndCard(ctx, L, { t, start, end, words, background }) {
   ctx.restore();
   void end;
 }
+
+// --- stats -----------------------------------------------------------------------------------
+
+// Confetti in the logo's colours, falling across the whole frame. Seeded by index, so every
+// render of a frame is the same frame.
+const CONFETTI = [BRAND.amber[1], BRAND.blue, BRAND.green, BRAND.red, BRAND.purple, BRAND.sun, '#ffffff'];
+export function drawConfetti(ctx, L, { t, start = 0, count = 70, burst = 1 }) {
+  const lt = t - start;
+  if (lt < 0) return;
+  const { W, H, u } = L;
+  ctx.save();
+  for (let i = 0; i < count; i++) {
+    const r1 = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+    const r2 = (Math.sin(i * 78.233) * 12345.6789) % 1;
+    const r3 = (Math.sin(i * 39.425) * 24634.6345) % 1;
+    const a1 = Math.abs(r1), a2 = Math.abs(r2), a3 = Math.abs(r3);
+    // Each piece is thrown up from the bottom third, then flutters down.
+    const delay = a3 * 0.35;
+    const k = lt - delay;
+    if (k < 0) continue;
+    const x0 = W * (0.08 + 0.84 * a1);
+    const vy = -(1.1 + a2 * 0.9) * H * burst;
+    const g = H * 1.6;
+    const fall = Math.min(k, 6);
+    let y = H * 0.62 + vy * fall + 0.5 * g * fall * fall;
+    // Terminal velocity: once falling, drift instead of plummeting.
+    const apex = -vy / g;
+    if (fall > apex) {
+      const yApex = H * 0.62 + vy * apex + 0.5 * g * apex * apex;
+      y = yApex + (fall - apex) * H * (0.16 + a3 * 0.1);
+    }
+    if (y > H + 40 * u) continue;
+    const x = x0 + Math.sin(k * (2 + a2 * 3) + i) * 40 * u + (a1 - 0.5) * k * 120 * u;
+    const w = (14 + a2 * 14) * u;
+    const h = w * (0.4 + 0.3 * a3);
+    const spin = k * (4 + a1 * 6) + i;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(spin);
+    ctx.scale(1, Math.cos(spin * 1.7));
+    ctx.globalAlpha = clamp01(4 - k) * 0.95;
+    ctx.fillStyle = CONFETTI[i % CONFETTI.length];
+    if (i % 4 === 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, h * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Where a stat card ends, as a fraction of the frame height, so a camera can hold its
+// subject in the picture underneath it.
+export function statCardBottom(L) {
+  const ns = statNumberSize(L);
+  return (L.top + ns * 0.62 + ns * 1.02 + ns * 0.62) / L.H;
+}
+
+function statNumberSize(L) {
+  return Math.min(L.headlineSize * (L.portrait ? 2.3 : 2.0), (L.safe.y1 - L.safe.y0) * 0.36);
+}
+
+// A number that counts up and lands with a bounce, a chip above it and a line below.
+// `value` is the text as it should finally read ("6,000+"); the digits in it are what count.
+export function drawStatCard(ctx, L, { value, label, chip = '', t, start = 0, end, colour = BRAND.blue, countFor = 1.3, region = null }) {
+  const { visible, kin, kout } = life(t, start, end, 0.35, 0.35);
+  if (!visible) return;
+  const { u } = L;
+  // `region` narrows the card to part of the safe box, for a frame that shares it.
+  const area = region || L.safe;
+  const cx = (area.x0 + area.x1) / 2;
+  const maxW = area.x1 - area.x0;
+  const lt = t - start;
+  const target = Number(String(value).replace(/[^0-9.]/g, '')) || 0;
+  const suffix = String(value).replace(/^[^0-9]*[0-9.,]+/, '');
+  const prefix = String(value).match(/^[^0-9]*/)[0];
+  const kc = outCubic(lt / countFor);
+  const n = kc >= 1 ? target : Math.round((target * kc) / 10) * 10;
+  const landed = lt >= countFor;
+  const shown = `${prefix}${n.toLocaleString('en-US')}${landed ? suffix : ''}`;
+
+  let ns = statNumberSize(L);
+  const base0 = ns;
+  ctx.save();
+  setFont(ctx, 700, ns, FONT.display);
+  const fullW = ctx.measureText(`${prefix}${target.toLocaleString('en-US')}${suffix}`).width;
+  if (fullW > maxW * 0.94) ns *= (maxW * 0.94) / fullW;
+
+  ctx.globalAlpha = kout;
+  const lift = (1 - kout) * -40 * u;
+  let y = L.top + lift;
+
+  // The chip: "In the last 30 days".
+  if (chip) {
+    const fs = ns * 0.2;
+    setFont(ctx, 800, fs, FONT.body);
+    const tw = Math.min(ctx.measureText(chip).width, maxW - 60 * u);
+    const h = fs * 1.75;
+    const w = tw + 56 * u;
+    const ki = outBack(kin);
+    ctx.save();
+    ctx.translate(cx, y + h / 2);
+    ctx.scale(0.6 + 0.4 * ki, 0.6 + 0.4 * ki);
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 16 * u;
+    ctx.fillStyle = colour;
+    roundRect(ctx, -w / 2, -h / 2, w, h, h / 2);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(chip, 0, fs * 0.36, maxW - 60 * u);
+    ctx.restore();
+    y += h + ns * 0.12;
+  }
+
+  // The number. It pops when it lands.
+  const pop = landed ? 1 + Math.sin(Math.min(1, (lt - countFor) / 0.35) * Math.PI) * 0.12 : 0.7 + 0.3 * outBack(kin);
+  const base = y + ns * 0.86;
+  ctx.save();
+  ctx.translate(cx, base - ns * 0.36);
+  ctx.scale(pop, pop);
+  ctx.translate(-cx, -(base - ns * 0.36));
+  setFont(ctx, 700, ns, FONT.display);
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(8, 20, 34, 0.55)';
+  ctx.shadowBlur = 30 * u;
+  ctx.shadowOffsetY = 8 * u;
+  ctx.strokeStyle = 'rgba(12, 30, 48, 0.9)';
+  ctx.lineWidth = ns * 0.12;
+  ctx.strokeText(shown, cx, base);
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = amberGradient(ctx, base - ns * 0.8, base + ns * 0.1);
+  ctx.fillText(shown, cx, base);
+  ctx.restore();
+  if (landed) {
+    const st = lt - countFor;
+    for (let s = 0; s < 6; s++) {
+      const a = Math.max(0, Math.sin(st * 3 + s * 1.3)) * clamp01(1.6 - st * 0.4);
+      sparkle(ctx, cx + Math.cos(s * 2.3) * fullW * 0.55 * (ns / base0), base - ns * 0.4 + Math.sin(s * 1.7) * ns * 0.55, (12 + (s % 3) * 7) * u, a);
+    }
+  }
+  y = base + ns * 0.2;
+
+  // The line under it, in a pill so it reads over grass and sky alike.
+  if (label) {
+    const k = clamp01((lt - 0.35) / 0.4);
+    if (k > 0) {
+      const fs = Math.max(30 * u, ns * 0.24);
+      setFont(ctx, 800, fs, FONT.body);
+      const lines = wrapWords(ctx, parseWords(label), maxW - 80 * u, fs * 0.28).slice(0, 2);
+      const lh = fs * 1.22;
+      const w = Math.max(...lines.map((l) => l.width)) + 64 * u;
+      const h = lines.length * lh + fs * 0.75;
+      const yy = y + (1 - outCubic(k)) * 20 * u;
+      ctx.globalAlpha = kout * k;
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 18 * u;
+      ctx.fillStyle = 'rgba(12, 30, 48, 0.72)';
+      roundRect(ctx, cx - w / 2, yy, w, h, Math.min(h / 2, 40 * u));
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.textAlign = 'center';
+      lines.forEach((ln, i) => {
+        let x = cx - ln.width / 2;
+        for (const wd of ln.words) {
+          ctx.fillStyle = wd.hi ? BRAND.sun : BRAND.cream;
+          ctx.textAlign = 'left';
+          ctx.fillText(wd.text, x, yy + fs * 0.38 + (i + 0.82) * lh);
+          x += wd.width + fs * 0.28;
+        }
+      });
+    }
+  }
+  ctx.restore();
+}

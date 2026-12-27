@@ -20,7 +20,7 @@ import * as THREE from 'three';
 
 const ctx = {
   createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-  putImageData() {}, fillRect() {}, clearRect() {}, drawImage() {}, save() {}, restore() {},
+  putImageData() {}, fillRect() {}, clearRect() {}, clip() {}, rect() {}, setLineDash() {}, drawImage() {}, save() {}, restore() {},
   beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {}, fill() {}, stroke() {},
   translate() {}, rotate() {}, scale() {}, setTransform() {}, fillText() {}, strokeRect() {},
   quadraticCurveTo() {}, bezierCurveTo() {}, arcTo() {}, roundRect() {},
@@ -299,7 +299,7 @@ check(records.every((r) => !r.programJs && r.programMode !== 'js'), 'no record i
   const halfX = M.CELL * 9.6;
   const north = M.cellOf({ column: 1, row: 1 }).z - M.CELL;
   const south = M.cellOf({ column: 1, row: 10 }).z + M.CELL * 0.7;
-  const inTheCity = records.filter((r) => r.transform && !['ah-hall-ring', 'ah-table-floor', 'ah-skyline'].includes(r.prop)
+  const inTheCity = records.filter((r) => r.transform && !['ah-hall-ring', 'ah-table-floor', 'ah-skyline', 'trail-path'].includes(r.prop)
     && r.kind !== 'world-theme' && r.kind !== 'world-spawn'
     && Math.abs(r.transform.position[0]) < halfX && r.transform.position[2] > north && r.transform.position[2] < south);
   check(inTheCity.length === 0, 'nothing stands in the streets', inTheCity.map((r) => r.prop).join(', '));

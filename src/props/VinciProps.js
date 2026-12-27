@@ -4,10 +4,11 @@ import {
   canvasTexture, signPanel, seededRandom, randomIn,
 } from '../PropKit.js';
 import {
-  solidLoft, grooveAt, sweepProfile, extrudeOutline, revolve,
-  solidSurface, chain, spike, dome, ball, tube, gearWheel,
-  mergeParts, tintGeometry, weather, smoothNoise3, roundedOutline, lensOutline, put,
+  solidLoft, grooveAt, sweepProfile, extrudeOutline, revolve as loftRevolve, solidSurface, chain, spike, dome, ball, tube, gearWheel, mergeParts, tintGeometry, weather, smoothNoise3, roundedOutline, lensOutline, put, faceOut,
 } from './LoftKit.js';
+
+// Everything turned in this file is seen from outside.
+const revolve = (...args) => faceOut(loftRevolve(...args));
 
 // Leonardo da Vinci's studio -- the workshop yard, with the machines built out of the
 // notebooks and standing at full size.
@@ -198,7 +199,9 @@ function codexPage({ seed = 5, sketch = 'wing' } = {}) {
 // The membrane is ONE closed solid per wing with a SCALLOPED trailing edge, which is the
 // whole silhouette of a bat wing and the thing that says "this was copied from an animal".
 // Built as four flat quads between the ribs it read as a rack with tarpaulins on it.
-export function ornithopter({ span = 34, seed = 7 } = {}) {
+// `lean` tips the craft on its stand, nose up, in radians: flat, its wings are seen edge on from the ground and all
+// but vanish.
+export function ornithopter({ span = 34, seed = 7, lean = 0 } = {}) {
   const g = group();
   const frame = [];
   const skin = [];
@@ -221,6 +224,8 @@ export function ornithopter({ span = 34, seed = 7 } = {}) {
   baulk(frame, WOOD.oakDark, { from: [-3, deckY, 0], to: [3, deckY, 0], w: 0.16, h: 0.2 });
   put(frame, extrudeOutline(roundedOutline(2.9, 4.2, 0.3, 2), 0.26), WOOD.oakDark,
     [0, deckY + 0.14, 0], [Math.PI / 2, 0, 0]);
+
+  const stand = frame.splice(0);
 
   // Fuselage -- a slim boat-shaped frame the pilot lies IN, not sits across. Lofted, so it
   // is a real hull section rather than a scaled tube.
@@ -347,13 +352,15 @@ export function ornithopter({ span = 34, seed = 7 } = {}) {
     ], [0.035, 0.03, 0.028], { sides: 4 }), CORD.ropeDark);
   }
 
+  const pivot = deckY + 0.7;
+  const tip = (geometry) => (lean ? geometry.translate(0, -pivot, 0).rotateX(lean).translate(0, pivot, 0) : geometry);
   g.add(mesh(
-    weather(mergeParts(frame), { amount: 0.1, scale: 0.4, wash: 0.16, low: 0, fade: 8, seed }),
+    weather(mergeParts([...stand, { geometry: tip(mergeParts(frame)), keepColor: true }]), { amount: 0.1, scale: 0.4, wash: 0.16, low: 0, fade: 8, seed }),
     standard({ vertexColors: true, roughness: 0.88, ...relief('wood', { seed, repeat: 8 }) }),
   ));
   // The linen is its own mesh: it takes a WEAVE relief, and it must not carry the timber's.
   g.add(mesh(
-    tintGeometry(mergeParts(skin), (p, c) => {
+    tintGeometry(tip(mergeParts(skin)), (p, c) => {
       // Oiled linen is blotchy and it darkens where it is stretched over a rib.
       const n = 0.9 + smoothNoise3(p.x * 0.5, p.y * 0.5, p.z * 0.5) * 0.2;
       return [c.r * n, c.g * n, c.b * n * 0.98];

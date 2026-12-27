@@ -202,7 +202,7 @@ function ms_tone(rng, tones) {
 // wall, because this signature is called from four other files.
 export function ashlarPanel(width, height, depth, rng, {
   course = 1.5, batter = 0, tones = MS_STONE_TONES,
-  bulge = null, proud = 0.075, lap = 0, lapPhase = 0, backing = true,
+  bulge = null, proud = 0.075, lap = 0, lapPhase = 0, backing = true, rear = false,
 } = {}) {
   const parts = [];
   const rows = Math.max(1, Math.round(height / course));
@@ -262,6 +262,18 @@ export function ashlarPanel(width, height, depth, rng, {
     if (lap > 0 && (r + lapPhase) % 2 === 0) {
       for (const side of [-1, 1]) placeBlock(side * (w / 2 + lap * 0.35), y, lap * 1.5, rowH * 0.92, inset);
     }
+    // THE OTHER SIDE OF THE WALL. Without it anybody behind a wall, or inside a house, sees the bare
+    // backing, which from the shaded side is a solid black slab. Plain coursed stones are enough there.
+    if (rear && backing) {
+      let rx = -width / 2;
+      while (rx < width / 2 - 0.05) {
+        const bw = Math.min(randomIn(rng, rowH * 1.1, rowH * 2.3), width / 2 - rx);
+        const g = new THREE.BoxGeometry(bw * 0.955, rowH * 0.95, 0.4);
+        g.translate(rx + bw / 2, y, -MS_BACKING_REAR * depth - inset + 0.2 - randomIn(rng, 0.06, 0.12));
+        parts.push({ geometry: ms_uvFeet(g), color: ms_tone(rng, tones) });
+        rx += bw;
+      }
+    }
   }
   return parts;
 }
@@ -318,11 +330,11 @@ export function incaWall({
   const span = lintelW + jambW * 2 + 1.3;
 
   if (!doorway) {
-    parts.push(...ashlarPanel(width, height, depth, rng, { batter }));
+    parts.push(...ashlarPanel(width, height, depth, rng, { batter, rear: true }));
   } else {
     const sideW = (width - sillW) / 2;
     for (const side of [-1, 1]) {
-      const panel = ashlarPanel(sideW, height, depth, rng, { batter });
+      const panel = ashlarPanel(sideW, height, depth, rng, { batter, rear: true });
       for (const p of panel) {
         p.geometry.translate(side * (sillW / 2 + sideW / 2), 0, 0);
         parts.push(p);
@@ -383,7 +395,7 @@ export function incaWall({
     const capH = height - doorH - lintelH;
     if (capH > 0.3) {
       const midY = doorH + lintelH + capH / 2;
-      const cap = ashlarPanel(span * 0.99, capH, depth, rng, { course: 1.15 });
+      const cap = ashlarPanel(span * 0.99, capH, depth, rng, { course: 1.15, rear: true });
       for (const p of cap) {
         // Set back by the batter at ITS OWN height, or the panel over the door stands forward of
         // the wall either side of it by most of a foot.

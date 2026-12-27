@@ -68,7 +68,7 @@ ewd_define('EWD_THUMB_MAX_W', 640);
 ewd_define('EWD_THUMB_MAX_H', 400);
 ewd_define('EWD_JPEG_QUALITY', 82);
 
-ewd_define('EWD_PER_PAGE', 12);
+ewd_define('EWD_PER_PAGE', 22); // the ten main worlds and twelve more
 
 // Field lengths, enforced server-side and mirrored as `maxlength` on the form.
 ewd_define('EWD_MAX_TITLE', 80);

@@ -3,10 +3,13 @@ import {
   standard, mesh, group, seededRandom, randomIn, relief,
 } from '../PropKit.js';
 import {
-  solidLoft, loftSampler, revolve, extrudeOutline, sweepProfile, solidSurface,
-  ball, tube, chain, spike, dome, mergeParts, tintGeometry, placed, xformed,
-  lensOutline, put, smoothNoise3, splineAt,
+  solidLoft, loftSampler, revolve, extrudeOutline, solidSurface, ball, spike, dome, mergeParts,
+  tintGeometry, placed, xformed, put, smoothNoise3, splineAt,
 } from './LoftKit.js';
+import { tube, chain } from './OutwardKit.js';
+import { backlit } from './Foliage.js';
+import { hollowPlan, cutBank, grassBowl } from './CutBank.js';
+import { tube as closedTube } from '../models/ModelKit.js';
 
 // Sunflower -- a Kansas sunflower field seen by a deer mouse, and the two hero models
 // that carry it: the flowers and the mice.
@@ -940,7 +943,7 @@ function discMaterial(seedHead) {
 export function sunflower(options = {}) {
   const { plant, disc, seedHead } = sunflowerParts(options);
   return group(
-    mesh(mergeParts(plant), plantMaterial()),
+    mesh(backlit(mergeParts(plant)), plantMaterial()),
     mesh(mergeParts(disc), discMaterial(seedHead)),
   );
 }
@@ -1008,7 +1011,7 @@ export function sunflowerStand({
     const into = parts.seedHead ? seedDisc : bloomDisc;
     for (const part of parts.disc) into.push({ ...part, geometry: placed(part.geometry, at) });
   }
-  const g = group(mesh(mergeParts(plant), plantMaterial()));
+  const g = group(mesh(backlit(mergeParts(plant)), plantMaterial()));
   if (bloomDisc.length) g.add(mesh(mergeParts(bloomDisc), discMaterial(false)));
   if (seedDisc.length) g.add(mesh(mergeParts(seedDisc), discMaterial(true)));
   // A stand is scenery at the back of the field: it RECEIVES the sun and does not cast.
@@ -1771,7 +1774,7 @@ export function fallenHead({
   }
 
   return group(
-    mesh(mergeParts(plant), plantMaterial()),
+    mesh(backlit(mergeParts(plant)), plantMaterial()),
     mesh(mergeParts(discParts), discMaterial(true)),
     mesh(mergeParts(seedParts0), standard({ vertexColors: true, roughness: 0.6, metalness: 0.02 })),
   );
@@ -1972,159 +1975,45 @@ export function nestBank({
   );
 }
 
-// The same bank, cut open: the tunnel, the grass nest with the pups in it, and the seed
-// store. This is where the world explains itself.
-//
-// THE VOIDS ARE BUILT FIRST and the soil face is a flat plane at z = 0 that they open
-// into: every chamber is a dark shell sitting BEHIND the face with its rim flush to it, so
-// what a student sees is a hole rather than a black sticker (the trap Machu Picchu's
-// niches and Ellis Island's windows both hit from the other side).
+// The same bank, cut open: the way in, the grass nest with the pups in it, the seed store and the bolt tunnel.
+// This is where the world explains itself.
 export function nestCutaway({ width = 46, height = 26, depth = 8, seed = 17 } = {}) {
-  const rng = seededRandom(seed);
-  const soil = [];
-  const dark = [];
-  const stuff = [];
-  const W = width / 2;
-
-  // The block of earth. Its FRONT face is the section, so it is flat and at z = 0.
-  const outline = [[-W, 0]];
-  for (let i = 0; i <= 18; i++) {
-    const t = i / 18;
-    const x = -W + t * width;
-    // A bank's crown, not a rectangle's top edge.
-    const y = height * (0.55 + 0.45 * Math.cos((t - 0.5) * Math.PI * 1.1))
-      + smoothNoise3(t * 5, 2.1, 0.5) * height * 0.08;
-    outline.push([x, y]);
-  }
-  outline.push([W, 0]);
-  const block = extrudeOutline(outline, depth);
-  tintPN(block, (p, nrm) => {
-    // Soil horizons: dark humus at the top, paler subsoil below, which is a real thing a
-    // cut bank shows and the reason a section is worth cutting at all.
-    const t = THREE.MathUtils.clamp(p.y / height, 0, 1);
-    const band = t + smoothNoise3(p.x * 0.09, 0, p.y * 0.09) * 0.10;
-    const c = band > 0.78 ? col(SUN.soilDark) : lerpCol(SUN.soil, SUN.soilPale, THREE.MathUtils.clamp(1 - band * 1.2, 0, 1));
-    if (nrm.z > 0.5) c.multiplyScalar(1.06);        // the cut face itself, freshly opened
-    c.multiplyScalar(0.86 + 0.28 * smoothNoise3(p.x * 0.3, p.y * 0.3, 4));
-    return [c.r, c.g, c.b];
+  const half = width * 0.64, H = (f) => height * f, front = depth / 2;
+  const nest = { x: -width * 0.16, y: H(0.36), rx: 7.4, ry: 5.6, deep: 4.2 };
+  const larder = { x: width * 0.21, y: H(0.64), rx: 4.9, ry: 3.7, deep: 3.2 };
+  const plan = hollowPlan([
+    { r: 2.5, p: [[half * 0.98, H(0.06)], [width * 0.4, H(0.17)], [width * 0.18, H(0.25)], [nest.x + 4, nest.y - 1.2]] },  // the way in, rising to the nest
+    { r: 1.9, p: [[width * 0.13, H(0.26)], [width * 0.13, H(0.4)], [larder.x - 4.2, larder.y - 1.2], [larder.x - 1, larder.y]] },   // up to the store, in at its side
+    { r: 1.9, p: [[nest.x - 2, nest.y + 2.5], [nest.x - 5.4, H(0.66)], [nest.x - 4.6, H(0.9)]] },                            // the bolt tunnel, stopping just under the turf
+  ], [nest, larder]);
+  const { parts, rng, done } = cutBank({
+    width: half, height, depth, seed, plan, cols: 100, rows: 34, backRows: 4, tufts: 24,
+    soils: [[60, 45, 28], [122, 94, 58], [158, 132, 84], [186, 160, 108]],
+    turf: [0xa9a052, 0x7d7a38], blades: [SUN.nestGrass, 0x9aa04a, 0x7f8c3a, SUN.dryGrass],
   });
-  put(soil, placed(block, { pos: [0, 0, -depth / 2] }), 0xffffff, null, null, { keepColor: true });
 
-  // --- the voids ------------------------------------------------------------
-  //
-  // THERE IS NO HOLE IN THE CUT FACE, AND THERE CANNOT BE ONE. `extrudeOutline` fans the
-  // block's front face from its own centroid, so that face is solid across the whole
-  // outline and there is no CSG in this project to cut it with. Everything at z < 0 is
-  // therefore behind an opaque wall, whatever it is made of.
-  //
-  // That is the rule the first pass broke without noticing. Its chamber was a CLOSED
-  // ellipsoid pushed back until only a shallow cap of it stood proud of the face -- which
-  // is right, and is how Machu Picchu's niches and Ellis Island's windows are built: a
-  // dark thing a hair proud reads as a hole because the lit soil around it is the frame.
-  // But the nest, the three pups and the thirty-four stored seeds were then placed at
-  // z = -0.9 to -2.8, INSIDE that closed ellipsoid and behind the face twice over. Every
-  // one of them was modelled, merged, shipped and invisible: the exhibit this whole end of
-  // the world exists for rendered as two black blobs on a bank.
-  //
-  // So a chamber hands back the function that says where its own front surface IS, and
-  // everything that goes in one is seated PROUD of that -- the `onShell` idiom from the
-  // robots, and the volcano's `surfaceAt` for the same reason: hand-picked depths near a
-  // curved surface are either buried or floating, and the two failures look nothing alike.
-  const chamber = (cx, cy, rx, ry) => {
-    const rz = rx * 0.9;
-    const back = -rx * 0.62;
-    const shell = ball(1, 18);
-    shell.scale(rx, ry, rz);
-    put(dark, placed(shell, { pos: [cx, cy, back] }), 0x17110b);
-    // The cap's z at an offset from the centre, and how far out the cap still clears the
-    // face. Outside `reach` the ellipsoid is behind the wall and nothing put there can be
-    // seen, which is what decides how big the nest inside it is allowed to be.
-    const front = (dx, dy) => {
-      const k = 1 - (dx / rx) ** 2 - (dy / ry) ** 2;
-      return k <= 0 ? back : back + rz * Math.sqrt(k);
-    };
-    const reach = rx * Math.sqrt(Math.max(0, 1 - (back / rz) ** 2));
-    return { cx, cy, rx, ry, front, reach };
-  };
-  // A run: a dark tube in the cut face. Its axis sits ON the face rather than behind it,
-  // so the half of it that is proud reads as a channel for the same reason the chambers
-  // do. Sunk to -r * 0.55, as it was, it is simply inside the block.
-  const run = (pts, r) => {
-    put(dark, tube(pts.map((p) => [p[0], p[1], r * 0.18]), pts.map(() => r), { sides: 12, tubular: 12 }), 0x17110b);
-  };
-
-  const NEST = chamber(-W * 0.34, height * 0.30, 6.2, 5.0);
-  const LARDER = chamber(W * 0.40, height * 0.42, 4.6, 3.8);
-  // The mouth, at the foot of the bank on the right, running in and down to the nest.
-  run([[W * 0.92, height * 0.10], [W * 0.55, height * 0.20], [W * 0.1, height * 0.34], [NEST.cx + 3, NEST.cy]], 2.3);
-  run([[LARDER.cx, LARDER.cy - 2], [W * 0.18, height * 0.36]], 1.9);
-  // A bolt run: a second way out that stops just under the surface, which is exactly what
-  // a burrowing animal digs and exactly the sort of thing a student asks about.
-  run([[NEST.cx - 1, NEST.cy + 3], [-W * 0.55, height * 0.62], [-W * 0.62, height * 0.80]], 1.8);
-
-  // --- what is IN them ------------------------------------------------------
-  // The nest: a woven ball of shredded grass with a hollow, and three pups asleep in it.
-  // Everything sits FORWARD of the chamber's own back wall, or the exhibit is an empty
-  // hole (A Bug's Life's granary, which came out empty while the nursery beside it read).
-  // The straws stay inside the chamber's own `reach` -- the radius out to which its cap is
-  // still in front of the face. Woven out to 0.98 of the ellipsoid, as they were, most of
-  // the nest sat where the wall is even after the depth was fixed.
-  const NEST_R = Math.min(NEST.reach * 0.72, NEST.rx * 0.62);
-  for (let i = 0; i < 90; i++) {
-    const a = rng() * Math.PI * 2;
-    const rr = NEST_R * (0.55 + rng() * 0.45);
-    const len = 2.2 + rng() * 2.6;
-    const lean = rng() * Math.PI;
-    const dx = Math.cos(a) * rr;
-    const dy = Math.sin(a) * rr * 0.8;
-    const z = NEST.front(dx, dy) + 0.5 + rng() * 1.1;
-    put(stuff, tube([
-      [NEST.cx + dx - Math.cos(lean) * len * 0.5, NEST.cy + dy - Math.sin(lean) * len * 0.3, z],
-      [NEST.cx + dx + Math.cos(lean) * len * 0.5, NEST.cy + dy + Math.sin(lean) * len * 0.3, z + 0.2],
-    ], [0.12, 0.10], { sides: 4, tubular: 3 }), rng() < 0.4 ? SUN.nestGrassDeep : SUN.nestGrass);
-  }
-  // THREE PUPS IN A ROW, not three on a small arc. They were placed at a = -0.4, 0.1, 0.6
-  // on a radius of 1.9, which puts all three at x = 1.6..1.9 and spreads them 0.29ft in y
-  // -- less than a fifth of one pup's own width. Rendered, they were a single pink mass,
-  // and the count is the point: a placard says three.
+  const floor = nest.y - nest.ry * 0.66, nz = front - 1.7;
+  grassBowl(parts, rng, { x: nest.x, y: floor, z: nz, size: 1.6, count: 66, straw: [SUN.nestGrass, SUN.nestGrassDeep, 0xdcc684] });
+  // Three pups: pink, bald and blind, with ears that are still buds. Set apart, because the placard says three.
   for (let i = 0; i < 3; i++) {
-    const dx = (i - 1) * 1.5;
-    const dy = -1.15 + (i === 1 ? 0.3 : 0);
-    const z = NEST.front(dx, dy) + 1.0;
-    const pup = ball(0.85, 12);
-    pup.scale(1.5, 0.9, 1);
-    put(stuff, placed(pup, { pos: [NEST.cx + dx, NEST.cy + dy, z], rot: [0, 0, 0.35 - i * 0.35] }), 0xe8b8a8);
-    // The head, on alternating sides so the row does not read as one sausage.
-    const hx = dx + (i === 1 ? -1.0 : 1.0);
-    put(stuff, ball(0.34, 8), 0xe8b8a8,
-      [NEST.cx + hx, NEST.cy + dy + 0.28, NEST.front(hx, dy + 0.28) + 0.95]);
+    const s = i === 1 ? -1 : 1, x = nest.x + (i - 1) * 2.15, y = floor + 1.15 + (i === 1 ? 0.3 : 0), z = nz + (i === 1 ? 0.1 : 0.9);
+    const at = (dx, dy, dz = 0) => [x + s * dx, y + dy, z + dz], skin = [0xe8b4a4, 0xdfa595, 0xedbfae][i];
+    parts.push({ geometry: closedTube([at(-0.95, -0.1), at(-0.3, 0.12), at(0.4, 0.08, 0.05), at(1.02, -0.05, 0.15)], [0.36, 0.64, 0.56, 0.3], { sides: 14, steps: 12, round: 3 }), color: skin });
+    parts.push({ geometry: closedTube([at(-0.95, -0.15), at(-1.35, -0.35, 0.3), at(-1.2, -0.45, 0.8)], [0.12, 0.08, 0.03], { sides: 6, steps: 6, round: 1 }), color: skin });
+    parts.push({ geometry: ball(0.13, 8), color: 0xc98a7c, position: at(1.3, -0.08, 0.18) });
+    parts.push({ geometry: ball(0.17, 8), color: 0xd0968a, position: at(0.5, 0.52, 0.32), scale: [1, 1, 0.6] });
+    parts.push({ geometry: ball(0.09, 6), color: 0x9a7078, position: at(0.86, 0.14, 0.42) }); // the shut eye
   }
-  // The larder: the seed store, which is the whole reason for the world's traffic.
-  const LARDER_R = Math.min(LARDER.reach * 0.7, LARDER.rx * 0.6);
-  for (let i = 0; i < 34; i++) {
-    const a = rng() * Math.PI * 2;
-    const rr = LARDER_R * Math.sqrt(rng());
-    const dx = Math.cos(a) * rr;
-    const dy = -LARDER.ry * 0.3 + Math.sin(a) * rr * 0.45;
-    const s = seedParts({ length: 1.3, seed: seed + i, tone: 0.95 + rng() * 0.2 });
-    for (const part of s) {
-      stuff.push({
-        ...part,
-        geometry: placed(part.geometry, {
-          pos: [LARDER.cx + dx, LARDER.cy + dy, LARDER.front(dx, dy) + 0.55 + rng() * 0.8],
-          rot: [rng() * 0.6, rng() * Math.PI * 2, rng() * 0.6],
-        }),
-      });
-    }
+  // The store: seeds heaped on the floor of their own chamber.
+  for (let i = 0; i < 24; i++) {
+    const a = rng() * Math.PI * 2, r = Math.sqrt(rng()), pile = (1 - r) * 1.5;
+    const place = {
+      pos: [larder.x + Math.cos(a) * r * 2.7, larder.y - larder.ry * 0.62 + pile * rng() + 0.2, front - 0.9 + Math.sin(a) * r * 0.9],
+      rot: [rng() * 0.7, rng() * 6.3, rng() * 0.7],
+    };
+    for (const part of seedParts({ length: 1.35, seed: seed + i, tone: 1.05 + rng() * 0.25, packed: true })) parts.push({ ...part, geometry: placed(part.geometry, place) });
   }
-
-  return group(
-    mesh(mergeParts(soil), standard({
-      vertexColors: true, roughness: 0.96, ...relief('soil', { seed, repeat: 10, strength: 0.75 }),
-    })),
-    mesh(mergeParts(dark), standard({ vertexColors: true, roughness: 1 })),
-    mesh(mergeParts(stuff), standard({ vertexColors: true, roughness: 0.85 })),
-  );
+  return done();
 }
 
 // ---------------------------------------------------------------------------
@@ -2182,7 +2071,7 @@ export function prairieGrass({
 const PRAIRIE = {
   coneflower: { ray: 0xd06aa8, rayTip: 0xe79ac8, centre: 0xb4622c, cone: 1.0, droop: 0.55, petals: 13 },
   susan: { ray: 0xf5a623, rayTip: 0xffd166, centre: 0x4a3218, cone: 0.55, droop: 0.18, petals: 14 },
-  cornflower: { ray: 0x5b7fd4, rayTip: 0x89a9ea, centre: 0x3f5ba8, cone: 0.35, droop: -0.1, petals: 11 },
+  cornflower: { ray: 0x86a8ff, rayTip: 0xb9ceff, centre: 0x5f7fe0, cone: 0.35, droop: -0.1, petals: 11 },
   milkweed: { ray: 0xe8722c, rayTip: 0xf5a05a, centre: 0xd85a1e, cone: 0.3, droop: 0.05, petals: 16 },
 };
 
@@ -2266,12 +2155,14 @@ export function prairieFlower({
         [top[0] + Math.cos(a) * rr, top[1] + R * 0.12 + cfg.cone * R * 0.4, top[2] + Math.sin(a) * rr]);
     }
   }
-  return group(mesh(mergeParts(parts), standard({
+  const plant = mesh(backlit(mergeParts(parts)), standard({
     vertexColors: true, roughness: 0.82,
     map: sharedTexture(botanicalCanvas()),
     bumpMap: sharedTexture(botanicalCanvas(), { srgb: false }),
     bumpScale: 0.22,
-  })));
+  }));
+  plant.castShadow = false; // a twig of a shadow, for a tenth of the field's whole shadow pass
+  return group(plant);
 }
 
 // Nest material lying about the field: what the mice are carrying when they are not

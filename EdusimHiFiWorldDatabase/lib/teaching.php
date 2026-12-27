@@ -73,7 +73,7 @@ function ewd_teaching_table(): array
         ],
         'the-library' => [
             'band' => 'Grades 4–8',
-            'objective' => 'Navigate a classification system by number, and write a loop that uses a sign change to send an object out and bring it back.',
+            'objective' => 'Navigate a classification system by number, and write a loop that uses a half turn to send an object out and bring it back.',
             'standards' => 'ISTE 1.3 Knowledge Constructor · CSTA 1B-AP-10, 2-AP-12',
             'lesson' => 'teachers.html', 'card' => 'library.html',
         ],
@@ -123,7 +123,7 @@ function ewd_teaching_table(): array
         ],
         'a-bug-s-life' => [
             'band' => 'Grades 3–8',
-            'objective' => 'Build and program at 60× scale, where a grass blade is a tower — five building challenges down one side of the avenue and five coding challenges down the other.',
+            'objective' => 'Build and program at 60× scale, where a grass blade is a tower — five building challenges and five coding challenges along one trail.',
             'standards' => 'NGSS 3-LS4-3 · ISTE 1.4 Innovative Designer, 1.5 Computational Thinker · CSTA 1B-AP-10, 1B-AP-11',
             'lesson' => 'teachers.html', 'card' => null,
         ],
@@ -161,7 +161,7 @@ function ewd_teaching_table(): array
         ],
         'under-the-sea' => [
             'band' => 'Grades 3–8',
-            'objective' => 'Identify the animals and corals of a tropical reef and describe how each one is suited to where it lives, thirty feet underwater.',
+            'objective' => 'Identify the animals and corals of a tropical reef and describe how each one is suited to where it lives, forty feet underwater.',
             'standards' => 'NGSS 3-LS4-3, MS-LS2-1 · ISTE 1.3 Knowledge Constructor',
             'lesson' => null, 'card' => null,
         ],
@@ -249,7 +249,7 @@ function ewd_teaching_table(): array
         ],
         'cologne-cathedral' => [
             'band' => 'Grades 4–8',
-            'objective' => 'Explain how a Gothic cathedral stands up — buttress, vault and pointed arch — by walking round and inside one.',
+            'objective' => 'Explain how a Gothic cathedral stands up — buttress, vault and pointed arch — by walking round one.',
             'standards' => 'NGSS MS-ETS1-1 · ISTE 1.3 Knowledge Constructor',
             'lesson' => null, 'card' => null,
         ],
@@ -261,7 +261,7 @@ function ewd_teaching_table(): array
         ],
         'the-u-s-capitol' => [
             'band' => 'Grades 4–8',
-            'objective' => 'Identify the parts of the Capitol and say what each branch of government does in it.',
+            'objective' => 'Identify the parts of the Capitol and say how Congress uses it to make laws.',
             'standards' => 'ISTE 1.3 Knowledge Constructor',
             'lesson' => null, 'card' => null,
         ],
@@ -285,7 +285,7 @@ function ewd_teaching_table(): array
         ],
         'the-neighborhood' => [
             'band' => 'Grades K–5',
-            'objective' => 'Describe the parts of a town and what each building is for, and program a trolley to run up and down the street.',
+            'objective' => 'Describe the parts of a town and what each building is for, and program a delivery van to run up the street and back.',
             'standards' => 'ISTE 1.5 Computational Thinker · CSTA 1B-AP-10, 1B-AP-12',
             'lesson' => null, 'card' => 'coding.html',
         ],
@@ -329,13 +329,13 @@ function ewd_teaching_table(): array
         ],
         'seattle-center' => [
             'band' => 'Grades 3–8',
-            'objective' => 'Describe what a world’s fair leaves behind, and write three programs for three exhibits — a loop, nested loops, and a sequence.',
+            'objective' => 'Describe what a world’s fair leaves behind, and write three programs for three exhibits — a forever loop, a counted loop, and a sequence.',
             'standards' => 'ISTE 1.5 Computational Thinker · CSTA 1B-AP-10, 2-AP-12',
             'lesson' => null, 'card' => 'coding.html',
         ],
         'greenbush-science-center' => [
             'band' => 'Grades 3–8',
-            'objective' => 'Walk into a real exhibit hall and compare fifteen science exhibits, then build one of your own outside it.',
+            'objective' => 'Compare fifteen science exhibits, inside an exhibit hall and out on its terrace, then build one of your own.',
             'standards' => 'ISTE 1.3 Knowledge Constructor, 1.4 Innovative Designer',
             'lesson' => null, 'card' => 'builder.html',
         ],

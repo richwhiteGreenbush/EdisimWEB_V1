@@ -1885,10 +1885,10 @@ export function meteor({ length = 26, seed = 101 } = {}) {
     depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false,
   });
   // Two crossed quads rather than one, so the streak does not vanish when it is edge-on.
+  // Turned in the GEOMETRY: as rotations on the mesh the roll came out as a pitch, and the meteor was
+  // two streaks in a V with their bright ends at the wrong end.
   for (const roll of [0, Math.PI / 2]) {
-    const quad = mesh(new THREE.PlaneGeometry(length, length * 0.075), trailMat, 0, 0, -length / 2);
-    quad.rotation.y = Math.PI / 2;
-    quad.rotation.x = roll;
+    const quad = mesh(new THREE.PlaneGeometry(length, length * 0.085).rotateY(-Math.PI / 2).rotateZ(roll).translate(0, 0, -length / 2), trailMat);
     quad.castShadow = false;
     quad.receiveShadow = false;
     quad.renderOrder = 3;

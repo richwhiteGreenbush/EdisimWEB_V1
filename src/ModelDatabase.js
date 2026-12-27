@@ -1,6 +1,7 @@
 import { MODELS, MODEL_BY_ID, MODEL_CATEGORIES, GRADE_BANDS, modelCategory, searchModels } from './models/catalog.js';
 import { placeCatalogModel, placeInfoSign, worldTriangles } from './models/index.js';
-import { reducedMotion } from './Settings.js';
+import * as THREE from 'three';
+import { cameraMovesOn, reducedMotion } from './Settings.js';
 import { appLink, classroomLink } from './Classroom.js';
 
 // Pictures are relative because the app is served from /app/ and /hifi/; a leading slash would
@@ -19,8 +20,8 @@ const DEFAULT_TRIANGLE_LIMIT = 750000;
 // turntable in the detail view is a strip of twelve pictures made by
 // tools/build-model-pictures.mjs. A missing picture degrades to the category's icon.
 export class ModelDatabase {
-  constructor({ scene, camera, registry, worldStore, menu, groundHeightAt, triangleLimit = DEFAULT_TRIANGLE_LIMIT }) {
-    Object.assign(this, { scene, camera, registry, worldStore, menu, groundHeightAt, triangleLimit });
+  constructor({ scene, camera, player = null, registry, worldStore, menu, groundHeightAt, triangleLimit = DEFAULT_TRIANGLE_LIMIT }) {
+    Object.assign(this, { scene, camera, player, registry, worldStore, menu, groundHeightAt, triangleLimit });
     // Kept across openings, so a student placing several models from one topic comes back to
     // where they were instead of starting over.
     this.category = 'all';
@@ -205,7 +206,7 @@ export class ModelDatabase {
       const empty = this.el('div', 'mdb-empty');
       empty.append(
         this.el('p', 'mdb-empty-title', searching ? `No models match “${this.query.trim()}”.` : 'No models for this grade here.'),
-        this.el('p', null, 'Try a shorter word, or build your own with Create Model.'),
+        this.el('p', null, 'Try a shorter word, or build your own with the Build button.'),
       );
       this.content.appendChild(empty);
       this.status.textContent = 'No models found';
@@ -395,16 +396,18 @@ export class ModelDatabase {
     try {
       // A builder can take a second on the main thread, so let that line paint first.
       await new Promise((resolve) => { setTimeout(resolve, 30); });
-      const { object3D, record, tick } = await placeCatalogModel({
+      const { object3D, record, tick, turn } = await placeCatalogModel({
         id,
         scene: this.scene,
         camera: this.camera,
         registry: this.registry,
         groundHeightAt: this.groundHeightAt,
+        mayTurn: Boolean(this.player),
       });
       this.worldStore.addAndRun(record, object3D, { tick });
       this.worldStore.saveObject(record);
       this.close();
+      if (turn !== undefined) this.faceBearing(turn);
       const crossed = before < this.triangleLimit && worldTriangles(this.registry) >= this.triangleLimit;
       this.menu?.toast(crossed
         ? `${entry.title} placed. This world is getting very full, and slower computers may stutter.`
@@ -416,6 +419,24 @@ export class ModelDatabase {
     } finally {
       this.placing = false;
     }
+  }
+
+  // Turns the student to look along a bearing (atan2(x, z), in radians), for a model that had no clear ground in
+  // front of them. Any key, drag or world load that moves the view first wins.
+  faceBearing(bearing) {
+    const { player } = this;
+    const from = player.yaw;
+    const by = THREE.MathUtils.euclideanModulo(bearing + Math.PI - from + Math.PI, Math.PI * 2) - Math.PI;
+    if (!cameraMovesOn()) { player.yaw = from + by; return; }
+    const start = performance.now();
+    let last = from;
+    const step = () => {
+      if (Math.abs(player.yaw - last) > 1e-6) return;
+      const t = Math.min(1, (performance.now() - start) / 700);
+      player.yaw = last = from + by * t * t * (3 - 2 * t);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    step();
   }
 
   // The About screen shared by the two floating object panels: the same facts as the database

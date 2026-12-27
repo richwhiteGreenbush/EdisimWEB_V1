@@ -751,8 +751,6 @@ export const LUNAR_NATIVE = {
   'lunar-rover': lunarRover,
   'lunar-flag': lunarFlag,
   'earth-in-sky': earthInSky,
-  'alsep-station': alsepStation,
   'moon-habitat': moonHabitat,
-  'lunar-plaque': lunarPlaque,
   'bootprint-trail': bootprintTrail,
 };

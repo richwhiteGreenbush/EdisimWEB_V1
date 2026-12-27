@@ -78,7 +78,7 @@ const OVERRIDES = {
 };
 
 function convert(name, c) {
-  const o = OVERRIDES[name] ?? {};
+  const o = OVERRIDES[name.replace(/-first$/, '')] ?? {}; // see src/OldGround.js
   const sky = rgb(c.sky);
   const low = rgb(c.groundLow); const high = rgb(c.groundHigh);
   const dark = o.airless || o.space || o.night || c.stars;

@@ -10,6 +10,7 @@ import { buildCatalogModel } from './models/index.js';
 import { applyWorldTheme, createThemeMarker, createSpawnMarker } from './SceneSetup.js';
 import { buildProp } from './props/index.js';
 import { DEFAULT_THEME } from './config.js';
+import { themeOf } from './OldGround.js';
 import { stickerTickFor, composeTicks } from './Motion.js';
 
 // The spawn a set of records asks for, as PlayerController.resetTo() wants it, or null.
@@ -61,6 +62,9 @@ function applyTransform(object3D, transform) {
   object3D.scale.fromArray(transform.scale);
 }
 
+// What an overtaken load hands back: see loadFromRecords.
+const NEVER = new Promise(() => {});
+
 export class WorldStore {
   constructor({ scene, registry, menu, programManager, playIconManager, webBrowserManager, speechBubbles, markerTrail, changesKey = 'edusim-world-changed' }) {
     this.scene = scene;
@@ -93,6 +97,8 @@ export class WorldStore {
     // and the inspect space, which never meet a board.
     this.onRecordAdded = null;
     this.onWorldReplaced = null;
+    // Told whenever hasChanges may have changed: the red dot on the menu's Save button.
+    this.onChanged = null;
 
     // Best-effort: reduces the odds the browser evicts this data under storage pressure.
     navigator.storage?.persist?.().catch(() => {});
@@ -138,6 +144,7 @@ export class WorldStore {
     try {
       window.localStorage.setItem(this.changesKey, changed ? '1' : '0');
     } catch { /* the fallback above carries it for this session */ }
+    this.onChanged?.();
   }
 
   async saveObject(record) {
@@ -179,7 +186,14 @@ export class WorldStore {
   // Replaces the entire live world with a set of records loaded from a saved world
   // file: wipes the current scene + IndexedDB, then rehydrates and re-persists each
   // given record so it becomes the new "live" state going forward.
+  //
+  // ONE WORLD AT A TIME. A world takes a second or two to build, one record after another, and a student can
+  // ask for a different one before it is done. Each load takes a number, and an older one that finds it is no
+  // longer the latest removes what it was adding and stops, for good: its promise never settles, because
+  // everything its caller does next (stand the student at that world's spawn, say it is ready) belongs to a
+  // world nobody will see. Without this the two were built into each other.
   async loadFromRecords(records) {
+    const load = this.latestLoad = (this.latestLoad || 0) + 1;
     this.registry.clear();
     this.playIconManager?.clear();
     this.markerTrail?.clear();
@@ -188,6 +202,7 @@ export class WorldStore {
     this.webBrowserManager?.clear();
     this.onWorldReplaced?.();
     await this.clearAll();
+    if (load !== this.latestLoad) return NEVER;
 
     // Settle the environment up front from whatever the incoming set asks for, so a
     // world file with no theme of its own resets a leftover moon sky back to daylight
@@ -195,7 +210,7 @@ export class WorldStore {
     // live, which is what makes this free for the preset path (WorldPresets already
     // applied it in order to read correct ground heights) and idempotent when the
     // matching `world-theme` record comes back round through rehydrateOne() below.
-    applyWorldTheme(records.find((record) => record?.kind === 'world-theme')?.theme || DEFAULT_THEME);
+    applyWorldTheme(themeOf(records.find((record) => record?.kind === 'world-theme')) || DEFAULT_THEME);
 
     // Bulk: no birth pop. See PlacedRegistry.add() -- popping every record of a 116-object
     // world at once is a fireworks display in front of somebody trying to look at a town.
@@ -207,14 +222,17 @@ export class WorldStore {
       for (const record of records) {
         try {
           await this.rehydrateOne(record);
-          await this.saveObject(record);
+          if (load === this.latestLoad) await this.saveObject(record);
         } catch (err) {
           console.error('Failed to load a record from the world file:', record?.kind, err);
         }
+        if (load !== this.latestLoad) return this.abandon(record);
       }
     } finally {
-      this.registry.bulkLoading = false;
-      this.bulkLoading = false;
+      if (load === this.latestLoad) {
+        this.registry.bulkLoading = false;
+        this.bulkLoading = false;
+      }
     }
     if (this.persistent) this.setChanged(false);
 
@@ -228,7 +246,18 @@ export class WorldStore {
     return spawnFromRecords(records);
   }
 
+  // The one record an overtaken load had in hand. Everything before it went when the new load cleared the world.
+  async abandon(record) {
+    if (record?.id && this.registry.get(record.id)) {
+      this.playIconManager?.removeIcon(record.id);
+      this.registry.remove(record.id);
+      if (this.persistent) await runTx(await this.dbPromise, 'readwrite', (store) => store.delete(record.id)).catch(() => {});
+    }
+    return NEVER;
+  }
+
   async rehydrateAll() {
+    const load = this.latestLoad || 0;
     let records;
     try {
       const db = await this.dbPromise;
@@ -245,9 +274,10 @@ export class WorldStore {
         } catch (err) {
           console.error('Failed to restore a placed object:', record?.primaryFileName || record?.kind, err);
         }
+        if (load !== (this.latestLoad || 0)) return this.abandon(record);
       }
     } finally {
-      this.registry.bulkLoading = false;
+      if (load === (this.latestLoad || 0)) this.registry.bulkLoading = false;
     }
   }
 
@@ -293,7 +323,7 @@ export class WorldStore {
     }
 
     if (record.kind === 'world-theme') {
-      applyWorldTheme(record.theme);
+      applyWorldTheme(themeOf(record));
       const marker = createThemeMarker();
       applyTransform(marker, record.transform);
       this.scene.add(marker);

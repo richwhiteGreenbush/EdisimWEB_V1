@@ -52,7 +52,7 @@ const screen = (name) => page.screenshot({ path: resolve(SHOTS, `${LABEL}-${name
 
 async function boot(url = APP_URL) {
   await page.goto(url, { waitUntil: 'load' });
-  await page.waitForFunction(() => !!document.querySelector('#menu-toggle'), null, { timeout: 180000 });
+  await page.waitForFunction(() => !!document.querySelector('#menu-bar'), null, { timeout: 180000 });
   if (HIFI) await page.waitForFunction(() => window.__ready === true, null, { timeout: 300000 });
   else await page.waitForTimeout(1500);
   await settled();
@@ -73,8 +73,7 @@ async function settled() {
   }, null, { timeout: 180000, polling: 200 });
 }
 async function openPanel() {
-  if (!(await page.locator('#menu-panel').isVisible())) await page.click('#menu-toggle');
-  await page.click('.menu-btn-worlds');
+  await page.click('#menu [data-menu="worlds"]');
   await page.waitForSelector('#worlddb-panel .mdb-card', { timeout: 30000 });
 }
 const closed = () => page.waitForSelector('#worlddb-overlay', { state: 'hidden', timeout: 180000 });
@@ -90,20 +89,20 @@ const count = () => live(() => window.__debug.registry.count);
 // --- the list itself ----------------------------------------------------------------
 const catalog = await live(async (url) => (await fetch(url)).json(), `${GALLERY}catalog.php`);
 const browsable = catalog.worlds.filter((w) => !w.secret);
-const ALLOWED = ['id', 'title', 'creator', 'group', 'description', 'place', 'objects', 'tags', 'thumb', 'shot', 'page', 'band', 'grades', 'objective', 'standards', 'lessons', 'secret'];
+const ALLOWED = ['id', 'title', 'creator', 'group', 'description', 'place', 'objects', 'tags', 'thumb', 'shot', 'page', 'band', 'grades', 'objective', 'standards', 'lessons', 'secret', 'main'];
+const MAIN = ['The Park', 'Dinosaur Island', 'On Mars', 'The Moon', 'The Library', 'The Museum', 'Under the Sea', 'Fantastic Voyage', "A Bug's Life", 'Robot Challenge World'];
 const leaked = catalog.worlds.flatMap((w) => Object.keys(w).filter((k) => !ALLOWED.includes(k)));
 check('the list carries only its named fields', leaked.length === 0, leaked.join());
 check('no hash or stored file name anywhere in it', !/manage_key|ip_hash|world_path|sha256/.test(JSON.stringify(catalog)));
-check('the two secret worlds are marked', catalog.worlds.filter((w) => w.secret).length === 2);
+check('the secret world is marked', catalog.worlds.filter((w) => w.secret).length === 1);
+check('the ten main worlds come first, in order', catalog.worlds.slice(0, 10).map((w) => w.title).join() === MAIN.join(), catalog.worlds.slice(0, 10).map((w) => w.title).join());
 // Not a failure: a world with no teacher entry shows under All and leaves the grade filter.
 console.log(`note worlds with no grade band: ${catalog.worlds.filter((w) => !w.grades.length).map((w) => w.title).join(', ') || 'none'}`);
 check('the bookkeeping tags are not shown as topics', !catalog.worlds.some((w) => w.tags.includes('official') || w.tags.includes('hifi')));
 
 // --- the menu -----------------------------------------------------------------------
-await page.click('#menu-toggle');
-const rows = await page.locator('#menu-panel > button').allTextContents();
-check('World Database sits directly above Model Database', rows.indexOf('World Database') >= 0 && rows.indexOf('World Database') + 1 === rows.indexOf('Model Database'), rows.join(' | '));
-check('Get More Worlds is gone', !rows.includes('Get More Worlds'));
+const rows = await page.locator('#menu-bar button').allTextContents();
+check('Worlds sits directly beside Models', rows.indexOf('Worlds') >= 0 && rows.indexOf('Worlds') + 1 === rows.indexOf('Models'), rows.join(' | '));
 await screen('01-menu');
 if (debug) {
   const vrRows = await live(() => {
@@ -119,11 +118,12 @@ if (debug) {
 }
 
 // --- browsing and searching ---------------------------------------------------------
-await page.click('.menu-btn-worlds');
+await page.click('#menu [data-menu="worlds"]');
 await page.waitForSelector('#worlddb-panel .mdb-card');
-check('the menu row opens the panel', await page.locator('#worlddb-overlay').isVisible());
-check('the panel lists every world but the secret two', (await titles()).length === browsable.length, `${(await titles()).length} of ${catalog.worlds.length}`);
-check('the secret worlds are not listed', !(await titles()).some((t) => /New York|Under the Sea/.test(t)));
+check('the menu button opens the panel', await page.locator('#worlddb-overlay').isVisible());
+check('the panel lists every world but the secret one', (await titles()).length === browsable.length, `${(await titles()).length} of ${catalog.worlds.length}`);
+check('the secret world is not listed', !(await titles()).some((t) => /New York/.test(t)));
+check('the panel shows the ten main worlds first', (await titles()).slice(0, 10).join() === MAIN.join(), (await titles()).slice(0, 10).join());
 check('first in the list is the most opened', (await titles())[0] === browsable[0].title);
 await page.waitForTimeout(800);
 await screen('02-panel');
@@ -134,12 +134,10 @@ await page.fill('#worlddb-panel .mdb-search', 'dino isl');
 check('words match by prefix', (await titles())[0] === 'Dinosaur Island');
 await page.fill('#worlddb-panel .mdb-search', 'xyzzy');
 check('a search with no match says so', await page.locator('#worlddb-panel .mdb-empty').isVisible());
-await page.fill('#worlddb-panel .mdb-search', 'sea');
-check('one word does not reveal a secret world', !(await titles()).includes('Under the Sea'), (await titles()).slice(0, 4).join());
-await page.fill('#worlddb-panel .mdb-search', 'under the sea');
-check('its whole name does', (await titles()).includes('Under the Sea'));
+await page.fill('#worlddb-panel .mdb-search', 'york');
+check('one word does not reveal a secret world', !(await titles()).some((t) => /New York/.test(t)), (await titles()).slice(0, 4).join());
 await page.fill('#worlddb-panel .mdb-search', 'new york');
-check('so does the other one', (await titles()).some((t) => t.includes('New York')));
+check('its whole name does', (await titles()).some((t) => t.includes('New York')));
 await page.fill('#worlddb-panel .mdb-search', '');
 
 await page.locator('#worlddb-panel .mdb-rail-btn', { hasText: 'Space' }).click();
@@ -159,7 +157,7 @@ check('links out carry noopener', hrefs.every((a) => a.rel.includes('noopener'))
 await page.waitForTimeout(800);
 await screen('03-detail');
 await page.keyboard.press('Escape');
-check('Esc goes back from the details to the list', await page.locator('#worlddb-panel .mdb-grid').isVisible());
+check('Esc goes back from the details to the list', await page.locator('#worlddb-panel .mdb-grid').first().isVisible());
 await page.keyboard.press('Escape');
 check('Esc again closes the panel', !(await page.locator('#worlddb-overlay').isVisible()));
 
@@ -213,12 +211,11 @@ await page.waitForTimeout(HIFI ? 4000 : 1500);
 await screen('04-opened');
 
 // --- with a change, it asks ---------------------------------------------------------
-await page.click('#menu-toggle');
-await page.locator('#menu-panel > button', { hasText: 'Create Model' }).click();
-await page.locator('#menu-panel .menu-subitem', { hasText: 'Cube' }).first().click();
+await page.click('#menu [data-menu="build"]');
+await page.click('#menu-build [data-menu="cube"]');
 await page.locator('.toast', { hasText: /Shape added/ }).first().waitFor({ timeout: 10000 });
 if (debug) check('placing a shape counts as a change', (await hasChanges()) === true);
-await page.click('#menu-toggle').catch(() => {});
+await page.click('#menu [data-menu="build"]');
 const placedCount = debug ? await count() : null;
 await openPanel();
 await cardOpen(other.title).click();
@@ -262,8 +259,7 @@ if (debug) {
 // --- when the list cannot be had -----------------------------------------------------
 await page.route(`**${GALLERY}catalog.php`, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>A filter page</p>' }));
 await boot();
-if (!(await page.locator('#menu-panel').isVisible())) await page.click('#menu-toggle');
-await page.click('.menu-btn-worlds');
+await page.click('#menu [data-menu="worlds"]');
 await page.locator('#worlddb-panel .mdb-empty button', { hasText: 'Try again' }).waitFor({ timeout: 15000 });
 check('a 200 that is not JSON reads as a failure, with a way forward', true);
 await page.waitForTimeout(200);

@@ -22,6 +22,7 @@ const dry = process.argv.includes('--dry-run');
 const { INTRO_SPOTS, introRecord, isIntroRecord } = await import('../src/stages3d/intros.js');
 const { PRESET_WORLDS } = await import('../src/WorldPresets.js');
 const { terrainHeightAt } = await import('../src/SceneSetup.js');
+const { themeOf } = await import('../src/OldGround.js');
 const { WORLD_THEMES, DEFAULT_THEME } = await import('../src/config.js');
 
 let changed = 0;
@@ -49,7 +50,7 @@ for (const gallery of ['EdusimWorldDatabase', 'EdusimHiFiWorldDatabase']) {
     const records = payload.records.filter((r) => !isIntroRecord(r));
     const spawnRec = records.find((r) => r.kind === 'world-spawn');
     const spawn = spawnRec ? { x: spawnRec.transform.position[0], z: spawnRec.transform.position[2] } : { x: 0, z: 6 };
-    const themeName = records.find((r) => r.kind === 'world-theme')?.theme ?? DEFAULT_THEME;
+    const themeName = themeOf(records.find((r) => r.kind === 'world-theme')) ?? DEFAULT_THEME;
     const theme = WORLD_THEMES[themeName] ?? WORLD_THEMES[DEFAULT_THEME];
     const label = PRESET_WORLDS[key]?.label || key;
     const intro = introRecord(key, { label, spawn, groundHeightAt: (x, z) => terrainHeightAt(theme, x, z) });

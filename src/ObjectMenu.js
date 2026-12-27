@@ -10,7 +10,7 @@ const CLICK_MOVE_THRESHOLD = 6; // px -- beyond this, a mousedown->mouseup is a 
 const CLICK_TIME_THRESHOLD = 500; // ms
 
 export class ObjectMenu {
-  constructor({ scene, camera, domElement, registry, menu, worldStore, programEditor, cinema, modelDatabase, onPortalClick }) {
+  constructor({ scene, camera, domElement, registry, menu, worldStore, programEditor, cinema, modelDatabase, onPortalClick, onTrailClick }) {
     this.scene = scene;
     this.camera = camera;
     this.domElement = domElement;
@@ -20,6 +20,7 @@ export class ObjectMenu {
     this.programEditor = programEditor;
     this.cinema = cinema;
     this.onPortalClick = onPortalClick;
+    this.onTrailClick = onTrailClick; // set by trail/Trail.js
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
@@ -140,6 +141,14 @@ export class ObjectMenu {
     if (portalWorld) {
       this.close();
       this.onPortalClick?.(portalWorld);
+      return;
+    }
+
+    // The trail's map and its numbered posts take a student somewhere, for the same reason.
+    const root = this.registry.get(id)?.object3D;
+    if (this.onTrailClick && (root?.userData.trailMap || root?.userData.trailStop)) {
+      this.close();
+      this.onTrailClick(root, hits[0]);
       return;
     }
 

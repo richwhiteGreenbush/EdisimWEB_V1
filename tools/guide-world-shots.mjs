@@ -36,7 +36,7 @@ for (let last = -1, same = 0; same < 4;) {
   last = n;
 }
 // Nothing on screen but the world: the menu, the toasts and the touch pad are DOM over the canvas.
-await page.addStyleTag({ content: '#menu, #toast-host, #touch-nav, .cinema-chip, #object-menu { display: none !important; }' });
+await page.addStyleTag({ content: '#menu, #toast-host, #touch-nav, .cinema-chip, #object-menu, .mbx-pill { display: none !important; }' });
 
 for (const w of worlds) {
   await page.evaluate(async (key) => {
@@ -69,7 +69,16 @@ for (const w of worlds) {
     await page.evaluate(({ b, stand }) => {
       const d = window.__debug;
       d.cinema?.release?.();
-      d.player.resetTo({ x: b.x + Math.sin(b.r) * stand, z: b.z + Math.cos(b.r) * stand, yaw: b.r, pitch: -0.02 });
+      // Square on, unless a signpost or another sign stands in the way: then from the first side that is clear.
+      const signs = [...d.registry.items.values()].filter((i) => ['trail-stop', 'info-placard', 'trail-map'].includes(i.record?.prop)).map((i) => i.object3D.position);
+      const from = (turn) => [b.x + Math.sin(b.r + turn) * stand, b.z + Math.cos(b.r + turn) * stand];
+      const clear = (turn) => {
+        const [x, z] = from(turn); const dx = b.x - x, dz = b.z - z, l = Math.hypot(dx, dz);
+        return signs.every((p) => { const t = ((p.x - x) * dx + (p.z - z) * dz) / (l * l); return t < 0 || t > 0.97 || Math.abs((p.x - x) * dz - (p.z - z) * dx) / l > 1.6 + 3.4 * t; });
+      };
+      const turn = [0, 0.3, -0.3, 0.55, -0.55, 0.8, -0.8].find(clear) ?? 0;
+      const [x, z] = from(turn);
+      d.player.resetTo({ x, z, yaw: b.r + turn, pitch: -0.02 });
     }, { b, stand: STAND });
     await page.waitForTimeout(1200);
     await page.screenshot({ path: resolve(ROOT, `docs/guide/shots/${w.slug}_${i + 2}.jpg`), type: 'jpeg', quality: 80 });

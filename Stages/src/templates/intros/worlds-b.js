@@ -22,7 +22,7 @@ export default [
     accent: '#3fb37f',
     hello: 'Hi! Mind the grass!',
     finds: [
-      ['🐜', 'Look inside the nest cut open beside the mound'],
+      ['🐜', 'Look inside the ants’ nest, cut open for you'],
       ['🐞', 'Spot the ladybird sitting on a fallen leaf'],
       ['🍞', 'Find a breadcrumb as big as a boulder'],
     ],
@@ -124,7 +124,7 @@ export default [
       ['🏛️', 'Walk through the Arch of Constantine'],
       ['🐺', 'Find the statue of the she-wolf'],
     ],
-    code: 'March a gladiator round the arena',
+    code: 'March a gladiator round the yard',
   },
   {
     key: 'constellations',
@@ -177,7 +177,7 @@ export default [
     hello: 'Hi! Look out, T. rex!',
     finds: [
       ['🦖', 'Stand next to a full-size T. rex'],
-      ['🦴', 'Find bones still in the fossil dig'],
+      ['🦴', 'Wait by the nest and watch an egg hatch'],
       ['🌋', 'Spot the volcano smoking far away'],
     ],
     code: 'Set the Triceratops grazing',

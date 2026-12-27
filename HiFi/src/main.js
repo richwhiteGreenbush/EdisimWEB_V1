@@ -75,6 +75,7 @@ import { HiFiVR } from './HiFiVR.js';
 import { HiFiPanel } from './HiFiPanel.js';
 import { enableStagesStats, setStatsEdition } from '../../src/BuildStats.js';
 import { wireMicrobit } from '../../src/microbit/wire3d.js';
+import { installTrail } from '../../src/trail/Trail.js';
 
 // ---- HiFi keeps its own saved world -------------------------------------------------------
 // WorldStore opens the IndexedDB database named in the MAIN app's config, and IndexedDB is
@@ -134,7 +135,7 @@ const registry = new PlacedRegistry(scene, programManager);
 const motion = new Motion({ registry, programManager });
 registry.motion = motion;
 const groundHeightAt = (x, z) => player.groundHeightAt(x, z);
-const touchNav = new TouchNav();
+const touchNav = new TouchNav({ player });
 const webBrowserManager = new WebBrowserManager({
   scene, camera, canvas,
   onEditClick: (id, clientX, clientY) => objectMenu.open(id, clientX, clientY),
@@ -158,6 +159,7 @@ async function loadPresetWorld(name, { except = [], intro = true } = {}) {
   // student's own converted project should have only their stage in it.
   const records = built.records.filter((r) => !(r.kind === 'preset-prop' && except.includes(r.prop)) && (intro || !isIntroRecord(r)));
   await worldStore.loadFromRecords(records);
+  worldReady = true; // here too: a load that overtook the boot's own has to lift the loading screen itself
   player.resetTo(spawn);
   // ?still=1 skips the arrival swoop: a screenshot wants the arrival FRAME, not the flight to it.
   const swoop = params.has('still') ? null : arrivalRig(cinema, spawn);
@@ -184,6 +186,7 @@ async function arriveInWorld(records) {
   objectMenu.close();
   primitiveMenu.close();
   const spawn = await worldStore.loadFromRecords(records);
+  worldReady = true;
   setSunPhase(null);
   environment.setPhase(null);
   lastSunPhase = null;
@@ -233,7 +236,7 @@ const menuActions = {
     menu.toast('Web browser placed — some sites block being embedded.', { tone: 'success' });
   },
   youTube: async () => {
-    menu.setCollapsed(true);
+    menu.close();
     const typed = await askForUrl({
       title: 'Paste a YouTube link',
       hint: 'Any YouTube address works — the one from the address bar, a Share link, or a Shorts link. '
@@ -258,8 +261,8 @@ const menuActions = {
       menu.toast('Could not add that shape.', { tone: 'error' });
     }
   },
-  modelDatabase: () => { menu.setCollapsed(true); modelDatabase.open(); },
-  worldDatabase: () => { menu.setCollapsed(true); worldDatabase.open(); },
+  modelDatabase: () => { menu.close(); modelDatabase.open(); },
+  worldDatabase: () => { menu.close(); worldDatabase.open(); },
   // Share My World, as in the main app. The picture is a Babylon frame rendered in the same task,
   // since the engine keeps no drawing buffer.
   shareWorld: () => {
@@ -290,7 +293,7 @@ const menuActions = {
   },
   loadWorldFile: () => loadWorldInput.click(),
   loadPreset: (name) => {
-    menu.setCollapsed(true);
+    menu.close();
     menu.toast('Building the world…');
     return loadPresetWorld(name)
       .then((label) => menu.toast(`${label} is ready — walk in and take a look.`, { tone: 'success' }))
@@ -299,14 +302,13 @@ const menuActions = {
         menu.toast('Could not build that world.', { tone: 'error' });
       });
   },
-  photo: () => { menu.setCollapsed(true); photoMode.open(); },
+  photo: () => { menu.close(); photoMode.open(); },
   fly: () => {
-    menu.setCollapsed(true);
+    menu.close();
     if (!cinema.take('Fly', flyRig(cinema))) return;
     menu.toast('Look up and press forward to climb. Esc to come back down.');
   },
   eyeHeight: (feet) => {
-    menu.setCollapsed(true);
     if (vrView.active) { menu.toast('Come out of the headset view to change your size.', { tone: 'error' }); return; }
     player.setEyeHeight(feet ?? EYE_HEIGHT);
     if (feet === null) menu.toast('Back to your own size.');
@@ -324,9 +326,10 @@ const menuActions = {
       if ((before < at && phase >= at) || (before > at && phase <= at)) programManager.broadcast(event);
     }
   },
-  settings: () => { menu.setCollapsed(true); settingsPanel.open(); },
+  settings: () => { menu.close(); settingsPanel.open(); },
   clear: async () => {
     if (registry.count === 0) { menu.toast('Nothing to clear yet.'); return; }
+    if (!vrView.active && !(await menu.askClear({ save: menuActions.saveWorld }))) return; // as in the main app
     cinema.release();
     registry.clear();
     playIconManager.clear();
@@ -353,15 +356,15 @@ const menu = new Menu({
   onSaveWorldClick: menuActions.saveWorld,
   onShareWorldClick: menuActions.shareWorld,
   onLoadWorldClick: menuActions.loadWorldFile,
-  onLoadPresetClick: menuActions.loadPreset,
   onPhotoClick: menuActions.photo,
   onFlyClick: menuActions.fly,
   onEyeHeightClick: menuActions.eyeHeight,
   onSunPhaseChange: menuActions.sunPhase,
   onSettingsClick: menuActions.settings,
+  getEyeHeight: () => player.eyeHeight,
   onClearClick: menuActions.clear,
   onVRClick: async () => {
-    menu.setCollapsed(true);
+    menu.close();
     buildGizmo.deactivate();
     try { await vrView.toggle(); } catch (err) {
       console.error('VR view failed:', err);
@@ -377,10 +380,11 @@ programManager.marker = markerTrail;
 const playIconManager = new PlayIconManager({ scene, camera, domElement: canvas, registry, programManager, menu });
 const speechBubbles = new SpeechBubbleManager({ scene, registry });
 const worldStore = new WorldStore({ scene, registry, menu, programManager, playIconManager, webBrowserManager, speechBubbles, markerTrail, changesKey: 'edusim-hifi-world-changed' });
+worldStore.onChanged = () => menu.setUnsaved(worldStore.hasChanges);
 // The BBC micro:bit, wired exactly as the main app wires it (src/microbit/wire3d.js).
 const microbitLink = wireMicrobit({ programManager, worldStore, toast: (message) => menu.toast(message) });
 // Ten times the main app's triangle allowance, the same ratio as HiFi's other budgets.
-const modelDatabase = new ModelDatabase({ scene, camera, registry, worldStore, menu, groundHeightAt, triangleLimit: 7500000 });
+const modelDatabase = new ModelDatabase({ scene, camera, player, registry, worldStore, menu, groundHeightAt, triangleLimit: 7500000 });
 const worldDatabase = new WorldDatabase({
   menu,
   worldStore,
@@ -400,6 +404,8 @@ const objectMenu = new ObjectMenu({
   scene, camera, domElement: canvas, registry, menu, worldStore, programEditor, cinema, modelDatabase,
   onPortalClick: (name) => menuActions.loadPreset(name),
 });
+// The map, the numbered posts and the Map control, in any world that has a trail.
+const trail = installTrail({ registry, objectMenu, cinema, player, menu });
 const buildGizmo = new BuildGizmo({ scene, camera, canvas, registry, worldStore, groundHeightAt, constructionManager });
 const primitiveMenu = new PrimitiveMenu({ registry, menu, worldStore, buildGizmo, modelDatabase, groundHeightAt });
 motion.attach({ buildGizmo });
@@ -512,6 +518,7 @@ refreshGround(true);
 
 worldStore.rehydrateAll()
   .then(async () => {
+    worldStore.onChanged(); // a world restored with unsaved work in it shows the red dot
     if (stagesToken) {
       await stagesLink.arrive(stagesToken).catch((err) => {
         console.error('Could not bring in the Stages project:', err);
@@ -627,7 +634,7 @@ engine.runRenderLoop(() => {
 if (import.meta.env.DEV) {
   window.__debug = {
     THREE, scene, camera, player, registry, worldStore, menu, menuActions, modelDatabase, worldDatabase, playIconManager, programManager, programEditor, objectMenu,
-    microbit: microbitLink?.hub,
+    microbit: microbitLink?.hub, trail,
     constructionManager, primitiveMenu, buildGizmo, drawTool, importManager, webBrowserManager, markerTrail, cinema, vrView,
     engine, bscene, bcamera, environment, terrain, pipeline, grass, water, lights, kit, natives, bridge, refreshGround, touchNav, stagesLink,
   };

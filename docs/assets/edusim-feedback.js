@@ -60,7 +60,12 @@
   // inside the app. The 3D canvas test covers the app wherever it is served from, including dev.
   var path = location.pathname;
   var notHere = /^\/(app|hifi|worlds|hifiworlds|stages)(\/|$)/.test(path) || !!document.getElementById('scene');
-  if (!onSite || notHere || window.EdusimFeedback) return;
+  // NEVER INSIDE A FRAME. Almost every world has a live web panel by its spawn showing this site, so
+  // the popup opened inside the app after all, share buttons included, and took the keyboard with it:
+  // a student's arrow keys went to the popup and they could not walk until they clicked the world.
+  var framed = true;
+  try { framed = window.self !== window.top; } catch (err) { /* a parent we may not look at is a frame */ }
+  if (!onSite || notHere || framed || window.EdusimFeedback) return;
 
   function storageOk() {
     try {

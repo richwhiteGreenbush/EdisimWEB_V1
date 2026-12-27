@@ -1564,7 +1564,8 @@ export function allSkyCamera({ height = 5.5, seed = 53 } = {}) {
 // A radio dish on a fork mount, out on the far side of the site. It gets a `rotate` in the
 // layout, and it is the one object here that shows that not all astronomy is done with light.
 //
-// The bowl OPENS TOWARD +Z and the shell is DoubleSide, both of which are load-bearing: a cap
+// The bowl OPENS TOWARD +Z and up (it opened toward -Z until 2026-12, so a student met a smooth white
+// egg), and the shell is DoubleSide. Both are load-bearing: a cap
 // turned the wrong way renders as a smooth egg on a post, and turned the right way with
 // FrontSide it renders as a hoop with three spokes and no dish, because the surface you are
 // then looking at is the cap's inside -- its back faces. Both mistakes are in this project's
@@ -1574,42 +1575,77 @@ export function radioDish({ radius = 8, seed = 59 } = {}) {
   const MAST = 6.5;
   const parts = [];
 
-  parts.push({ geometry: new THREE.BoxGeometry(4.4, 0.6, 4.4), position: [0, 0.3, 0], color: CONCRETE_DK });
-  parts.push({ geometry: new THREE.CylinderGeometry(0.62, 0.85, MAST, 18), position: [0, MAST / 2 + 0.5, 0], color: 0xb9bcc0 });
-  parts.push({ geometry: new THREE.CylinderGeometry(1.1, 1.1, 1.0, 18), position: [0, MAST + 0.7, 0], color: 0x8d9298 });
-  for (const side of [-1, 1]) {
-    parts.push({ geometry: new THREE.BoxGeometry(0.5, radius * 0.55, 0.7), position: [side * radius * 0.42, MAST + 1.6 + radius * 0.2, 0], color: 0xb9bcc0 });
-  }
-  g.add(mergedMesh(parts, { roughness: 0.55, metalness: 0.45, ...relief('metal', { seed, repeat: 3 }) }));
+  parts.push({ geometry: new THREE.CylinderGeometry(2.7, 2.9, 0.6, 32), position: [0, 0.3, 0], color: CONCRETE_DK });
+  parts.push({ geometry: new THREE.CylinderGeometry(0.66, 1.0, MAST, 28), position: [0, MAST / 2 + 0.5, 0], color: 0xb9bcc0 });
+  parts.push({ geometry: new THREE.CylinderGeometry(1.25, 1.25, 0.9, 28), position: [0, MAST + 0.7, 0], color: 0x8d9298 });
+  for (let i = 0; i < 10; i++) parts.push({ geometry: new THREE.CylinderGeometry(0.09, 0.09, 0.2, 8), position: [Math.cos(i * 0.628) * 2.1, 0.68, Math.sin(i * 0.628) * 2.1], color: 0x6f7378 });
+  parts.push({ geometry: new THREE.BoxGeometry(1.5, 1.9, 0.8), position: [0, 2.2, -1.2], color: 0x8d9298 }); // the drive cabinet
+  // The fork the dish tips in, and the axle through it.
+  const hubY = MAST + 1.6 + radius * 0.42;
+  parts.push({ geometry: new THREE.BoxGeometry(4.6, 0.6, 1.3), position: [0, MAST + 1.35, 0], color: 0xb9bcc0 });
+  for (const side of [-1, 1]) parts.push({ geometry: new THREE.BoxGeometry(0.45, hubY - MAST - 0.8, 1.1), position: [side * 2.1, (hubY + MAST + 1.6) / 2, 0], color: 0xb9bcc0 });
+  parts.push({ geometry: new THREE.CylinderGeometry(0.42, 0.42, 5, 20), position: [0, hubY, 0], rotation: [0, 0, Math.PI / 2], color: 0x6f7378 });
+  g.add(mergedMesh(parts, { roughness: 0.55, metalness: 0.3, ...relief('metal', { seed, repeat: 3 }) }));
 
-  // The bowl: a shallow spherical cap, seated with its vertex at the origin before it is
-  // tipped, because BufferGeometry.rotateX turns about the geometry's own origin.
-  const sphereR = radius * 1.5;
+  // The dish is built along its own +Y, vertex at the origin, then the whole of it is tipped
+  // together, so the legs, ribs and receiver cannot disagree with the bowl about where it points.
+  const dish = group();
+  dish.position.set(0, hubY, 0.2);
+  dish.rotation.x = Math.PI / 2 - 0.42;
+  g.add(dish);
+  const sphereR = radius * 1.35;
   const sweep = Math.asin(radius / sphereR);
-  const cap = new THREE.SphereGeometry(sphereR, 40, 18, 0, Math.PI * 2, Math.PI - sweep, sweep);
+  const rise = (r) => sphereR - Math.sqrt(sphereR * sphereR - r * r);
+  const panels = canvasTexture(1024, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#f2f3f5';
+    ctx.fillRect(0, 0, w, h);
+    const rng = seededRandom(seed + 3);
+    for (let ring = 0; ring < 4; ring++) for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = `rgba(90,98,112,${(rng() * 0.14).toFixed(3)})`;
+      ctx.fillRect((i * w) / 24, (ring * h) / 4, w / 24, h / 4);
+    }
+    ctx.fillStyle = 'rgba(70,78,92,0.75)';
+    for (let i = 0; i <= 24; i++) ctx.fillRect((i * w) / 24 - 1.5, 0, 3, h);
+    for (let ring = 0; ring <= 4; ring++) ctx.fillRect(0, (ring * h) / 4 - 1.5, w, 3);
+  });
+  const cap = new THREE.SphereGeometry(sphereR, 72, 20, 0, Math.PI * 2, Math.PI - sweep, sweep);
   cap.translate(0, sphereR, 0);
-  cap.rotateX(-Math.PI / 2 + 0.32); // opening tipped up and toward +Z
-  cap.translate(0, MAST + 1.6 + radius * 0.42, 0);
-  const bowl = mesh(cap, standard({
-    color: 0xd8dade, roughness: 0.45, metalness: 0.35, side: THREE.DoubleSide, ...relief('metal', { seed: seed + 1, repeat: 5 }),
-  }));
+  const bowl = mesh(cap, standard({ map: panels, bumpMap: panels, bumpScale: 1.2, roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide }));
   bowl.receiveShadow = false;
-  g.add(bowl);
+  dish.add(bowl);
 
-  // Feed legs and the receiver at the focus.
-  const feed = [];
-  const focusY = MAST + 1.6 + radius * 0.42;
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.5;
-    const leg = new THREE.CylinderGeometry(0.11, 0.13, radius * 0.95, 7);
-    leg.rotateZ(0.34);
-    leg.rotateY(a);
-    leg.translate(Math.cos(a) * radius * 0.38, focusY + radius * 0.44, Math.sin(a) * radius * 0.38 + radius * 0.26);
-    feed.push({ geometry: leg, color: 0xa8abaf });
+  const steel = [];
+  const strut = (from, to, r, color) => {
+    const v = to.clone().sub(from);
+    const geometry = new THREE.CylinderGeometry(r, r, v.length(), 10);
+    geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()));
+    geometry.translate(...from.clone().add(to).multiplyScalar(0.5).toArray());
+    steel.push({ geometry, color });
+  };
+  const on = (r, a, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+  const rim = new THREE.TorusGeometry(radius, 0.13, 12, 72);
+  rim.rotateX(Math.PI / 2);
+  rim.translate(0, rise(radius), 0);
+  steel.push({ geometry: rim, color: 0xd6d9dd });
+  const hoop = new THREE.TorusGeometry(radius * 0.56, 0.1, 10, 56);
+  hoop.rotateX(Math.PI / 2);
+  hoop.translate(0, rise(radius * 0.56) - 0.75, 0);
+  steel.push({ geometry: hoop, color: 0x9da2a8 });
+  for (let i = 0; i < 12; i++) { // the ribs that hold its shape, behind
+    const a = (i / 12) * Math.PI * 2;
+    strut(on(0.9, a, -0.7), on(radius * 0.56, a, rise(radius * 0.56) - 0.75), 0.09, 0x9da2a8);
+    strut(on(radius * 0.56, a, rise(radius * 0.56) - 0.75), on(radius * 0.97, a, rise(radius * 0.97) - 0.1), 0.08, 0x9da2a8);
   }
-  feed.push({ geometry: new THREE.CylinderGeometry(0.5, 0.62, 1.5, 14), position: [0, focusY + radius * 0.82, radius * 0.26], color: 0x6f7378 });
-  feed.push({ geometry: new THREE.ConeGeometry(0.6, 1.1, 14), rotation: [Math.PI, 0, 0], position: [0, focusY + radius * 0.62, radius * 0.26], color: 0x5b5f63 });
-  g.add(mergedMesh(feed, { roughness: 0.5, metalness: 0.5 }));
+  steel.push({ geometry: new THREE.CylinderGeometry(1.35, 1.1, 1.5, 28), position: [0, -0.6, 0], color: 0x8d9298 });
+  // Four legs to the receiver, which hangs at the focus: half the radius of the sphere.
+  const focus = sphereR * 0.5;
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    strut(on(radius * 0.72, a, rise(radius * 0.72)), on(0.42, a, focus + 0.5), 0.09, 0xc3c7cc);
+  }
+  steel.push({ geometry: new THREE.CylinderGeometry(0.62, 0.62, 1.5, 24), position: [0, focus + 0.75, 0], color: 0x5b626c });
+  steel.push({ geometry: new THREE.CylinderGeometry(0.4, 0.75, 0.7, 24), position: [0, focus - 0.25, 0], color: 0xd0a13c });
+  dish.add(mergedMesh(steel, { roughness: 0.55, metalness: 0.3 }));
 
   return g;
 }

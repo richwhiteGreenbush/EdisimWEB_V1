@@ -12,6 +12,7 @@ import { DEFAULT_COLLECTION, collectionById } from './StudioCollections.js';
 import { MODELS } from '../models/catalog.js';
 import {
   drawHeadline, drawLowerThird, drawBand, drawStep, drawProgramCard, drawEndCard,
+  drawStatCard, drawConfetti, statCardBottom,
   codeLength, clamp01, smooth, outBack, outCubic, life, BRAND,
 } from './StudioOverlay.js';
 
@@ -87,12 +88,12 @@ export const STUDIO_WORLDS = [
     facts: ['The Mad Hatter’s tea party', 'The Cheshire Cat, fading in and out', 'The White Rabbit, late as ever'],
   },
   {
-    key: 'robots', label: 'Robot Challenge World', hero: 'robot', move: 'orbit',
+    key: 'robots', label: 'Robot Challenge World', hero: 'champion-robot', move: 'orbit',
     fact: 'Five robots, five coding challenges',
     facts: ['Five robots, five coding challenges', 'Each pad shows the path its program draws', 'From three blocks to two robots talking'],
   },
   {
-    key: 'voyage', label: 'Fantastic Voyage', hero: 'heart-model', move: 'orbit',
+    key: 'voyage', label: 'Fantastic Voyage', hero: 'human-heart', move: 'orbit',
     fact: 'Explore the human body',
     facts: ['The human body, organ by organ', 'Every organ cut open to see inside', 'Real sizes on every placard'],
   },
@@ -418,6 +419,37 @@ export const RECIPES = {
       },
     ],
   },
+  // The same robot in the logo's colours, for videos that want colour over calm.
+  funbot: {
+    label: 'Colourful robot',
+    height: 6.2,
+    steps: [
+      { label: 'Stretch a cube into a body', parts: [{ shape: 'cube', color: '#8a5cf5', scale: [1.1, 1.0, 0.8], pos: [0, 2.9, 0] }] },
+      {
+        label: 'Two legs',
+        parts: [-1, 1].map((s) => ({ shape: 'cylinder', color: '#3d8bf2', scale: [0.32, 0.95, 0.32], pos: [s * 0.55, 0.95, 0] })),
+      },
+      { label: 'Stack a head', parts: [{ shape: 'cube', color: '#ffc93c', scale: [0.8, 0.62, 0.7], pos: [0, 4.55, 0] }] },
+      {
+        label: 'Turn the arms',
+        parts: [-1, 1].map((s) => ({ shape: 'cylinder', color: '#3fb37f', scale: [0.26, 0.8, 0.26], pos: [s * 1.42, 2.95, 0], rot: [0, 0, s * 0.2] })),
+      },
+      {
+        label: 'Eyes and a heart light',
+        parts: [
+          ...[-1, 1].map((s) => ({ shape: 'sphere', color: '#1e2a3a', scale: [0.2, 0.2, 0.2], pos: [s * 0.35, 4.65, 0.66] })),
+          { shape: 'sphere', color: '#ff5a8a', scale: [0.3, 0.3, 0.3], pos: [0, 3.05, 0.78] },
+        ],
+      },
+      {
+        label: 'An antenna',
+        parts: [
+          { shape: 'cylinder', color: '#8a94a6', scale: [0.06, 0.35, 0.06], pos: [0, 5.5, 0] },
+          { shape: 'sphere', color: '#ef8524', scale: [0.22, 0.22, 0.22], pos: [0, 5.95, 0] },
+        ],
+      },
+    ],
+  },
 };
 
 function B(type, params = {}, children = null) {
@@ -500,6 +532,8 @@ await say('A rainbow star!');
 
 // Builds a primitive mesh exactly the way Create Model does, so the pieces in the video are
 // the pieces a student gets.
+DEMOS.funbot = { ...DEMOS.robot, label: 'Colourful robot says hello and dances', recipe: 'funbot' };
+
 async function partMesh(part) {
   const mesh = await createShapeMesh({ shape: part.shape, color: part.color });
   mesh.castShadow = true;
@@ -520,8 +554,21 @@ function halfHeight(shape) {
 // built a rocket in front of a wall of text. Instead a few candidate spots round the spawn,
 // each filmed from several sides, are scored by how much is standing in the background
 // behind the model, and the emptiest view wins. The model is turned to face that camera.
-function siteFor(S) {
+function siteFor(S, prefer = null) {
   if (S.shared.site) return S.shared.site;
+  // A spot chosen by hand for what is behind it (colour, rather than calm), used when its
+  // camera is clear; otherwise the search below.
+  for (const p of prefer || []) {
+    const site = new THREE.Vector3(p.x, 0, p.z);
+    site.y = S.groundAt(site.x, site.z);
+    const focus = site.clone();
+    focus.y += 4;
+    const cam = new THREE.Vector3(site.x + Math.sin(p.yaw) * 16, focus.y + 2, site.z + Math.cos(p.yaw) * 16);
+    if (S.cameraClear(focus, null) && S.cameraClear(cam, null) && S.pathClear(cam, focus, null) && S.lensClear(cam, focus, null)) {
+      S.shared.site = { site, yaw: p.yaw };
+      return S.shared.site;
+    }
+  }
   const { x, z, yaw } = S.spawn;
   const d = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
   const side = new THREE.Vector3(-d.z, 0, d.x);
@@ -773,7 +820,7 @@ function buildTimeline(recipe, dur) {
 // Fractions of a step's window: drop, stretch, move, settle.
 const PHASES = { drop: 0.24, stretch: 0.55, move: 0.9 };
 
-function buildBeat({ world, dur, recipeKey }) {
+function buildBeat({ world, dur, recipeKey, prefer = null }) {
   const recipe = RECIPES[recipeKey];
   const tl = buildTimeline(recipe, dur);
   const compact = dur < 6;
@@ -793,7 +840,7 @@ function buildBeat({ world, dur, recipeKey }) {
     transition: 'dissolve',
     cues,
     async setup(S) {
-      const { site, yaw } = siteFor(S);
+      const { site, yaw } = siteFor(S, typeof prefer === 'function' ? prefer(S) : prefer);
       this.site = site;
       this.yaw = yaw;
       // The camera's right, for where fresh pieces land: beside the model, not on it.
@@ -1084,6 +1131,7 @@ function codeBeat({ world, dur, demoKey, mode = 'blocks', flipIn = false, captio
         const Rmax = demo.recipe === 'rocket' ? fitBox(S, 14, 28.8 * 0.85 + 10, 0.9) : fitBox(S, 7 / S.L.span.w, m.height * 1.2 / S.L.span.h, 0.9);
         const Rmin = fitBox(S, 7, m.height * 1.25, 0.9);
         this.theta = clearBearing(S, this.axis, m.yaw + 0.3, [Rmin, Rmax], [this.focus.y + 2, this.focus.y + (demo.recipe === 'rocket' ? 22 : 3)], m.group);
+        S.shared.codeTheta = this.theta + 0.25; // where this shot's orbit ends
       } else {
         const hero = S.findHero('robot');
         if (!hero) throw new Error('No robot in this world to program.');
@@ -1183,6 +1231,104 @@ function codeBeat({ world, dur, demoKey, mode = 'blocks', flipIn = false, captio
   };
 }
 
+// A headline number counting up over a moving shot, with confetti when it lands. With
+// `model`, it circles the model the video just built (and sets it going again, so the robot
+// is still dancing under the number); without, it cranes up over the world from its spawn.
+function statBeat({ world, dur, value, label, chip, colour, model = false, dance = null }) {
+  const countFor = Math.min(1.4, dur * 0.4);
+  return {
+    kind: 'stat',
+    label: `Stat: ${value}`,
+    world,
+    dur,
+    transition: 'dissolve',
+    cues: [
+      { t: 0.05, sfx: 'whoosh', v: 0.6 },
+      ...[0.25, 0.5, 0.75, 1.0].map((f) => ({ t: 0.2 + countFor * f * 0.85, sfx: 'tap', v: 0.35 + f * 0.25 })),
+      { t: countFor + 0.02, sfx: 'chime', v: 1 },
+      { t: countFor + 0.05, sfx: 'sparkle', v: 0.9 },
+    ],
+    setup(S) {
+      this.danced = false;
+      const m = model ? S.shared.model : null;
+      if (m && m.group.parent) {
+        this.m = m;
+        this.focus = m.site.clone();
+        this.focus.y += m.height * 0.5;
+        // Tall frames stack the number over the robot; wide ones put them side by side.
+        this.side = !S.L.portrait;
+        const below = 1 - statCardBottom(S.L);
+        // Wide frames use the code shot's own framing, so the two shots cut together.
+        this.R = this.side
+          ? fitBox(S, 7 / S.L.span.w, m.height * 1.2 / S.L.span.h, 0.9)
+          : fitBox(S, m.height * 1.6, m.height * 1.35 / Math.max(0.3, below - 0.06), 0.92);
+        // Carry on round from where the code shot's orbit ended: that bearing was checked
+        // clear at this distance, and a cut that keeps going reads as one move.
+        // A Reel's code shot ends round the robot's side, so a Reel starts from its front.
+        const base = S.aspect >= 0.7 && S.shared.codeTheta != null ? S.shared.codeTheta : m.yaw + 0.25;
+        this.theta = clearBearing(S, this.focus, base, [this.R], [this.focus.y + 1, this.focus.y + 3], m.group);
+        S.programManager.stop(m.id);
+        // The code shot's "Hello!" would otherwise still be floating into the number's label.
+        S.speechBubbles?.remove(m.id);
+        m.group.position.copy(m.site);
+        m.group.rotation.set(0, m.yaw, 0);
+        m.group.scale.setScalar(1);
+        return;
+      }
+      // The crane: up and back from the spawn, so the colour of the whole place opens out.
+      const { x, z, yaw } = S.spawn;
+      const d = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const g = S.groundAt(x, z);
+      // Starts past the Park's gate (22ft in), or its sign crosses behind the number.
+      this.from = new THREE.Vector3(x, g + 6, z).addScaledVector(d, 22);
+      this.to = new THREE.Vector3(x, g + 21, z).addScaledVector(d, 30);
+      this.look0 = new THREE.Vector3(x, g + 3, z).addScaledVector(d, 70);
+      this.look1 = new THREE.Vector3(x, g - 4, z).addScaledVector(d, 76);
+    },
+    update(S, t) {
+      if (this.m && dance && !this.danced && t >= 0.25) {
+        this.danced = true;
+        S.programManager.start(this.m.id, dance(), this.m.group);
+      }
+    },
+    pose(S, t) {
+      const k = travel(t / this.dur);
+      if (this.m) {
+        const th = this.theta + 0.3 * k;
+        const pos = new THREE.Vector3(this.focus.x + Math.sin(th) * this.R, this.focus.y + this.R * 0.1, this.focus.z + Math.cos(th) * this.R);
+        aboveGround(S, pos);
+        return { pos, look: this.focus.clone() };
+      }
+      const pos = this.from.clone().lerp(this.to, k);
+      aboveGround(S, pos, 3);
+      return { pos, look: this.look0.clone().lerp(this.look1, k) };
+    },
+    // Hold a built model in the picture under the card.
+    subject(S, L) {
+      if (!this.m) return null;
+      if (this.side) return { x: 0.77, y: 0.56 };
+      const below = statCardBottom(L);
+      return { x: 0.5, y: Math.min(0.8, below + (1 - below) * 0.5) };
+    },
+    draw(ctx, L, S, t) {
+      drawConfetti(ctx, L, { t, start: countFor - 0.05 });
+      const region = this.side ? { x0: L.safe.x0, x1: L.safe.x0 + (L.safe.x1 - L.safe.x0) * 0.56 } : null;
+      drawStatCard(ctx, L, { value, label, chip, t, start: 0.08, end: this.dur - 0.06, colour, countFor, region });
+    },
+  };
+}
+
+// Where the stats video builds its robot in a world, picked for the colour behind it. In the
+// Park: on the lawn at the edge of the wildflower meadow, filmed from the south-east so the
+// blossom trees by the path stand behind it. Due east is clear only close in: the wide
+// formats stand 25ft back, which is inside the ball field's backstop.
+// A Reel stands much closer and is best from due east, with the blossom straight behind.
+const STATS_SITES = {
+  park: (S) => (S.aspect < 0.7
+    ? [{ x: 22, z: -34, yaw: 1.35 }, { x: 22, z: -34, yaw: 0.9 }]
+    : [{ x: 22, z: -34, yaw: 0.9 }, { x: 22, z: -34, yaw: 1.1 }, { x: 33, z: -40, yaw: -0.3 }]),
+};
+
 function endBeat({ dur, words, world }) {
   return {
     kind: 'end',
@@ -1216,6 +1362,7 @@ export const TEMPLATES = [
   { id: 'spotlight', label: 'Spotlight', hint: 'One world from several angles, with a fact on each shot' },
   { id: 'museum', label: 'Model Museum', hint: 'How to fill a hall from the Model Database, ending in a walk through it' },
   { id: 'stages', label: 'Edusim Stages', hint: 'Make a stage with blocks, convert it to a 3D world, and pick from the Project Database' },
+  { id: 'stats', label: 'Monthly Stats', hint: 'Two headline numbers, with a robot built and programmed between them' },
   { id: 'popup', label: 'Pop-Up World', hint: 'CS Education Week: a 2D countdown in Stages launches a real 3D rocket' },
 ];
 
@@ -1229,6 +1376,13 @@ export const DEFAULT_WORDS = {
   spotlight: { hook: 'Step inside *{world}*', sub: 'Free, in any browser, no account', band: '' },
   museum: { hook: 'Build a *{title}*', sub: 'with the Edusim Model Database', band: '' },
   popup: { hook: 'Code it in *2D*. Walk into it in *3D*.', sub: 'Pop-Up World · CS Education Week, Dec 7–13', band: '' },
+  // The numbers are Rich's, from the admin hub, for the 30 days to 2026-12-20. They are
+  // here only as an example: change them in the panel or with --stat1 / --stat2.
+  stats: {
+    hook: 'Edusim *by the numbers*', sub: 'The last 30 days', band: '',
+    chip: 'In the last 30 days', stat1: '6,000+', stat1Label: '*unique users* explored Edusim',
+    stat2: '3,000+', stat2Label: 'new *objects, worlds & programs* built',
+  },
   stages: { hook: 'From a *2D stage* to a *3D world*', sub: 'Edusim Stages: block coding for grades 3–12', band: '' },
 };
 
@@ -1280,6 +1434,19 @@ export function buildPlan(opts) {
   } else if (opts.template === 'stages') {
     ({ spec } = stagesSpec({ length: L, words, endBeat }));
     gridBeats = 2;
+  } else if (opts.template === 'stats') {
+    // hook, number, build, program, number, end
+    const table = { 15: [2, 2.5, 4.5, 2.5, 2.5, 2], 30: [2.5, 4, 9, 6, 4.5, 4], 45: [3, 5, 14, 10, 6, 5], 60: [3.5, 6, 20, 14, 8, 6.5] }[L] || [2.5, 4, 9, 6, 4.5, 4];
+    // No speech bubble here: it would float up into the number's label.
+    const robotDance = () => [
+      B('repeat', { count: 6 }, [B('moveUp', { feet: 1.5 }), B('wait', { seconds: 0.12 }), B('moveUp', { feet: -1.5 }), B('rotate', { degrees: 60 }), B('wait', { seconds: 0.1 })]),
+    ];
+    spec.push([table[0], (d) => hookBeat({ world: buildWorld, dur: d, words })]);
+    spec.push([table[1], (d) => statBeat({ world: buildWorld, dur: d, value: words.stat1, label: words.stat1Label, chip: words.chip, colour: BRAND.blue })]);
+    spec.push([table[2], (d) => buildBeat({ world: buildWorld, dur: d, recipeKey: 'funbot', prefer: STATS_SITES[buildWorld] })]);
+    spec.push([table[3], (d) => codeBeat({ world: buildWorld, dur: d, demoKey: 'funbot', mode: 'blocks', caption: 'Now *program* it' })]);
+    spec.push([table[4], (d) => statBeat({ world: buildWorld, dur: d, value: words.stat2, label: words.stat2Label, chip: words.chip, colour: BRAND.green, model: true, dance: robotDance })]);
+    spec.push([table[5], (d, prev) => endBeat({ dur: d, words, world: prev })]);
   } else if (opts.template === 'tour') {
     const hookW = 3.5;
     const endW = L <= 15 ? 2.5 : 3.5;
@@ -1417,6 +1584,7 @@ export function postCopy(opts, plan) {
     spotlight: `${worldNames[0] || 'This world'} — one of the ready-made worlds in Edusim.`,
     stages: 'Make a game, story or animation with blocks in Edusim Stages, then convert it into a 3D world and walk into it. Or pick one from the Stages Project Database and change it.',
     popup: 'Pop-Up World is a free 45-minute coding project for Computer Science Education Week, December 7–13, and any week after it. Students code a countdown in Edusim Stages, turn it into a 3D world, then program three 3D models that react to it. For grades 4–6. The student card and teacher plan are at https://edusim3dweb.com/guide/pop-up-world.html',
+    stats: `In the last 30 days, ${(plan.words.stat1 || '').replace(/\*/g, '')} unique users explored Edusim and built ${(plan.words.stat2 || '').replace(/\*/g, '')} new objects, worlds and programs. Thank you to every student and teacher building with us!`,
     museum: `Open the Model Database, search it, press Place. ${MODELS.length} ready-made models, from the human heart to the Saturn V, each with facts a teacher can read aloud.`,
   }[opts.template] || '';
 

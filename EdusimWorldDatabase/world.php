@@ -95,7 +95,7 @@ $teach = ewd_teaching((string)$world['slug']);
 // copied.
 $shareUrl   = ewd_abs_url('world.php?id=' . (int)$world['id']);
 $shareTitle = (string)$world['title'];
-$shareBlurb = ewd_truncate((string)$world['description'], 160);
+$shareBlurb = ewd_truncate(ewd_menu_words((string)$world['description']), 160);
 
 // Structured data, for the worlds this project ships. A world page is a free, no-account
 // learning resource with a grade band and an educational use, and schema.org has an exact
@@ -201,7 +201,7 @@ ewd_header([
           </p>
 
           <h2>About this world</h2>
-          <?= ewd_paragraphs((string)$world['description']) ?>
+          <?= ewd_paragraphs(ewd_menu_words((string)$world['description'])) ?>
 
           <?php if ($world['tags']): ?>
             <div class="tag-row">
@@ -282,14 +282,14 @@ ewd_header([
           <p class="hint" style="margin-top:12px;">
             It opens straight into Edusim — no download and no file picker. Opening a world
             <strong>replaces</strong> whatever is currently in your copy, so use
-            <strong>Menu ▸ Load World ▸ Save World</strong> first if you want to keep what
+            <strong>Save</strong> first if you want to keep what
             you have.
           </p>
           <details class="detail-alt">
             <summary>Rather have the file?</summary>
             <p class="hint" style="margin:10px 0 0;">
               <a href="<?= e('download.php?id=' . (int)$world['id']) ?>">⬇ Download the world file</a>
-              — then in Edusim choose <strong>Menu ▸ Load World ▸ Load World File</strong>
+              — then in Edusim press <strong>More ▸ Open a saved world</strong>
               and pick it. Worth doing if you want to keep a copy, hand it round on a USB
               stick, or open it somewhere with no internet.
             </p>

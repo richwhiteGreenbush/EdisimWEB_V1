@@ -276,9 +276,17 @@ export class WorldDatabase {
       return;
     }
 
-    const grid = this.el('div', 'mdb-grid');
-    for (const world of visible) grid.appendChild(this.card(world));
-    this.content.appendChild(grid);
+    // The main worlds always come first: the gallery sends them that way (EWD_MAIN_WORLDS). Browsing, they
+    // get a heading of their own; a search is one list, best match first.
+    const main = searching ? [] : visible.filter((world) => world.main);
+    const rest = main.length ? visible.filter((world) => !world.main) : visible;
+    for (const [heading, worlds] of [['The main worlds', main], [main.length ? 'More worlds' : '', rest]]) {
+      if (!worlds.length) continue;
+      if (heading) this.content.appendChild(this.el('h3', 'wdb-section', heading));
+      const grid = this.el('div', 'mdb-grid');
+      for (const world of worlds) grid.appendChild(this.card(world));
+      this.content.appendChild(grid);
+    }
     this.status.textContent = `${visible.length} world${visible.length === 1 ? '' : 's'}`;
   }
 

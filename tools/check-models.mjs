@@ -333,7 +333,9 @@ const OPEN_EDGES = {
 // Reused models keep what their own world established; these rules bind what is built for here.
 const REUSED_SKIP = new Set(['outside', 'origin']);
 
-const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--')).flatMap((a) => a.split(/[\s,]+/)).filter(Boolean);
+const unknown = wanted.filter((id) => !MODELS.some((m) => m.id === id));
+if (unknown.length) { console.error(`No such model: ${unknown.join(', ')}`); process.exit(1); } // it used to check nothing and pass
 let failures = 0;
 const fail = (id, message) => { failures += 1; console.log(`FAIL ${id}: ${message}`); };
 

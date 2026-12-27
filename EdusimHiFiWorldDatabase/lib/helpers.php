@@ -144,6 +144,21 @@ function ewd_ip_hash(): string
 // Text
 // ---------------------------------------------------------------------------
 
+// THE TEN MAIN WORLDS, in this order, first wherever worlds are listed: the gallery, every filter and sort
+// of it, and the app's World Database panel (per Rich, 2026-12-26). By slug, since ids differ between databases
+// and a shared world with the same title gets a slug of its own.
+const EWD_MAIN_WORLDS = [
+    'the-park', 'dinosaur-island', 'on-mars', 'the-moon', 'the-library',
+    'the-museum', 'under-the-sea', 'fantastic-voyage', 'a-bug-s-life', 'robot-challenge-world',
+];
+
+/** 1 to 10 for a main world, 0 for any other. */
+function ewd_main_rank(string $slug): int
+{
+    $at = array_search($slug, EWD_MAIN_WORLDS, true);
+    return $at === false ? 0 : $at + 1;
+}
+
 /**
  * $fallback is what comes back when the text reduces to nothing usable -- a title of
  * pure emoji, say. The `slug` column is UNIQUE NOT NULL so a title needs a non-empty
@@ -500,6 +515,19 @@ function ewd_classroom_url(string $url): string
 }
 
 /**
+ * Two official worlds' descriptions tell a student where to press, in the menu's old words, and they
+ * live in this gallery's database. Changed where they are shown, as the app changes its boards
+ * (src/MenuWords.js), so the rows themselves are never touched.
+ */
+function ewd_menu_words(string $text): string
+{
+    return strtr($text, [
+        'primitives from Menu ▸ Create Model:'                    => 'shapes from the Build button:',
+        'trick: Menu ▸ Create Model ▸ Load Object ▸ Draw, paint' => 'trick: press Build, then Draw, paint',
+    ]);
+}
+
+/**
  * The share destinations offered on a world page, as [label, emoji, href, className].
  *
  * Every one of these is a PLAIN LINK to a documented share endpoint. There is no
@@ -522,7 +550,7 @@ function ewd_share_targets(string $url, string $title, string $summary = ''): ar
     $mailBody = rawurlencode(
         $title . "\n\n" . ($summary !== '' ? $summary . "\n\n" : '')
         . "Open it here:\n" . $url . "\n\n"
-        . "Download the file, then in Edusim choose Menu > Load World > Load World File."
+        . "Or download the file, then in Edusim press More, then Open a saved world."
     );
 
     return [

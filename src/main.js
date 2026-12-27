@@ -42,6 +42,7 @@ import { MODEL_BY_ID } from './models/catalog.js';
 import { reducedMotion } from './Settings.js';
 import { enableBuildStats, setStatsWorld } from './BuildStats.js';
 import { wireMicrobit } from './microbit/wire3d.js';
+import { installTrail } from './trail/Trail.js';
 
 // `?studio` opens the Social Media Studio (src/studio/) instead of the app's own boot: the
 // same scene and worlds, with a director on the camera and an MP4 exporter. Read first,
@@ -77,7 +78,7 @@ const registry = new PlacedRegistry(scene, programManager);
 const motion = new Motion({ registry, programManager });
 registry.motion = motion;
 const groundHeightAt = (x, z) => player.groundHeightAt(x, z);
-const touchNav = new TouchNav();
+const touchNav = new TouchNav({ player });
 const webBrowserManager = new WebBrowserManager({
   scene,
   camera,
@@ -212,7 +213,7 @@ loadWorldInput.addEventListener('change', async () => {
 document.body.appendChild(loadWorldInput);
 
 // Every menu action, keyed by id, in one place. There are now TWO menus driving these
-// -- the DOM one in the corner and VRMenu's in-scene panel -- and the keys here are the
+// -- the DOM bar across the top and VRMenu's in-scene panel -- and the keys here are the
 // row ids VRMenu emits. Extracted rather than duplicated so that "Load Object > Light
 // Orb" cannot come to mean two slightly different things depending on which menu the
 // student happened to be looking at.
@@ -235,7 +236,7 @@ const menuActions = {
   // a blocked frame gives the parent page nothing to detect -- so the rewrite has to
   // happen here, before the panel exists, rather than being diagnosed afterwards.
   youTube: async () => {
-    menu.setCollapsed(true);
+    menu.close();
     const typed = await askForUrl({
       title: 'Paste a YouTube link',
       hint: 'Any YouTube address works — the one from the address bar, a Share link, or a Shorts link. '
@@ -264,11 +265,11 @@ const menuActions = {
     }
   },
   modelDatabase: () => {
-    menu.setCollapsed(true);
+    menu.close();
     modelDatabase.open();
   },
   worldDatabase: () => {
-    menu.setCollapsed(true);
+    menu.close();
     worldDatabase.open();
   },
   // Share My World (src/share/ShareDialog.js): the file Save World would download, uploaded only
@@ -309,7 +310,7 @@ const menuActions = {
   },
   loadWorldFile: () => loadWorldInput.click(),
   loadPreset: (name) => {
-    menu.setCollapsed(true);
+    menu.close();
     menu.toast('Building the world…');
     loadPresetWorld(name)
       .then((label) => menu.toast(`${label} is ready — walk in and take a look.`, { tone: 'success' }))
@@ -320,18 +321,17 @@ const menuActions = {
   },
   // --- Looking at the world -----------------------------------------------------
   photo: () => {
-    menu.setCollapsed(true);
+    menu.close();
     photoMode.open();
   },
   fly: () => {
-    menu.setCollapsed(true);
+    menu.close();
     if (!cinema.take('Fly', flyRig(cinema))) return;
     menu.toast('Look up and press forward to climb. Esc to come back down.');
   },
   // `null` means "back to normal". EYE_HEIGHT itself is never written -- it is the
   // calibration point every prop in this project is sized against.
   eyeHeight: (feet) => {
-    menu.setCollapsed(true);
     if (vrView.active) {
       // VRView reads EYE_HEIGHT in two places and VRMenu bakes its header anchor from it
       // at MODULE LOAD, so a runtime height leaves the in-scene VR menu hanging five feet
@@ -364,7 +364,7 @@ const menuActions = {
     }
   },
   settings: () => {
-    menu.setCollapsed(true);
+    menu.close();
     settingsPanel.open();
   },
 
@@ -373,6 +373,8 @@ const menuActions = {
       menu.toast('Nothing to clear yet.');
       return;
     }
+    // It asks first, since nothing here can be undone. In a headset the VR menu has already asked.
+    if (!vrView.active && !(await menu.askClear({ save: menuActions.saveWorld }))) return;
     // A rig pointed at an object in a world that is about to stop existing.
     cinema.release();
     registry.clear();
@@ -405,19 +407,19 @@ const menu = new Menu({
   onSaveWorldClick: menuActions.saveWorld,
   onShareWorldClick: menuActions.shareWorld,
   onLoadWorldClick: menuActions.loadWorldFile,
-  onLoadPresetClick: menuActions.loadPreset,
   onPhotoClick: menuActions.photo,
   onFlyClick: menuActions.fly,
   onEyeHeightClick: menuActions.eyeHeight,
   onSunPhaseChange: menuActions.sunPhase,
   onSettingsClick: menuActions.settings,
+  getEyeHeight: () => player.eyeHeight,
   onClearClick: menuActions.clear,
   onVRClick: async () => {
-    // Collapse first: the menu is hidden while VR is on, and leaving it open means it
-    // reappears mid-panel the moment the student comes back out. The stretch gizmo goes
-    // for a stronger reason -- its Done chip is a DOM overlay and is hidden in VR, so a
+    // Close the tray first: the menu is hidden while VR is on, and one left open would
+    // reappear the moment the student comes back out. The stretch gizmo goes for a
+    // stronger reason -- its Done chip is a DOM overlay and is hidden in VR, so a
     // gizmo left running would strand a blue box in the world with no way to dismiss it.
-    menu.setCollapsed(true);
+    menu.close();
     buildGizmo.deactivate();
     try {
       await vrView.toggle();
@@ -446,6 +448,7 @@ const playIconManager = new PlayIconManager({ scene, camera, domElement: canvas,
 const speechBubbles = new SpeechBubbleManager({ scene, registry, camera });
 
 const worldStore = new WorldStore({ scene, registry, menu, programManager, playIconManager, webBrowserManager, speechBubbles, markerTrail });
+worldStore.onChanged = () => menu.setUnsaved(worldStore.hasChanges);
 // The studio films preset worlds one after another; none of that may overwrite the world
 // this browser has saved. See WorldStore.persistent.
 if (studioMode || inspectModelId) worldStore.persistent = false;
@@ -455,7 +458,7 @@ if (studioMode || inspectModelId) worldStore.persistent = false;
 const microbitLink = studioMode || inspectModelId ? null
   : wireMicrobit({ programManager, worldStore, toast: (message) => menu.toast(message) });
 
-const modelDatabase = new ModelDatabase({ scene, camera, registry, worldStore, menu, groundHeightAt });
+const modelDatabase = new ModelDatabase({ scene, camera, player, registry, worldStore, menu, groundHeightAt });
 const worldDatabase = new WorldDatabase({
   menu,
   worldStore,
@@ -512,6 +515,8 @@ const objectMenu = new ObjectMenu({
   // billboard behind the Library and from nowhere else.
   onPortalClick: (name) => menuActions.loadPreset(name),
 });
+// The map, the numbered posts and the Map control, in any world that has a trail.
+const trail = studioMode || inspectModelId ? null : installTrail({ registry, objectMenu, cinema, player, menu });
 
 const buildGizmo = new BuildGizmo({
   scene,
@@ -609,6 +614,7 @@ if (studioMode) {
 if (!studioMode && !inspectModelId) worldStore
   .rehydrateAll()
   .then(async () => {
+    worldStore.onChanged(); // a world restored with unsaved work in it shows the red dot
     if (stagesToken) {
       await stagesLink.arrive(stagesToken).catch((err) => {
         console.error('Could not bring in the Stages project:', err);
@@ -700,7 +706,7 @@ timer.connect(document);
 if (import.meta.env.DEV) {
   window.__debug = {
     camera, player, renderer, scene, THREE, menu, registry, importManager, drawTool, stagesLink, cinema,
-    microbit: microbitLink?.hub,
+    microbit: microbitLink?.hub, trail,
     worldStore, objectMenu, touchNav, programManager, programEditor, playIconManager, speechBubbles,
     webBrowserManager, vrView, constructionManager, primitiveMenu, markerTrail, buildGizmo,
     motion, cinema, photoMode, settingsPanel, windUniforms, setWind, modelDatabase, worldDatabase,

@@ -60,7 +60,7 @@ const page = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gluten:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="guide.css" />
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 <style>
   .sp-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 1.6rem 1.6rem 1.4rem; margin: 0.4rem 0 1.2rem; color: #fff;
     background: linear-gradient(120deg, #3d8bf2 0%, #8a5cf5 45%, #e0455f 80%, #f2a541 100%); border: 3px solid #1e2a3a; box-shadow: 7px 7px 0 #1e2a3a; }

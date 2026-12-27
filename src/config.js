@@ -57,11 +57,11 @@ export const WORLD_THEMES = {
   },
   park: {
     groundDetail: 'ground-soil.jpg',
-    sky: 0x8fc4ea,
-    fogNear: 110,
-    fogFar: 340,
-    groundLow: 0x3f6b2e,
-    groundHigh: 0x82b34d,
+    sky: 0x93cdf2,
+    fogNear: 150,
+    fogFar: 460,
+    groundLow: 0x4d7f34,
+    groundHigh: 0x86b94f,
     // Gentle rolling meadow rather than the default's hillier ground: an Olmsted park
     // reads as broad open lawn with soft swells. Amplitude is kept low because the
     // flagstone paths are laid as flat segments -- steeper ground would bury one end
@@ -70,8 +70,8 @@ export const WORLD_THEMES = {
     flatRadius: 26,
     blendRadius: 95,
     hemiSky: 0xd2e8ff,
-    hemiGround: 0x46512c,
-    hemiIntensity: 1.25,
+    hemiGround: 0x7f8a62,
+    hemiIntensity: 1.35,
     sunColor: 0xfff4d9,
     sunIntensity: 2.4,
     sunPosition: [80, 120, 55],
@@ -80,16 +80,16 @@ export const WORLD_THEMES = {
   museum: {
     groundDetail: 'ground-soil.jpg',
     sky: 0x9ec6e8,
-    fogNear: 90,
-    fogFar: 280,
+    fogNear: 150,
+    fogFar: 520,
     groundLow: 0x5f7a4a,
     groundHigh: 0x8fa86a,
-    amplitude: 1.6,
-    flatRadius: 76,
-    blendRadius: 130,
+    amplitude: 5,
+    flatRadius: 132,
+    blendRadius: 200,
     hemiSky: 0xd6e6ff,
-    hemiGround: 0x4a4536,
-    hemiIntensity: 1.35,
+    hemiGround: 0x8c8371,
+    hemiIntensity: 1.45,
     sunColor: 0xfff4e0,
     sunIntensity: 2.3,
     sunPosition: [70, 110, 60],
@@ -98,31 +98,31 @@ export const WORLD_THEMES = {
   library: {
     groundDetail: 'ground-soil.jpg',
     sky: 0xa9c9e6,
-    fogNear: 90,
-    fogFar: 280,
+    fogNear: 150,
+    fogFar: 520,
     groundLow: 0x496b34,
     groundHigh: 0x84a55a,
-    amplitude: 1.8,
-    flatRadius: 82,
-    blendRadius: 140,
+    amplitude: 5,
+    flatRadius: 134,
+    blendRadius: 205,
     hemiSky: 0xcfe2ff,
-    hemiGround: 0x574d3c,
-    hemiIntensity: 1.5,
+    hemiGround: 0x8a7f6a,
+    hemiIntensity: 1.45,
     sunColor: 0xffeccb,
-    sunIntensity: 2.1,
-    // Steep on purpose. The library is the only preset with a roofed interior, and a
-    // low sun throws its daylight straight into a wall instead of down onto the floor.
-    sunPosition: [-45, 130, 40],
+    sunIntensity: 2.4,
+    // From the front and the left, high enough to come in at the reading room's west windows and land on
+    // its tables.
+    sunPosition: [-75, 95, 42],
     stars: false,
   },
   moon: {
     groundDetail: 'ground-regolith.jpg',
-    // No atmosphere means a black sky at high noon and brutally hard shadows: the
-    // hemisphere fill is dialled right down so the sun does nearly all the lighting,
-    // which is exactly why real lunar photographs look the way they do.
+    // No atmosphere means a black sky at high noon and hard shadows. The fill is regolith bounce: sunlit
+    // ground lights the shadow side of an astronaut, and with none of it that side is a black hole. No air
+    // also means no haze, so the fog starts past the far mountains.
     sky: 0x05060b,
-    fogNear: 150,
-    fogFar: 340,
+    fogNear: 500,
+    fogFar: 1600,
     groundLow: 0x54524c,
     groundHigh: 0xa8a49a,
     groundRoughness: 1,
@@ -132,12 +132,13 @@ export const WORLD_THEMES = {
     pockAmplitude: 0.8,
     flatRadius: 42,
     blendRadius: 95,
-    hemiSky: 0x2b3038,
-    hemiGround: 0x14161a,
-    hemiIntensity: 0.35,
+    hemiSky: 0x454c58,
+    hemiGround: 0x8f8a7e,
+    hemiIntensity: 1.5,
     sunColor: 0xfffdf5,
     sunIntensity: 3.4,
-    sunPosition: [90, 60, 70],
+    // Behind the arrival's right shoulder, and low, which is when every landing was made.
+    sunPosition: [48, 58, 84],
     stars: true,
   },
   mars: {
@@ -146,10 +147,10 @@ export const WORLD_THEMES = {
     // the thin air scatters the red end of sunlight through, which is also why Martian
     // SUNSETS are blue -- the exact opposite of Earth's.
     sky: 0xc8a184,
-    fogNear: 100,
-    fogFar: 340,
-    groundLow: 0x6d3a22,
-    groundHigh: 0xb0714a,
+    fogNear: 120,
+    fogFar: 560,
+    groundLow: 0x8a573a,
+    groundHigh: 0xc4946c,
     groundRoughness: 1,
     // A broad flat basin for the base, ringed by hills. flatRadius has to comfortably
     // contain the 44ft dome AND its outbuildings, or the habitat straddles a slope.
@@ -158,55 +159,42 @@ export const WORLD_THEMES = {
     flatRadius: 50,
     blendRadius: 115,
     hemiSky: 0xe6b892,
-    hemiGround: 0x3d1f12,
-    hemiIntensity: 0.95,
+    hemiGround: 0xa8683f,
+    hemiIntensity: 1.35,
     sunColor: 0xfff0dc,
     // Mars gets about 43% of the sunlight Earth does, and dust dims it further, so the
     // sun is a notch weaker than the park's -- but only a notch. Dialled to what it
     // "really" is, the world reads as broken rather than as distant.
-    sunIntensity: 2.0,
-    sunPosition: [75, 105, 45],
+    sunIntensity: 2.3,
+    // From behind the arrival, or every building on the base shows the visitor its dark side.
+    sunPosition: [52, 92, 88],
     // No starfield: unlike the Moon, Mars has enough atmosphere to make a bright
     // daytime sky, and stars are washed out of it just as they are on Earth.
     stars: false,
   },
   voyage: {
-    // "Fantastic Voyage" -- the visitor has been miniaturised, so the environment is
-    // meant to read as fluid rather than as landscape: a deep plasma teal overhead and a
-    // close fog wall, which is what makes a 400ft ground plane feel like the inside of
-    // something instead of an open field.
+    // "Fantastic Voyage" -- the visitor is inside a chest (the `body-cavity` prop), so the sky and the
+    // ground here are only what shows past the edge of that, and what the fog fades to.
     //
-    // The colours here are chosen AGAINST the exhibits, not for themselves. Every organ
-    // model in this world is warm -- pink lung, red heart, brown liver -- and a warm
-    // environment would have swallowed all of them into one red mush, which is the same
-    // class of mistake as the Mars props that came out as black silhouettes. Cool teal
-    // sky over a muted mauve-grey membrane floor makes the tissue colours pop, and the
-    // charts (cream paper) read from right across the hall.
-    //
-    // The palette was WIDENED rather than changed. Holding to cool-against-warm is still
-    // right and is the whole reason the exhibits read -- but the first pass held it with a
-    // very narrow range, a near-monochrome slate teal over a grey-mauve floor, and a hall
-    // of that reads as fog whatever is standing in it. The sky is more saturated now and
-    // the floor ramp runs a much wider spread, from a deep plum in the hollows to a warm
-    // lilac on the rises: still cool, still nothing like the tissue colours, but with
-    // enough range that the ground has form and the fog has somewhere to go.
-    sky: 0x1d5070,
-    fogNear: 84,
-    fogFar: 260,
-    groundLow: 0x332c46,
-    groundHigh: 0x9b8fae,
-    // Nearly flat, and flat over a very wide radius: this is an exhibition hall floor
-    // with plinths, chart posts and a 30ft tunnel on it, and every one of those is a
-    // rigid object that straddles a slope badly.
-    amplitude: 2.2,
-    flatRadius: 88,
-    blendRadius: 155,
-    hemiSky: 0xc9ecf8,
-    hemiGround: 0x554b63,
-    hemiIntensity: 1.62,
-    sunColor: 0xfff4e6,
-    sunIntensity: 2.25,
-    sunPosition: [60, 115, 50],
+    // The colours are chosen AGAINST the exhibits, not for themselves. Every organ in this world is warm,
+    // and a warm room would swallow all of them into one red mush, which is the same class of mistake as
+    // the Mars props that came out as black silhouettes. Indigo, teal and violet make the tissue read.
+    sky: 0x24407c,
+    fogNear: 110,
+    fogFar: 430,
+    groundLow: 0x3f3d78,
+    groundHigh: 0x6a5aa0,
+    // Dead flat: the floor is one 370ft sheet of tissue, grounded once.
+    amplitude: 0,
+    flatRadius: 220,
+    blendRadius: 260,
+    hemiSky: 0xdbe8ff,
+    // Light in a body comes through the walls, so the undersides of things are never dark.
+    hemiGround: 0x8a78b0,
+    hemiIntensity: 1.7,
+    sunColor: 0xfff1e2,
+    sunIntensity: 2.3,
+    sunPosition: [55, 120, 85],
     stars: false,
   },
   newyork: {
@@ -243,7 +231,7 @@ export const WORLD_THEMES = {
     // the other -- at the usual 0x3d3933 the whole east frontage, marquees included, came
     // out as a black silhouette.
     hemiGround: 0x6b6459,
-    hemiIntensity: 1.8,
+    hemiIntensity: 2.15,
     sunColor: 0xffeed2,
     sunIntensity: 2.45,
     // High and off to the +X side, so the west-facing shopfronts across the street are the
@@ -253,91 +241,57 @@ export const WORLD_THEMES = {
     stars: false,
   },
   sea: {
-    // A tropical reef about 30ft down, in the middle of a bright day.
+    // A tropical reef about 45ft down at midday, in the clearest water there is.
     //
-    // This is the only theme whose job is to make the player feel SURROUNDED rather than
-    // to light a landscape, and almost every number here is bent toward that:
+    // The fog is what makes it water: everything fades into one blue, which is also what keeps the edge of
+    // a 400ft plane out of sight. It is opened out as far as that allows, because a reef a child cannot see
+    // across is a grey room, and the far slopes standing up out of it are what gives the place its depth.
     //
-    //  * The fog is by far the closest in the app, and it is the single biggest reason
-    //    the world reads as water. Clear tropical water still only gives 60-100ft of
-    //    useful visibility, and everything past that fades to one flat blue -- which is
-    //    also what stops a 400ft plane from ever showing its edge. Open it up to the
-    //    park's distances and this stops being the sea and becomes a blue field.
-    //  * Sunlight underwater is BLUE-WHITE and comes from almost straight overhead. Water
-    //    absorbs red within the first 15ft, which is why a diver's photographs come back
-    //    blue unless they carry a light; and the sun is steep because a shallow ray
-    //    mostly reflects off the surface instead of entering it. The steepness is doing
-    //    the same job it does in the library -- this is a world with overhangs, cave
-    //    mouths and a solid ceiling of water over it.
-    //  * The hemisphere fill is very high, and blue over sand. A reef is a heap of
-    //    overhangs shading each other, and light in real water arrives from every
-    //    direction at once because it is SCATTERED, not just from the sun -- the same
-    //    problem Dinosaur Island's canopy had, with more of it.
-    //
-    // The ground ramp is pale carbonate sand rather than the seabed's true colour: it is
-    // the reflector the whole reef is lit off, and the reef's own oranges and pinks need
-    // something neutral to sit against. The corals supply the colour; the floor must not
-    // compete with them.
+    // The light is whiter than the sea really lets through. Water takes the red out within the first 15ft,
+    // so a reef lit honestly is a blue one: this is a reef as a diver's lamp shows it.
     groundDetail: 'ground-regolith.jpg',
-    sky: 0x1c6c99,
-    fogNear: 30,
-    fogFar: 155,
-    groundLow: 0x8e8b74,
-    groundHigh: 0xdcd2b2,
+    sky: 0x1f86bd,
+    fogNear: 34,
+    fogFar: 235,
+    groundLow: 0x9c9478,
+    groundHigh: 0xd8caa4,
     groundRoughness: 1,
-    // Low broad swells with a fine ripple layer on top -- pockAmplitude here is sand
-    // waves, not the moon's craters. The flat zone holds the spawn, the browser station
-    // and the reef's near edge.
-    amplitude: 4.2,
+    // Flat sand across the reef, for the moving light to lie on, then real slopes and real drops beyond it.
+    amplitude: 30,
     pockAmplitude: 0.5,
-    flatRadius: 34,
-    blendRadius: 108,
-    hemiSky: 0x5fb4dc,
-    // By some distance the LIGHTEST ground bounce in the app, and it has to be. Two things
-    // are going on that no land world has. Light in water is scattered by the water itself,
-    // so it genuinely arrives from every direction rather than only from the sun. And the
-    // floor here is white carbonate sand, which is a far better reflector than grass or
-    // regolith -- divers call the up-welling light off it "sand glare" for a reason.
-    //
-    // What forced the number was the shark. Its white belly faces DOWN, so the sun never
-    // touches it and the ground bounce is the entire light it gets: at a normal outdoor
-    // 0x7c8878 the countershading -- the second thing anybody recognises a shark by --
-    // rendered as the same olive grey as its back, and the animal read as a lump. This is
-    // the same lesson as the Mars props that came out as black silhouettes, in reverse.
-    hemiGround: 0x9db2a8,
-    hemiIntensity: 1.85,
-    sunColor: 0xd8f2ff,
-    sunIntensity: 2.5,
+    flatRadius: 100,
+    blendRadius: 172,
+    hemiSky: 0xa9ddf0,
+    // The lightest ground bounce in the app, and it has to be: water scatters light every way at once, the
+    // floor is white coral sand, and a shark's white belly faces down, where nothing else lights it.
+    hemiGround: 0xc2c4ac,
+    hemiIntensity: 1.55,
+    sunColor: 0xfff4dc,
+    sunIntensity: 2.9,
     sunPosition: [45, 175, 60],
     stars: false,
   },
   dinosaur: {
     groundDetail: 'ground-soil.jpg',
-    // Late Cretaceous: hot, humid and far more carbon dioxide than today, with no ice
-    // at either pole. The short fog distance is the point -- a coastal floodplain in
-    // that climate is hazy, and the haze is what makes the island feel enclosed and
-    // makes a 40ft animal loom out of it rather than being visible from the far side.
-    sky: 0xa9c8cc,
-    fogNear: 70,
-    fogFar: 265,
-    groundLow: 0x2e5326,
-    groundHigh: 0x77a244,
-    // The flat zone has to hold the field camp, the boardwalk junctions AND the dig
-    // trench, whose floor is a flat slab -- on a slope one end of it buries itself and
-    // the other floats.
-    amplitude: 6,
-    flatRadius: 46,
-    blendRadius: 112,
-    hemiSky: 0xd8ece2,
-    // Deliberately much lighter than the other worlds' ground bounce. This is the only
-    // preset with a closed canopy AND large animals standing under it, and the hemi
-    // light is all that fills a shadowed hide -- at 0x2c3418 a Triceratops parked in
-    // tree shade read as a black silhouette with no readable shape at all.
-    hemiGround: 0x57633c,
-    hemiIntensity: 1.45,
-    sunColor: 0xfff1cd,
-    sunIntensity: 2.3,
-    sunPosition: [65, 100, 55],
+    // A warm morning after rain. The air is clear enough to see the volcano across the water, and the
+    // sky is the smoke's colour as well as the fog's.
+    sky: 0xa8d4e2,
+    fogNear: 150,
+    fogFar: 1150,
+    groundLow: 0x3f6b2a,
+    groundHigh: 0x6f9a3e,
+    // Flat: `island-floor` lies over it and makes the island's own hills, out past the jungle.
+    amplitude: 0,
+    flatRadius: 190,
+    blendRadius: 200,
+    hemiSky: 0xdceef0,
+    // Light, and not very green: it is all that fills the belly of an animal.
+    hemiGround: 0x8a8a68,
+    hemiIntensity: 1.5,
+    sunColor: 0xffedc8,
+    sunIntensity: 2.7,
+    // From behind the arrival, over the left shoulder, so every animal round the loop is lit from the path.
+    sunPosition: [-42, 95, 78],
     stars: false,
   },
 
@@ -358,16 +312,16 @@ export const WORLD_THEMES = {
   // silhouettes) but not off, so the third pyramid sits back in the haze.
   egypt: {
     groundDetail: 'ground-regolith.jpg',
-    sky: 0xd8c9a4,
-    fogNear: 150,
-    fogFar: 620,
+    sky: 0x9cc6e6, // clear blue over pale stone, or the casing and the sand both vanish into it
+    fogNear: 170,
+    fogFar: 760,
     groundLow: 0xa8905f,
     groundHigh: 0xd8c193,
     groundRoughness: 1,
     amplitude: 3.4,
     flatRadius: 40,
     blendRadius: 150,
-    hemiSky: 0xf2e4c4,
+    hemiSky: 0xe6ecf2,
     hemiGround: 0x9c7f52,
     hemiIntensity: 1.5,
     sunColor: 0xfff0cc,
@@ -420,19 +374,19 @@ export const WORLD_THEMES = {
   // undersides of the cloud models readable instead of black.
   watercycle: {
     groundDetail: 'ground-soil.jpg',
-    sky: 0x9fb8cc,
-    fogNear: 90,
-    fogFar: 330,
+    sky: 0x9ccbee,
+    fogNear: 150,
+    fogFar: 560,
     groundLow: 0x3d6438,
     groundHigh: 0x76a355,
-    amplitude: 5.5,
-    flatRadius: 24,
-    blendRadius: 110,
+    amplitude: 9,
+    flatRadius: 140,
+    blendRadius: 230,
     hemiSky: 0xd8e6f2,
     hemiGround: 0x4e5a3a,
     hemiIntensity: 1.75,
     sunColor: 0xfff1dc,
-    sunIntensity: 1.9,
+    sunIntensity: 2.3,
     sunPosition: [70, 105, 60],
     stars: false,
   },
@@ -446,20 +400,20 @@ export const WORLD_THEMES = {
   // needing a single prop to say so.
   pompeii: {
     groundDetail: 'ground-soil.jpg',
-    sky: 0xa8845c,
-    fogNear: 70,
-    fogFar: 300,
-    groundLow: 0x6b5f4e,
-    groundHigh: 0x9c8d74,
-    amplitude: 2.8,
-    flatRadius: 34,
-    blendRadius: 120,
-    hemiSky: 0xd9bb90,
-    hemiGround: 0x6a5c48,
+    sky: 0x9dbdd2,
+    fogNear: 190,
+    fogFar: 760,
+    groundLow: 0x76804a,
+    groundHigh: 0xa9a06a,
+    amplitude: 4,
+    flatRadius: 160,
+    blendRadius: 240,
+    hemiSky: 0xe4e6e6,
+    hemiGround: 0x9a8c74,
     hemiIntensity: 1.6,
-    sunColor: 0xf0b464,
-    sunIntensity: 1.7,
-    sunPosition: [80, 95, 45],
+    sunColor: 0xffe2b4,
+    sunIntensity: 2.3,
+    sunPosition: [80, 105, 70],
     stars: false,
   },
 
@@ -475,11 +429,11 @@ export const WORLD_THEMES = {
     groundLow: 0x6e5c44,
     groundHigh: 0xa08a68,
     amplitude: 1.4,
-    flatRadius: 48,
-    blendRadius: 120,
+    flatRadius: 72,
+    blendRadius: 150,
     hemiSky: 0xdfe6f0,
     hemiGround: 0x6a5a42,
-    hemiIntensity: 1.4,
+    hemiIntensity: 1.7,
     sunColor: 0xffe2b0,
     sunIntensity: 2.5,
     sunPosition: [110, 62, 70],
@@ -498,10 +452,10 @@ export const WORLD_THEMES = {
     groundLow: 0x5a5f63,
     groundHigh: 0x8d9296,
     amplitude: 1.2,
-    flatRadius: 60,
-    blendRadius: 150,
+    flatRadius: 176,
+    blendRadius: 198,
     hemiSky: 0xcbdcea,
-    hemiGround: 0x4e545a,
+    hemiGround: 0x747a7e,
     hemiIntensity: 1.45,
     sunColor: 0xfff2e2,
     sunIntensity: 2.2,
@@ -521,14 +475,14 @@ export const WORLD_THEMES = {
     groundLow: 0x47713a,
     groundHigh: 0x86b45c,
     amplitude: 0.9,
-    flatRadius: 90,
-    blendRadius: 180,
+    flatRadius: 140,
+    blendRadius: 195,
     hemiSky: 0xdcecff,
-    hemiGround: 0x4a5540,
+    hemiGround: 0x858a7a,
     hemiIntensity: 1.5,
     sunColor: 0xfffaf0,
     sunIntensity: 2.35,
-    sunPosition: [80, 130, 60],
+    sunPosition: [75, 105, 120],
     stars: false,
   },
 
@@ -563,20 +517,20 @@ export const WORLD_THEMES = {
   // canopy, and anything under Spanish moss is lit by bounce alone.
   delta: {
     groundDetail: 'ground-soil.jpg',
-    sky: 0xd9b98c,
-    fogNear: 65,
-    fogFar: 290,
-    groundLow: 0x4a5638,
-    groundHigh: 0x87905a,
+    sky: 0xf0d2a2,
+    fogNear: 110,
+    fogFar: 460,
+    groundLow: 0x637443,
+    groundHigh: 0xa3ae68,
     amplitude: 1.8,
-    flatRadius: 30,
-    blendRadius: 110,
+    flatRadius: 60,
+    blendRadius: 150,
     hemiSky: 0xf0d9b4,
-    hemiGround: 0x5c6244,
-    hemiIntensity: 1.6,
+    hemiGround: 0x8a8a6a,
+    hemiIntensity: 1.85,
     sunColor: 0xffd9a0,
     sunIntensity: 2.3,
-    sunPosition: [120, 48, 85],
+    sunPosition: [110, 72, 105],
     stars: false,
   },
 
@@ -590,19 +544,19 @@ export const WORLD_THEMES = {
   colosseum: {
     groundDetail: 'ground-soil.jpg',
     sky: 0xa8c4de,
-    fogNear: 130,
-    fogFar: 480,
-    groundLow: 0x6f6a4a,
-    groundHigh: 0xa89a6c,
+    fogNear: 190,
+    fogFar: 700,
+    groundLow: 0x7f8650,
+    groundHigh: 0xb3ab72,
     amplitude: 1.1,
-    flatRadius: 70,
-    blendRadius: 165,
+    flatRadius: 130,
+    blendRadius: 220,
     hemiSky: 0xdce8ff,
-    hemiGround: 0x6a6048,
+    hemiGround: 0x8f8468,
     hemiIntensity: 1.75,
     sunColor: 0xffedcf,
     sunIntensity: 2.4,
-    sunPosition: [-140, 95, 70],
+    sunPosition: [30, 110, 130],
     stars: false,
   },
 
@@ -638,7 +592,7 @@ export const WORLD_THEMES = {
     flatRadius: 44,
     blendRadius: 140,
     hemiSky: 0xd6e8ff,
-    hemiGround: 0x4c5a3c,
+    hemiGround: 0x84906c,
     hemiIntensity: 1.5,
     sunColor: 0xfffdf6,
     sunIntensity: 2.75,
@@ -662,20 +616,20 @@ export const WORLD_THEMES = {
   // the other.
   tajmahal: {
     groundDetail: 'ground-soil.jpg',
-    sky: 0xe8b48e,
-    fogNear: 120,
-    fogFar: 460,
-    groundLow: 0x6b7a48,
-    groundHigh: 0xa6b06c,
+    sky: 0xf0cdb4,
+    fogNear: 200,
+    fogFar: 760,
+    groundLow: 0x6d8f4a,
+    groundHigh: 0x9dbb66,
     amplitude: 0.7,
-    flatRadius: 95,
-    blendRadius: 190,
-    hemiSky: 0xffd9bc,
-    hemiGround: 0x6e6a50,
+    flatRadius: 170,
+    blendRadius: 250,
+    hemiSky: 0xfff0e2,
+    hemiGround: 0x9c957c,
     hemiIntensity: 1.95,
-    sunColor: 0xffd6a8,
-    sunIntensity: 2.9,
-    sunPosition: [-150, 78, 120],
+    sunColor: 0xffe2c0,
+    sunIntensity: 2.5,
+    sunPosition: [-120, 100, 90],
     stars: false,
   },
 
@@ -776,29 +730,26 @@ export const WORLD_THEMES = {
   },
 
   london: {
-    // Westminster on an overcast afternoon. The Elizabeth Tower is honey-coloured Anston
-    // limestone with a gilded spire, and both of those are WARM -- so the sky is a cool
-    // flat grey-blue and the sun is weak and low. That is not just atmosphere: a bright
-    // blue sky behind a pale gold tower flattens it, and the whole point of this world is
-    // one building's silhouette and surface detail.
-    sky: 0x93a3b4,
-    fogNear: 150,
-    fogFar: 520,
-    // Wet paving and river mud rather than grass. The ground here is embankment, road and
-    // bridge deck, so it is a made surface everywhere a student walks.
-    groundDetail: 'ground-regolith.jpg',
-    groundLow: 0x5c6068,
-    groundHigh: 0x8d9199,
+    // Westminster on a bright, hazy afternoon. The Elizabeth Tower is honey-coloured Anston limestone
+    // with a gilded top, both WARM, so the sky stays a soft cool blue behind them and the sun comes from
+    // the south-west, over the student's shoulder, which rakes the stonework and lights every dial they see.
+    sky: 0xb4cfe4,
+    fogNear: 230,
+    fogFar: 820,
+    // Lawns and gardens on both banks; the paving along the river is a prop of its own.
+    groundDetail: 'ground-soil.jpg',
+    groundLow: 0x5f8a44,
+    groundHigh: 0x8cb15e,
     // Effectively flat over the whole site. Every object in this world is a rigid building
     // or a bridge deck tens of feet long -- the museum/library/Mars rule.
     amplitude: 0.6,
-    flatRadius: 120,
-    blendRadius: 190,
-    hemiSky: 0xc6d4e2,
-    hemiGround: 0x6b6d72,
+    flatRadius: 190,
+    blendRadius: 270,
+    hemiSky: 0xdbe8f4,
+    hemiGround: 0x8f907e,
     hemiIntensity: 1.75,
     sunColor: 0xffeed6,
-    sunIntensity: 1.7,
+    sunIntensity: 2.3,
     // Low and from the south-west, which is what rakes across the tower's pilasters and
     // makes the stonework read as relief rather than as a flat panel.
     sunPosition: [-150, 110, 130],
@@ -840,15 +791,15 @@ export const WORLD_THEMES = {
     // sky in the app, with a strong sun and a very high hemisphere fill: the fill is what
     // gets into the openwork of the spires and stops them reading as solid.
     sky: 0xb9cfe4,
-    fogNear: 170,
-    fogFar: 620,
-    groundDetail: 'ground-regolith.jpg',
-    groundLow: 0x9a958c,
-    groundHigh: 0xc6c0b4,
+    fogNear: 220,
+    fogFar: 800,
+    groundDetail: 'ground-soil.jpg',
+    groundLow: 0x6f8f52,
+    groundHigh: 0x9ab574,
     // The Domplatte is a paved plaza. Flat, over a wide radius, for the same reason.
     amplitude: 0.5,
-    flatRadius: 135,
-    blendRadius: 195,
+    flatRadius: 185,
+    blendRadius: 260,
     hemiSky: 0xdfeeff,
     hemiGround: 0xa39c90,
     hemiIntensity: 2.1,
@@ -928,15 +879,15 @@ export const WORLD_THEMES = {
     groundLow: 0x7d7038,
     groundHigh: 0xc9ab52,
     // Prairie, so it rolls -- but gently, and flat where the farmstead and the boards are.
-    amplitude: 3.4,
-    flatRadius: 60,
-    blendRadius: 175,
+    amplitude: 6,
+    flatRadius: 130,
+    blendRadius: 230,
     // The sky fill is grey rather than blue: under a storm base the light bouncing down
     // is the cloud's own colour, and a blue hemisphere here made everything look like a
     // sunny day with a dark object in it.
     hemiSky: 0x93a0b0,
     hemiGround: 0x7a6a3e,
-    hemiIntensity: 1.5,
+    hemiIntensity: 2,
     sunColor: 0xffd9a0,
     sunIntensity: 2.8,
     // LOW and to one side -- 34deg up. This is the shaft of light under the storm base,
@@ -947,40 +898,40 @@ export const WORLD_THEMES = {
 
   bugs: {
     groundDetail: 'ground-soil.jpg',
-    sky: 0x8ec8ea,
-    fogNear: 95,
-    fogFar: 380,
-    groundLow: 0x4a3a26,
-    groundHigh: 0x8a7048,
-    amplitude: 1.0,
-    flatRadius: 78,
-    blendRadius: 165,
+    sky: 0x92cdec,
+    fogNear: 110,
+    fogFar: 430,
+    groundLow: 0x65502f,
+    groundHigh: 0x9c8252,
+    amplitude: 1.6,
+    flatRadius: 152,
+    blendRadius: 235,
     hemiSky: 0xcfe6ff,
-    hemiGround: 0x6a5a3c,
-    hemiIntensity: 1.7,
+    hemiGround: 0x93885e,
+    hemiIntensity: 1.75,
     sunColor: 0xfff6dd,
     sunIntensity: 2.5,
-    sunPosition: [110, 140, 80],
+    sunPosition: [45, 145, 125],
     stars: false,
   },
 
   redsquare: {
     groundDetail: 'ground-regolith.jpg',
-    sky: 0x9db6cc,
-    fogNear: 90,
-    fogFar: 360,
-    groundLow: 0xa8b6c4,
+    sky: 0xa9c4dc,
+    fogNear: 170,
+    fogFar: 640,
+    groundLow: 0xc4d0dc,
     groundHigh: 0xe4ecf4,
     groundRoughness: 0.95,
     amplitude: 0.5,
-    flatRadius: 100,
-    blendRadius: 190,
+    flatRadius: 175,
+    blendRadius: 260,
     hemiSky: 0xcfdcec,
     hemiGround: 0xb4c2ce,
     hemiIntensity: 1.9,
     sunColor: 0xffe6c2,
-    sunIntensity: 1.9,
-    sunPosition: [70, 58, 150],
+    sunIntensity: 2.3,
+    sunPosition: [80, 84, 140],
     stars: false,
   },
 
@@ -1020,8 +971,8 @@ export const WORLD_THEMES = {
     // thing from a world being night-time. This is roughly what a dark-adapted eye reports
     // from a mown field under a half moon: you can see where your feet are and almost no
     // colour at all.
-    groundLow: 0x1c2814,
-    groundHigh: 0x3a4a26,
+    groundLow: 0x2a3a20,
+    groundHigh: 0x4c6134,
     groundRoughness: 1,
     // Broad and level where the exhibits are, rising gently beyond. An observing site is
     // chosen for a flat horizon, and every board here is a rigid panel on two posts.
@@ -1033,12 +984,12 @@ export const WORLD_THEMES = {
     // being under an open sky rather than under a single lamp.
     hemiSky: 0x2b3f66,
     hemiGround: 0x1a2216,
-    hemiIntensity: 0.92,
+    hemiIntensity: 1.5,
     sunColor: 0xc6d8ff,
-    // 0.95, and the number was worked down from 2.2. Anything above about 1.3 and the field
+    // 1.25, and the number was worked down from 2.2. Anything above about 1.3 and the field
     // has daylight shadows on it; below about 0.7 and the armillary sphere's rings stop
     // catching any light at all and the hero of the world disappears.
-    sunIntensity: 0.95,
+    sunIntensity: 1.25,
     // Low and to the north-west, and it MATCHES where the layout hangs the Moon -- the light
     // in this world has a visible source in the sky, which no other world here can say.
     sunPosition: [-150, 95, 120],
@@ -1080,7 +1031,7 @@ export const WORLD_THEMES = {
     // what gets INSIDE the dome, where the sun cannot reach through a 30-degree slit.
     hemiSky: 0x4a679a,
     hemiGround: 0x463f2a,
-    hemiIntensity: 1.5,
+    hemiIntensity: 2.1,
     // The last of the sunset: warm, weak and very low, so it rakes across the corrugated
     // walls and the dome's ribs. That raking is what makes sheet metal read as sheet metal,
     // and it is the same trick the Elizabeth Tower's pilasters need.
@@ -1143,43 +1094,27 @@ export const WORLD_THEMES = {
   },
 
   robots: {
-    // A robotics test field on a bright, still morning: five machines on painted pads with a
-    // planted avenue between them. This is a WORKSHOP world, not a place to look at, so
-    // everything about the theme is set by legibility rather than by atmosphere.
-    groundDetail: 'ground-soil.jpg',
-    sky: 0x8ecbe8,
-    // NOTHING HERE IS FAR AWAY -- the deepest object is 76ft out -- so fog is set purely to
-    // keep the horizon from being a hard line, never as weather. Tightening it costs
-    // nothing visually and hides the world's own edge, which is the one thing a flat,
-    // near-empty field otherwise shows off.
-    fogNear: 230,
-    fogFar: 620,
-    // A MOWN, SLIGHTLY GREY-GREEN LAWN, and both halves of that matter. The five robots span
-    // cyan, coral, lime, amber and violet, so no single ground hue can be "against" all of
-    // them -- what separates them from it is SATURATION, not hue. A vivid grass green makes
-    // the lime robot vanish into the field and the flower beds read as more of the same.
-    groundLow: 0x46693f,
-    groundHigh: 0x7d9a5f,
-    // FLAT, and this is a correctness requirement. Four of the five challenges drive a robot
-    // along a closed path painted on a pad; on rolling ground the pad's markings and the path
-    // the robot actually takes come apart, and the student reads their own program as wrong.
-    amplitude: 1.1,
-    flatRadius: 78,
-    blendRadius: 160,
-    hemiSky: 0xdbeeff,
-    // THE SAME NUMBER SEATTLE'S SAUCER FORCED, arriving for a much smaller object. A robot is
-    // a cluster of large smooth spheres, so at any sun angle the lower third of every lobe
-    // faces the ground and takes its entire illumination from this bounce. At an honest grass
-    // green the cyan robot's underside came out olive and the whole cluster read as dirty.
-    hemiGround: 0x969a8d,
-    hemiIntensity: 1.5,
-    sunColor: 0xfff6e8,
-    sunIntensity: 2.4,
-    // FROM BEHIND THE STUDENT'S SHOULDER (+Z), which no other outdoor world does except the
-    // space station. Every robot is turned to FACE the spawn, and its face is the whole model
-    // -- one big eye. A sun from the far side puts that eye in its own shade, so the thing a
-    // student walks up to look at is the one surface never lit.
-    sunPosition: [-105, 150, 130],
+    // A robotics arena on a bright morning. The arena floor, the stands and the lamps are props; the theme
+    // is only the sky over them and the hills past the way in.
+    sky: 0x63b9ee,
+    fogNear: 260,
+    fogFar: 760,
+    groundLow: 0x3f8f63,
+    groundHigh: 0x8fcb6e,
+    // FLAT under the whole arena, and this is a correctness requirement: the challenges drive robots along
+    // paths painted on pads, and the floor is one prop grounded once.
+    amplitude: 10,
+    flatRadius: 158,
+    blendRadius: 300,
+    hemiSky: 0xe4f2ff,
+    // Pale and hardly coloured: the underside of every round robot gets no other light than this bounce.
+    hemiGround: 0xa9adb4,
+    hemiIntensity: 1.55,
+    sunColor: 0xfff4e2,
+    sunIntensity: 2.3,
+    // From behind the visitor, so the giant's face is lit, and high, because the robots stand all the way
+    // round and half of them look away from it.
+    sunPosition: [-60, 185, 85],
     stars: false,
   },
 
@@ -1214,7 +1149,7 @@ export const WORLD_THEMES = {
     // and the hemisphere bounce is the entire light every one of them gets. At an honest
     // grass green the canopy a student walks under came out olive.
     hemiGround: 0x9a9c8e,
-    hemiIntensity: 1.55,
+    hemiIntensity: 1.95,
     sunColor: 0xfff6e6,
     sunIntensity: 2.4,
     // From the front left and high, which is the light in the photograph: it rakes the
@@ -1453,7 +1388,7 @@ export const WORLD_THEMES = {
     groundLow: 0x6cb84e,
     groundHigh: 0xb4e388,
     amplitude: 4.2,
-    flatRadius: 46,
+    flatRadius: 66, // the drawn path (chalk-path) lies flat, so everything it crosses must be level
     blendRadius: 140,
     hemiSky: 0xfff8ec,
     // Light and nearly unsaturated (the Seattle saucer lesson): the ink-outlined props
@@ -1695,8 +1630,9 @@ export const WORLD_THEMES = {
     // flatRadius it reverses smoothstep and puts hills inside the flat zone.
     blendRadius: 140,
     hemiSky: 0xbfd9ff,
-    hemiGround: 0x6b6a5a,
-    hemiIntensity: 1.25,
+    // The fill is what lights the walls no window faces, and the first three stops stand in front of those.
+    hemiGround: 0x9a9a8c,
+    hemiIntensity: 1.9,
     sunColor: 0xfff2d6,
     sunIntensity: 2.2,
     sunPosition: [60, 90, 70],

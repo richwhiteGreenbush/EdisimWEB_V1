@@ -6,6 +6,7 @@ import {
 import {
   ball, mergeParts, smoothNoise3, transportFrames, solidSurface, put,
 } from '../LoftKit.js';
+import { leafyMass } from '../park/Foliage.js';
 
 // Machu Picchu: ground cover, and the colour on a site that is otherwise grey stone and
 // green turf.
@@ -765,7 +766,7 @@ export function polylepisTree({ height = 13, seed = 53 } = {}) {
     mesh(mergeParts(wood), standard({
       vertexColors: true, roughness: 0.86, metalness: 0, ...relief('bark', { seed, repeat: 4 }),
     })),
-    mesh(mergeParts(leaves), standard({ vertexColors: true, roughness: 0.92, metalness: 0 })),
+    leafyMass(leaves, { color: 0x66783c, cards: 620, size: 0.95 * k, seed, core: 0.7 }),
   );
 }
 
@@ -781,44 +782,10 @@ function gd_barkTint(dark) {
   };
 }
 
-// A puff of foliage. Polylepis leaves are tiny compound leaflets, so at ten feet what reads
-// is a fine-textured grey-green MASS, not individual leaves -- a roughened oblate ball with
-// a per-vertex dapple carries that for a fraction of the triangles leaflets would cost.
-//
-// The roughening is a function of DIRECTION, so shared corners move identically and the
-// shell cannot tear -- the same constraint the rock is built under.
+// Foliage. Polylepis leaves are tiny compound leaflets, so at ten feet what reads is a fine-textured
+// grey-green MASS. Each puff is one leafy mass of the Park's own foliage kit.
 function gd_foliagePuff(list, rng, at, size) {
-  const g = ball(size, 12);
-  const pos = g.attributes.position;
-  const d = new THREE.Vector3();
-  const phase = rng() * 20;
-  for (let i = 0; i < pos.count; i++) {
-    d.set(pos.getX(i), pos.getY(i), pos.getZ(i));
-    const len = d.length() || 1;
-    // NYQUIST. A unit direction scaled by k traces a circle of circumference 2*pi*k lattice
-    // cells round the equator; at k = 3.2 that is 20 cycles against the sphere's 12
-    // azimuthal samples -- 0.6 samples per cycle, fifteen times past the nine this project
-    // requires. It did not produce fine foliage texture, it produced aliasing: adjacent
-    // equator radii jumped 0.31ft over a 0.63ft step, a 27-degree surface tilt that is pure
-    // noise, and computeVertexNormals then smooth-shaded it into blotches that read as a
-    // rendering fault. At 12 segments the highest frequency that carries is 12/(2*pi*9), so
-    // this is the LOBE shape only; crown texture comes from having twelve puffs, not from
-    // denting each one.
-    const n = smoothNoise3(d.x / len * 0.42 + phase, d.y / len * 0.42, d.z / len * 0.42);
-    const r = size * (0.82 + n * 0.36);
-    pos.setXYZ(i, (d.x / len) * r, (d.y / len) * r * 0.72, (d.z / len) * r);
-  }
-  pos.needsUpdate = true;
-  g.computeVertexNormals();
-  const base = new THREE.Color(gd_tone(0x6d7a4e, rng, 0.03, 0.1, 0.08));
-  put(list, g, 0xffffff, [at.x, at.y, at.z], null, {
-    keepColor: true,
-    tint: (p) => {
-      const n = smoothNoise3(p.x * 4.5 + phase, p.y * 4.5, p.z * 4.5);
-      const kk = 0.8 + n * 0.42;
-      return [base.r * kk, base.g * kk, base.b * kk * 0.95];
-    },
-  });
+  list.push({ at: [at.x, at.y, at.z], r: size * 0.95, color: gd_tone(0x66783c, rng, 0.03, 0.1, 0.08) });
 }
 
 // ---------------------------------------------------------------------------

@@ -661,10 +661,6 @@ export const MARTIAN_NATIVE = {
   'mars-rover': marsRover,
   'mars-helicopter': marsHelicopter,
   'mars-lander': marsLander,
-  'comms-relay': commsRelay,
-  'weather-mast': weatherMast,
-  'ice-drill-rig': iceDrillRig,
-  'greenhouse-tunnel': greenhouseTunnel,
   'phobos-in-sky': phobosInSky,
 };
 

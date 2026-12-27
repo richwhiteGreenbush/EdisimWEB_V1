@@ -25,7 +25,7 @@ import * as THREE from 'three';
 
 const ctx = {
   createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-  putImageData() {}, fillRect() {}, clearRect() {}, drawImage() {}, save() {}, restore() {},
+  putImageData() {}, fillRect() {}, clearRect() {}, clip() {}, rect() {}, setLineDash() {}, drawImage() {}, save() {}, restore() {},
   beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {}, fill() {}, stroke() {},
   translate() {}, rotate() {}, scale() {}, setTransform() {}, fillText() {}, strokeRect() {},
   quadraticCurveTo() {}, bezierCurveTo() {},

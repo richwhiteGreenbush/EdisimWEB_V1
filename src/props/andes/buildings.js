@@ -277,10 +277,11 @@ export function incaHouse({
     }
   };
 
-  // Back long wall, solid.
+  // Back long wall, solid. A panel's fitted stones are on its +Z side, so every wall is turned to
+  // face OUT; the plainer coursing behind them is what shows indoors.
   pushPanel(
-    ashlarPanel(width, wallHeight, WALL, rng, { batter: batter * 0.6, course: 1.25 }),
-    0, 0, -(depth / 2 - WALL / 2), 0,
+    ashlarPanel(width, wallHeight, WALL, rng, { batter: batter * 0.6, course: 1.25, rear: !roofed }),
+    0, 0, -(depth / 2 - WALL / 2), Math.PI,
   );
 
   // Front long wall, with the trapezoidal doorway. THE TRAPEZOID IS THE TEACHING OBJECT:
@@ -293,7 +294,7 @@ export function incaHouse({
   const pierW = width / 2 - doorB;
   for (const s of [-1, 1]) {
     pushPanel(
-      ashlarPanel(pierW, wallHeight, WALL, rng, { batter: batter * 0.6, course: 1.25 }),
+      ashlarPanel(pierW, wallHeight, WALL, rng, { batter: batter * 0.6, course: 1.25, rear: !roofed }),
       s * (doorB + pierW / 2), 0, frontZ, 0,
     );
     // The raking jamb: the wedge between the pier's straight edge and the door's leaning
@@ -331,8 +332,8 @@ export function incaHouse({
   // Gable-end walls.
   for (const s of [-1, 1]) {
     pushPanel(
-      ashlarPanel(depth, wallHeight, WALL, rng, { batter: batter * 0.6, course: 1.25 }),
-      s * (width / 2 - WALL / 2), 0, 0, Math.PI / 2,
+      ashlarPanel(depth, wallHeight, WALL, rng, { batter: batter * 0.6, course: 1.25, rear: !roofed }),
+      s * (width / 2 - WALL / 2), 0, 0, s * Math.PI / 2,
     );
   }
 

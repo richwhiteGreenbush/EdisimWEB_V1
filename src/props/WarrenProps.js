@@ -1,16 +1,14 @@
 import * as THREE from 'three';
 import {
-  standard,
-  mesh,
-  group,
-  mergedMesh,
-  canvasTexture,
-  taperedTube,
-  roughenSphere,
-  seededRandom,
-  randomIn,
-  relief,
+  standard, mesh, group, mergedMesh, canvasTexture, roughenSphere, seededRandom, relief,
 } from '../PropKit.js';
+import { mergeParts } from './LoftKit.js';
+import {
+  Sculpt, polygonize, ellipsoidP, curveP, boxP, segsP, tube as closedTube, tintVertices, onSurface, lin, mix, sstep, organMesh,
+} from '../models/ModelKit.js';
+import { hollowPlan, cutBank, grassBowl, tuft } from './CutBank.js';
+import { leafTexture, leafPuff } from './Foliage.js';
+import { reducedMotion } from '../Settings.js';
 
 // "A Rabbit's Den" -- a warren in a chalk-downland bank, cut open so the tunnels and the
 // nesting chamber are visible, with the meadow above it.
@@ -34,302 +32,174 @@ import {
 // materials per call, seededRandom rather than Math.random.
 
 const FUR_BACK = 0x8b7355;      // agouti brown-grey
-const FUR_MID = 0xa08a69;
-const FUR_PALE = 0xd6c8ae;      // the belly, the underside of the tail, inside the ears
 const FUR_DARK = 0x5f4e3a;
-const EAR_PINK = 0xc99a90;
-const EYE_DARK = 0x24201c;
 const NOSE_PINK = 0xb98c85;
-const SOIL = 0x6b563c;
-const SOIL_DARK = 0x4a3928;
-const SOIL_PALE = 0x8b7355;
 const CHALK = 0xcfc7b0;
-const GRASS_LIT = 0x86a844;
-const GRASS_DEEP = 0x4d6a2b;
-const NEST_FUR = 0xbfae92;
 
 // ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-function tube(points, radii, color, options) {
-  return { geometry: taperedTube(points, radii, options), color };
-}
-
 function ball(radius, detail = 12) {
   return new THREE.SphereGeometry(radius, Math.max(6, detail), Math.max(3, detail >> 1));
-}
-
-// A squashed sphere placed and turned by a full matrix.
-//
-// gooseSolid()'s reasoning applies exactly: nearly every piece of an animal here is a
-// squashed sphere turned about an arbitrary axis, and mergeColored()'s per-part fields
-// apply rotateX then rotateY then rotateZ in that fixed order, which cannot express it.
-// `about` is the pivot and is NOT optional decoration -- the parts are authored in absolute
-// animal coordinates, so scaling a haunch about the default origin does not squash the
-// haunch, it moves it through the floor.
-function solid(parts, { radius, scale = [1, 1, 1], at = [0, 0, 0], rot = [0, 0, 0], color, detail = 12 }) {
-  const g = ball(radius, detail);
-  const m = new THREE.Matrix4()
-    .makeTranslation(at[0], at[1], at[2])
-    .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rot[0], rot[1], rot[2], 'YXZ')))
-    .multiply(new THREE.Matrix4().makeScale(scale[0], scale[1], scale[2]));
-  g.applyMatrix4(m);
-  parts.push({ geometry: g, color });
 }
 
 // ---------------------------------------------------------------------------
 // 1. The rabbit
 // ---------------------------------------------------------------------------
 
-// `pose` decides what the body is doing, and it changes real geometry rather than just
-// tilting the group:
-//   'sit'   -- upright on the haunches, ears up, forelegs tucked. The alert pose, and the
-//              one that shows every field mark at once, so it is the default.
-//   'feed'  -- head down, body horizontal, ears back.
+// `pose` decides what the body is doing, and it changes real geometry rather than just tilting the group:
+//   'sit'   -- upright on the haunches, ears up. The alert pose, and the one that shows every field mark.
+//   'feed'  -- head down, body level, ears back.
 //   'kit'   -- a young one: smaller, rounder, with ears that are too short for its head,
 //              which is exactly how you tell a young rabbit from a small adult.
+//
+// The animal is ONE sculpted surface, so no limb can come away from the body, and the coat's colours are
+// a tint over it. Only the ears, eyes, nose and whiskers are separate: the ears because they move.
+const RABBIT_POSES = {
+  sit: {
+    spine: [[0, 0.98, -1.3], [0, 1.28, -0.78], [0, 1.66, -0.12], [0, 1.94, 0.4]], girth: [0.6, 0.9, 0.8, 0.52],
+    head: [0, 2.78, 0.82], pitch: 0.16, neck: [[0, 1.8, 0.3], [0, 2.3, 0.56], [0, 2.7, 0.7]],
+    elbow: [[0.36, 1.72, 0.42], [0.34, 1.0, 0.6], [0.3, 0.2, 0.74]], ear: { length: 1.95, back: 0.16, out: 0.2 },
+  },
+  feed: {
+    spine: [[0, 0.94, -1.3], [0, 1.24, -0.7], [0, 1.2, 0.1], [0, 1.02, 0.7]], girth: [0.6, 0.92, 0.8, 0.54],
+    head: [0, 0.98, 1.42], pitch: 0.62, neck: [[0, 1.12, 0.5], [0, 1.08, 0.95], [0, 1.0, 1.3]],
+    elbow: [[0.4, 1.0, 0.62], [0.4, 0.56, 0.72], [0.36, 0.17, 0.98]], ear: { length: 1.8, back: 1.15, out: 0.26 },
+  },
+};
+
+function furTexture(seed) {
+  const rng = seededRandom(seed);
+  const texture = canvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#e4e4e4'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { // short hairs, all lying roughly one way
+      const v = Math.round(178 + rng() * 77), x = rng() * w, y = rng() * h, a = 1.2 + rng() * 0.7, l = 5 + rng() * 9;
+      ctx.strokeStyle = `rgba(${v},${v},${v},0.6)`; ctx.lineWidth = 0.8 + rng();
+      for (const ox of [0, x > w - 12 ? -w : w]) for (const oy of [0, y > h - 16 ? -h : h]) {
+        ctx.beginPath(); ctx.moveTo(x + ox, y + oy); ctx.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); ctx.stroke();
+      }
+    }
+  });
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
+}
+
+// One ear standing up from the origin, its hollow facing +Z: a closed blade whose edges curl forward.
+function earGeometry(length, width) {
+  const geometry = closedTube([[0, -0.16, 0], [0, length * 0.3, -0.02], [0, length * 0.7, 0], [0, length, 0.05]], [width * 0.5, width * 0.95, width, width * 0.12], {
+    sides: 16, steps: 18, round: 2, section: () => [0.2, 1], frame: () => [0, 0, 1],
+  });
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + (p.getX(i) ** 2 / width) * 0.75);
+  geometry.computeVertexNormals();
+  const n = geometry.attributes.normal, back = lin(FUR_BACK), pink = lin(0xd9a99c), dark = lin(FUR_DARK);
+  return tintVertices(geometry, (x, y, z, out, i) => {
+    const inner = sstep(n.getZ(i), 0.1, 0.6) * (1 - sstep(Math.abs(x), width * 0.62, width * 0.86)) * sstep(y, 0, length * 0.14);
+    const tip = sstep(y, length * 0.84, length) * 0.7 + sstep(Math.abs(x), width * 0.8, width) * 0.35;
+    for (let c = 0; c < 3; c++) out[c] = mix(mix(back[c], dark[c], Math.min(1, tip)), pink[c], inner);
+  });
+}
+
 export function rabbit({ length = 5.2, pose = 'sit', seed = 7 } = {}) {
   const g = group();
-  const rng = seededRandom(seed);
-  const body = [];       // matte fur
-  const pale = [];       // belly, tail underside, inner ear -- its own merge, see below
-  const detail = [];     // eyes, nose, claws: glossy
-
-  const S = length / 5.2;                 // everything below is authored at length 5.2
   const kit = pose === 'kit';
-  const k = kit ? 0.58 : 1;               // a kit is smaller in every dimension
-  const feeding = pose === 'feed';
+  const P = RABBIT_POSES[pose === 'feed' ? 'feed' : 'sit'];
+  // Everything below is authored for an adult 5.2ft long; a kit is that at 0.58, with a baby's proportions.
+  const S = (length / 5.2) * (kit ? 0.58 : 1);
+  const big = kit ? 1.2 : 1; // a young animal's head is too large for it
+  const hx = Math.cos(P.pitch), hs = Math.sin(P.pitch);
+  const H = (x, y, z) => [x * big, P.head[1] + (y * hx - z * hs) * big, P.head[2] + (y * hs + z * hx) * big];
+  const R = [P.pitch, 0, 0];
+  const E = (at, radii, rot) => ellipsoidP(at, radii.map((r) => r * big), rot);
+  const back = FUR_BACK, sides = [-1, 1];
 
-  // --- Body mass ----------------------------------------------------------
-  // A rabbit's body is a wedge: narrow at the shoulder, deepest and widest at the haunch.
-  // Built as two overlapping masses rather than one, because a single ellipsoid gives the
-  // even barrel of a guinea pig.
-  const hipY = (feeding ? 1.05 : 1.35) * S * k;
-  const shoulderY = (feeding ? 0.92 : 1.55) * S * k;
-  const hipZ = -0.85 * S * k;
-  const shoulderZ = 0.55 * S * k;
-
-  solid(body, {
-    radius: 1.0 * S * k, scale: [0.82, 0.95, 1.15], at: [0, hipY, hipZ],
-    color: FUR_BACK, detail: 16,
-  });
-  solid(body, {
-    radius: 0.82 * S * k, scale: [0.8, 0.92, 1.0], at: [0, shoulderY, shoulderZ],
-    rot: [feeding ? 0.25 : -0.35, 0, 0],
-    color: FUR_BACK, detail: 16,
-  });
-  // The chest, filling between them.
-  solid(body, {
-    radius: 0.78 * S * k, scale: [0.78, 1.0, 0.95], at: [0, (hipY + shoulderY) / 2, (hipZ + shoulderZ) / 2],
-    color: FUR_BACK, detail: 14,
-  });
-
-  // Pale underside. A BROAD pale mass whose axis sits INSIDE the body, not a tube slung
-  // beneath it -- the lesson every animal in DinoProps had to be rebuilt for. A keel reads
-  // as a plank strapped on; countershading needs a wide pale belly.
-  solid(pale, {
-    radius: 0.72 * S * k, scale: [0.72, 0.55, 1.5],
-    at: [0, (hipY + shoulderY) / 2 - 0.28 * S * k, (hipZ + shoulderZ) / 2 + 0.1 * S * k],
-    color: FUR_PALE, detail: 14,
-  });
-
-  // --- Haunch -------------------------------------------------------------
-  // THE DRUMSTICK, and like the theropod's it has to break the body's outline. A rabbit's
-  // thigh muscle rises ABOVE the line of its back when it sits; tucked inside the body it
-  // hides in the silhouette and the animal reads as a loaf.
-  for (const sx of [-1, 1]) {
-    solid(body, {
-      radius: 0.66 * S * k, scale: [0.62, 1.05, 0.85],
-      at: [sx * 0.62 * S * k, hipY + 0.16 * S * k, hipZ - 0.05 * S * k],
-      color: FUR_MID, detail: 14,
-    });
-    // Lower leg, folded forward under the haunch.
-    solid(body, {
-      radius: 0.3 * S * k, scale: [0.7, 0.8, 1.5],
-      at: [sx * 0.58 * S * k, hipY - 0.6 * S * k, hipZ + 0.35 * S * k],
-      color: FUR_MID, detail: 10,
-    });
-    // THE HIND FOOT, long and flat on the ground. This is the single most rabbit-specific
-    // piece of the animal -- it is a leporid's whole locomotion -- and a foot modelled as
-    // a paw standing on its toes turns it into a cat.
-    const foot = new THREE.BoxGeometry(0.34 * S * k, 0.2 * S * k, 1.5 * S * k);
-    foot.translate(sx * 0.58 * S * k, 0.1 * S * k, hipZ + 0.85 * S * k);
-    body.push({ geometry: foot, color: FUR_MID });
-    solid(body, {
-      radius: 0.22 * S * k, scale: [0.8, 0.6, 1.0],
-      at: [sx * 0.58 * S * k, 0.12 * S * k, hipZ + 1.6 * S * k],
-      color: FUR_PALE, detail: 8,
-    });
+  const s = new Sculpt(0.062);
+  s.add(curveP(P.spine, P.girth), back);
+  s.add(curveP(P.neck, [0.56, 0.48, 0.42]), back, { k: 0.4 });
+  for (const sx of sides) {
+    // The haunch: a drumstick that stands proud of the flank and rises to the line of the back.
+    s.add(ellipsoidP([sx * 0.5, 1.02, -0.72], [0.4, 0.82, 0.84], [0.35, 0, 0]), back, { k: 0.3 });
+    s.add(curveP([[sx * 0.62, 0.62, -0.2], [sx * 0.62, 0.3, -0.72], [sx * 0.62, 0.17, -0.62]], [0.26, 0.2, 0.17]), back, { k: 0.2 });
+    // THE HIND FOOT, long and flat on the ground: the most rabbit-specific piece of the animal.
+    s.add(segsP([[sx * 0.62, 0.16, -0.7], [sx * 0.64, 0.15, 0.1], [sx * 0.62, 0.14, 0.62]], [0.16, 0.16, 0.15]), back, { k: 0.16 });
+    s.add(ellipsoidP([sx * 0.61, 0.14, 0.7], [0.19, 0.13, 0.26]), back, { k: 0.1 });
+    s.add(curveP(P.elbow.map(([x, y, z]) => [sx * x, y, z]), [0.3, 0.2, 0.15]), back, { k: 0.26 });
+    const [px, , pz] = P.elbow[2];
+    s.add(ellipsoidP([sx * px, 0.13, pz + 0.1], [0.16, 0.13, 0.24]), back, { k: 0.1 });
   }
-
-  // --- Forelegs -----------------------------------------------------------
-  // Short, held close, and nearly vertical in the sitting pose -- they carry almost no
-  // weight, which is why they are so much thinner than the back legs.
-  for (const sx of [-1, 1]) {
-    const fz = shoulderZ + 0.3 * S * k;
-    const drop = feeding ? 0.85 : 1.15;
-    solid(body, {
-      radius: 0.22 * S * k, scale: [0.85, drop * 1.5, 0.9],
-      at: [sx * 0.42 * S * k, shoulderY - 0.62 * S * k * drop, fz],
-      rot: [feeding ? 0.15 : -0.1, 0, 0],
-      color: FUR_MID, detail: 10,
-    });
-    solid(detail, {
-      radius: 0.17 * S * k, scale: [1, 0.7, 1.25],
-      at: [sx * 0.42 * S * k, 0.13 * S * k, fz + 0.2 * S * k],
-      color: FUR_PALE, detail: 8,
-    });
+  // Head: a long skull, full cheeks, and a blunt muzzle. A tapering snout is a rodent, not a rabbit.
+  s.add(E(H(0, 0, 0), [0.4, 0.42, 0.54], R), back, { k: 0.2 });
+  s.add(E(H(0, -0.13, 0.4), [0.27, 0.26, 0.3], R), back, { k: 0.2 });
+  for (const sx of sides) {
+    s.add(E(H(sx * 0.2, -0.16, 0.16), [0.24, 0.27, 0.32], R), back, { k: 0.18 });
+    s.add(E(H(sx * 0.1, -0.2, 0.58), [0.13, 0.12, 0.13], R), back, { k: 0.08 });
+    s.sub(E(H(sx * 0.4, 0.09, 0.2), [0.09, 0.13, 0.15], R), null, { k: 0.1 }); // the socket the eye sits in
   }
+  s.sub(segsP([H(0, -0.19, 0.74), H(0, -0.3, 0.68)], [0.02, 0.02]), null, { k: 0.05 }); // the split lip
+  // The scut, held up against the rump.
+  s.add(ellipsoidP([0, 1.02, -1.86], [0.3, 0.34, 0.26], [-0.4, 0, 0]), back, { k: 0.12 });
 
-  // --- Head ---------------------------------------------------------------
-  // Set well forward of the shoulder on a short neck. A rabbit has almost no visible neck,
-  // so the head reads as joined straight onto the chest -- but there IS a gap, and closing
-  // it with a ball is the joint() rule from DinoProps: two masses meeting at an angle
-  // cannot close on their own.
-  const headY = feeding ? 0.62 * S * k : shoulderY + 0.72 * S * k;
-  const headZ = feeding ? shoulderZ + 1.1 * S * k : shoulderZ + 0.42 * S * k;
-
-  solid(body, {
-    radius: 0.52 * S * k, scale: [0.9, 0.95, 1.15], at: [0, headY, headZ],
-    rot: [feeding ? 0.5 : -0.12, 0, 0],
-    color: FUR_BACK, detail: 16,
+  const brown = lin(FUR_BACK), warm = lin(0x9c7d56), pale = lin(0xe2d5bd), grey = lin(0x6f5c45), white = lin(0xf6f1e6);
+  const skin = polygonize(s, { uvScale: 0.9 });
+  const nrm = skin.attributes.normal;
+  const eyeAt = sides.map((sx) => H(sx * 0.36, 0.1, 0.2)), muzzle = H(0, -0.2, 0.6);
+  tintVertices(skin, (x, y, z, out, i) => {
+    const down = sstep(-nrm.getY(i), 0.15, 0.75), top = sstep(nrm.getY(i), 0.1, 0.9);
+    const speck = 0.93 + 0.1 * Math.sin(x * 23 + z * 17) * Math.sin(y * 19 - z * 13);
+    const chest = sstep(z, P.head[2] - 0.75, P.head[2] - 0.35) * (1 - sstep(Math.abs(x), 0.24, 0.46)) * (1 - sstep(y, P.head[1] - 0.72, P.head[1] - 0.42)) * 0.65;
+    const ring = Math.max(...eyeAt.map((e) => 1 - sstep(Math.hypot(x - e[0], y - e[1], z - e[2]), 0.18 * big, 0.3 * big)));
+    const lips = 1 - sstep(Math.hypot(x - muzzle[0], y - muzzle[1], z - muzzle[2]), 0.16 * big, 0.38 * big);
+    const scut = sstep(-z, 1.68, 1.82) * sstep(0.9 - nrm.getY(i), 0.1, 0.5);
+    const foot = 1 - sstep(y, 0.1, 0.34);
+    for (let c = 0; c < 3; c++) {
+      let v = mix(warm[c], mix(brown[c], grey[c], 0.55), top) * speck;
+      v = mix(v, pale[c], Math.max(down * 0.9, chest, ring * 0.85, lips * 0.7, foot * 0.45));
+      out[c] = mix(v, white[c], scut);
+    }
   });
-  // Muzzle: blunt and short. A long tapering snout is a rodent, not a lagomorph.
-  solid(body, {
-    radius: 0.34 * S * k, scale: [0.85, 0.8, 1.05],
-    at: [0, headY - 0.16 * S * k, headZ + 0.42 * S * k],
-    rot: [feeding ? 0.5 : -0.12, 0, 0],
-    color: FUR_MID, detail: 12,
-  });
-  // Cheek, which is what makes the head look wide from the front.
-  for (const sx of [-1, 1]) {
-    solid(body, {
-      radius: 0.28 * S * k, scale: [0.8, 0.85, 0.9],
-      at: [sx * 0.3 * S * k, headY - 0.14 * S * k, headZ + 0.2 * S * k],
-      color: FUR_MID, detail: 10,
-    });
-  }
-  // Neck join.
-  solid(body, {
-    radius: 0.42 * S * k, at: [0, (headY + shoulderY) / 2, (headZ + shoulderZ) / 2],
-    scale: [0.85, 0.9, 0.9], color: FUR_BACK, detail: 12,
-  });
+  skin.scale(S, S, S);
+  const fur = furTexture(seed);
+  g.add(mesh(skin, standard({ vertexColors: true, map: fur, bumpMap: fur, bumpScale: 0.7, roughness: 0.96 })));
 
-  // Nose and the split lip. Two small pale wedges either side of a pink nose -- tiny, and
-  // the thing that makes a rabbit's face read as a rabbit's face rather than a generic
-  // mammal's at close range.
-  solid(detail, {
-    radius: 0.11 * S * k, scale: [1.1, 0.8, 0.8],
-    at: [0, headY - 0.16 * S * k, headZ + 0.74 * S * k],
-    color: NOSE_PINK, detail: 8,
-  });
-  for (const sx of [-1, 1]) {
-    solid(pale, {
-      radius: 0.1 * S * k, scale: [0.8, 0.7, 0.6],
-      at: [sx * 0.09 * S * k, headY - 0.3 * S * k, headZ + 0.68 * S * k],
-      color: FUR_PALE, detail: 8,
-    });
-  }
-
-  // EYES, set HIGH and far round the SIDE of the skull. A rabbit sees nearly 360 degrees
-  // and that is a fact about where its eyes are -- put them on the front of the face like a
-  // cat's and the animal instantly reads as a predator.
-  for (const sx of [-1, 1]) {
-    solid(detail, {
-      radius: 0.145 * S * k, scale: [0.85, 1, 1],
-      at: [sx * 0.44 * S * k, headY + 0.14 * S * k, headZ + 0.16 * S * k],
-      color: EYE_DARK, detail: 10,
-    });
-    // A catchlight: a tiny pale bead. Without it a dark eye is a hole.
-    solid(detail, {
-      radius: 0.045 * S * k,
-      at: [sx * 0.5 * S * k, headY + 0.2 * S * k, headZ + 0.24 * S * k],
-      color: 0xe8e4dc, detail: 6,
-    });
-  }
-
-  // --- EARS ---------------------------------------------------------------
-  // The field mark that does the most work. Long, held up and slightly apart in the alert
-  // pose, laid back along the shoulders when feeding, and SHORT on a kit.
-  //
-  // Each ear is a scoop, not a paddle: an outer face in back fur and a PALE inner face set
-  // slightly forward of it. One flat blade in body colour reads as a leaf.
-  const earLen = (kit ? 0.85 : 1.95) * S * k;
-  const earSpread = feeding ? 0.55 : 0.22;
-  const earPitch = feeding ? 1.25 : 0.14;
-  for (const sx of [-1, 1]) {
-    const base = [sx * 0.24 * S * k, headY + 0.4 * S * k, headZ - 0.12 * S * k];
-    const rot = [earPitch, 0, sx * earSpread];
-
-    solid(body, {
-      radius: 0.26 * S * k, scale: [0.62, earLen / (0.26 * S * k) * 0.5, 0.42],
-      at: [
-        base[0] + Math.sin(sx * earSpread) * earLen * 0.5,
-        base[1] + Math.cos(earPitch) * Math.cos(earSpread) * earLen * 0.5,
-        base[2] - Math.sin(earPitch) * earLen * 0.5,
-      ],
-      rot, color: FUR_BACK, detail: 12,
-    });
-    solid(pale, {
-      radius: 0.19 * S * k, scale: [0.6, earLen / (0.19 * S * k) * 0.46, 0.3],
-      at: [
-        base[0] + Math.sin(sx * earSpread) * earLen * 0.5,
-        base[1] + Math.cos(earPitch) * Math.cos(earSpread) * earLen * 0.5,
-        base[2] - Math.sin(earPitch) * earLen * 0.5 + 0.16 * S * k,
-      ],
-      rot, color: EAR_PINK, detail: 10,
-    });
-    // A dark rim along the ear's edge -- real ears are edged darker, and it stops the pale
-    // inner face and the sky merging at the silhouette.
-    solid(body, {
-      radius: 0.07 * S * k, scale: [0.5, earLen / (0.07 * S * k) * 0.48, 0.5],
-      at: [
-        base[0] + Math.sin(sx * earSpread) * earLen * 0.52 + sx * 0.15 * S * k,
-        base[1] + Math.cos(earPitch) * Math.cos(earSpread) * earLen * 0.52,
-        base[2] - Math.sin(earPitch) * earLen * 0.52,
-      ],
-      rot, color: FUR_DARK, detail: 8,
-    });
-  }
-
-  // --- Tail ---------------------------------------------------------------
-  // The scut: a round white puff held up against the rump. It is a signal flag -- a fleeing
-  // rabbit flashes it -- so it is bright, and it is on the UNDER-rear of the animal.
-  solid(pale, {
-    radius: 0.3 * S * k, scale: [1, 0.9, 0.85],
-    at: [0, hipY - 0.2 * S * k, hipZ - 0.92 * S * k],
-    color: 0xf0e8d8, detail: 12,
-  });
-
-  // --- Whiskers -----------------------------------------------------------
-  // Long -- as wide as the body, which is how a rabbit judges a gap in the dark. Cheap:
-  // six thin tubes.
-  for (const sx of [-1, 1]) {
-    for (let i = 0; i < 3; i++) {
-      const spread = 0.25 + i * 0.22;
-      const pts = [
-        [sx * 0.2 * S * k, headY - 0.12 * S * k, headZ + 0.62 * S * k],
-        [sx * (0.55 + i * 0.1) * S * k, headY - 0.05 * S * k + i * 0.08 * S * k, headZ + 0.9 * S * k],
-        [sx * (0.95 + i * 0.16) * S * k, headY - 0.2 * S * k + i * 0.16 * S * k, headZ + 1.05 * S * k],
-      ];
-      detail.push(tube(pts, [0.022 * S * k, 0.016 * S * k, 0.006 * S * k], 0xe4dccb, {
-        tubularSegments: 8, radialSegments: 4,
-      }));
+  // Eyes high and far round the SIDES of the skull: a rabbit sees nearly all the way round itself.
+  const field = s.snapshot(), bits = [];
+  for (const sx of sides) {
+    const at = onSurface(field, H(sx * 0.5, 0.11, 0.21), -0.05 * big);
+    bits.push({ geometry: new THREE.SphereGeometry(0.135 * big, 20, 14), color: 0x1c1512, position: at });
+    bits.push({ geometry: new THREE.SphereGeometry(0.034 * big, 8, 6), color: 0xf4f1ea, position: [at[0] + sx * 0.105 * big, at[1] + 0.07 * big, at[2] + 0.045 * big] });
+    for (let i = 0; i < 4; i++) {
+      const from = H(sx * 0.17, -0.18 + i * 0.03, 0.6);
+      bits.push({ geometry: closedTube([from, H(sx * (0.5 + i * 0.05), -0.22 + i * 0.1, 0.78), H(sx * (0.98 - i * 0.05), -0.34 + i * 0.2, 0.74)], [0.013, 0.009, 0.003], { sides: 4, steps: 7, round: 0 }), color: 0xf1ead9 });
     }
   }
+  bits.push({ geometry: new THREE.SphereGeometry(0.085 * big, 14, 10).scale(1.15, 0.75, 0.6), color: NOSE_PINK, position: onSurface(field, H(0, -0.1, 0.78), -0.015) });
+  const gloss = mergeParts(bits);
+  gloss.scale(S, S, S);
+  g.add(mesh(gloss, standard({ vertexColors: true, roughness: 0.28 })));
 
-  // Three merges, not one: the fur is matte, the pale parts want to stay light rather than
-  // taking the same bump, and the eyes and nose are the only glossy things on the animal.
-  g.add(mergedMesh(body, {
-    color: 0xffffff, roughness: 0.95,
-    ...relief('weave', { seed, repeat: 9, strength: 0.55 }),
-  }));
-  g.add(mergedMesh(pale, {
-    color: 0xffffff, roughness: 0.92,
-    ...relief('weave', { seed: seed + 5, repeat: 10, strength: 0.4 }),
-  }));
-  g.add(mergedMesh(detail, { color: 0xffffff, roughness: 0.3, metalness: 0.1 }));
+  // Each ear turns on its own root, one at a time, which is what a listening rabbit does.
+  const ears = sides.map((sx) => {
+    const ear = organMesh([{ geometry: earGeometry((kit ? 0.8 : P.ear.length) * S, 0.27 * big * S), keepColor: true }], { roughness: 0.92 });
+    ear.position.set(...H(sx * 0.17, 0.33, -0.16).map((v) => v * S));
+    ear.rotation.set(P.pitch - P.ear.back * (kit ? 0.6 : 1), sx * 0.45, -sx * P.ear.out, 'YXZ');
+    g.add(ear);
+    return ear;
+  });
+  if (!reducedMotion()) {
+    const rest = ears.map((ear) => [ear.rotation.x, ear.rotation.y]);
+    let t = seed * 1.7;
+    g.userData.tick = {
+      update(dt) {
+        t += dt;
+        for (let i = 0; i < 2; i++) {
+          const beat = Math.max(0, Math.sin(t * 0.9 + i * 2.4 + seed)) ** 6; // a turn now and then, not a wave
+          ears[i].rotation.y = rest[i][1] + beat * (i ? 0.75 : -0.75);
+          ears[i].rotation.x = rest[i][0] + beat * 0.1 * Math.sin(t * 21);
+        }
+      },
+    };
+  }
   return g;
 }
 
@@ -337,190 +207,64 @@ export function rabbit({ length = 5.2, pose = 'sit', seed = 7 } = {}) {
 // 2. The warren, cut open
 // ---------------------------------------------------------------------------
 
-// A bank of soil with the burrow system exposed: the entrance, a run down to a chamber,
-// a blind-ending bolt run, and the nest itself.
-//
-// BUILT VOID FIRST, which is the reef cave's rule. The dark tunnel volumes are placed and
-// the soil is built AROUND them from those same dimensions. Done the other way -- soil
-// first, then dark slabs pushed in -- the slabs stick out through the bank as black fins
-// and there is no hole anywhere.
+const RUN = 1.75; // half the height of a run, for an animal 2.9ft tall at this scale
+
 export function warrenCutaway({ width = 40, height = 20, depth = 14, seed = 11 } = {}) {
-  const g = group();
-  const rng = seededRandom(seed);
-  const soil = [];
-  const voids = [];
-  const FRONT = depth * 0.52;      // the cut face; everything visible sits at or before it
+  const W = (f) => width * f, H = (f) => height * f, FRONT = depth * 0.5;
+  const nest = { x: W(-0.19), y: H(0.17), rx: 5.6, ry: 3.1, deep: 3.4 };
+  const plan = hollowPlan([
+    { r: RUN, p: [[W(-0.36), H(1.08)], [W(-0.33), H(0.84)], [W(-0.24), H(0.58)], [W(-0.13), H(0.47)]] },   // the way in
+    { r: RUN, p: [[W(-0.13), H(0.47)], [W(0.02), H(0.41)], [W(0.16), H(0.44)], [W(0.3), H(0.52)]] },        // the main run
+    { r: RUN * 0.92, p: [[W(0.3), H(0.52)], [W(0.36), H(0.62)], [W(0.375), H(0.88)]] },                      // a bolt hole, stopping short of the turf
+    { r: RUN * 0.92, p: [[W(-0.08), H(0.45)], [W(-0.11), H(0.33)], [W(-0.17), H(0.2)]] },                    // down to the nest
+    { r: RUN * 0.8, p: [[W(0.16), H(0.44)], [W(0.24), H(0.31)], [W(0.35), H(0.24)]] },                       // a blind end
+  ], [nest]);
+  const { parts, rng, done } = cutBank({ width, height, depth, seed, plan });
 
-  // The tunnel system, as a list of boxes in the cut plane.
-  const TUN = 2.6;
-  const runs = [
-    // [x0, y0, x1, y1, radius] -- a run from one point to another in the cut face
-    [-width * 0.34, height * 0.86, -width * 0.2, height * 0.5, TUN],     // entrance shaft
-    [-width * 0.2, height * 0.5, width * 0.04, height * 0.42, TUN],      // main run
-    [width * 0.04, height * 0.42, width * 0.3, height * 0.52, TUN],      // to the second hole
-    [width * 0.3, height * 0.52, width * 0.36, height * 0.85, TUN],      // bolt hole up
-    [-width * 0.06, height * 0.44, -width * 0.16, height * 0.2, TUN * 0.9], // down to the nest
-  ];
-  for (const [x0, y0, x1, y1, r] of runs) {
-    const dx = x1 - x0;
-    const dy = y1 - y0;
-    const len = Math.hypot(dx, dy);
-    const t = new THREE.BoxGeometry(len + r, r, r * 1.6);
-    t.rotateZ(Math.atan2(dy, dx));
-    t.translate((x0 + x1) / 2, (y0 + y1) / 2, FRONT - r * 0.7);
-    voids.push({ geometry: t, color: 0x140f0a });
-  }
-
-  // The nesting chamber -- wider than the runs, which is the whole point of a chamber.
-  const nestX = -width * 0.19;
-  const nestY = height * 0.17;
-  const nestR = 5.2;
-  const chamber = ball(nestR, 16);
-  chamber.scale(1.25, 0.85, 0.7);
-  chamber.translate(nestX, nestY, FRONT - nestR * 0.5);
-  voids.push({ geometry: chamber, color: 0x140f0a });
-
-  // --- Soil, built round the voids ----------------------------------------
-  const bank = new THREE.BoxGeometry(width, height, depth);
-  bank.translate(0, height / 2, 0);
-  soil.push({ geometry: bank, color: SOIL });
-
-  // Strata: pale chalk bands through the bank, which is what downland is and what makes a
-  // 20ft cliff of one brown read as ground rather than as a wall.
-  for (let i = 0; i < 5; i++) {
-    const y = height * (0.12 + i * 0.18);
-    const band = new THREE.BoxGeometry(width * 1.005, height * randomIn(rng, 0.02, 0.05), depth * 1.005);
-    band.translate(0, y, 0);
-    soil.push({ geometry: band, color: i % 2 ? CHALK : SOIL_PALE });
-  }
-
-  // A lumpy, staggered face. A straight grid of boxes is Minecraft -- nestCutaway's
-  // lesson -- so alternate courses are offset by half a cell and every lump varies.
-  const COLS = 16;
-  const ROWS = 9;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const stagger = (r % 2) * (width / COLS) * 0.5;
-      const x = -width / 2 + (c + 0.5) * (width / COLS) + stagger;
-      const y = (r + 0.5) * (height / ROWS);
-      if (Math.abs(x) > width / 2) continue;
-      const s = randomIn(rng, 0.6, 1.35);
-      const lump = ball(randomIn(rng, 0.8, 1.7), 6);
-      lump.scale(s, s * randomIn(rng, 0.7, 1.1), 0.5);
-      lump.translate(x, y, FRONT - randomIn(rng, 0.1, 0.5));
-      soil.push({ geometry: lump, color: r % 3 === 0 ? SOIL_DARK : (r % 3 === 1 ? SOIL : SOIL_PALE) });
-    }
-  }
-
-  // Grass turf capping the bank, overhanging the cut face -- the overhang is what says the
-  // soil was cut away rather than built up.
-  soil.push({
-    geometry: (() => { const t = new THREE.BoxGeometry(width * 1.02, 1.3, depth * 1.12); t.translate(0, height + 0.4, 0); return t; })(),
-    color: GRASS_DEEP,
-  });
-
-  // --- Wings, so this is a cut HILLSIDE and not a block on a lawn ---------
-  // Without these the prop is a rectangular slab standing on flat grass, and it reads
-  // unmistakably as a slice of cake: four vertical sides, a flat green top, and daylight
-  // all the way round it. A bank has to run OUT of the frame at both ends and fall back
-  // into the ground behind, so each end gets a turfed wedge that dies away to nothing.
-  //
-  // They are turf-coloured all over rather than soil-coloured, because they are the
-  // UNCUT hillside -- only the face between them has been opened up.
-  // Each wing is a BOX with its far end collapsed to the ground, NOT a hand-built
-  // BufferGeometry. That is not fussiness: mergedMesh() merges these with everything else
-  // in `soil`, and mergeGeometries() requires every input to carry the SAME attributes. A
-  // raw geometry with only `position` and `normal` has no `uv`, the merge returns null,
-  // and the entire bank disappears -- not just the wings. Starting from a box means the
-  // uv set comes along for free and collapsing vertices cannot break it.
-  for (const sx of [-1, 1]) {
-    const wingLen = width * 0.5;
-    const wing = new THREE.BoxGeometry(wingLen, height + 1, depth, 1, 1, 1);
-    const pos = wing.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      // Everything at the OUTER end drops to ground level, which turns the box into a
-      // wedge that dies away into the turf.
-      if (pos.getX(i) > 0) pos.setY(i, -(height + 1) / 2);
-    }
-    wing.computeVertexNormals();
-    if (sx < 0) wing.rotateY(Math.PI);
-    wing.translate(sx * (width / 2 + wingLen / 2), (height + 1) / 2, 0);
-    soil.push({ geometry: wing, color: GRASS_DEEP });
-  }
-
-  const soilMesh = mergedMesh(soil, {
-    color: 0xffffff, roughness: 0.98,
-    ...relief('soil', { seed, repeat: 6, strength: 0.9 }),
-  });
-  g.add(soilMesh);
-
-  // The voids go LAST and are drawn as flat dark volumes with no bump: a tunnel is an
-  // absence, and giving it surface detail makes it read as a dark object sitting in a hole.
-  const voidMesh = mergedMesh(voids, { color: 0xffffff, roughness: 1 });
-  voidMesh.castShadow = false;
-  g.add(voidMesh);
-
-  // --- What is IN the chamber ---------------------------------------------
-  // Grass-and-fur lining, and three kits. They sit clearly in FRONT of the void's own front
-  // face -- BugProps' granary came out empty because its seeds were at the slab's mid-depth,
-  // which is inside the dark box.
-  const nestZ = FRONT - nestR * 0.5 + nestR * 0.62;
-  const lining = [];
+  // The nest: a bowl of dry grass, fur over it, and the kits, newborn and nearly bare.
+  const nz = FRONT - 1.2, floor = nest.y - nest.ry * 0.66;
+  grassBowl(parts, rng, { x: nest.x, y: floor, z: nz, size: 1, count: 120, straw: [0xc9b176, 0xb39a5e, 0xd9c690, 0x9c8650] });
   for (let i = 0; i < 26; i++) {
-    const a = randomIn(rng, Math.PI * 0.15, Math.PI * 0.85);
-    const rr = nestR * randomIn(rng, 0.55, 0.9);
-    const strand = new THREE.BoxGeometry(randomIn(rng, 0.7, 1.8), 0.16, 0.16);
-    strand.rotateZ(randomIn(rng, -1, 1));
-    strand.translate(nestX + Math.cos(a) * rr * 1.2, nestY - Math.sin(a) * rr * 0.7 + nestR * 0.25, nestZ);
-    lining.push({ geometry: strand, color: i % 3 === 0 ? NEST_FUR : 0x9a8a5e });
+    const a = rng() * Math.PI * 2, r = 0.35 + rng() * 0.45;
+    const puff = roughenSphere(new THREE.SphereGeometry(0.3 + rng() * 0.25, 9, 7), { amount: 0.3, flatten: 0.5, phase: i });
+    parts.push({ geometry: puff, color: i % 2 ? 0xe9e0cf : 0xd6c8ae, position: [nest.x + Math.cos(a) * r * 3, floor + 0.32, nz + Math.sin(a) * r * 1.1] });
   }
-  g.add(mergedMesh(lining, { color: 0xffffff, roughness: 0.95 }));
-
-  return g;
+  for (let i = 0; i < 4; i++) {
+    const kx = nest.x - 1.75 + i * 1.12, ky = floor + 0.78 + (i % 2) * 0.16, kz = nz + 0.45 - (i % 2) * 0.55, s = i % 2 ? -1 : 1;
+    const c = i % 2 ? 0xc09a86 : 0xcfa793;
+    parts.push({ geometry: closedTube([[kx - s * 0.62, ky - 0.05, kz], [kx, ky + 0.1, kz], [kx + s * 0.5, ky, kz + 0.1], [kx + s * 0.95, ky - 0.05, kz + 0.2]], [0.3, 0.46, 0.4, 0.2], { sides: 16, steps: 14, round: 4 }), color: c });
+    for (const e of [0, 0.16]) parts.push({ geometry: closedTube([[kx + s * 0.52, ky + 0.3, kz + 0.1 + e], [kx + s * 0.24, ky + 0.44, kz + 0.14 + e], [kx, ky + 0.42, kz + 0.18 + e]], [0.07, 0.11, 0.04], { sides: 8, steps: 6, round: 2 }), color: 0xb98a78 });
+    parts.push({ geometry: new THREE.SphereGeometry(0.07, 8, 6), color: 0x8a5a4e, position: [kx + s * 1.12, ky - 0.03, kz + 0.23] });
+  }
+  return done();
 }
 
-// A burrow entrance in open ground: a dark hole with a fan of excavated soil below it.
-// A dark spot on flat grass is a stain -- antHill's lesson -- so this is a real crater with
-// a raised rim on the uphill side and spoil spread downhill.
+// A way in from open ground. It cannot go below the turf, so it is what a used one looks like anyway:
+// a low mound of dug earth with the mouth in its front, trodden smooth, and the spoil thrown out ahead.
 export function burrowEntrance({ radius = 3.4, seed = 21 } = {}) {
-  const g = group();
-  const rng = seededRandom(seed);
+  const rng = seededRandom(seed), R = radius;
+  const s = new Sculpt(R * 0.055);
+  s.add(ellipsoidP([0, -R * 0.12, -R * 0.35], [R * 1.25, R * 0.95, R * 1.2]), 0);
+  s.add(ellipsoidP([-R * 0.7, -R * 0.1, -R * 0.1], [R * 0.7, R * 0.6, R * 0.8]), 0, { k: R * 0.3 });
+  s.add(ellipsoidP([R * 0.1, -R * 0.16, R * 1.3], [R * 1.1, R * 0.3, R * 1.05]), 0, { k: R * 0.35 }); // the spoil
+  s.sub(curveP([[0, R * 0.46, R * 1.5], [0, R * 0.41, R * 0.6], [R * 0.06, R * 0.36, -R * 0.1], [R * 0.16, R * 0.33, -R * 0.62]], [R * 0.36, R * 0.38, R * 0.32, R * 0.26]), null, { k: R * 0.1 });
+  s.sub(boxP([0, -R * 1.62, 0], [R * 3, R * 1.5, R * 4])); // nothing kept far under the turf
+  const earth = polygonize(s, { uvScale: 0.5 });
+  const n = earth.attributes.normal, soil = lin(0x9a7449), dark = lin(0x2a1c11), grass = lin(0x6f9434), pale = lin(0xb9986a);
+  tintVertices(earth, (x, y, z, out, i) => {
+    const deep = (1 - sstep(z, -R * 0.1, R * 0.8)) * (1 - sstep(Math.hypot(x - R * 0.06, y - R * 0.36), R * 0.36, R * 0.43));
+    const turf = sstep(n.getY(i), 0.35, 0.75) * sstep(-z, -R * 0.35, R * 0.2) * (1 - deep);
+    const speck = 0.88 + 0.16 * Math.sin(x * 7.3 + z * 5.1) * Math.sin(z * 8.7 - y * 6);
+    for (let c = 0; c < 3; c++) out[c] = mix(mix(mix(soil[c], pale[c], sstep(z, R * 0.7, R * 1.9) * 0.7), grass[c], turf), dark[c], deep) * speck;
+  });
+  const g = group(mesh(earth, standard({ vertexColors: true, roughness: 0.98, ...relief('soil', { seed, repeat: 2, strength: 0.8 }) })));
   const parts = [];
-
-  // Spoil heap, fanned to one side.
-  for (let i = 0; i < 30; i++) {
-    const a = randomIn(rng, -0.9, 0.9);
-    const rr = radius * randomIn(rng, 0.9, 2.4);
-    const s = randomIn(rng, 0.3, 0.9);
-    const lump = ball(s, 6);
-    lump.scale(1, 0.5, 1);
-    lump.translate(Math.sin(a) * rr, s * 0.25, Math.cos(a) * rr);
-    parts.push({ geometry: lump, color: i % 3 ? SOIL : SOIL_PALE });
+  for (let i = 0; i < 34; i++) { // clods and flints in the spoil
+    const a = rng() * Math.PI * 2, d = Math.sqrt(rng()), r = R * (0.03 + rng() * 0.05);
+    parts.push({ geometry: roughenSphere(new THREE.IcosahedronGeometry(r, 2), { amount: 0.35, flatten: 0.7, phase: i }), color: [0x8b7355, 0x6b563c, 0xcfc7b0][i % 3], position: [Math.cos(a) * d * R * 1.05, R * 0.14 * (1 - d) + r * 0.3, R * 1.35 + Math.sin(a) * d * R * 0.95] });
   }
-  // Rim.
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    const lump = ball(randomIn(rng, 0.5, 0.9), 6);
-    lump.scale(1, 0.55, 1);
-    lump.translate(Math.sin(a) * radius, 0.2, Math.cos(a) * radius);
-    parts.push({ geometry: lump, color: SOIL_DARK });
-  }
-  g.add(mergedMesh(parts, { color: 0xffffff, roughness: 0.98, ...relief('soil', { seed, repeat: 4, strength: 0.9 }) }));
-
-  // The hole: a dark bowl sunk below ground, plus a shaft going back into the bank so it
-  // reads as a way IN rather than as a saucer.
-  const holeParts = [];
-  const bowl = new THREE.SphereGeometry(radius * 0.82, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
-  bowl.scale(1, 0.8, 1);
-  bowl.translate(0, 0.25, 0);
-  holeParts.push({ geometry: bowl, color: 0x140f0a });
-  const shaft = new THREE.CylinderGeometry(radius * 0.6, radius * 0.5, radius * 2.2, 14);
-  shaft.rotateX(1.15);
-  shaft.translate(0, -radius * 0.5, -radius * 0.7);
-  holeParts.push({ geometry: shaft, color: 0x100c08 });
-  const hm = mergedMesh(holeParts, { color: 0xffffff, roughness: 1 });
-  hm.castShadow = false;
-  g.add(hm);
+  for (let i = 0; i < 26; i++) { const a = Math.PI * (0.05 + 0.9 * (i / 25)); tuft(parts, rng, [Math.cos(a) * R * 1.12, 0.05, -R * 0.35 - Math.sin(a) * R * 1.05], R * 0.3, 4, [0x86a844, 0x6c8f34, 0x5b7d2b]); }
+  g.add(mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.95 })));
   return g;
 }
 
@@ -531,166 +275,116 @@ export function burrowEntrance({ radius = 3.4, seed = 21 } = {}) {
 // A clump of meadow grass with seed heads. Denser than it looks necessary -- StormProps'
 // wheat proved that a thin scatter of blades reads as stubble, not as grass.
 export function meadowClump({ radius = 7, count = 240, height = 2.6, seed = 31 } = {}) {
-  const g = group();
   const rng = seededRandom(seed);
-  const parts = [];
+  const parts = [], greens = [0x86a844, 0x6f9236, 0xa3bf5c, 0x5f8230, 0xb7b468];
   for (let i = 0; i < count; i++) {
-    const a = randomIn(rng, 0, Math.PI * 2);
-    const rad = Math.sqrt(randomIn(rng, 0, 1)) * radius;
-    const h = height * randomIn(rng, 0.6, 1.35);
-    const blade = new THREE.CylinderGeometry(0.02, 0.055, h, 4);
-    blade.translate(0, h / 2, 0);
-    blade.rotateZ(randomIn(rng, -0.3, 0.3));
-    blade.rotateY(randomIn(rng, 0, Math.PI * 2));
-    blade.translate(Math.cos(a) * rad, 0, Math.sin(a) * rad);
-    parts.push({ geometry: blade, color: rng() > 0.45 ? GRASS_LIT : GRASS_DEEP });
-    if (i % 7 === 0) {
-      const seedHead = new THREE.CylinderGeometry(0.07, 0.03, h * 0.3, 5);
-      seedHead.translate(Math.cos(a) * rad, h * 1.05, Math.sin(a) * rad);
-      parts.push({ geometry: seedHead, color: 0xc9b878 });
-    }
+    const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * radius, h = height * (0.55 + rng() * 0.8) * (1 - 0.3 * (r / radius) ** 3);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r, b = rng() * Math.PI * 2, lean = 0.1 + rng() * 0.28;
+    const tip = [x + Math.cos(b) * lean * h, h * 0.96, z + Math.sin(b) * lean * h];
+    parts.push({ geometry: closedTube([[x, -0.15, z], [x + Math.cos(b) * lean * h * 0.3, h * 0.55, z + Math.sin(b) * lean * h * 0.3], tip], [0.05, 0.045, 0.008], { sides: 4, steps: 4, round: 0 }), color: greens[Math.floor(rng() * greens.length)] });
+    if (i % 6 === 0) parts.push({ geometry: closedTube([tip, [tip[0] + Math.cos(b) * 0.1, tip[1] + h * 0.13, tip[2] + Math.sin(b) * 0.1], [tip[0] + Math.cos(b) * 0.3, tip[1] + h * 0.22, tip[2] + Math.sin(b) * 0.3]], [0.03, 0.085, 0.02], { sides: 6, steps: 5, round: 1 }), color: 0xcdb876 });
   }
-  const m = mergedMesh(parts, { color: 0xffffff, roughness: 0.95 });
+  const m = mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.95 }));
   m.castShadow = false;
-  g.add(m);
+  return group(m);
+}
+
+// One flower head: a lens whose rim is cut into petals, facing +Y, coloured from the middle out.
+function bloomGeometry(r, petals, ray, eye, cup) {
+  const cols = petals * (petals > 6 ? 3 : 6), rings = [0, 0.18, 0.36, 0.7, 1, 0.7, 0];
+  const P = [], C = [], I = [], a0 = lin(ray), b0 = lin(eye);
+  rings.forEach((t, k) => {
+    const under = k > 4;
+    for (let c = 0; c < cols; c++) {
+      const a = (c / cols) * Math.PI * 2, notch = Math.abs(Math.cos((a * petals) / 2)) ** 0.5;
+      const q = r * t * (t > 0.4 ? 1 - (1 - notch) * 0.42 * ((t - 0.4) / 0.6) : 1);
+      const dome = t < 0.34 ? 0.2 * (1 - (t / 0.34) ** 2) : 0;
+      P.push(Math.cos(a) * q, r * (cup * t * t + (under ? -0.07 * (1 - t) - 0.015 : dome)), Math.sin(a) * q);
+      const m = under ? 0 : 1 - sstep(t, 0.3, 0.42), shade = (under ? 0.62 : 0.86 + 0.14 * notch) * (t < 0.3 && !under ? 0.85 + t : 1);
+      for (let i = 0; i < 3; i++) C.push(mix(a0[i], b0[i], m) * shade);
+    }
+  });
+  for (let k = 0; k < rings.length - 1; k++) for (let c = 0; c < cols; c++) {
+    const p = k * cols + c, q = k * cols + ((c + 1) % cols);
+    I.push(p, q, q + cols, p, q + cols, p + cols);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+  g.setIndex(I); g.computeVertexNormals();
   return g;
 }
 
-// Dandelions and buttercups -- what a rabbit actually eats, and the only strong colour in
+// Buttercups, dandelions and daisies -- what a rabbit actually eats, and the only strong colour in
 // an otherwise green world.
 export function meadowFlowers({ radius = 6, count = 34, seed = 41 } = {}) {
-  const g = group();
   const rng = seededRandom(seed);
-  const parts = [];
+  const parts = [], greens = [0x5f8a34, 0x4f7a2c, 0x77a040];
+  const kinds = [bloomGeometry(1, 5, 0xf8cf1c, 0xd99a12, 0.34), bloomGeometry(1, 11, 0xffd21f, 0xf0a812, 0.1), bloomGeometry(1, 11, 0xffffff, 0xf6c21c, 0.08)];
   for (let i = 0; i < count; i++) {
-    const a = randomIn(rng, 0, Math.PI * 2);
-    const rad = Math.sqrt(randomIn(rng, 0, 1)) * radius;
-    const h = randomIn(rng, 1.4, 2.6);
-    const x = Math.cos(a) * rad;
-    const z = Math.sin(a) * rad;
-    const stem = new THREE.CylinderGeometry(0.035, 0.05, h, 5);
-    stem.translate(x, h / 2, z);
-    parts.push({ geometry: stem, color: 0x4f7031 });
-
-    const yellow = i % 3 !== 0;
-    // A disc with a raised centre, not a sphere: a flower seen from above is a disc, and a
-    // ball on a stick is the thing flowerBed() in ParkProps was rebuilt to stop being.
-    // Smaller and DOMED. At 0.32-0.5 radius and 0.12 thick these were flat discs a foot
-    // across on a bare stem, and a field of them read as little white tables rather than as
-    // flowers. A flower head is shallow but it is not flat, and the dome is what catches
-    // the light differently from the petals' rim.
-    const petalR = randomIn(rng, 0.2, 0.3);
-    const head = new THREE.CylinderGeometry(petalR, petalR * 0.72, 0.07, 10);
-    head.translate(x, h, z);
-    parts.push({ geometry: head, color: yellow ? 0xe8c22e : 0xf0ead6 });
-    const dome = ball(petalR * 0.55, 7);
-    dome.scale(1, 0.6, 1);
-    dome.translate(x, h + 0.05, z);
-    parts.push({ geometry: dome, color: yellow ? 0xc99a1e : 0xe0c43c });
-    // Two leaves at the base.
-    for (const sx of [-1, 1]) {
-      const leaf = new THREE.BoxGeometry(0.7, 0.05, 0.24);
-      leaf.rotateZ(sx * 0.3);
-      leaf.rotateY(randomIn(rng, 0, Math.PI));
-      leaf.translate(x + sx * 0.3, 0.25, z);
-      parts.push({ geometry: leaf, color: 0x4f7031 });
+    const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * radius, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const h = 1.1 + rng() * 1.5, b = rng() * Math.PI * 2, lean = rng() * 0.5, r = 0.27 + rng() * 0.15;
+    const top = [x + Math.cos(b) * lean, h, z + Math.sin(b) * lean];
+    parts.push({ geometry: closedTube([[x, -0.1, z], [x + Math.cos(b) * lean * 0.3, h * 0.55, z + Math.sin(b) * lean * 0.3], top], [0.055, 0.045, 0.04], { sides: 5, steps: 5, round: 0 }), color: greens[i % 3] });
+    // Heads tip toward the light and a little toward wherever the stem leans.
+    parts.push({ geometry: kinds[i % 3], keepColor: true, position: top, scale: [r, r, r], rotation: [0.25 + rng() * 0.4, rng() * 6, (rng() - 0.5) * 0.5] });
+    for (let l = 0; l < 3; l++) {
+      const q = b + l * 2.1, L = 0.55 + rng() * 0.45;
+      parts.push({ geometry: closedTube([[x, 0.02, z], [x + Math.cos(q) * L * 0.5, 0.24, z + Math.sin(q) * L * 0.5], [x + Math.cos(q) * L, 0.1, z + Math.sin(q) * L]], [0.05, 0.13, 0.02], { sides: 5, steps: 4, round: 0, section: () => [1, 0.25], frame: () => [0, 1, 0] }), color: greens[(i + l) % 3] });
     }
+    if (i % 2) tuft(parts, rng, [x + rng() - 0.5, 0, z + rng() - 0.5], 0.9, 4, [0x86a844, 0x6f9236, 0x5f8230]);
   }
-  const m = mergedMesh(parts, { color: 0xffffff, roughness: 0.9 });
+  const m = mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.8 }));
   m.castShadow = false;
-  g.add(m);
-  return g;
+  return group(m);
 }
 
 // A bramble thicket -- cover, which is the single thing a warren site is actually chosen
-// for. Arching canes with thorns and a few blackberries.
+// for. A mound of leaves with the canes arching out of it, and a few blackberries.
 export function brambleThicket({ radius = 8, canes = 16, seed = 51 } = {}) {
-  const g = group();
   const rng = seededRandom(seed);
-  const parts = [];
-  const fruit = [];
-
+  const leaves = [], wood = [], fruit = [];
+  for (let i = 0; i < 13; i++) {
+    const a = i * 2.39996, d = Math.sqrt((i + 0.3) / 13) * radius * 0.72, r = radius * (0.3 - 0.1 * (d / radius)) * (0.85 + rng() * 0.3);
+    leafPuff(leaves, rng, [Math.cos(a) * d, r * 0.62, Math.sin(a) * d], r, 0.82, i * 1.3, 0x2f4d1f, 0x7ea043);
+  }
   for (let c = 0; c < canes; c++) {
-    const a = randomIn(rng, 0, Math.PI * 2);
-    const r0 = randomIn(rng, 0, radius * 0.5);
-    const x0 = Math.cos(a) * r0;
-    const z0 = Math.sin(a) * r0;
-    const reach = randomIn(rng, radius * 0.6, radius * 1.15);
-    const rise = randomIn(rng, 3.2, 6.0);
-    const dir = randomIn(rng, 0, Math.PI * 2);
-    // An ARCH: up and over, tip back down to the ground. That is what a bramble does and
-    // it is why a thicket is impenetrable.
-    const pts = [
-      [x0, 0.1, z0],
-      [x0 + Math.cos(dir) * reach * 0.35, rise, z0 + Math.sin(dir) * reach * 0.35],
-      [x0 + Math.cos(dir) * reach * 0.8, rise * 0.85, z0 + Math.sin(dir) * reach * 0.8],
-      [x0 + Math.cos(dir) * reach, rise * 0.25, z0 + Math.sin(dir) * reach],
-    ];
-    parts.push(tube(pts, [0.16, 0.13, 0.1, 0.07], 0x5c4a33, { tubularSegments: 14, radialSegments: 6 }));
-
-    // Leaves along it.
-    for (let i = 1; i < 5; i++) {
-      const t = i / 5;
-      const px = x0 + Math.cos(dir) * reach * t;
-      const pz = z0 + Math.sin(dir) * reach * t;
-      const py = rise * Math.sin(Math.PI * t * 0.85) * 0.95 + 0.3;
-      const leaf = ball(randomIn(rng, 0.5, 0.85), 7);
-      leaf.scale(1, 0.4, 1);
-      leaf.rotateY(randomIn(rng, 0, Math.PI));
-      leaf.translate(px, py, pz);
-      parts.push({ geometry: leaf, color: rng() > 0.5 ? 0x3f5f28 : 0x51733a });
-    }
-    if (c % 4 === 0) {
-      const px = x0 + Math.cos(dir) * reach * 0.75;
-      const pz = z0 + Math.sin(dir) * reach * 0.75;
-      fruit.push({ geometry: ball(0.28, 7), position: [px, rise * 0.5, pz], color: 0x241a2b });
+    const a = (c / canes) * Math.PI * 2 + rng() * 0.3, reach = radius * (0.75 + rng() * 0.4), rise = 3 + rng() * 2.6, s = radius * 0.25;
+    const at = (t, y) => [Math.cos(a) * (s + (reach - s) * t), y, Math.sin(a) * (s + (reach - s) * t)];
+    wood.push({ geometry: closedTube([at(0, 1), at(0.35, rise), at(0.75, rise * 0.85), at(1, 0.3)], [0.09, 0.08, 0.06, 0.035], { sides: 6, steps: 16, round: 1 }), color: 0x84604a });
+    for (let i = 0; i < 9; i++) {
+      const t = 0.2 + i * 0.085, [x, y, z] = at(t, rise * Math.sin(Math.PI * (0.18 + t * 0.72)) + 0.2), q = a + (i % 2 ? 1.2 : -1.2), L = 0.7;
+      wood.push({ geometry: closedTube([[x, y, z], [x + Math.cos(q) * L * 0.35, y + 0.05, z + Math.sin(q) * L * 0.35], [x + Math.cos(q) * L, y - 0.04, z + Math.sin(q) * L]], [0.03, 0.2, 0.02], { sides: 6, steps: 7, round: 0, section: () => [1, 0.14], frame: () => [0, 1, 0] }), color: i % 3 ? 0x5f8a34 : 0x79a03f });
+      if (c % 3 === 0 && i % 3 === 0) for (let b = 0; b < 7; b++) fruit.push({ geometry: new THREE.SphereGeometry(0.1, 7, 5), color: b % 2 ? 0x2a1a38 : 0x3d2348, position: [x + Math.cos(b * 2.4) * 0.12, y - 0.25 - (b % 3) * 0.09, z + Math.sin(b * 2.4) * 0.12] });
     }
   }
-  g.add(mergedMesh(parts, { color: 0xffffff, roughness: 0.94, ...relief('bark', { seed, repeat: 5, strength: 0.6 }) }));
-  if (fruit.length) g.add(mergedMesh(fruit, { color: 0xffffff, roughness: 0.4 }));
-  return g;
+  const map = leafTexture(seed);
+  return group(
+    mesh(mergeParts(leaves), standard({ vertexColors: true, map, bumpMap: map, bumpScale: 4, roughness: 0.9 })),
+    mesh(mergeParts([...wood, ...fruit]), standard({ vertexColors: true, roughness: 0.6 })),
+  );
 }
 
-// A hawthorn: the tree that grows on chalk downland, wind-shaped and low.
+// A hawthorn: the tree that grows on chalk downland, wind-shaped and low. The trunk leans and the crown
+// is swept one way by the prevailing wind; a symmetrical one reads as a garden tree.
 export function hawthornTree({ height = 22, seed = 61 } = {}) {
-  const g = group();
-  const rng = seededRandom(seed);
-  const wood = [];
-  const leaves = [];
-  const trunkH = height * 0.34;
-
-  // The trunk LEANS and the crown is swept one way -- a hawthorn on open downland is
-  // shaped by the prevailing wind, and a symmetrical one reads as a garden tree.
-  const lean = 0.2;
-  wood.push({
-    geometry: (() => {
-      const t = new THREE.CylinderGeometry(height * 0.028, height * 0.055, trunkH, 10);
-      t.rotateZ(lean);
-      t.translate(Math.sin(lean) * trunkH * 0.5, trunkH * 0.5, 0);
-      return t;
-    })(),
-    color: 0x6b5a45,
-  });
-  for (let i = 0; i < 5; i++) {
-    const a = randomIn(rng, -0.5, 1.4);
-    const limb = new THREE.CylinderGeometry(height * 0.011, height * 0.024, height * 0.3, 7);
-    limb.rotateZ(0.7 + randomIn(rng, -0.2, 0.3));
-    limb.rotateY(a);
-    limb.translate(Math.sin(lean) * trunkH + Math.sin(a) * height * 0.05, trunkH + height * 0.09, Math.cos(a) * height * 0.05);
-    wood.push({ geometry: limb, color: 0x6b5a45 });
+  const rng = seededRandom(seed), H = height;
+  const wood = [], leaves = [], fork = [H * 0.07, H * 0.34, 0];
+  wood.push({ geometry: closedTube([[0, -0.4, 0], [H * 0.012, H * 0.12, H * 0.01], [H * 0.03, H * 0.23, -H * 0.012], fork], [H * 0.05, H * 0.034, H * 0.03, H * 0.028], { sides: 12, steps: 14, round: 2 }), color: 0x86735c });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + rng() * 0.6, out = H * (0.14 + rng() * 0.1), up = H * (0.16 + rng() * 0.12);
+    wood.push({ geometry: closedTube([[fork[0], fork[1] - H * 0.03, fork[2]], [fork[0] + Math.cos(a) * out * 0.5 + H * 0.03, fork[1] + up * 0.45, Math.sin(a) * out * 0.5], [fork[0] + Math.cos(a) * out + H * 0.07, fork[1] + up, Math.sin(a) * out]], [H * 0.021, H * 0.014, H * 0.007], { sides: 8, steps: 9, round: 1 }), color: 0x86735c });
   }
-  for (let i = 0; i < 8; i++) {
-    const a = randomIn(rng, 0, Math.PI * 2);
-    const rad = randomIn(rng, 0, height * 0.19);
-    const blob = ball(height * randomIn(rng, 0.13, 0.2), 10);
-    blob.scale(1, randomIn(rng, 0.55, 0.78), 1);
-    // Swept downwind: the crown's centre is offset, not centred on the trunk.
-    blob.translate(Math.cos(a) * rad + height * 0.12, trunkH + height * randomIn(rng, 0.17, 0.36), Math.sin(a) * rad);
-    leaves.push({ geometry: blob, color: i % 3 === 0 ? 0x3d5a26 : 0x4b6b30 });
+  for (let i = 0; i < 22; i++) {
+    const a = i * 2.39996, f = Math.sqrt((i + 0.4) / 22), d = f * H * 0.27, r = H * (0.115 - 0.045 * f) * (0.8 + rng() * 0.4);
+    leafPuff(leaves, rng, [fork[0] + H * 0.09 + Math.cos(a) * d * 1.2, fork[1] + H * (0.36 - 0.2 * f + (i % 4) * 0.04), Math.sin(a) * d], r, 0.8, seed + i, 0x44682a, 0x9cc258);
   }
-  g.add(mergedMesh(wood, { color: 0xffffff, roughness: 0.95, ...relief('bark', { seed, repeat: 4, strength: 0.8 }) }));
-  g.add(mergedMesh(leaves, { color: 0xffffff, roughness: 0.96 }));
-  return g;
+  const map = leafTexture(seed);
+  return group(
+    mesh(mergeParts(wood), standard({ vertexColors: true, roughness: 0.95, ...relief('bark', { seed, repeat: 4, strength: 0.8 }) })),
+    mesh(mergeParts(leaves), standard({ vertexColors: true, map, bumpMap: map, bumpScale: 4, roughness: 0.92 })),
+  );
 }
 
 // A butterfly -- the world's animated object. Two wing pairs and a body, built small and

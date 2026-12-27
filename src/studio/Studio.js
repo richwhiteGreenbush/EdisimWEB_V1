@@ -164,6 +164,7 @@ export class Studio {
       registry,
       programManager,
       markerTrail,
+      get speechBubbles() { return self.app.speechBubbles; },
       worldStore: this.app.worldStore,
       shared: {},
       lastPose: null,
@@ -191,7 +192,7 @@ export class Studio {
 
   firstWorld() {
     const o = this.opts;
-    if (o.template === 'build') return o.buildWorld;
+    if (o.template === 'build' || o.template === 'stats') return o.buildWorld;
     if (o.template === 'code') return DEMOS[o.demo]?.world || o.buildWorld;
     if (o.template === 'spotlight') return o.spotlightWorld;
     if (o.template === 'museum') return collectionById(o.collection).world;
@@ -220,7 +221,7 @@ export class Studio {
       Math.random = realRandom;
     }
     const { records, spawn } = built;
-    const kept = records.filter((r) => r.kind !== 'web-browser' && !(r.kind === 'preset-prop' && r.prop === 'browser-kiosk'));
+    const kept = records.filter((r) => r.kind !== 'web-browser' && !(r.kind === 'preset-prop' && /^(browser-kiosk|trail-map|trail-stop)$/.test(r.prop)));
     this.app.cinema.release({ restore: false });
     await this.app.worldStore.loadFromRecords(kept);
     this.app.player.resetTo(spawn);
@@ -245,7 +246,7 @@ export class Studio {
   findHero(key) {
     let best = null;
     for (const item of this.app.registry.items.values()) {
-      if (item.record?.kind !== 'preset-prop' || item.record.prop !== key) continue;
+      if ((item.record?.prop ?? item.record?.model) !== key) continue; // a world's own prop, or a Model Database model
       const box = new THREE.Box3().setFromObject(item.object3D);
       if (box.isEmpty()) continue;
       const center = box.getCenter(new THREE.Vector3());
@@ -1025,6 +1026,14 @@ export class Studio {
         el('p', { class: 'studio-note', text: 'Made for 60 seconds. A new museum is one entry in StudioCollections.js.' }),
       ));
     }
+    if (o.template === 'stats') {
+      p.append(this.section('Built in', this.select([
+        { value: 'park', label: 'The Park' },
+        { value: 'empty', label: 'My World (open field)' },
+        { value: 'robots', label: 'Robot Challenge World' },
+        { value: 'chalk', label: 'The Land of Chalk Drawings' },
+      ], o.buildWorld, (v) => { o.buildWorld = v; this.changed(); })));
+    }
     if (o.template === 'showcase' || o.template === 'build') {
       p.append(this.section('Build',
         this.field('Model', this.segmented(Object.entries(RECIPES).map(([k, r]) => ({ value: k, label: r.label })), o.recipe, (v) => { o.recipe = v; this.changed({ panel: true }); })),
@@ -1047,6 +1056,11 @@ export class Studio {
       this.field('Headline', this.textInput(words.hook, (v) => { this.set(`words.${o.template}.hook`, v); this.changed(); }), 'Put *stars* round words to make them amber.'),
       this.field('Under the headline', this.textInput(words.sub, (v) => { this.set(`words.${o.template}.sub`, v); this.changed(); })),
     ];
+    if (o.template === 'stats') {
+      for (const [key, name] of [['chip', 'Over each number'], ['stat1', 'First number'], ['stat1Label', 'Under the first number'], ['stat2', 'Second number'], ['stat2Label', 'Under the second number']]) {
+        wordInputs.push(this.field(name, this.textInput(words[key], (v) => { this.set(`words.stats.${key}`, v); this.changed(); })));
+      }
+    }
     if (o.template === 'showcase' || o.template === 'tour') {
       wordInputs.push(this.field('Banner over the worlds', this.textInput(words.band, (v) => { this.set(`words.${o.template}.band`, v); this.changed(); })));
     }

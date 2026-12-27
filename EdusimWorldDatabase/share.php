@@ -222,7 +222,7 @@ ewd_hero(
     'Three things go with every world: a <strong>screenshot</strong> so people can see it, '
     . 'a <strong>description</strong> of what you built and why, and the '
     . '<strong>world file</strong> itself — the <span class="inline-code">.json</span> that '
-    . 'Edusim saves when you choose Load World ▸ Save World.'
+    . 'Edusim saves when you press Save.'
 );
 ?>
 
@@ -239,7 +239,7 @@ ewd_hero(
         </li>
         <li>
           <h4>Save the world file</h4>
-          <p>In Edusim, open <strong>Menu ▸ Load World ▸ Save World</strong>. A file called
+          <p>In Edusim, press <strong>Save</strong>. A file called
              <span class="inline-code">edusim-world-….json</span> lands in your Downloads folder.</p>
         </li>
         <li>
@@ -334,7 +334,7 @@ ewd_hero(
             <span class="file-icon" aria-hidden="true">🌍</span>
             <input type="file" id="world" name="world" required accept=".json,application/json" />
             <p class="file-meta">
-              The <span class="inline-code">.json</span> from Load World ▸ Save World ·
+              The <span class="inline-code">.json</span> from the Save button ·
               up to <?= e(ewd_bytes($uploadLimit)) ?>.
             </p>
           </div>

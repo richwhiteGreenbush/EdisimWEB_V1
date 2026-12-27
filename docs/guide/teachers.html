@@ -18,7 +18,7 @@
      it keeps. Relative rather than root-absolute, because docs/ is ALSO published to
      GitHub Pages under a subdirectory, where a leading slash is a 404. -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 <nav class="gnav no-print">
@@ -79,11 +79,11 @@
       <h2>Before you start</h2>
       <ul class="beforelist">
         <li><strong>No accounts, no setup.</strong> It is a web page. Open it, and you are in the park.</li>
-        <li><strong>Work saves itself</strong> in the browser on that device. Re-loading a world from the menu gives a clean copy — useful between classes.</li>
-        <li><strong>Save World</strong> exports a file. Students can hand one in, or take one home to carry on.</li>
-        <li><strong>Everything is editable.</strong> If a class wrecks a world, load it again from the menu; nothing is permanent.</li>
+        <li><strong>Work saves itself</strong> in the browser on that device. Opening a world again with the Worlds button gives a clean copy — useful between classes.</li>
+        <li><strong>Save</strong> exports a file. Students can hand one in, or take one home to carry on.</li>
+        <li><strong>Everything is editable.</strong> If a class wrecks a world, open it again with the Worlds button; nothing is permanent.</li>
         <li><strong>The Model Builder needs no files and no accounts.</strong> Four shapes under
-          <span class="key">Menu → Create Model</span>, a hammer icon on each piece, and one irreversible button
+          <span class="key">Build</span>, a hammer icon on each piece, and one irreversible button
           (<span class="key">Render Model</span>) at the end. Worth demonstrating that button once, on the board,
           before anybody presses it themselves.</li>
         <li><strong>Uploading a picture is optional but powerful.</strong> Apply Texture can wrap any .png or .jpg
@@ -117,7 +117,7 @@
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Hold up a real object — a chair, a lamp, a water bottle. Ask the class to describe it using only the words cube, sphere, cylinder and pyramid. Write the parts list on the board. Nobody touches a computer yet.</p></div>
-        <div><h4>2 · Explore <span class="mins">10 min</span></h4><p>Everyone adds one of each of the four shapes and plays with the three drags — corner to stretch, middle to slide, green ball to move it anywhere including straight up. Set one task: make a cube into something a metre long and a hand thick. <strong>My World</strong> (Load World → My World) gives the class an uncluttered field to do this in, with the rocket build printed on a board at the far side of it.</p></div>
+        <div><h4>2 · Explore <span class="mins">10 min</span></h4><p>Everyone adds one of each of the four shapes and plays with the three drags — corner to stretch, middle to slide, green ball to move it anywhere including straight up. Set one task: make a cube into something a metre long and a hand thick. <strong>My World</strong> (Worlds → My World) gives the class an uncluttered field to do this in, with the rocket build printed on a board beside you when you arrive.</p></div>
         <div><h4>3 · Build <span class="mins">20 min</span></h4><p>Tutorial 1, the snowman, together to the end of stacking; then students build the object from the board on their own. Rule: fewest pieces that still reads as the thing.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Everyone renders. Walk the room: can you tell what each one is without being told? That is the whole assessment.</p></div>
       </div>
@@ -146,19 +146,19 @@
         <button class="printbtn printone no-print" type="button" data-print-one="plan-coding">🖨️ Print this plan</button>
       </header>
 
-      <p class="objective"><strong>Objective.</strong> Students write and debug a looping sequence, predict the effect of changing one parameter, and explain why turning an object does not change where it travels.</p>
+      <p class="objective"><strong>Objective.</strong> Students write and debug a looping sequence, predict the effect of changing one parameter, and explain how turning an object changes where it travels next.</p>
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Program one object on the board with <span class="key">forever → rotate 15 degrees</span>. Then ask the class to predict what <span class="key">rotate 90</span> will look like before you run it. Take a vote.</p></div>
         <div><h4>2 · Explore <span class="mins">10 min</span></h4><p>Everyone programs anything they like — a bench, a dinosaur, a model of their own — using only Control and Motion. Nothing to hand in; the point is to find the palette.</p></div>
-        <div><h4>3 · Build <span class="mins">20 min</span></h4><p>The patrol problem: make something go out and come back, facing the right way. Let them discover that a square route is impossible with these blocks, then unpack why.</p></div>
+        <div><h4>3 · Build <span class="mins">20 min</span></h4><p>The patrol problem: make something go out and come back, facing the right way. Then ask for a square, and let them work out that the turns have to add up to 360 degrees.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Two or three demonstrations, then the duplicate block as a finale — one model becomes a row of them in front of the class.</p></div>
       </div>
 
       <div class="lesson-cols">
         <div>
           <h4>Discussion questions</h4>
-          <ol class="qlist"><li>Why can't you drive something round a square with these blocks? What single new block would fix it?</li><li>+10% twenty times is not +200%. Work out what it actually is, and explain why to someone who guessed 200.</li><li>A copy inherits everything except the duplicate block. What would happen if it didn't?</li></ol>
+          <ol class="qlist"><li>What turn drives something round a triangle? A hexagon? What do the number of sides and the turn always multiply to?</li><li>+10% twenty times is not +200%. Work out what it actually is, and explain why to someone who guessed 200.</li><li>A copy inherits everything except the duplicate block. What would happen if it didn't?</li></ol>
         </div>
         <div>
           <h4>Coding used</h4>
@@ -216,7 +216,7 @@
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Stand in front of the Pointillist painting and ask what it is made of. Then get everyone to walk right up to it, and back again.</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Each student picks one painting and reads its plaque. In pairs, they describe their movement to each other without naming it and see if the partner can find it.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — the mobile. Then challenge 3: two sculptures turning at different rates, viewed together.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — the mobile. Then challenge 3: two sculptures turning at different rates, viewed one after the other.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Gallery walk. Each student shows their kinetic piece and gives it a title and a one-line wall label.</p></div>
       </div>
 
@@ -227,7 +227,7 @@
         </div>
         <div>
           <h4>Coding used</h4>
-          <ul class="qslist"><li>Set the mobile turning</li><li>Make the glass study change colour</li></ul>
+          <ul class="qslist"><li>Spin the great mobile</li><li>Make the glass change colour</li></ul>
           <h4>Extension</h4>
           <p>Students use Draw to paint a work in the style of one movement, inflate it, and hang it in the gallery with a plaque of their own.</p>
           <p class="cardlink no-print"><a href="museum.html">Student card for The Museum →</a></p>
@@ -243,23 +243,23 @@
         <button class="printbtn printone no-print" type="button" data-print-one="plan-library">🖨️ Print this plan</button>
       </header>
 
-      <p class="objective"><strong>Objective.</strong> Students navigate a classification system by number, and use a loop with a sign change to move an object out and back.</p>
+      <p class="objective"><strong>Objective.</strong> Students navigate a classification system by number, and use a loop with a half turn to move an object out and back.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Set a scavenger hunt: find the aisle where a book about volcanoes would live, using only the hanging signs.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Set a scavenger hunt: find the shelf where a book about volcanoes would live, using only the numbered signs.</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Students explore the card catalog and work out how you would find a book by author before computers — and how many drawers that took.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — the book cart. The sign flip in the second loop is the teaching moment: turning is not moving.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 2 — the book cart. The <b>rotate 180 degrees</b> is the teaching moment: forward is whichever way the cart is pointing.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Race the carts. Whose does a full round trip fastest, and what did they change?</p></div>
       </div>
 
       <div class="lesson-cols">
         <div>
           <h4>Discussion questions</h4>
-          <ol class="qlist"><li>Dewey split all human knowledge into ten numbers in 1876. What is missing, and what would you add?</li><li>Why does the cart need <b>−1</b> in the second loop when it has already turned around?</li><li>Libraries lend about two billion items a year in the US alone, and nearly all come back. Why do you think that is?</li></ol>
+          <ol class="qlist"><li>Dewey split all human knowledge into ten numbers in 1876. What is missing, and what would you add?</li><li>The cart only ever glides forward. So how does it get back to where it started?</li><li>Libraries lend about two billion items a year in the US alone, and nearly all come back. Why do you think that is?</li></ol>
         </div>
         <div>
           <h4>Coding used</h4>
-          <ul class="qslist"><li>Send the book cart back to the stacks</li><li>Give the globe a spin</li></ul>
+          <ul class="qslist"><li>Give the globe a spin</li><li>Send the book cart along the shelves</li></ul>
           <h4>Extension</h4>
           <p>Students design and label their own classification for something they know well — music, games, sport — and defend the top ten categories.</p>
           <p class="cardlink no-print"><a href="library.html">Student card for The Library →</a></p>
@@ -279,7 +279,7 @@
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Ask before anyone reads a sign: it is the middle of the lunar day. Why is the sky black?</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Find and read the placards on the flag, the footprints and the ALSEP mirror. The laser reflector is still in use today — that usually surprises people.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Find and read the placards on the flag, the Moon buggy and the ALSEP mirror. The laser reflector is still in use today — that usually surprises people.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — the buggy survey, with the real-world constraint that crews never drove further than they could walk back.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Students state their buggy's range in feet and explain why a longer loop would have been a bad idea in 1971.</p></div>
       </div>
@@ -291,7 +291,7 @@
         </div>
         <div>
           <h4>Coding used</h4>
-          <ul class="qslist"><li>Take the buggy out for rock samples</li><li>Set the Earth turning</li></ul>
+          <ul class="qslist"><li>Take the buggy out for rock samples</li><li>Spin the Earth faster</li></ul>
           <h4>Extension</h4>
           <p>Design a base for the two-week lunar night. What has to be stored, and how much? Students add their own structures to the site.</p>
           <p class="cardlink no-print"><a href="moon.html">Student card for The Moon →</a></p>
@@ -312,7 +312,7 @@
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Walk into the dome and shut up about it for a moment. Then ask: what is this actually <i>for</i>? (It is not warmth — it is holding an atmosphere in.)</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Tour the grow bay, life support and the ice drill. Each student lists three things the base makes that we get for nothing at home.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Starts 1 and 2 — the rover on Z, the helicopter on Y. Good moment to make the world-axis rule explicit.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Starts 1 and 2 — the rover goes forward, the helicopter goes up. Good moment to make the rule explicit: forward follows the way a thing is facing, and up is always up.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Compare rover routes. Introduce the 22-light-minute delay and ask what that does to driving something by remote control.</p></div>
       </div>
 
@@ -343,9 +343,9 @@
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Start at the dig, not the dinosaurs. Ask how anyone knows any of this before you let them go and look at a T. rex.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>The string grid, the plaster jackets and the trackway placards. Each student writes one sentence on what a trackway tells you that a skeleton cannot.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>The string grid and the plaster jackets at the dig, then the footprints in the middle of the island. Each student writes one sentence on what a trackway tells you that a skeleton cannot.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — the grazing Triceratops. Emphasise the <b>wait</b>: the pause is what turns walking into browsing.</p></div>
-        <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Half the class runs a herd (challenge 1), half runs a lone predator (challenge 2). Watch both and discuss what makes each read as an animal.</p></div>
+        <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Half the class runs a herd (challenge 1), half runs one slow walker (challenge 2). Watch both and discuss what makes each read as an animal.</p></div>
       </div>
 
       <div class="lesson-cols">
@@ -374,20 +374,20 @@
       <p class="objective"><strong>Objective.</strong> Students locate the major organs and describe what connects them, then use loops and timing to model a real biological rate.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Walk in along the artery and stop under the rib cage. Ask what has to be true about ribs for you to be able to breathe.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>The chart gallery at the far end. Each pair takes one body system and traces it from start to finish on the diagram.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — the beating heart. Then challenge 1: calculate the wait for exactly 70 beats a minute.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Look back at the artery you came in by, then up at the rib cage. Ask what has to be true about ribs for you to be able to breathe.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>The see-through blood vessels overhead. Each pair takes one and traces it from the heart to the part of the body it reaches.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Quick Start 1 — change the heartbeat. Then challenge 1: calculate the wait for exactly 70 beats a minute.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Run every heart in the room at once at different rates and ask which looks like rest and which looks like a sprint.</p></div>
       </div>
 
       <div class="lesson-cols">
         <div>
           <h4>Discussion questions</h4>
-          <ol class="qlist"><li>Everything here is 15–20 times life size. If the model liver is 8 feet across, how big is the real one?</li><li>+6% then −6% does not return you to where you started. Why not — and what does that tell you about percentages?</li><li>The right lung has three lobes and the left only two. What is using the missing space?</li></ol>
+          <ol class="qlist"><li>Everything here is many times life size. A real heart is about the size of your fist. How many times bigger is this one?</li><li>+6% then −6% does not return you to where you started. Why not — and what does that tell you about percentages?</li><li>The right lung has three lobes and the left only two. What is using the missing space?</li></ol>
         </div>
         <div>
           <h4>Coding used</h4>
-          <ul class="qslist"><li>Make the heart beat</li><li>Launch the micro-sub</li></ul>
+          <ul class="qslist"><li>Change the heartbeat</li><li>Launch the micro-sub</li></ul>
           <h4>Extension</h4>
           <p>Students take a resting pulse, then after 30 seconds of stepping, and program two hearts side by side to match both measurements.</p>
           <p class="cardlink no-print"><a href="voyage.html">Student card for Fantastic Voyage →</a></p>
@@ -509,7 +509,7 @@
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Place one model on the board (a heart, the Saturn V or a city diorama) and walk round it. Then open its card with <span class="key">About this Model</span> and read the real size aloud.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>In My World, students open ☰ Menu → Model Database, search for a topic you are teaching, and place two models. They use <span class="key">Zoom To</span> to walk up to each.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>In My World, students open Models, search for a topic you are teaching, and place two models. They use <span class="key">Zoom To</span> to walk up to each.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Each student chooses one model, places an info sign beside it with <span class="key">Place an Info Sign</span>, and writes three facts on paper: one from the card, one from another source, and one question the model raises. A model with a starter program has a green ▶: press it, then open Program and change one number.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>A gallery walk round the class's world. Visitors read each sign and ask the builder the question on their paper.</p></div>
       </div>
@@ -675,9 +675,9 @@
       <p class="objective"><strong>Objective.</strong> Students use the walk’s signs to compare the sizes of the planets, notice that the distances are not to the same scale, and program a planet’s spin to match a fact on its sign.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the big sign at the start aloud: the sizes are true against each other, and the distances are not. Ask the class why anybody would build a model that way. Then ask them to guess how many Earths would fit across Jupiter.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the Sun’s sign at stop 1 aloud: the planets are true to size against each other, and the Sun is not. Ask the class why anybody would build a model that way. Then ask them to guess how many Earths would fit across Jupiter.</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk the whole line from the Sun to Pluto. Each pair writes down three planets’ widths and distances from the signs, and one fact that surprised them.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, spinning Jupiter, then Activity 2, the comet. When the comets are running, stop the class and ask which wait stands for the comet being near the Sun, and why that one is the shorter.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, spinning Jupiter, then Activity 2, the comet. When the comets are running, stop the class and ask which glide takes the comet in towards the Sun, and why that one is the quicker.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Pairs show the Venus challenge from the card and explain why its number is negative. One pair grows Earth to Jupiter’s width and the class checks the sum on the board.</p></div>
       </div>
 
@@ -709,8 +709,8 @@
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Show Blip’s three blocks on the board and the same three lines typed underneath. Ask the class what is different and what is the same. The answer is that they are one program written two ways.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk the avenue and read all five boards before touching anything. Each pair predicts which challenge will be hardest and writes down why.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Pairs work down the bays in order, typing each program in Basic Beginner rather than dragging blocks. Bays 1 to 3 for everybody; bays 4 and 5 for pairs who finish. When a robot misses its paint, ask the pair to read their typed lines aloud before changing anything.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk round the arena and read all five boards before touching anything. Each pair predicts which challenge will be hardest and writes down why.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Pairs work round the pads in order, typing each program in Basic Beginner rather than dragging blocks. Pads 1 to 3 for everybody; pads 4 and 5 for pairs who finish. When a robot misses its paint, ask the pair to read their typed lines aloud before changing anything.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Two pairs show the Echo challenge from the card: one with <b>say go</b>, one with <b>tell echo go</b>. The class explains what the difference would be if every robot were listening for go.</p></div>
       </div>
 
@@ -741,10 +741,10 @@
       <p class="objective"><strong>Objective.</strong> Students sort the twelve specimens into igneous, sedimentary and metamorphic rock by reading their plinths, and program a rock to move through the rock cycle in order.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Before anybody walks, point at the cut face and ask: what do you think the stripes are? Collect guesses, then read the welcome board’s line about the layers being lava and ash.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk the arc of twelve rocks. Each pair writes down the name of every rock and its class from the plinth, then picks the one feature they would use to spot it in a field.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Before anybody walks, point at the cut face and ask: what do you think the stripes are? Collect guesses, then read the sign at stop 4, which says the layers are lava and ash.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs visit all twelve rocks, at stops 1, 6 and 7. Each pair writes down the name of every rock and its class from the plinth, then picks the one feature they would use to spot it in a field.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, the lava flow, then Activity 2, the rock colours. Stop the class at Activity 3 and ask them to predict whether the ash plume will end up bigger or smaller, before they run it.</p></div>
-        <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Two pairs show the rock cycle challenge from the card. The class checks each stage against the chart beside the volcano and decides whether a rock can go round in any other order.</p></div>
+        <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Two pairs show the rock cycle challenge from the card. The class checks each stage against the chart at stop 8 and decides whether a rock can go round in any other order.</p></div>
       </div>
 
       <div class="lesson-cols">
@@ -757,7 +757,7 @@
           <h4>Skills and coding used</h4>
           <ul class="qslist"><li>Classifying rocks by how they formed</li><li>Reading a cross-section</li><li>forever · glide · change colour · say</li></ul>
           <h4>Extension</h4>
-          <p>Students choose one rock from the arc and write the story of how it could turn into a rock of a different class. They program the specimen to act out each step with colour and <b>say</b> blocks.</p>
+          <p>Students choose one of the twelve rocks and write the story of how it could turn into a rock of a different class. They program the specimen to act out each step with colour and <b>say</b> blocks.</p>
           <p class="cardlink no-print"><a href="volcanoes.html">Student card for Volcanoes &amp; Rocks →</a> · <a href="https://edusim3dweb.com/app/?world=37">Open the world →</a> · <a href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fapp%2F%3Fworld%3D37">Assign it in Google Classroom →</a></p>
         </div>
       </div>
@@ -840,9 +840,9 @@
       <p class="objective"><strong>Objective.</strong> Students build an insect from simple shapes with the body parts in the right places, and explain how living in a colony helps ants survive.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the welcome board: you are the size of an ant, and the grass is only as tall as your hand. Ask the class what would be dangerous about a drop of water at this size, then walk to the drop and read its sign.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the welcome stage: an ant colony, and you are ant-sized. Ask the class what would be dangerous about a drop of water at this size, then go to stop 4, One Drop of Water, and read its sign.</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk up to a real ant on the trail and look at it side-on. They sketch it and label the three body parts, the waist, the six legs and the antennae. Then they read two of the placards and write one fact from each.</p></div>
-        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>🔨 Board 2, the worker ant, for everybody. The test is the one on the board: three parts and six legs on the middle part only. Pairs who finish build the bridge from 🔨 board 1, then try the column of copies from the card.</p></div>
+        <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>🔨 Board 1, the worker ant, for everybody. The test is the one on the board: three parts and six legs on the middle part only. Pairs who finish build the bridge from 🔨 board 4, then try the column of copies from the card.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Every pair renders its ant and stands it on the trail next to the real ones. The class walks the line: which ants would a scientist accept as ants, and what gives the others away?</p></div>
       </div>
 
@@ -873,7 +873,7 @@
       <p class="objective"><strong>Objective.</strong> Students identify the main organelles of an animal cell from their shape, describe the job each one does, and program an organelle to act out that job.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the welcome board aloud: shrunk six million times, and the whole cell is a fifth the width of a hair. Ask the class to guess which organelle is the biggest, then look straight ahead.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the welcome stage aloud: shrunk six million times, inside a cell. Ask the class to guess which organelle is the biggest, then look straight ahead.</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs visit five organelles: the nucleus, a mitochondrion, the rough ER, the Golgi body and the membrane. For each one they write its job from its name tag and one detail from its placard that would help them spot it in a textbook picture.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, shipping the protein out, then Activity 2, the pulsing mitochondrion. When the vesicles are moving, stop the class and trace the route on the board: nucleus, ribosome, ER, Golgi, vesicle, membrane.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Two pairs show the message challenge from the card, nucleus to ribosome. The class says which real structure the <b>say</b> block stands in for.</p></div>
@@ -906,7 +906,7 @@
       <p class="objective"><strong>Objective.</strong> Students explain how a tornado becomes visible, how its strength is rated from the damage it leaves, and how radar measures its spin; and program the storm and its debris to show those ideas.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Ask the class what a tornado is made of. Most will say dust or wind. Walk to the first placard together and read it: it is cloud.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Ask the class what a tornado is made of. Most will say dust or wind. Go to stop 5, The Twister, and read the sign together: it is cloud.</p></div>
         <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk round the farm and read the damage: which parts of the house and the barn survived. Then they read the chart by the trucks and decide what rating they would give it.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, speeding the twister up, then Activity 2, the flying debris. Before Activity 1, remind the class the program is already running: they are changing a number, not starting from nothing.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Pairs show the hay bale spiral from the card. The class compares it with the funnel’s ribs and decides whether the debris is going round the same way as the storm.</p></div>
@@ -972,8 +972,8 @@
       <p class="objective"><strong>Objective.</strong> Students explain why a dome turns with its telescope and why a bigger mirror sees fainter stars, and program two objects to stay in step.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the welcome board’s footnote aloud: the dome and the telescope run the same program, and that is the whole trick. Ask the class what the trick could be for. Then walk inside and look up.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs read the four placards round the site. Each pair writes down one reason observatories are built on dry hills and one reason nobody looks through this telescope any more.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the sign at stop 1 aloud: the dome turns at the same rate as the telescope inside it. Ask the class what would go wrong if it did not. Then walk inside and look up.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs read the six placards round the site. Each pair writes down one reason observatories are built on dry hills and one reason nobody looks through this telescope any more.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, turning the dome, then Activity 2, the Dobsonian. Stop the class once the dome has run away from the telescope and ask what has gone wrong, and how to put it right.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Two pairs show the faster night from the card, one with only the dome changed and one with both. The class decides from inside the dome which one an astronomer could use.</p></div>
       </div>
@@ -1006,7 +1006,7 @@
 
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the placard about why everything is white. Ask the class what the problem with heat would be in a place with no air, then point out the radiators on the truss.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk the five bays and match each bay’s colour to its job, using the second placard. Then they walk round the real modules and the docking node and count the node’s ports.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs walk the five bays and match each bay’s colour to its job, using the placard at bay 1. Then they walk round the real modules and the docking node and count the node’s ports.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Each pair takes one bay. Bays 1 to 4 have steps; bay 5, the lander, has only a brief, so give it to pairs who want a challenge. Remind everyone of the green ball: lift first, then slide.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Pairs bring their finished parts to the middle of the deck and dock them together into one station. The class walks back to the cupola and looks: can you tell what each part is from fifty feet away?</p></div>
       </div>
@@ -1038,8 +1038,8 @@
       <p class="objective"><strong>Objective.</strong> Students explain how the Inca built a city that has survived on a mountain in heavy rain and earthquakes, and program a llama to follow a rule with an <b>if</b> block.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the sign at the start: 7,970 feet, built about 1450, abandoned within a century. Ask the class what problems you would have building a city up here, and list them on the board.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs read the six placards and match each one to a problem on the board: rain, earthquakes, water, carrying things, keeping time. Each pair finds one trapezoid doorway and checks that it is wider at the bottom.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Read the sign at stop 3, Town in the Clouds: 7,970 feet, built about 1450, left empty within a century. Ask the class what problems you would have building a city up here, and list them on the board.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs read the eight placards and match them to the problems on the board: rain, earthquakes, water, carrying things, keeping time, keeping records. Each pair finds one trapezoid doorway and checks that it is wider at the bottom.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, the llama up the terraces, then Activity 2, the Intihuatana. Before Activity 2, ask the class to predict what would happen with <b>change size by</b> instead of <b>set size to</b>.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Pairs show the too-heavy llama from the card with two different loads. The class decides what load is the most a llama will carry, according to the rule.</p></div>
       </div>
@@ -1104,8 +1104,8 @@
       <p class="objective"><strong>Objective.</strong> Students describe what four pieces of lab equipment do, recognise a proportional relationship in Hooke’s law, and type programs that use variables and messages between objects.</p>
 
       <div class="lesson-grid">
-        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Before going in, ask the class what a laboratory is for. Then walk in together and read the welcome board’s footnote: the bench tools are shown bigger than life so you can see them.</p></div>
-        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs read the four placards inside. Each pair picks one chemistry tool and one physics tool and writes down what it does in their own words.</p></div>
+        <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Before going in, ask the class what a laboratory is for. Then read the welcome board’s footnote together, that the bench tools are shown bigger than life so you can see them, and walk in.</p></div>
+        <div><h4>2 · Explore <span class="mins">10–15 min</span></h4><p>Pairs read the eight placards inside. Each pair picks one chemistry tool and one physics tool and writes down what it does in their own words.</p></div>
         <div><h4>3 · Build <span class="mins">15–20 min</span></h4><p>Activity 1, the centrifuge, then Activity 2, the indicator colours, both typed in Basic Beginner. Pairs who finish type the Hooke’s law challenge from the card and write down the four numbers it says.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>Pairs show the centrifuge started by <b>tell</b>. The class discusses what would happen if two objects had the same name, and why Edusim does not allow it.</p></div>
       </div>
@@ -1902,7 +1902,7 @@
       <div class="lesson-grid">
         <div><h4>1 · Hook <span class="mins">5 min</span></h4><p>Show a photograph of a real museum gallery. Ask: what does a museum do besides keep things? Why are objects on plinths, and why does each have a label?</p></div>
         <div><h4>2 · Explore <span class="mins">10 min</span></h4><p>Students browse History &amp; Artifacts in the Model Database and pick three objects that tell one story together.</p></div>
-        <div><h4>3 · Build <span class="mins">20–25 min</span></h4><p>The hall, the plinths, the three exhibits with info signs, then lights. Remind students to Save World before they finish.</p></div>
+        <div><h4>3 · Build <span class="mins">20–25 min</span></h4><p>The hall, the plinths, the three exhibits with info signs, then lights. Remind students to press Save before they finish.</p></div>
         <div><h4>4 · Share <span class="mins">5–10 min</span></h4><p>A gallery walk: students visit each other’s halls and explain the theme that ties their three objects together.</p></div>
       </div>
 

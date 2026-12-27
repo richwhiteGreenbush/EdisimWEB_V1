@@ -4,8 +4,9 @@ import {
   standard, mesh, group, canvasTexture, seededRandom, randomIn,
 } from '../PropKit.js';
 import {
-  revolve, extrudeOutline, ball, mergeParts, tube, put, xformed,
+  revolve, extrudeOutline, ball, mergeParts, put, xformed,
 } from './LoftKit.js';
+import { tube } from './OutwardKit.js';
 
 // Simon in the Land of Chalk Drawings -- a bright meadow where every object is a chalk
 // drawing that came alive. The world exists to sell ONE idea, because it is the app's own
@@ -1263,10 +1264,10 @@ export function chalkBlackboard({ seed = 39 } = {}) {
       ['The puppy and the rocket are drawing', 452],
       ['with their chalk RIGHT NOW. Watch!', 510],
       ['Draw your own creature:', 604],
-      ['Menu › Create Model › Load Object › Draw', 662],
+      ['Press Build, then Draw', 662],
     ];
     for (const [text, y] of lines) {
-      chalkText(ctx, text, w / 2, y, text.includes('Menu') ? 40 : 43, y > 560 ? '#f2e9a0' : 'rgba(255,255,255,0.93)', { align: 'center', rng });
+      chalkText(ctx, text, w / 2, y, 43, y > 560 ? '#f2e9a0' : 'rgba(255,255,255,0.93)', { align: 'center', rng });
     }
     // Corner doodles: a star, a spiral, a little sun, a heart.
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
@@ -1353,8 +1354,8 @@ export function chalkEasel({ seed = 43 } = {}) {
     chalkText(ctx, 'YOUR', w / 2, 190, 92, '#8a92a8', { align: 'center', rng });
     chalkText(ctx, 'DRAWING', w / 2, 300, 92, '#8a92a8', { align: 'center', rng });
     chalkText(ctx, 'HERE', w / 2, 410, 92, '#8a92a8', { align: 'center', rng });
-    chalkText(ctx, 'Menu › Create Model ›', w / 2, 510, 34, '#a8a294', { align: 'center', rng });
-    chalkText(ctx, 'Load Object › Draw', w / 2, 560, 34, '#a8a294', { align: 'center', rng });
+    chalkText(ctx, 'Press Build,', w / 2, 510, 34, '#a8a294', { align: 'center', rng });
+    chalkText(ctx, 'then Draw', w / 2, 560, 34, '#a8a294', { align: 'center', rng });
   });
   const face = mesh(new THREE.PlaneGeometry(3.9, 4.6), standard({
     map: tex, roughness: 0.95,
@@ -1363,5 +1364,77 @@ export function chalkEasel({ seed = 43 } = {}) {
   face.position.set(0, 5.02, 0.44);
   face.rotation.x = -0.12;
   g.add(face);
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// The path
+// ---------------------------------------------------------------------------
+
+// The trail through the meadow, drawn like everything else: a crayoned ribbon between two wobbly ink
+// lines, with coloured dashes down the middle. `points` are the trail's own waypoints (the spawn, every
+// `via` and every stop's viewing spot), smoothed the way the kit smooths them, so this and the map agree.
+// It lies flat, so it needs level ground.
+export function chalkPath({ points = [], width = 4.6, seed = 51 } = {}) {
+  const g = group();
+  if (points.length < 2) return g;
+  const line = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[Math.max(0, i - 1)], b = points[i], c = points[i + 1], d = points[Math.min(points.length - 1, i + 2)];
+    const length = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const tangent = (u, v, w) => {
+      const l1 = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, l2 = Math.hypot(w[0] - v[0], w[1] - v[1]) || 1;
+      const t = [(v[0] - u[0]) / l1 + (w[0] - v[0]) / l2, (v[1] - u[1]) / l1 + (w[1] - v[1]) / l2];
+      const l = Math.hypot(t[0], t[1]) || 1;
+      return [(t[0] / l) * length * 0.9, (t[1] / l) * length * 0.9];
+    };
+    const m0 = i ? tangent(a, b, c) : [c[0] - b[0], c[1] - b[1]];
+    const m1 = i < points.length - 2 ? tangent(b, c, d) : [c[0] - b[0], c[1] - b[1]];
+    const n = Math.max(2, Math.round(length / 1.1));
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      line.push([0, 1].map((e) => (2 * t3 - 3 * t2 + 1) * b[e] + (t3 - 2 * t2 + t) * m0[e] + (-2 * t3 + 3 * t2) * c[e] + (t3 - t2) * m1[e]));
+    }
+  }
+  line.push(points[points.length - 1]);
+  let run = 0;
+  const frames = line.map(([x, z], i) => {
+    const p = line[Math.max(0, i - 1)], q = line[Math.min(line.length - 1, i + 1)];
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    if (i) run += Math.hypot(x - line[i - 1][0], z - line[i - 1][1]);
+    return { x, z, tx: (q[0] - p[0]) / l, tz: (q[1] - p[1]) / l, run };
+  });
+  const wob = (f, s) => width / 2 + 0.16 * Math.sin(f.run * 1.1 + s * 2 + seed) + 0.1 * Math.sin(f.run * 2.7 + s * 5);
+  // A flat strip from `lo` to `hi` feet across the path (negative is its right), facing up.
+  const strip = (from, to, y, lo, hi) => {
+    const pos = [], uv = [], nor = [], index = [];
+    for (let i = from; i <= to; i++) {
+      const f = frames[i];
+      for (const w of [lo(f), hi(f)]) {
+        pos.push(f.x + f.tz * w, y, f.z - f.tx * w); nor.push(0, 1, 0); uv.push(w / 4, f.run / 4);
+      }
+      if (i > from) { const p = (i - from) * 2; index.push(p - 2, p, p - 1, p - 1, p, p + 1); }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geometry.setIndex(index);
+    return geometry;
+  };
+  const last = frames.length - 1;
+  const parts = [], inks = [];
+  put(parts, strip(0, last, 0.06, (f) => -wob(f, 0), (f) => wob(f, 1)), 0xf4e6c4);
+  const dash = [CHALK.pink, CHALK.orange, CHALK.yellow, CHALK.green, CHALK.blue, CHALK.purple];
+  for (let i = 2, k = 0; i + 3 < last; i += 5, k++) {
+    put(parts, strip(i, i + 2, 0.085, (f) => -0.2 + 0.07 * Math.sin(f.run * 3), (f) => 0.2 + 0.07 * Math.sin(f.run * 2.3)), dash[k % 6]);
+  }
+  put(inks, strip(0, last, 0.08, (f) => -wob(f, 0) - 0.13, (f) => -wob(f, 0) + 0.05), 0xffffff);
+  put(inks, strip(0, last, 0.08, (f) => wob(f, 1) - 0.05, (f) => wob(f, 1) + 0.13), 0xffffff);
+  const tex = scribble(seed, { angle: 0.5, repeat: 1 });
+  const top = mesh(mergeParts(parts), standard({ vertexColors: true, map: tex.map, bumpMap: tex.bump, bumpScale: 0.6, roughness: 1 }));
+  const ink = mesh(mergeParts(inks), new THREE.MeshBasicMaterial({ color: INK }));
+  for (const m of [top, ink]) { m.castShadow = false; m.raycast = () => {}; g.add(m); } // scenery: a click goes to the ground
+  ink.receiveShadow = false;
   return g;
 }

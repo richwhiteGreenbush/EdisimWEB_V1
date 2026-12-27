@@ -88,7 +88,7 @@ EOF
 fi
 
 # --- The marketing site ----------------------------------------------------------
-# '* 2.*' in every rsync below is macOS's own duplicate naming ("black-hole 2.webp"). Those files
+# '* [2-9].*' in every rsync below is macOS's own duplicate naming ("black-hole 2.webp", "sw 3.js"). Those files
 # turn up untracked in the working tree and nothing links to them, so they must not ship.
 #
 # Static files with no server-side state, so --delete is safe: anything on the server
@@ -105,8 +105,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "site" ]; then
   rsync -az --human-readable --itemize-changes $DRY \
     --delete \
     --exclude '.DS_Store' \
-    --exclude '* 2.*' \
-    --exclude '* 2/' \
+    --exclude '* [2-9].*' \
+    --exclude '* [2-9]/' \
     --exclude '_preview-check.html' \
     --exclude 'worlds/' \
     --exclude 'app/' \
@@ -148,8 +148,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "app" ]; then
   rsync -az --human-readable --itemize-changes $DRY \
     --delete \
     --exclude '.DS_Store' \
-    --exclude '* 2.*' \
-    --exclude '* 2/' \
+    --exclude '* [2-9].*' \
+    --exclude '* [2-9]/' \
     --exclude 'dev/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_APP/"
@@ -174,8 +174,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "db" ]; then
   rsync -az --human-readable --itemize-changes $DRY \
     --delete \
     --exclude '.DS_Store' \
-    --exclude '* 2.*' \
-    --exclude '* 2/' \
+    --exclude '* [2-9].*' \
+    --exclude '* [2-9]/' \
     --exclude 'data/worlds.sqlite*' \
     --exclude 'data/stats.sqlite*' \
     --exclude 'data/feedback.sqlite*' \
@@ -209,8 +209,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "hifi" ]; then
   rsync -az --human-readable --itemize-changes $DRY \
     --delete \
     --exclude '.DS_Store' \
-    --exclude '* 2.*' \
-    --exclude '* 2/' \
+    --exclude '* [2-9].*' \
+    --exclude '* [2-9]/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/HiFi/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_HIFI/"
 fi
@@ -223,8 +223,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "hifidb" ]; then
   rsync -az --human-readable --itemize-changes $DRY \
     --delete \
     --exclude '.DS_Store' \
-    --exclude '* 2.*' \
-    --exclude '* 2/' \
+    --exclude '* [2-9].*' \
+    --exclude '* [2-9]/' \
     --exclude 'data/worlds.sqlite*' \
     --exclude 'data/stats.sqlite*' \
     --exclude 'data/feedback.sqlite*' \
@@ -254,8 +254,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "stages" ]; then
   rsync -az --human-readable --itemize-changes $DRY \
     --delete \
     --exclude '.DS_Store' \
-    --exclude '* 2.*' \
-    --exclude '* 2/' \
+    --exclude '* [2-9].*' \
+    --exclude '* [2-9]/' \
     -e "ssh $SSH_OPTS" \
     "$HERE/Stages/dist/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_STAGES/"
 fi
@@ -281,14 +281,14 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "wonderhalls" ]; then
     php "$WH/$m/api/tests/run.php" >/dev/null || { echo "$m: API tests failed" >&2; exit 1; }
     npm --prefix "$WH/$m/pipeline" run validate --silent >/dev/null || { echo "$m: asset validation failed" >&2; exit 1; }
   done
-  rsync -a --exclude '.DS_Store' --exclude '* 2.*' --exclude '* 2/' "$WH/site/" "$WH_STAGE/www/"
+  rsync -a --exclude '.DS_Store' --exclude '* [2-9].*' --exclude '* [2-9]/' "$WH/site/" "$WH_STAGE/www/"
   for pair in NaturalHistoryMuseum:natural-history AirandSpaceMuseum:air-and-space; do
     m="${pair%%:*}"; slug="${pair##*:}"
-    rsync -a --exclude '.DS_Store' --exclude '* 2.*' --exclude '* 2/' --exclude 'embed-demo.html' \
+    rsync -a --exclude '.DS_Store' --exclude '* [2-9].*' --exclude '* [2-9]/' --exclude 'embed-demo.html' \
       "$WH/$m/public/" "$WH_STAGE/www/$slug/"
     printf "<?php require '%s/%s/public/index.php'; // deploy.sh: this museum's API, outside the docroot\n" \
       "$REMOTE_WH_API" "$slug" > "$WH_STAGE/www/$slug/api/index.php"
-    rsync -a --exclude '.DS_Store' --exclude '* 2.*' --exclude '* 2/' --exclude 'tests/' \
+    rsync -a --exclude '.DS_Store' --exclude '* [2-9].*' --exclude '* [2-9]/' --exclude 'tests/' \
       --exclude 'dev-router.php' --exclude '/data/' "$WH/$m/api/" "$WH_STAGE/api/$slug/"
   done
   say "Wonderhalls     ->  $REMOTE_HOST:$REMOTE_WH"

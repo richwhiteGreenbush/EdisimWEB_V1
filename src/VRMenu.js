@@ -85,7 +85,7 @@ export class VRMenu {
   // -- including dropping out of VR first for the rows that need the flat screen.
   constructor({ onSelect }) {
     this.onSelect = onSelect;
-    this.openGroup = null; // null | 'object' | 'world'
+    this.openGroup = null; // null | 'object' | 'clear'
     this.collapsed = true;
     this.rows = [];
     this.hovered = -1;
@@ -182,7 +182,9 @@ export class VRMenu {
     // Object-style compromise) or in-scene versions of those three, which is a feature
     // of its own.
 
-    rows.push({ id: 'clear', label: 'Clear World' });
+    // Two steps, because there is no undo and the flat menu's question is DOM a headset cannot show.
+    rows.push({ id: 'group:clear', label: 'Clear World', group: 'clear' });
+    if (this.openGroup === 'clear') rows.push({ id: 'clear', label: 'Yes, take everything away', indent: true });
     rows.push({ id: 'exit', label: 'Exit VR View', exit: true });
     return rows;
   }

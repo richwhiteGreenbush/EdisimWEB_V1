@@ -44,6 +44,7 @@ const THEMES = {
   chemistry: { label: 'Chemistry', motif: 'hexes', hue: 275 },
   physics: { label: 'Physics', motif: 'waves', hue: 250 },
   science: { label: 'Science', motif: 'waves', hue: 190 },
+  'science skills': { label: 'Science Skills', motif: 'waves', hue: 190 },
   mathematics: { label: 'Mathematics', motif: 'grid', hue: 170 },
   math: { label: 'Mathematics', motif: 'grid', hue: 170 },
   'computer science': { label: 'Computer Science', motif: 'circuit', hue: 160 },

@@ -4,10 +4,11 @@ import {
   canvasTexture, signPanel, seededRandom, randomIn,
 } from '../PropKit.js';
 import {
-  solidLoft, loftSampler, grooveAt, sweepProfile, mouldedRing, extrudeOutline, revolve,
-  solidSurface, chain, spike, dome, ball, tube, mergeParts, tintGeometry, weather,
-  smoothNoise3, roundedOutline, lensOutline, ringPts, placed, put, smoothed,
+  solidLoft, loftSampler, grooveAt, sweepProfile, mouldedRing, extrudeOutline, revolve as loftRevolve, solidSurface, chain, spike, dome, ball, tube, mergeParts, tintGeometry, weather, smoothNoise3, roundedOutline, lensOutline, ringPts, placed, put, smoothed, faceOut,
 } from './LoftKit.js';
+
+// Everything turned in this file is seen from outside.
+const revolve = (...args) => faceOut(loftRevolve(...args));
 
 // Ellis Island, 1907 -- the busiest year the station ever had: 1,004,756 people came
 // through. The world is the harbour approach, because that is the part of the story that
@@ -1621,7 +1622,9 @@ export function manifestBoard({ ship = 'SS PRINZESSIN', date = '14 APRIL 1907', 
     g.add(brace);
   }
   const panel = signPanel(8.4, 4.8, texture);
-  panel.position.set(0, 6.4, 0.16);
+  // Proud of the frame's lip, which stands 0.48ft out all the way round. Set back at 0.16 the text was sealed
+  // inside the moulding and every board on the dock showed a blank brown face.
+  panel.position.set(0, 6.4, 0.52);
   g.add(panel);
   return g;
 }

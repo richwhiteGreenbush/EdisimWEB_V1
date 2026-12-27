@@ -1,0 +1,89 @@
+/* The trail's control and its map (Trail.js). Colours, shadows and the font come from menu.css. The
+   control lives inside #menu, so whatever hides the menu (VR, photo mode, the studio) hides it too. */
+
+#trail-pill {
+  position: fixed;
+  z-index: 0; /* under an open tray */
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  height: 58px;
+  max-width: calc(100vw - 28px);
+  background: var(--mb-paper);
+  border: 3px solid var(--mb-ink);
+  border-radius: 30px;
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.85), 0 5px 0 1px rgba(30, 42, 58, 0.45);
+  overflow: hidden;
+  color: var(--mb-ink);
+}
+#trail-pill[hidden] { display: none; }
+
+#trail-pill button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 18px;
+  cursor: pointer;
+}
+#trail-pill button:hover { background: rgba(30, 42, 58, 0.08); }
+#trail-pill button:active { background: rgba(30, 42, 58, 0.16); }
+#trail-pill button:focus-visible { outline: 4px solid #2f6fe0; outline-offset: -5px; border-radius: 26px; }
+#trail-pill svg { width: 22px; height: 22px; flex: none; }
+#trail-pill .tp-step { width: 52px; border-right: 2.5px solid rgba(30, 42, 58, 0.16); }
+#trail-pill .tp-map { padding: 0 16px 0 12px; }
+#trail-pill .tp-map svg { width: 36px; height: 36px; }
+#trail-pill .tp-next { padding: 0 14px 0 18px; background: var(--stop, #35a56f); color: #fff; min-width: 60px; }
+#trail-pill .tp-next:hover { background: var(--stop, #35a56f); filter: brightness(1.1); }
+#trail-pill .tp-next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+
+/* The bar's two sets leave less than the control needs: it moves down under them. */
+@media (max-width: 1190px) { #trail-pill { top: 104px; height: 52px; } }
+@media (max-width: 700px), (max-height: 480px) {
+  #trail-pill { top: 86px; height: 46px; }
+  #trail-pill button { font-size: 16px; }
+  #trail-pill .tp-map svg { width: 30px; height: 30px; }
+  #trail-pill .tp-step { width: 46px; }
+  #trail-pill .tp-next span { max-width: 38vw; }
+}
+@media (max-height: 480px) and (min-width: 700px) { #trail-pill { top: 80px; } }
+
+/* --- the map --- */
+
+.tm-card { width: min(980px, 100%); max-width: none; padding: 16px 20px 20px; }
+.tm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.tm-head h2 { font-size: 26px; }
+.mb button.tm-close { width: 50px; height: 50px; display: grid; place-items: center; border: 3px solid var(--mb-ink); border-radius: 16px; background: #fff; cursor: pointer; }
+.tm-close svg { width: 24px; height: 24px; }
+.tm-map { position: relative; width: min(100%, calc((100vh - 270px) * 1.6667)); margin: 0 auto; }
+.tm-map canvas { display: block; width: 100%; height: auto; border-radius: 18px; }
+.mb .tm-map button { position: absolute; width: 8%; aspect-ratio: 1; min-width: 44px; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.tm-map button:hover { background: rgba(255, 255, 255, 0.45); }
+.tm-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.mb .tm-list button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 16px 4px 5px; border: 2.5px solid var(--mb-ink); border-radius: 24px; background: #fff; font-weight: 600; font-size: 17px; cursor: pointer; }
+.tm-list button:hover { background: #eef4ff; }
+.tm-list i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--stop); color: #fff; font-style: normal; font-weight: 700; }
+@media (max-width: 700px), (max-height: 480px) {
+  .tm-card { padding: 10px 12px 12px; border-radius: 22px; }
+  .tm-head { margin-bottom: 6px; }
+  .tm-head h2 { font-size: 20px; }
+  .mb button.tm-close { width: 44px; height: 44px; }
+  .tm-list { gap: 6px; margin-top: 8px; }
+  .mb .tm-list button { min-height: 44px; font-size: 15px; padding-right: 12px; }
+}
+
+/* A phone on its side: the list goes beside the map, or the map is a stamp. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .tm-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 30%); gap: 6px 12px; width: min(880px, 100%); }
+  .tm-head { grid-column: 1 / 3; margin: 0; }
+  .tm-map { width: min(100%, calc((100vh - 104px) * 1.6667)); }
+  .tm-list { margin: 0; max-height: calc(100vh - 104px); overflow: auto; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; }
+  .tm-veil { padding: 8px; }
+}

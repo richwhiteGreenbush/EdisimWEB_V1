@@ -1,0 +1,502 @@
+/* The top bar and its trays (Menu.js), the two cards, and the walking controls (TouchNav.js).
+   In the front pages' own style: Fredoka, an ink outline, flat bright colours, a white sticker ring.
+   Everything is scoped under .mb, #menu or #touch-nav, because HiFi loads this sheet too and the rest
+   of the app's panels keep their own dark look. */
+
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('./fonts/fredoka-latin.woff2') format('woff2');
+}
+
+/* --- shared by everything here, and by what has to keep clear of it ------------------------- */
+
+:root {
+  --mb-ink: #1e2a3a;
+  --mb-paper: #fffdf7;
+  --mb-green: #8fe0b5;
+  --mb-blue: #a3d0ff;
+  --mb-orange: #ffc46b;
+  --mb-purple: #cdb8ff;
+  --mb-yellow: #ffe07a;
+  --mb-pink: #ffb3c0;
+  --mb-btn: 80px; /* a bar button's width */
+  --nav-pad: 216px; /* the round pad, and the look control's height */
+  /* How far up from the bottom the walking controls reach. The micro:bit button, HiFi's chip, the
+     toasts and the Done chips all sit above this where they would otherwise be under a thumb. */
+  --nav-top: 132px;
+}
+
+body[data-nav='touch'] { --nav-top: calc(var(--nav-pad) + 40px); }
+
+.mb,
+.mb *,
+#touch-nav * { box-sizing: border-box; }
+
+.mb,
+#touch-nav {
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  color: var(--mb-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mb button,
+#touch-nav button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb svg,
+#touch-nav svg { display: block; }
+
+.mb [hidden] { display: none !important; }
+
+.mb button:focus-visible,
+#touch-nav button:focus-visible,
+.mb-sun:focus-within:has(:focus-visible) {
+  outline: 4px solid #2f6fe0;
+  outline-offset: 4px;
+}
+
+.mb button:disabled { opacity: 0.5; cursor: default; }
+
+/* --- the bar -------------------------------------------------------------------------------- */
+
+/* A stacking context of its own at 12, over the browser panels (5) and under the object menu (25).
+   It has no box: its children are fixed, so the sky between the two sets still takes a look-drag. */
+#menu {
+  position: relative;
+  z-index: 12;
+  transition: opacity 0.25s;
+}
+
+#menu-bar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.mb-set { display: flex; gap: 9px; pointer-events: auto; }
+
+.mb-btn {
+  position: relative;
+  width: var(--mb-btn);
+  height: 74px;
+  padding: 6px 2px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--tint, var(--mb-paper));
+  border: 3px solid var(--mb-ink);
+  border-radius: 20px;
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.85), 0 7px 0 1px rgba(30, 42, 58, 0.5);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.12s;
+}
+
+.mb-worlds { --tint: var(--mb-green); }
+.mb-models { --tint: var(--mb-blue); }
+.mb-build { --tint: var(--mb-orange); }
+.mb-look { --tint: var(--mb-purple); }
+.mb-save { --tint: var(--mb-yellow); }
+.mb-share { --tint: var(--mb-pink); }
+
+.mb-btn svg { width: 40px; height: 40px; }
+.mb-btn b { font-weight: 600; font-size: 16px; line-height: 1; letter-spacing: 0.1px; }
+.mb-btn:hover { filter: brightness(1.05) saturate(1.05); }
+
+.mb-btn:active,
+.mb-btn.is-on {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 2.5px #fff, 0 3px 0 1px rgba(30, 42, 58, 0.5);
+}
+
+/* Save's "not saved yet" dot. */
+.mb-dot {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e0455f;
+  border: 3px solid var(--mb-ink);
+}
+
+/* Hide the buttons leaves one, to bring them back. */
+#menu-show { position: fixed; top: 12px; left: 14px; display: none; }
+#menu.is-away #menu-bar { display: none; }
+#menu.is-away #menu-show { display: flex; }
+
+/* --- the trays ------------------------------------------------------------------------------- */
+
+.mb-tray {
+  position: fixed;
+  z-index: 1;
+  top: 106px;
+  max-width: calc(100vw - 28px);
+  padding: 13px 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  background: var(--mb-paper);
+  border: 3px solid var(--mb-ink);
+  border-radius: 26px;
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.85), 0 10px 26px rgba(20, 30, 45, 0.32);
+}
+
+/* The point under the open button. Menu.js sets --point. Clipped to its upper half, or it paints a
+   corner over the first tile. */
+.mb-tray::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: var(--point, 40px);
+  width: 24px;
+  height: 24px;
+  background: var(--mb-paper);
+  border: 3px solid var(--mb-ink);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 7px;
+  transform: rotate(45deg);
+  clip-path: polygon(-4px -4px, 100% -4px, -4px 100%);
+}
+
+.mb-sec h3 { margin: 0 0 8px 4px; font-weight: 600; font-size: 16px; line-height: 1.1; color: #445067; }
+.mb-tiles { display: flex; gap: 9px; align-items: stretch; }
+
+.mb-tile {
+  position: relative;
+  width: 92px;
+  height: 96px;
+  padding: 8px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--tint, #eef4fb);
+  border: 2.5px solid var(--mb-ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(30, 42, 58, 0.28);
+}
+
+.mb-tile svg { width: 50px; height: 50px; }
+.mb-tile b { font-weight: 600; font-size: 15px; line-height: 1.02; text-align: center; }
+.mb-tile:hover { filter: brightness(1.04); }
+.mb-tile:active,
+.mb-tile.is-on { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30, 42, 58, 0.28); }
+.mb-tile.is-on { background: var(--mb-yellow); }
+.mb-seg .mb-tile { width: 78px; }
+.mb-tile .mb-corner { position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; } /* opens a new tab */
+
+/* The day, painted left to right, with the real slider lying invisible over it. */
+.mb-sun {
+  position: relative;
+  width: 250px;
+  height: 96px;
+  overflow: hidden;
+  border: 2.5px solid var(--mb-ink);
+  border-radius: 18px;
+  background: linear-gradient(90deg, #33446f 0, #f59e68 17%, #8fd0f7 36%, #9adcff 50%, #8fd0f7 58%, #f28a5f 73%, #27345c 92%);
+  box-shadow: 0 4px 0 rgba(30, 42, 58, 0.28);
+}
+
+.mb-sun::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  background: #6fae5c;
+  border-top: 2.5px solid var(--mb-ink);
+}
+
+.mb-sun .mb-orb { position: absolute; z-index: 1; width: 44px; height: 44px; transform: translate(-50%, -50%); pointer-events: none; }
+.mb-sun span { position: absolute; z-index: 2; bottom: 4px; left: 9px; font-size: 13.5px; font-weight: 600; color: #12301a; }
+.mb-sun span + span { left: auto; right: 9px; }
+.mb-sun input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: none; }
+
+#menu-more { width: 330px; flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+#menu-more hr { width: 100%; margin: 2px 0; border: 0; border-top: 2.5px dashed #c9d1dc; }
+
+.mb-row {
+  width: 100%;
+  height: 66px;
+  padding: 0 18px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: var(--tint, #eef4fb);
+  border: 2.5px solid var(--mb-ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(30, 42, 58, 0.28);
+}
+
+.mb-row svg { width: 42px; height: 42px; flex: none; }
+.mb-row b { display: block; font-weight: 600; font-size: 17px; line-height: 1.1; }
+.mb-row span span { display: block; margin-top: 3px; font-weight: 500; font-size: 14px; line-height: 1.2; color: #445067; }
+.mb-row:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30, 42, 58, 0.28); }
+.mb-phone-only { display: none; }
+
+/* --- the Help and Clear cards ----------------------------------------------------------------- */
+
+.mb-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45; /* over every panel, under the toasts (50) */
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(22, 34, 52, 0.5);
+}
+
+.mb-card {
+  max-width: min(720px, 100%);
+  padding: 24px 28px 26px;
+  background: var(--mb-paper);
+  border: 3px solid var(--mb-ink);
+  border-radius: 30px;
+  box-shadow: 0 0 0 3px #fff, 0 18px 50px rgba(10, 20, 35, 0.45);
+}
+
+.mb-card h2 { margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1; }
+.mb-card p { margin: 8px 0 0; font-weight: 500; font-size: 18px; line-height: 1.35; color: #38465c; text-wrap: balance; }
+.mb-go { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
+.mb-go-middle { justify-content: center; }
+
+.mb button.mb-big {
+  height: 62px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 20px;
+  background: var(--tint, #fff);
+  border: 3px solid var(--mb-ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 rgba(30, 42, 58, 0.45);
+}
+
+.mb-big svg { width: 32px; height: 32px; }
+.mb-big:active { transform: translateY(3px); }
+
+.mb-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.mb-how div { padding: 14px 12px; text-align: center; background: var(--tint); border: 2.5px solid var(--mb-ink); border-radius: 20px; }
+.mb-how svg { width: 100%; height: 92px; margin: 0 auto 8px; }
+.mb-how b { display: block; font-weight: 600; font-size: 20px; }
+.mb-how span { display: block; margin-top: 3px; font-weight: 500; font-size: 16px; line-height: 1.25; color: #38465c; text-wrap: balance; }
+
+/* --- walking and looking ----------------------------------------------------------------------- */
+
+/* No box of its own, like #menu: the space between the two thumbs belongs to the world. */
+#touch-nav { position: relative; z-index: 15; }
+
+.tn-petal { fill: var(--mb-paper); stroke: var(--mb-ink); stroke-width: 4; stroke-linejoin: round; transition: fill 0.08s; }
+.tn-arrow { fill: none; stroke: var(--mb-ink); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+[data-key='u'] .tn-petal { fill: var(--mb-green); }
+.tn-face .is-held .tn-petal { fill: var(--mb-yellow); }
+
+#nav-pad {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: var(--nav-pad);
+  height: var(--nav-pad);
+  border-radius: 50%; /* the corners of its square are the world's, for a look-drag */
+  cursor: pointer;
+  touch-action: none;
+  filter: drop-shadow(0 6px 0 rgba(30, 42, 58, 0.4));
+}
+
+#nav-pad svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+#nav-look {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  width: calc(var(--nav-pad) * 0.36);
+  height: var(--nav-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+  touch-action: none;
+  background: var(--mb-ink);
+  border: 3.5px solid var(--mb-ink);
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 7px 0 2px rgba(30, 42, 58, 0.45);
+}
+
+#nav-look button { flex: 1; padding: 0; display: grid; place-items: center; border: 0; background: var(--mb-paper); touch-action: none; }
+#nav-look [data-look='0'] { flex: 0.78; background: var(--mb-purple); }
+#nav-look button.is-held { background: var(--mb-yellow); }
+#nav-look svg { width: 44px; height: 44px; }
+
+#nav-keys {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 46px);
+  gap: 6px;
+}
+
+#nav-keys button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  background: rgba(255, 253, 247, 0.94);
+  border: 3px solid var(--mb-ink);
+  border-radius: 13px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 4px 0 1px rgba(30, 42, 58, 0.45);
+}
+
+#nav-keys [data-key='u'] { grid-area: 1 / 2; }
+#nav-keys [data-key='l'] { grid-area: 2 / 1; }
+#nav-keys [data-key='d'] { grid-area: 2 / 2; }
+#nav-keys [data-key='r'] { grid-area: 2 / 3; }
+#nav-keys svg { width: 28px; height: 28px; }
+#nav-keys button.is-held { background: var(--mb-yellow); transform: translateY(3px); box-shadow: 0 0 0 2px #fff, 0 1px 0 1px rgba(30, 42, 58, 0.45); }
+
+/* --- what else lives in the bottom corners ------------------------------------------------------ */
+
+/* The micro:bit button (MicrobitPanel.js puts it at the bottom right, where Stages still has it). On a
+   laptop its open panel may cover the drawn keys, since the real ones are under the student's hands. On
+   a tablet the pad is the only way to walk, so the panel stands above it and scrolls. */
+body[data-nav] .mbx-root { bottom: calc(var(--nav-top) + 4px); }
+body[data-nav='keys'] .mbx-root:has(.mbx-panel:not([hidden])) { bottom: 12px; }
+/* Clear of the bar above it too, except on a screen so short that it would leave nothing to use. */
+body[data-nav='keys'] .mbx-panel { max-height: calc(100vh - 124px); }
+body[data-nav='touch'] .mbx-panel {
+  max-height: max(min(230px, calc(100vh - var(--nav-top) - 16px)), calc(100vh - var(--nav-top) - 112px));
+}
+
+/* --- while something else has the screen -------------------------------------------------------- */
+
+/* A camera rig (Cinema.js) has the student's eyes. The walking controls stay: Drive and Fly steer with
+   them. */
+body.cinema-active #menu { opacity: 0.35; }
+
+/* A Stages project is being played: its game needs the arrows and the whole view, and the camera is
+   the stage's, so there is nothing for the look control to move. */
+body.stages-playing #menu,
+body.stages-playing #nav-look { display: none; }
+
+/* --- smaller screens ---------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  #menu-bar { left: 10px; right: 10px; }
+  .mb-set { gap: 7px; }
+
+  /* The two thumb controls leave no room between them for a message. */
+  body[data-nav='touch'] #toast-host { bottom: calc(var(--nav-top) + 6px); }
+}
+
+/* Eight buttons across a small tablet. */
+@media (max-width: 780px) {
+  :root { --mb-btn: min(80px, calc((100vw - 20px - 72px) / 8)); }
+}
+
+@media (max-width: 700px), (max-height: 480px) {
+  :root { --nav-pad: 172px; }
+  .mb-btn { height: 60px; border-width: 2.5px; border-radius: 16px; }
+  .mb-btn svg { width: 32px; height: 32px; }
+  .mb-btn b { font-size: 13.5px; }
+  .mb-tray { top: 86px; }
+  .mb-tile { width: 80px; height: 88px; }
+  .mb-tile svg { width: 42px; height: 42px; }
+
+  body[data-nav='touch'] .cinema-chip,
+  body[data-nav='touch'] .stretch-done-chip { bottom: calc(var(--nav-top) + 6px); }
+  body[data-nav='touch'] #toast-host { bottom: calc(var(--nav-top) + 56px); }
+}
+
+@media (max-width: 560px) {
+  :root { --mb-btn: calc((100vw - 14px - 30px) / 7); }
+  #menu-bar { left: 7px; right: 7px; gap: 5px; }
+  .mb-set { gap: 5px; }
+  .mb-help { display: none; } /* it is in More instead */
+  .mb-phone-only { display: flex; }
+  .mb-tray { left: 7px; right: 7px; max-width: none; padding: 12px 12px 14px; }
+  #menu-more { width: auto; }
+  .mb-sec { width: 100%; }
+  .mb-sun { width: auto; flex: 1; }
+  #nav-pad { right: 12px; bottom: 14px; }
+  #nav-look { left: 12px; bottom: 14px; }
+  .mb-how { grid-template-columns: 1fr; }
+  .mb-how div { display: grid; grid-template-columns: 96px 1fr; column-gap: 12px; align-items: center; text-align: left; }
+  .mb-how svg { grid-row: 1 / 3; height: 64px; margin: 0; }
+  .mb-how b { align-self: end; }
+  .mb-how span { align-self: start; }
+}
+
+@media (max-width: 420px) {
+  :root { --mb-btn: calc((100vw - 14px - 24px) / 7); }
+  #menu-bar,
+  .mb-set { gap: 4px; }
+  .mb-btn { border-width: 2px; padding-inline: 0; }
+  .mb-btn b { font-size: 12px; letter-spacing: 0; }
+}
+
+@media (max-height: 480px) and (max-width: 760px) {
+  .mb .mb-tile b { font-size: 11.5px; }
+}
+
+/* A phone held sideways: every tray is one low row, clear of both thumbs. */
+@media (max-height: 480px) {
+  :root { --nav-pad: 158px; }
+  #nav-pad,
+  #nav-look { bottom: 14px; }
+  .mb-tray { top: 82px; padding: 9px 12px 12px; gap: 10px 14px; border-radius: 20px; flex-wrap: nowrap; }
+  .mb-sec h3 { font-size: 14px; margin-bottom: 5px; white-space: nowrap; }
+  .mb-tiles { gap: 6px; }
+  /* Build is ten tiles in one row, so on a small phone they narrow rather than run off the end. */
+  .mb-tile,
+  .mb-seg .mb-tile { width: min(66px, calc((100vw - 132px) / 10)); height: 74px; padding: 6px 1px; border-radius: 14px; }
+  .mb-tile svg { width: 34px; height: 34px; }
+  .mb-tile b { font-size: 13px; }
+  .mb-tile .mb-corner { top: 4px; right: 5px; width: 14px; height: 14px; }
+  .mb-sun { width: 170px; height: 74px; }
+  .mb-sun::after { height: 22px; }
+  .mb-sun span { bottom: 2px; font-size: 13px; }
+  .mb-sun .mb-orb { width: 34px; height: 34px; margin-top: -4px; }
+  #menu-more { width: auto; flex-direction: row; gap: 8px; }
+  #menu-more hr { display: none; }
+  .mb-row { width: 132px; height: 82px; padding: 4px; flex-direction: column; justify-content: center; gap: 5px; text-align: center; }
+  .mb-row svg { width: 34px; height: 34px; }
+  .mb-row b { font-size: 14px; }
+  .mb-row span span { display: none; }
+  .mb-card { padding: 14px 20px 16px; border-radius: 22px; }
+  .mb-card h2 { font-size: 24px; }
+  .mb-how { margin-top: 10px; }
+  .mb-how div { padding: 8px; }
+  .mb-how svg { height: 54px; }
+  .mb-how b { font-size: 17px; }
+  .mb-how span { font-size: 14px; }
+  .mb-go { margin-top: 12px; }
+  .mb button.mb-big { height: 48px; }
+
+  /* The world is wide between the thumbs, and there is no height to spare. */
+  body[data-nav='touch'] .cinema-chip,
+  body[data-nav='touch'] .stretch-done-chip { bottom: 58px; }
+  body[data-nav='touch'] #toast-host { bottom: 14px; max-width: calc(100vw - 2 * var(--nav-pad) - 48px); }
+}

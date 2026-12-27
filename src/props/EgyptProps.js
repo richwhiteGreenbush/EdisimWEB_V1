@@ -8,6 +8,7 @@ import {
   solidSurface, chain, spike, dome, ball, tube, mergeParts, tintGeometry, weather,
   smoothNoise3, roundedOutline, lensOutline, placed, put, smoothed,
 } from './LoftKit.js';
+import { feetUV, wallTile } from './Masonry.js';
 
 // Ancient Egypt -- the Giza plateau: the Great Sphinx, the three pyramids, the valley
 // temple, and the desert around them.
@@ -687,15 +688,14 @@ export function greatSphinx({ seed = 5 } = {}) {
 // different survivals of facing -- and building them from one function is what guarantees
 // their proportions stay comparable, which is the lesson.
 //
-// Built as STEPPED COURSES, not as a smooth cone. A pyramid's core is a stack of stone
-// courses and the casing that made it smooth is almost entirely gone; the steps are what
-// every photograph shows. A four-sided cone reads as a paperweight.
+// Built COURSE BY COURSE, as the Model Database's Great Pyramid beside it is: each course is a
+// ring of blocks whose outline wanders in and out a few blocks at a time, with bites quarried out
+// of the faces and collapsed corners. One flat colour a course read as a striped wedding cake, so
+// tone belongs to a run of blocks, and the joints are a texture laid in feet.
 //
-// WHAT THE REBUILD ADDS is the RUIN. The old one was 32 clean concentric boxes -- 416
-// triangles, and it read as a wedding cake. A real pyramid has: courses that are visibly
-// different heights, blocks missing from the arrises so the edges are ragged, a great apron
-// of fallen casing and rubble round the base, and a rounded worn summit. None of that is
-// expensive; all of it is what makes the thing look four and a half thousand years old.
+// A FACE MAY NOT STAND FURTHER OUT THAN THE COURSE UNDER IT, or a student looking up sees a black
+// slot of open air. `below` holds what the last course left, foot by foot, and every run is held
+// inside it.
 export function gizaPyramid({
   baseWidth = 756 * GIZA,
   height = 481 * GIZA,
@@ -706,154 +706,266 @@ export function gizaPyramid({
   entrance = true,
   rubble = true,
 } = {}) {
-  const parts = [];
   const rng = seededRandom(seed);
-  const courseH = height / courses;
+  const soup = () => ({ position: [], normal: [], uv: [], color: [] });
+  const core = soup(), casing = soup();
+  const lin = (value) => new THREE.Color(value);
+  const PALE = lin(0xc2b08c), MID = lin(0xa9966f), DARK = lin(0x84714f), FRESH = lin(0xd0c19f);
+  const GRANITE = [lin(ROCK.granite), lin(ROCK.graniteDark), lin(ROCK.granitePink)];
+  const CASING = [lin(ROCK.casing), lin(ROCK.casingWarm), lin(0xcfc4a6)];
 
-  for (let i = 0; i < courses; i++) {
-    const t = i / courses;
-    const tNext = (i + 1) / courses;
-    // Each course is the pyramid's width at its own TOP, so the block's outer face sits
-    // proud of the one above it -- which is what makes a step.
-    const w = baseWidth * (1 - tNext) + baseWidth * 0.02;
-    const y = t * height + courseH / 2;
+  // Four corners, counter-clockwise from outside: [x, y, z, u, v, shade].
+  const quad = (to, tone, a, b, c, d) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz);
+    if (l < 1e-7) return;
+    nx /= l; ny /= l; nz /= l;
+    for (const p of [a, b, c, a, c, d]) {
+      to.position.push(p[0], p[1], p[2]);
+      to.normal.push(nx, ny, nz);
+      to.uv.push(p[3], p[4]);
+      to.color.push(tone.r * p[5], tone.g * p[5], tone.b * p[5]);
+    }
+  };
+  // Side s, `a` feet along it and `o` feet out from the axis. Side 0 is +Z.
+  const plan = (s, a, o) => (s === 0 ? [a, o] : s === 1 ? [o, -a] : s === 2 ? [-a, -o] : [-o, a]);
 
-    // Courses get thinner toward the top on a real pyramid, and the colour varies course to
-    // course because the quarries did.
-    const wobble = 1 + (rng() - 0.5) * 0.02;
-    const isGranite = i < graniteCourses;
-    const shade = isGranite
-      ? (i % 2 ? ROCK.granite : ROCK.granitePink)
-      : [ROCK.coreDark, ROCK.core, ROCK.corePale, ROCK.coreLight][i % 4];
+  const slope = baseWidth / 2 / height;
+  const n = Math.max(9, Math.round(courses * 2.1));
+  const stoneTop = height * (capHeight > 0 ? 0.97 : 0.955);
+  const graniteTop = (graniteCourses / courses) * height;
+  const mean = stoneTop / n;
+  const tile = mean * 15; // feet to one repeat of the block texture
 
-    // Chamfered rather than square: four and a half thousand years of wind has taken every
-    // arris off, and a stack of sharp-edged boxes is the thing that reads as a cake.
-    const blockH = courseH * (0.94 + rng() * 0.1);
-    put(parts, extrudeOutline(
-      roundedOutline((w * wobble) / 2, (w * wobble) / 2, w * 0.012, 1), blockH,
-    ), shade, [0, y, 0], [Math.PI / 2, 0, 0]);
+  const heights = [];
+  for (let i = 0, sum = 0; i < n; i++) {
+    heights.push((1.25 - 0.5 * (i / n)) * (0.86 + rng() * 0.28) * (rng() < 0.09 ? 1.35 : 1));
+    sum += heights[i];
+    if (i === n - 1) for (let j = 0; j < n; j++) heights[j] *= stoneTop / sum;
+  }
 
-    // MISSING BLOCKS along the arrises. A pyramid's corners are its most damaged part --
-    // casing was quarried away from the edges first -- so a few notches per course, chosen
-    // from the seeded stream, break the silhouette. Without them the outline is four
-    // perfectly straight lines and no amount of texture rescues it.
-    if (i > 2 && i < courses - 2) {
-      const notches = Math.floor(rng() * 3);
-      for (let n = 0; n < notches; n++) {
-        const face = Math.floor(rng() * 4);
-        const a = (face / 4) * Math.PI * 2;
-        const along = (rng() - 0.5) * 1.5;
-        const nw = w * randomIn(rng, 0.04, 0.09);
-        // Set INTO the face: the block sits at the face plane pushed inward by most of its
-        // own depth, so what shows is a shadowed gap in the course rather than a lump.
-        const inset = w / 2 - nw * 0.34;
-        put(parts, new THREE.BoxGeometry(nw, blockH * 0.94, nw),
-          0x8a7350,
-          [Math.cos(a) * inset - Math.sin(a) * along * w * 0.42,
-            y,
-            Math.sin(a) * inset + Math.cos(a) * along * w * 0.42],
-          [0, -a, 0]);
+  // Where people came for stone: soft-edged bites, in feet along the face and up it.
+  const bites = [0, 1, 2, 3].map(() => Array.from({ length: 7 }, () => {
+    const y = Math.pow(rng(), 1.4) * stoneTop * 0.85;
+    return {
+      a: (rng() * 1.7 - 0.85) * (height - y) * slope, y,
+      ra: baseWidth * randomIn(rng, 0.03, 0.12), ry: mean * randomIn(rng, 1.6, 5), depth: mean * slope * randomIn(rng, 0.8, 2.6),
+    };
+  }));
+  const door = { a: -baseWidth * 0.03, y: height * 0.2 };
+  if (entrance) bites[0].push({ ...door, ra: baseWidth * 0.05, ry: mean * 2.6, depth: mean * slope * 2.4 });
+  const bitten = (s, a, y) => bites[s].reduce((d, b) => {
+    const k = 1 - ((a - b.a) / b.ra) ** 2 - ((y - b.y) / b.ry) ** 2;
+    return k > 0 ? Math.max(d, b.depth * Math.min(1, k * 1.7)) : d;
+  }, 0);
+
+  const cell = baseWidth / 180;
+  const at = (a) => THREE.MathUtils.clamp(Math.floor((a + baseWidth / 2) / cell), 0, 179);
+  const below = [0, 1, 2, 3].map(() => new Float32Array(180).fill(baseWidth / 2 + mean));
+  const corner = [0, 0, 0, 0].map(() => baseWidth / 2);
+  let doorFace = baseWidth / 2;
+
+  for (let i = 0, y0 = 0; i < n; i++) {
+    const h = heights[i], y1 = y0 + h, ym = y0 + h / 2;
+    const half = (height - y1) * slope;
+    const tread = h * slope;
+    const inner = Math.max(0, half - tread * 5);
+    const granite = ym < graniteTop;
+    const least = tread * 0.14;
+    // Corners lose their stone first. One may fall in at once but only grows back a little a course.
+    for (let k = 0; k < 4; k++) {
+      const lost = rng() < 0.16 ? tread * randomIn(rng, 1, 2.6) : tread * rng() * 0.5;
+      corner[k] = Math.min(corner[k] - least, half - (granite ? 0 : lost));
+    }
+    const v0 = rng(), u0 = rng();
+    const V = (y) => (y - y0) / tile + v0;
+    for (let s = 0; s < 4; s++) {
+      const left = corner[(s + 3) % 4], right = corner[s];
+      const runs = [];
+      for (let a = -left; a < right - 1e-3;) {
+        let b = a + h * (1.8 + rng() * rng() * 13);
+        if (b > right - h * 1.6) b = right;
+        const mid = (a + b) / 2;
+        const first = a === -left, last = b === right;
+        let out = half + (rng() - 0.7) * tread * (granite ? 0.3 : 0.62) - (granite ? 0 : bitten(s, mid, ym));
+        for (let c = at(a); c <= at(b); c++) out = Math.min(out, below[s][c] - least);
+        if (first) out = left;
+        if (last) out = right;
+        runs.push({ a, b, out, first, last });
+        a = b;
+      }
+      if (runs.length === 1) runs[0].out = Math.min(left, right);
+      runs.forEach((r, j) => {
+        for (let c = at(r.a); c <= at(r.b); c++) below[s][c] = r.out;
+        const roll = rng();
+        const grime = 0.9 + smoothNoise3(r.a * 0.05 + s * 9, ym * 0.07, seed) * 0.22;
+        const tone = granite ? GRANITE[Math.floor(roll * 3)].clone()
+          : roll < 0.12 ? FRESH.clone() : roll < 0.3 ? DARK.clone().lerp(MID, 0.45) : PALE.clone().lerp(MID, rng());
+        tone.multiplyScalar(grime);
+        const p = (a, o, y, u, v, k) => { const q = plan(s, a, o); return [q[0], y, q[1], u, v, k]; };
+        const U = (a) => a / tile + u0;
+        quad(core, tone, p(r.a, r.out, y0, U(r.a), V(y0), 0.74), p(r.b, r.out, y0, U(r.b), V(y0), 0.74),
+          p(r.b, r.out, y1, U(r.b), V(y1), 1.04), p(r.a, r.out, y1, U(r.a), V(y1), 1.04));
+        // The tread, dusted with sand, and mitred where two sides meet.
+        const sand = tone.clone().lerp(lin(granite ? 0xb59c86 : ROCK.sand), 0.5);
+        const deep = (a, o) => p(a, o, y1, U(a), v0 + (r.out - o) / tile, 0.9);
+        const ia = r.first ? -inner : Math.max(r.a, -inner), ib = r.last ? inner : Math.min(r.b, inner);
+        quad(core, sand, deep(r.a, r.out), deep(r.b, r.out), deep(ib, inner), deep(ia, inner));
+        const next = runs[j + 1];
+        if (next && Math.abs(next.out - r.out) > 1e-3) { // the end of the run that stands proud
+          const proud = Math.max(r.out, next.out), back = Math.min(r.out, next.out);
+          const ends = [p(r.b, proud, y0, 0.1, V(y0), 0.7), p(r.b, back, y0, 0.1 + (proud - back) / tile, V(y0), 0.7),
+            p(r.b, back, y1, 0.1 + (proud - back) / tile, V(y1), 0.92), p(r.b, proud, y1, 0.1, V(y1), 0.92)];
+          if (r.out < next.out) ends.reverse();
+          quad(core, tone, ...ends);
+        }
+        if (entrance && s === 0 && door.y >= y0 && door.y < y1 && door.a >= r.a && door.a <= r.b) doorFace = r.out;
+      });
+    }
+    y0 = y1;
+    if (i === n - 1 && capHeight <= 0) { // the platform where the summit used to be
+      const q = Math.min(...corner), t = PALE;
+      quad(core, t, [-q, y1, q, 0, 0, 1], [q, y1, q, 1, 0, 1], [q, y1, -q, 1, 1, 1], [-q, y1, -q, 0, 1, 1]);
+    }
+  }
+
+  // THE CASING THAT SURVIVES, on Khafre's top quarter: smooth, a block's depth proud of the core,
+  // and ending in a ragged edge where the quarrying stopped.
+  if (capHeight > 0) {
+    const foot = height - capHeight;
+    const proud = mean * slope * 0.75;
+    const face = (y) => (height - y) * slope + proud * Math.min(1, (height - y) / (capHeight * 0.2));
+    const rows = 13, rise = capHeight / rows;
+    for (let s = 0; s < 4; s++) {
+      const p = (a, o, y, k) => { const q = plan(s, a, o); return [q[0], y, q[1], a / tile, y / tile, k]; };
+      const blocks = 30;
+      const edge = Array.from({ length: blocks }, (_, i) => foot + rise * THREE.MathUtils.clamp((smoothNoise3(i * 0.33, s * 7, seed) - 0.5) * 5 + rng() * 1.6 - 0.8, -1.4, 3.4));
+      for (let row = -2; row < rows; row++) {
+        const ya = foot + row * rise, yb = Math.min(height, ya + rise);
+        for (let i = 0; i < blocks; i++) {
+          if (ya < edge[i] - rise * 0.5) continue;
+          const oa = face(ya), ob = face(yb);
+          const f0 = (i / blocks) * 2 - 1, f1 = ((i + 1) / blocks) * 2 - 1;
+          const tone = CASING[Math.floor(rng() * 3)].clone().multiplyScalar(0.9 + rng() * 0.12);
+          quad(casing, tone, p(f0 * oa, oa, ya, 0.97), p(f1 * oa, oa, ya, 0.97), p(f1 * ob, ob, yb, 1), p(f0 * ob, ob, yb, 1));
+          const gone = (j) => j >= 0 && j < blocks && ya < edge[j] - rise * 0.5;
+          const back = oa - proud * 1.6;
+          if (row === -2 || ya - rise < edge[i] - rise * 0.5) {
+            quad(casing, tone, p(f0 * back, back, ya, 0.5), p(f1 * back, back, ya, 0.5), p(f1 * oa, oa, ya, 0.62), p(f0 * oa, oa, ya, 0.62));
+          }
+          if (gone(i - 1)) quad(casing, tone, p(f0 * back, back, ya, 0.6), p(f0 * oa, oa, ya, 0.75), p(f0 * ob, ob, yb, 0.8), p(f0 * (ob - proud * 1.6), ob - proud * 1.6, yb, 0.6));
+          if (gone(i + 1)) quad(casing, tone, p(f1 * oa, oa, ya, 0.75), p(f1 * back, back, ya, 0.6), p(f1 * (ob - proud * 1.6), ob - proud * 1.6, yb, 0.6), p(f1 * ob, ob, yb, 0.8));
+        }
       }
     }
   }
 
-  // The surviving casing cap: a smooth four-sided pyramid on the top courses. Four radial
-  // segments on a CylinderGeometry gives flat faces, rotated 45 degrees to put its corners
-  // on the diagonals rather than its faces.
+  const geometryOf = (from) => {
+    const geo = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) {
+      geo.setAttribute(name, new THREE.Float32BufferAttribute(from[name], size));
+    }
+    return geo;
+  };
+  const blockTile = pyramidStone(seed);
+  const g = group(mesh(geometryOf(core), standard({ vertexColors: true, roughness: 0.97, map: blockTile, bumpMap: blockTile, bumpScale: 1.4 })));
   if (capHeight > 0) {
-    const capBase = baseWidth * (capHeight / height) * 1.04;
-    const cap = new THREE.CylinderGeometry(0, capBase / 2, capHeight, 4, 1);
-    cap.rotateY(Math.PI / 4);
-    cap.scale(1.005, 1, 1.005);
-    put(parts, cap, ROCK.casing, [0, height - capHeight, 0]);
-    // The ragged lower edge of the surviving casing: it did not stop in a straight line.
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2;
-      const r = capBase / 2 * (0.98 + rng() * 0.06);
-      put(parts, new THREE.BoxGeometry(capBase * 0.09, capHeight * randomIn(rng, 0.03, 0.1), capBase * 0.09),
-        rng() > 0.5 ? ROCK.casing : ROCK.casingWarm,
-        [Math.cos(a) * r, height - capHeight, Math.sin(a) * r], [0, -a, 0]);
-    }
-  } else {
-    // A pyramid with no casing has a WORN, ROUNDED, BROKEN summit -- the top thirty feet of
-    // Khufu are simply gone. A clean point is the giveaway that this is a diagram.
-    const topW = baseWidth / courses;
-    for (let i = 0; i < 7; i++) {
-      const r = topW * randomIn(rng, 0.22, 0.44);
-      put(parts, smoothed(roughenSphere(new THREE.IcosahedronGeometry(r, 2), { amount: 0.26, phase: i }), 1e-3),
-        [ROCK.core, ROCK.coreDark, ROCK.coreLight][i % 3],
-        [randomIn(rng, -topW * 0.55, topW * 0.55),
-          height - r * randomIn(rng, 0.1, 0.7),
-          randomIn(rng, -topW * 0.55, topW * 0.55)]);
-    }
+    const smooth = pyramidStone(seed + 1, true);
+    g.add(mesh(geometryOf(casing), standard({ vertexColors: true, roughness: 0.8, map: smooth })));
   }
 
-  // The entrance: a dark recess on the north face, offset from centre exactly as Khufu's
-  // is. A lintel above and a void behind, because a flat dark rectangle on a stepped wall
-  // reads as a painted patch.
+  const parts = [];
+  // The way in: a dark passage under the pair of leaning slabs that carry the weight round it.
   if (entrance) {
-    const ey = height * 0.28;
-    const ew = baseWidth * 0.045;
-    const faceX = (baseWidth * (1 - ey / height)) / 2;
-    // The dark void is set BACK into the face, and the relieving gable over it is small.
-    //
-    // The first version sized the gable slabs off `ew * 1.7` and stood them at `faceX * 1.03`
-    // -- proud of the stone -- which on Khufu made two 11ft slabs leaning off the side of
-    // the pyramid at 30 degrees. From the spawn they read as dark wedges stuck to the
-    // monument, and they were the loudest wrong thing in the world.
-    put(parts, new THREE.BoxGeometry(ew * 0.8, ew * 1.1, ew * 0.9), 0x241d15,
-      [-baseWidth * 0.03, ey, faceX * 0.94]);
+    const w = Math.max(mean * 1.7, 0.5);
+    const z = doorFace;
+    put(parts, new THREE.BoxGeometry(w, w * 1.15, mean * 2), 0x1d1711, [door.a, door.y, z - mean * 0.85]);
     for (const side of [-1, 1]) {
-      put(parts, new THREE.BoxGeometry(ew * 0.22, ew * 0.62, ew * 0.3), ROCK.granite,
-        [-baseWidth * 0.03 + side * ew * 0.22, ey + ew * 0.72, faceX * 0.97], [0, 0, side * 0.62]);
+      put(parts, extrudeOutline(roundedOutline(w * 1.05, w * 0.3, w * 0.07, 2), mean * 1.5), 0xb9a680,
+        [door.a + side * w * 0.72, door.y + w * 1.25, z - mean * 0.3], [0, 0, -side * 0.72]);
+      put(parts, extrudeOutline(roundedOutline(w * 0.24, w * 0.8, w * 0.06, 2), mean * 1.3), 0xa8946c,
+        [door.a + side * w * 0.72, door.y + w * 0.1, z - mean * 0.35]);
     }
+    put(parts, extrudeOutline(roundedOutline(w * 1.0, w * 0.2, w * 0.06, 2), mean * 1.4), 0xb09c74, [door.a, door.y + w * 0.76, z - mean * 0.3]);
   }
-
-  // THE RUBBLE APRON. Every pyramid at Giza stands in a great skirt of its own fallen
-  // casing -- at Khufu it is thirty feet deep. Without it the courses meet the sand in a
-  // clean line and the pyramid reads as having been PLACED on the desert rather than as
-  // having shed itself over four millennia. It is also what hides the bottom course's
-  // corners, which is the least convincing part of any stepped stack.
+  // Every pyramid at Giza stands in a skirt of its own fallen casing, half buried.
   if (rubble) {
-    const skirt = baseWidth * 0.5;
-    for (let i = 0; i < 90; i++) {
-      const a = rng() * Math.PI * 2;
-      // Concentrated at the base and thinning outward.
-      const spread = Math.pow(rng(), 1.8);
-      const r = skirt * (0.92 + spread * 0.30);
-      const s = baseWidth * randomIn(rng, 0.006, 0.022) * (1 - spread * 0.4);
-      // Square to the pyramid's own axes, because these are dressed blocks that fell.
-      const corner = Math.abs(Math.cos(a * 2));
-      put(parts, extrudeOutline(roundedOutline(s, s * randomIn(rng, 0.5, 0.9), s * 0.16, 1), s * randomIn(rng, 0.8, 1.6)),
-        [ROCK.casingWarm, ROCK.core, ROCK.coreDark, ROCK.sandDark][i % 4],
-        [Math.cos(a) * r, s * randomIn(rng, 0.1, 0.5), Math.sin(a) * r],
-        [randomIn(rng, -0.3, 0.3), rng() * Math.PI, randomIn(rng, -0.3, 0.3) + corner * 0.1]);
-    }
-    // A continuous low bank of sand and chips under the blocks, so they are lying IN a
-    // slope rather than scattered on a flat plane.
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2;
-      const bank = roughenSphere(new THREE.IcosahedronGeometry(baseWidth * 0.10, 2), { amount: 0.2, flatten: 0.16 });
-      bank.scale(1.5, 1, 0.8);
-      put(parts, bank, i % 2 ? ROCK.sandDark : ROCK.sand,
-        [Math.cos(a) * skirt * 1.02, 0, Math.sin(a) * skirt * 1.02], [0, -a, 0]);
+    for (let i = 0; i < 110; i++) {
+      const s = Math.floor(rng() * 4), spread = Math.pow(rng(), 1.8);
+      const size = mean * randomIn(rng, 0.35, 0.85) * (1 - spread * 0.4);
+      const [x, z] = plan(s, (rng() * 2 - 1) * baseWidth * 0.53, baseWidth * (0.5 + spread * 0.1));
+      put(parts, extrudeOutline(roundedOutline(size, size * randomIn(rng, 0.5, 0.8), size * 0.14, 2), size * randomIn(rng, 1, 2)),
+        [ROCK.casingWarm, 0xb7a47c, 0xa18d66, 0xcbb98f][i % 4], [x, size * randomIn(rng, 0, 0.45), z],
+        [randomIn(rng, -0.35, 0.35), rng() * Math.PI, randomIn(rng, -0.35, 0.35)]);
     }
   }
+  if (parts.length) g.add(mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.97, ...relief('stone', { seed: seed + 5, repeat: 2, strength: 0.5 }) })));
 
-  const geo = mergeParts(parts);
-  // Wind scour: the windward (north-west) faces are cleaner and paler, the lee faces hold
-  // sand. One directional term does what a dozen colours could not.
-  tintGeometry(geo, (p, c) => {
-    const lee = THREE.MathUtils.clamp(0.5 + (p.x + p.z) / (baseWidth * 1.6), 0, 1);
-    const n = smoothNoise3(p.x * 0.06, p.y * 0.06, p.z * 0.06);
-    const k = 0.9 + n * 0.2;
-    return [c.r * k * (1 + lee * 0.05), c.g * k * (1 + lee * 0.02), c.b * k * (1 - lee * 0.06)];
+  // The sand it stands in, banked against the lowest courses and running out to nothing.
+  if (rubble) {
+    const sand = { position: [], uv: [], color: [], index: [] };
+    const around = 120, rings = 5;
+    for (let r = 0; r <= rings; r++) {
+      for (let i = 0; i <= around; i++) {
+        const a = (i / around) * Math.PI * 2, k = r / rings;
+        const square = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+        const gust = smoothNoise3(Math.cos(a) * 3 + seed, Math.sin(a) * 3, 0.4);
+        const reach = baseWidth * (0.488 + k * (0.05 + gust * 0.09)) * THREE.MathUtils.lerp(square, Math.min(square, 1.3), k);
+        const y = mean * (0.5 + gust * 2.2) * (1 - k) ** 1.6 + (r === rings ? -0.12 : 0.03);
+        sand.position.push(Math.cos(a) * reach, y, Math.sin(a) * reach);
+        sand.uv.push(Math.cos(a) * reach * 0.12, Math.sin(a) * reach * 0.12);
+        const tone = lin(ROCK.sand).multiplyScalar(0.9 + gust * 0.18);
+        sand.color.push(tone.r, tone.g, tone.b);
+      }
+    }
+    for (let r = 0; r < rings; r++) for (let i = 0; i < around; i++) {
+      const p = r * (around + 1) + i, q = p + around + 1;
+      sand.index.push(p, p + 1, q, p + 1, q + 1, q);
+    }
+    const geo = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['uv', 2], ['color', 3]]) geo.setAttribute(name, new THREE.Float32BufferAttribute(sand[name], size));
+    geo.setIndex(sand.index); geo.computeVertexNormals();
+    g.add(mesh(geo, standard({ vertexColors: true, roughness: 1, ...relief('soil', { seed: seed + 9, repeat: 1, strength: 0.4 }) })));
+  }
+  return g;
+}
+
+// Near-white blocks for a pyramid's face: upright joints only, since a course is real geometry and
+// its level joints are too. `dressed` is the polished casing: finer, with the level joints drawn.
+function pyramidStone(seed, dressed = false) {
+  const rng = seededRandom(seed + 77);
+  const texture = canvasTexture(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#f3efe6';
+    ctx.fillRect(0, 0, w, h);
+    const dab = (x, y, r) => {
+      for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); ctx.fill(); }
+    };
+    for (let i = 0; i < 1500; i++) {
+      ctx.fillStyle = rng() > 0.5 ? `rgba(196,180,152,${0.04 + rng() * 0.08})` : `rgba(255,252,246,${0.05 + rng() * 0.08})`;
+      dab(rng() * w, rng() * h, 3 + rng() * 11);
+    }
+    if (!dressed) {
+      for (let i = 0; i < 1600; i++) {
+        const v = 130 + rng() * 70;
+        ctx.fillStyle = `rgba(${v},${v * 0.92 | 0},${v * 0.8 | 0},${0.12 + rng() * 0.3})`;
+        dab(rng() * w, rng() * h, 0.5 + rng() * rng() * 2);
+      }
+    }
+    const joints = dressed ? 6 : 8;
+    for (let j = 0; j < joints; j++) {
+      const x0 = ((j + 0.5 + (rng() - 0.5) * 0.5) / joints) * w, phase = rng() * 7, amp = dressed ? 0 : 1 + rng() * 2;
+      ctx.lineWidth = dressed ? 1.4 : 2 + rng() * 2.4;
+      ctx.strokeStyle = `rgba(82,68,50,${dressed ? 0.22 : 0.45 + rng() * 0.35})`;
+      ctx.beginPath();
+      for (let y = 0; y <= h; y += 16) ctx.lineTo(x0 + Math.sin((y / h) * Math.PI * 2 + phase) * amp, y);
+      ctx.stroke();
+      if (dressed) { ctx.beginPath(); ctx.moveTo(0, (j + 0.5) * h / joints); ctx.lineTo(w, (j + 0.5) * h / joints); ctx.stroke(); }
+    }
   });
-  return group(mesh(geo, standard({
-    vertexColors: true,
-    roughness: 0.96,
-    ...relief('stone', { seed: seed + 5, repeat: 20, strength: 0.5 }),
-  })));
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
 }
 
 // ---------------------------------------------------------------------------
@@ -1116,22 +1228,19 @@ export function mastaba({ width = 14, depth = 9, height = 5, seed = 41 } = {}) {
   const parts = [];
   const rng = seededRandom(seed);
 
-  // ONE battered solid, not four stacked boxes. The batter -- walls sloping inward -- is
-  // the defining profile of the type, and as a loft it is a smooth rake rather than a
-  // staircase.
+  // ONE battered solid, not four stacked boxes: walls that slope inward are the defining profile
+  // of the type. These stand in Khufu's own cemetery, and are faced in limestone blocks.
   const body = solidLoft([
-    { d: 0, w: width / 2, h: depth / 2, round: 0.10 },
-    { d: height * 0.55, w: (width / 2) * 0.92, h: (depth / 2) * 0.92, round: 0.11 },
-    { d: height, w: (width / 2) * 0.84, h: (depth / 2) * 0.84, round: 0.13 },
-  ], {
-    axis: 'y',
-    sides: 34,
-    samples: 22,
-    // Mudbrick courses, as shallow grooves. A mastaba's face is horizontally banded and it
-    // is the one thing that gives a plain sloping box its scale.
-    warp: (t, u, s) => grooveAt(Math.sin(t * height * 3.4 * Math.PI), 0.28, Math.min(width, depth) * 0.010),
-  });
-  put(parts, body, ROCK.mudbrick);
+    { d: 0, w: width / 2, h: depth / 2, round: 0.03 },
+    { d: height * 0.93, w: (width / 2) * 0.88, h: (depth / 2) * 0.88, round: 0.03 },
+    { d: height * 0.94, w: (width / 2) * 0.9, h: (depth / 2) * 0.9, round: 0.03 },
+    { d: height, w: (width / 2) * 0.89, h: (depth / 2) * 0.89, round: 0.04 },
+  ], { axis: 'y', sides: 40, samples: 20 });
+  const stone = wallTile({ seed, rows: 6, cols: 3, joint: 5, depth: 0.42, vary: 0.24, uneven: 0.4 });
+  const shell = feetUV(tintGeometry(mergeParts([{ geometry: body, color: 0xc4b28c }]), (p, c) => {
+    const k = 0.86 + smoothNoise3(p.x * 0.3 + seed, p.y * 0.5, p.z * 0.3) * 0.2 - Math.max(0, 1 - p.y / 1.4) * 0.1;
+    return [c.r * k, c.g * k, c.b * k];
+  }), 5.6);
 
   // The FALSE DOOR on the long face -- the whole point of a mastaba: the place the dead
   // person's spirit came and went, and where offerings were left. It is a recessed panel
@@ -1142,8 +1251,8 @@ export function mastaba({ width = 14, depth = 9, height = 5, seed = 41 } = {}) {
     for (let j = 0; j < 3; j++) {
       const k = 1 - j * 0.26;
       put(parts, new THREE.BoxGeometry(dw * k, dh * k, 0.5 - j * 0.12),
-        [ROCK.mudbrick, 0x8a6a48, 0x3a2e1f][j],
-        [-width * 0.22, dh * k / 2 + height * 0.04, depth * (0.47 - j * 0.02)]);
+        [0xcdbb94, 0xa08a66, 0x3a2e1f][j],
+        [-width * 0.22, dh * k / 2 + height * 0.04, depth * 0.47 + j * 0.16]);
     }
     // The lintel and drum roll over it.
     put(parts, new THREE.BoxGeometry(dw * 1.25, height * 0.07, 0.55),
@@ -1161,7 +1270,7 @@ export function mastaba({ width = 14, depth = 9, height = 5, seed = 41 } = {}) {
       [0, randomIn(rng, -0.4, 0.4), 0]);
   }
 
-  return group(mesh(
+  return group(mesh(shell, standard({ vertexColors: true, roughness: 0.97, map: stone, bumpMap: stone, bumpScale: 1.2 })), mesh(
     weather(mergeParts(parts), { amount: 0.14, scale: 0.22, wash: 0.24, low: 0, fade: height, seed: seed + 3, warm: 0.4 }),
     standard({ vertexColors: true, roughness: 0.98, ...relief('soil', { seed: seed + 3, repeat: 7, strength: 0.6 }) }),
   ));
@@ -1513,79 +1622,55 @@ export function solarBarque({ length = 28, seed = 27 } = {}) {
 // the generic standing sign, because a cartouche IS a nameplate and using the real device
 // to label a real monument is a better lesson than a caption.
 export function cartouchePlaque({ label = 'GIZA', sub = '', seed = 51 } = {}) {
-  const g = group();
-  const w = 8;
-  const h = 3.4;
-
-  const texture = canvasTexture(1024, 448, (ctx, cw, ch) => {
+  const w = 9.2, h = 4.6, y = 4.9;
+  const texture = canvasTexture(1024, 512, (ctx, cw, ch) => {
     const rng = seededRandom(seed);
-    ctx.fillStyle = '#d8c8a2';
+    ctx.fillStyle = '#f0e4c4';
     ctx.fillRect(0, 0, cw, ch);
-    for (let i = 0; i < 50; i++) {
-      ctx.fillStyle = `rgba(${150 + rng() * 50 | 0},${125 + rng() * 40 | 0},${88 + rng() * 30 | 0},${0.03 + rng() * 0.06})`;
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = `rgba(${150 + rng() * 50 | 0},${125 + rng() * 40 | 0},${88 + rng() * 30 | 0},${0.03 + rng() * 0.05})`;
       ctx.beginPath(); ctx.arc(randomIn(rng, 0, cw), randomIn(rng, 0, ch), randomIn(rng, 12, 70), 0, Math.PI * 2); ctx.fill();
     }
-    // The cartouche outline: a stadium, not an ellipse -- straight sides, round ends.
-    const pad = 40;
-    const r = (ch - pad * 2) / 2;
-    const ring = (lw, style) => {
-      ctx.strokeStyle = style;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(pad + r, pad);
-      ctx.lineTo(cw - pad - r, pad);
-      ctx.arc(cw - pad - r, pad + r, r, -Math.PI / 2, Math.PI / 2);
-      ctx.lineTo(pad + r, ch - pad);
-      ctx.arc(pad + r, pad + r, r, Math.PI / 2, -Math.PI / 2);
-      ctx.closePath();
-      ctx.stroke();
+    // A king's name in its cartouche: a loop of rope, with the tie-bar at one end that makes it
+    // a cartouche rather than an oval.
+    const top = 26, tall = sub ? 252 : ch - 52, r = tall / 2, pad = 52;
+    const ring = (inset, width, style) => {
+      ctx.strokeStyle = style; ctx.lineWidth = width; ctx.beginPath();
+      ctx.arc(cw - pad - r, top + r, r - inset, -Math.PI / 2, Math.PI / 2);
+      ctx.arc(pad + r, top + r, r - inset, Math.PI / 2, -Math.PI / 2);
+      ctx.closePath(); ctx.stroke();
     };
-    // Painted in Egyptian blue with a gold inner line -- a royal cartouche was gilded.
-    ring(14, hex(PIGMENT.blue));
-    ring(5, hex(PIGMENT.gold));
-    // The tie-bar at the end, which is what makes it a cartouche rather than an oval.
-    ctx.strokeStyle = hex(PIGMENT.blue);
-    ctx.lineWidth = 16;
-    ctx.beginPath();
-    ctx.moveTo(pad - 6, ch * 0.32);
-    ctx.lineTo(pad - 6, ch * 0.68);
-    ctx.stroke();
+    ring(0, 18, hex(PIGMENT.blue));
+    ring(16, 7, hex(PIGMENT.gold));
+    ctx.strokeStyle = hex(PIGMENT.blue); ctx.lineWidth = 20;
+    ctx.beginPath(); ctx.moveTo(cw - pad + 14, top + 22); ctx.lineTo(cw - pad + 14, top + tall - 22); ctx.stroke();
 
-    ctx.fillStyle = '#4a3018';
-    ctx.textAlign = 'center';
-    // Fit the label rather than trusting it: a long king's name at a fixed size runs off
-    // both ends of the oval and is clipped mid-word.
-    const inner = cw - pad * 2 - r * 2 - 40;
-    let size = sub ? 96 : 118;
-    for (let i = 0; i < 20; i++) {
-      ctx.font = `bold ${size}px Georgia, serif`;
-      if (ctx.measureText(label).width <= inner) break;
-      size *= 0.94;
-    }
-    ctx.fillText(label, cw / 2, sub ? ch * 0.5 : ch * 0.6);
+    ctx.fillStyle = '#3a2412'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const fit = (text, size, face, room) => {
+      ctx.font = `${face} ${size}px Georgia, serif`;
+      const wide = ctx.measureText(text).width;
+      if (wide > room) ctx.font = `${face} ${Math.floor(size * room / wide)}px Georgia, serif`;
+    };
+    fit(label, 158, 'bold', cw - pad * 2 - r * 0.9);
+    ctx.fillText(label, cw / 2, top + r + 6);
     if (sub) {
-      let ss = 40;
-      for (let i = 0; i < 20; i++) {
-        ctx.font = `${ss}px Georgia, serif`;
-        if (ctx.measureText(sub).width <= inner) break;
-        ss *= 0.94;
-      }
-      ctx.fillStyle = '#6b4a2c';
-      ctx.fillText(sub, cw / 2, ch * 0.7);
+      const lines = sub.split(' — ');
+      lines.forEach((line, i) => {
+        fit(line, 78, i ? 'italic' : 'bold', cw - 90);
+        ctx.fillText(line, cw / 2, lines.length > 1 ? 342 + i * 94 : 390);
+      });
     }
   });
-
-  const post = standard({ color: ROCK.granite, roughness: 0.95, ...relief('stone', { seed, repeat: 2 }) });
-  for (const side of [-1, 1]) g.add(cyl(0.28, 0.34, 4.4, post, side * (w / 2 - 0.5), 2.2, 0, 10));
-  // A moulded stone frame round the panel, so the sign is a carved tablet and not a poster.
-  const frame = mesh(
-    mouldedRing([[0, -h / 2 - 0.3], [0.3, -h / 2 - 0.2], [0.34, h / 2 + 0.2], [0, h / 2 + 0.3]], w / 2 + 0.3, 0.16),
-    standard({ color: ROCK.granitePink, roughness: 0.92, ...relief('stone', { seed: seed + 2, repeat: 3 }) }),
-    0, 4.4, 0,
-  );
-  g.add(frame);
-  const panel = signPanel(w, h, texture);
-  panel.position.set(0, 4.4, 0.2);
+  const parts = [];
+  for (const side of [-1, 1]) {
+    put(parts, new THREE.CylinderGeometry(0.3, 0.4, y + h / 2, 14), ROCK.graniteDark, [side * (w / 2 + 0.05), (y + h / 2) / 2, 0]);
+    put(parts, extrudeOutline(roundedOutline(0.26, h / 2 + 0.45, 0.12, 3), 0.6), ROCK.granitePink, [side * (w / 2 + 0.1), y, 0]);
+    put(parts, extrudeOutline(roundedOutline(w / 2 + 0.36, 0.26, 0.12, 3), 0.6), ROCK.granitePink, [0, y + side * (h / 2 + 0.2), 0]);
+  }
+  put(parts, new THREE.BoxGeometry(w, h, 0.3), ROCK.granite, [0, y, 0]);
+  const g = group(mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.92, ...relief('stone', { seed, repeat: 2 }) })));
+  const panel = signPanel(w, h, texture, { emissive: 0xffffff, emissiveIntensity: 0.22 });
+  panel.position.set(0, y, 0.17);
   g.add(panel);
   return g;
 }

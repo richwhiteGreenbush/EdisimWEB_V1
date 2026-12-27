@@ -16,6 +16,7 @@ import {
 } from '../PropKit.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { photoMap } from '../SurfaceTextures.js';
+import { faceOut } from './LoftKit.js';
 
 // "1940's New York" -- a block of Broadway at Times Square, modelled from a colour
 // photograph taken in the summer of 1949.
@@ -618,7 +619,7 @@ function sweepProfile(points, profile, {
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
   if (smooth) weldSeam(geometry, ring, samples + 1);
-  return geometry;
+  return faceOut(geometry);
 }
 
 // A closed slab lying ON a parametric surface, standing `lift` proud of it.
@@ -712,7 +713,7 @@ function surfacePatch(sample, {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
-  return geometry;
+  return faceOut(geometry);
 }
 
 // A closed outline of a rounded rectangle, for profiles and chamfers.
@@ -749,12 +750,12 @@ function chamferBox(w, h, d, chamfer = 0.12) {
 // Write the profile as a CLOSED loop (last point back at the first) and the result is a
 // closed solid; a radius of exactly 0 at an end closes it on the axis instead.
 function revolve(profile, segments = 18, start = 0, sweep = Math.PI * 2) {
-  return new THREE.LatheGeometry(
+  return faceOut(new THREE.LatheGeometry(
     profile.map(([x, y]) => new THREE.Vector2(Math.max(1e-4, x), y)),
     segments,
     start,
     sweep
-  );
+  ));
 }
 
 // Adds a part to a merge list. Every builder here works through this so a part's colour,

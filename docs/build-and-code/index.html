@@ -26,7 +26,7 @@
 <!-- The site's page counting and feedback popup, as every page in docs/ loads them. Relative, because
      docs/ is also published to GitHub Pages under a subdirectory (the home page's rule). -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 
@@ -37,7 +37,7 @@
      (WonderHalls/site/), in the Wonderhalls page's layout and the home page's look.
      It cannot live at /app/, which IS the app.
        hero          wordmark with Hazel in a hard hat, a build scene, five ways in (#start)
-       #build        1. Create Model: stretch, lift, join, render; and what else is in the box
+       #build        1. Build: stretch, lift, join, render; and what else is in the box
        #code         2. blocks, Basic Beginner and Basic Pro
        #worlds       3. the World Database: eight featured worlds, topic links
        #models       4. the Model Database: the spinning shelf, the types, Inspect
@@ -118,7 +118,7 @@
       <li>🥽 VR view</li>
     </ul>
 
-    <!-- The build scene is an inline SVG in the page's sticker-book style: a house made from Create Model's
+    <!-- The build scene is an inline SVG in the page's sticker-book style: a house made from Build's
          four shapes, the roof wrapped in the build gizmo (blue box, corner handles, green lift ball) with its
          hammer, and a robot running the program on the floating blocks, whose colours are BlockDefs.js's. -->
     <svg class="theatre" viewBox="0 54 800 376" aria-hidden="true" focusable="false">
@@ -273,7 +273,7 @@
     <div class="band-head reveal">
       <span class="chapter-num" style="--c: var(--orange);"><b>1</b>Build</span>
       <h2 id="build-title">Four shapes. <span class="hl" style="--c: var(--orange);">Endless models.</span></h2>
-      <p>Open <strong>Menu → Create Model</strong> and drop a shape on the ground: a cube, a sphere, a cylinder or a
+      <p>Open <strong>Build</strong> and drop a shape on the ground: a cube, a sphere, a cylinder or a
         pyramid. A little <strong>🔨 hammer</strong> floats over it. The hammer is the whole toolbox: stretch the piece,
         turn it, paint it, and join it to its neighbours.</p>
     </div>
@@ -317,7 +317,7 @@
       <article class="tile" style="--c: var(--green);"><span class="tile-icon" aria-hidden="true">🖥️</span><h3>Web panels in-world</h3><p>Hang a live web page or a YouTube video on any wall.</p></article>
       <article class="tile" style="--c: var(--blue);"><span class="tile-icon" aria-hidden="true">🥽</span><h3>VR view</h3><p>One menu click splits the screen for a headset or a phone viewer. Esc comes back.</p></article>
       <article class="tile" style="--c: var(--purple);"><span class="tile-icon" aria-hidden="true">💾</span><h3>Save it. Share it.</h3><p>Your world saves itself as you go. Save it as one small file, or make a link with Share My World.</p></article>
-      <article class="tile" style="--c: #3373cc;"><span class="tile-icon" aria-hidden="true">🎭</span><h3>A stage in your world</h3><p>Create Stage opens Edusim Stages. A finished project comes back as a stage that still runs.</p></article>
+      <article class="tile" style="--c: #3373cc;"><span class="tile-icon" aria-hidden="true">🎭</span><h3>A stage in your world</h3><p>Build, then 2D Stage, opens Edusim Stages. A finished project comes back as a stage that still runs.</p></article>
       <article class="tile" style="--c: #0f9fa8;"><span class="tile-icon" aria-hidden="true">📟</span><h3>Plug in a micro:bit</h3><p>Tilt it to steer, press its buttons, show pictures on its lights. No board? Use the one on screen.</p></article>
     </div>
 
@@ -379,7 +379,7 @@
     <div class="split reveal" style="--c: var(--green);">
       <figure><img src="assets/shots/world_database_panel.jpg" width="1200" height="750" loading="lazy" alt="The World Database panel inside Edusim: a search box, a grade menu, topics down the left (Start Here, Science, Coding, Nature, Animals, Space, History, Building) and world cards with Open buttons, Dinosaur Island and The Moon first." /></figure>
       <div>
-        <h3>Inside the app: Menu → World Database</h3>
+        <h3>Inside the app: Worlds</h3>
         <p>Search by topic or grade and open a world without leaving the app. If you have changed the world you are in,
           Edusim asks before it replaces it.</p>
         <p>On the web, the World Database has a page for every world, with what to find there and, for some, a lesson
@@ -402,7 +402,7 @@
     <h3 class="treasure-head reveal">A few favourites</h3>
     <div class="proj-grid proj-grid-4 reveal">
       <article class="proj" style="--c: var(--green);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_park.jpg" width="800" height="500" loading="lazy" alt="Looking through a tall stone gate marked Franklin Park, down a flagstone path lined with pink blossom trees toward a wooden bandstand." /><span class="proj-pin" aria-hidden="true">🌳</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_park.jpg" width="800" height="500" loading="lazy" alt="Looking through a tall stone gate marked Franklin Park, down a path to a stone fountain, with pink blossom trees on both sides." /><span class="proj-pin" aria-hidden="true">🌳</span></div>
         <div class="proj-body">
           <span class="proj-kicker">You start here</span>
           <h4>The Park</h4>
@@ -411,7 +411,7 @@
         </div>
       </article>
       <article class="proj" style="--c: var(--purple);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_wonderland.jpg" width="800" height="500" loading="lazy" alt="A storybook meadow under a lavender sky: Alice waves beside the path, the White Rabbit holds up a golden pocket watch, and the Mad Hatter's tea table waits on the left." /><span class="proj-pin" aria-hidden="true">🐇</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_wonderland.jpg" width="800" height="500" loading="lazy" alt="A storybook meadow under a lavender sky: Alice waves beside the path, the Mad Hatter waits at his tea table on the left, and a speech bubble on the right says I'm late!" /><span class="proj-pin" aria-hidden="true">🐇</span></div>
         <div class="proj-body">
           <span class="proj-kicker">Down the rabbit hole</span>
           <h4>Alice in Wonderland</h4>
@@ -420,11 +420,11 @@
         </div>
       </article>
       <article class="proj" style="--c: var(--blue);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_robots.jpg" width="800" height="500" loading="lazy" alt="A large turquoise robot standing on a pale concrete pad marked 1 BLIP, with a workbench and a crate of spare parts behind it." /><span class="proj-pin" aria-hidden="true">🤖</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_robots.jpg" width="800" height="500" loading="lazy" alt="A giant white and teal robot waving from a round stage in an arena, with numbered robot pads behind it and a robot workshop on the right." /><span class="proj-pin" aria-hidden="true">🤖</span></div>
         <div class="proj-body">
           <span class="proj-kicker">Five robots, five programs</span>
           <h4>Robot Challenge World</h4>
-          <p>The challenges get harder down the avenue. The paint on each pad is the path its program should trace.</p>
+          <p>The challenges get harder from pad 1 to pad 5. The paint on each pad is the path its program should trace.</p>
           <a class="proj-open" href="https://edusim3dweb.com/app/?world=35" target="_blank" rel="noopener noreferrer">Robot Challenge World <span aria-hidden="true">→</span></a>
         </div>
       </article>
@@ -438,16 +438,16 @@
         </div>
       </article>
       <article class="proj" style="--c: var(--purple);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_butterfly.jpg" width="800" height="500" loading="lazy" alt="A path between giant flower borders: coneflowers and black-eyed Susans tower overhead while a monarch and two swallowtails fly above the path." /><span class="proj-pin" aria-hidden="true">🦋</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_butterfly.jpg" width="800" height="500" loading="lazy" alt="A path between giant flower borders: coneflowers and black-eyed Susans tower overhead while butterflies fly above the path." /><span class="proj-pin" aria-hidden="true">🦋</span></div>
         <div class="proj-body">
           <span class="proj-kicker">Twelve times life size</span>
           <h4>The Butterfly Garden</h4>
-          <p>A monarch as wide as you are tall, five species in the air, and a walk from egg to butterfly.</p>
+          <p>A monarch nearly four feet across, five species in the air, and a walk from egg to butterfly.</p>
           <a class="proj-open" href="https://edusim3dweb.com/app/?world=43" target="_blank" rel="noopener noreferrer">The Butterfly Garden <span aria-hidden="true">→</span></a>
         </div>
       </article>
       <article class="proj" style="--c: var(--orange);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_solar.jpg" width="800" height="500" loading="lazy" alt="A lit walkway running into a starfield, with Earth on a plinth in front, an enormous banded Jupiter beyond it and ringed Saturn further on." /><span class="proj-pin" aria-hidden="true">🪐</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_solar.jpg" width="800" height="500" loading="lazy" alt="The glowing Sun under a starry black sky, with a path edged in light curving past it and a second Sun cut open to show its layers." /><span class="proj-pin" aria-hidden="true">🪐</span></div>
         <div class="proj-body">
           <span class="proj-kicker">Sizes are true</span>
           <h4>Solar System Walk</h4>
@@ -456,7 +456,7 @@
         </div>
       </article>
       <article class="proj" style="--c: var(--sun);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_egypt.jpg" width="800" height="500" loading="lazy" alt="The Great Sphinx seen head-on, with two pyramids of Giza rising behind it and a stela of painted hieroglyphs in the foreground." /><span class="proj-pin" aria-hidden="true">🐫</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_egypt.jpg" width="800" height="500" loading="lazy" alt="The Great Sphinx seen head-on between two tall obelisks, with the pyramids of Giza rising behind it and a stone path leading to it." /><span class="proj-pin" aria-hidden="true">🐫</span></div>
         <div class="proj-body">
           <span class="proj-kicker">c. 2500 BC</span>
           <h4>Ancient Egypt</h4>
@@ -465,11 +465,11 @@
         </div>
       </article>
       <article class="proj" style="--c: var(--red);">
-        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="A hall of giant human organ models on lit plinths: a rib cage, lungs, a red and blue heart and a stomach cut open down the front." /><span class="proj-pin" aria-hidden="true">🫀</span></div>
+        <div class="proj-shot wide"><img src="../assets/screenshots/thumbs/world_voyage.jpg" width="800" height="500" loading="lazy" alt="A giant red and blue heart under a huge rib cage, with a brain, an eye, an ear and a skeleton round a winding path and red blood cells floating overhead." /><span class="proj-pin" aria-hidden="true">🫀</span></div>
         <div class="proj-body">
           <span class="proj-kicker">Inside the human body</span>
           <h4>Fantastic Voyage</h4>
-          <p>Shrunk down, you walk in along an artery to a hall of organs, each half whole and half cut open.</p>
+          <p>Shrunk down, you stand under the ribs beside a beating heart, with giant organs all round you, some cut open.</p>
           <a class="proj-open" href="https://edusim3dweb.com/app/?world=7" target="_blank" rel="noopener noreferrer">Fantastic Voyage <span aria-hidden="true">→</span></a>
         </div>
       </article>
@@ -509,7 +509,7 @@
     <div class="split reveal" style="--c: #2db2c4;">
       <figure><img src="assets/shots/model_database_panel.jpg" width="1080" height="760" loading="lazy" alt="The Model Database panel inside Edusim: a search box, a grade menu, model types down the left, and cards for the human heart, brain, lungs, an animal cell, DNA, a skeleton, an eye and an ear, each with a Place button." /></figure>
       <div>
-        <h3>Inside the app: Menu → Model Database</h3>
+        <h3>Inside the app: Models</h3>
         <p>Press <strong>Place</strong> and the model lands where you can see it. Every one gets the hammer, so you can
           stretch it, and many come with a starter program to try.</p>
         <p>On the web, every model has a card that turns slowly, and <strong>Inspect</strong> opens it alone in a room
@@ -531,7 +531,7 @@
       <h2 id="hifi-title">The same worlds, in <span class="hl" style="--c: #ffc93c;">high fidelity</span></h2>
       <p><strong>Edusim HiFi</strong> is built for higher-end computers: a living sky that lights everything under it,
         real shadows, grass and ferns you walk through, and models rebuilt in far finer detail. Everything else is the
-        Edusim you know: the worlds, the coding, Create Model, saving and sharing.</p>
+        Edusim you know: the worlds, the coding, the building, saving and sharing.</p>
     </div>
 
     <ul class="hifi-points reveal" aria-label="What Edusim HiFi adds">
@@ -554,7 +554,7 @@
       </article>
       <article class="proj">
         <div class="proj-shot wide"><img src="../assets/screenshots/hifi_dinosaur.jpg" width="1600" height="1000" loading="lazy" alt="Tree ferns, a ginkgo and araucaria trees over a forest floor of ferns" /></div>
-        <div class="proj-body"><h4>Dinosaur Island</h4><p>Tree ferns, cycads, ginkgos and araucarias over a floor of ferns.</p>
+        <div class="proj-body"><h4>Dinosaur Island</h4><p>Tree ferns, cycads, a ginkgo and araucarias over a floor of ferns.</p>
           <a class="proj-open" href="https://edusim3dweb.com/hifi/?hifiworld=6" target="_blank" rel="noopener noreferrer">Dinosaur Island in HiFi <span aria-hidden="true">→</span></a></div>
       </article>
       <article class="proj">
@@ -603,7 +603,7 @@
           <li><b>Look before you build.</b> Walk round the Park with the arrow keys, and drag to look around.</li>
           <li><b>Read a board.</b> The activity boards in every world name an object and show the blocks to give it.</li>
           <li><b>Change one number.</b> Open a program that is already running, change a number, and press Save.</li>
-          <li><b>Keep your work.</b> <b>Menu → Save World</b> makes one small file you can open again anywhere.</li>
+          <li><b>Keep your work.</b> <b>Save</b> makes one small file you can open again anywhere.</li>
         </ol>
       </div>
     </div>
@@ -661,11 +661,11 @@
     </ul>
 
     <div class="book-row reveal">
-      <a href="../assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf" target="_blank" rel="noopener"><img src="../assets/book/cover.jpg" alt="The cover of The Official Edusim Tutorial and Projects Book, Volume 1" loading="lazy" width="600" height="900" /></a>
+      <a href="https://inventoriumlabs.com/bookstore/books/edusim-book-1.html#pdf" target="_blank" rel="noopener"><img src="../assets/book/cover.jpg" alt="The cover of The Official Edusim Tutorial and Projects Book, Volume 1" loading="lazy" width="600" height="900" /></a>
       <div>
         <h3>📗 The Official Edusim Tutorial &amp; Projects Book</h3>
         <p>Fifteen chapters of projects in full colour, free to read as a PDF. The app stays free too.</p>
-        <a class="btn btn-primary" href="../assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf" target="_blank" rel="noopener">📖 Read the book (PDF, 25&nbsp;MB) ↗</a>
+        <a class="btn btn-primary" href="https://inventoriumlabs.com/bookstore/books/edusim-book-1.html#pdf" target="_blank" rel="noopener">📖 Free PDF in the Bookstore ↗</a>
       </div>
     </div>
   </div>
@@ -691,7 +691,7 @@
       <a class="spoke sp-1" href="https://edusim3dweb.com/stages/" target="_blank" rel="noopener noreferrer" style="--c: #3373cc;">
         <span class="sp-icon" aria-hidden="true">🎭</span>
         <b>Edusim Stages</b>
-        <small>Create Stage opens it, and Convert to 3D World brings a project back as a stage that still runs</small>
+        <small>Build, then 2D Stage, opens it, and Convert to 3D World brings a project back as a stage that still runs</small>
         <span class="sp-state is-live">Here now</span>
       </a>
       <a class="spoke sp-2" href="https://edusim3dweb.com/worlds/my-links.php" target="_blank" rel="noopener noreferrer" style="--c: var(--green);">
@@ -818,7 +818,7 @@
           <ul>
             <li><a href="../guide/index.html">Hands-On Guide</a></li>
             <li><a href="../guide/teachers.html">Lesson plans</a></li>
-            <li><a href="../assets/book/The-Official-Edusim-Tutorial-and-Projects-Book-Vol-1.pdf">The book (PDF)</a></li>
+            <li><a href="https://inventoriumlabs.com/bookstore/books/edusim-book-1.html#pdf">The book</a></li>
             <li><a href="#feedback" data-edusim-feedback>💬 Share &amp; give feedback</a></li>
           </ul>
         </div>

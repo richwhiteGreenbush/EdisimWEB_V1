@@ -3,7 +3,7 @@ export default [
   {
     key: 'moon',
     title: 'The Moon',
-    tagline: 'Tranquility Base, at real size',
+    tagline: 'An Apollo landing site, at real size',
     presenter: 'toon-zed',
     accent: '#3d8bf2',
     hello: 'Hello from the Moon!',
@@ -52,7 +52,7 @@ export default [
     finds: [
       ['🚕', 'A yellow cab with whitewall tyres waits in the road'],
       ['🎬', 'Read the marquees: those films really played'],
-      ['🪧', 'A sign on the corner plaza leads back to the Library'],
+      ['🪧', 'A sign on the corner leads back to the Library'],
     ],
     code: 'Send the yellow cab down Broadway and back',
   },
@@ -73,7 +73,7 @@ export default [
   {
     key: 'pompeii',
     title: 'Ancient Pompeii',
-    tagline: '24 August, AD 79, an ordinary afternoon',
+    tagline: 'AD 79, on an ordinary afternoon',
     presenter: 'toon-riley',
     accent: '#f2a541',
     hello: 'Salve! Welcome to Pompeii.',
@@ -82,7 +82,7 @@ export default [
       ['🪨', 'Cross the street on the raised stepping stones'],
       ['🏛️', 'Visit the oldest stone amphitheatre anywhere'],
     ],
-    code: 'Raise the ash column over the forum',
+    code: 'Raise the ash cloud over the model volcano',
   },
   {
     key: 'redsquare',
@@ -121,7 +121,7 @@ export default [
     hello: 'Beep! Ready to code some robots?',
     finds: [
       ['🤖', 'Five robots, each one harder than the last'],
-      ['⚙️', 'The gear pylon is already turning'],
+      ['⚙️', 'A giant robot waves to you from the stage'],
       ['🟦', 'Each pad is painted with the path to drive'],
     ],
     code: 'Drive Turbo round the painted square',
@@ -129,13 +129,13 @@ export default [
   {
     key: 'sea',
     title: 'Under the Sea',
-    tagline: 'A coral reef thirty feet down',
+    tagline: 'A coral reef forty feet down',
     presenter: 'toon-leo',
     accent: '#3d8bf2',
     hello: 'Blub! Welcome under the sea!',
     finds: [
       ['🦈', 'Look up: a reef shark cruises high above you'],
-      ['🐙', 'An octopus sprawls on the rubble'],
+      ['⚓', 'Find a sunken ship and its treasure chest'],
       ['🪧', 'A sign out on the sand takes you back to the Park'],
     ],
     code: 'Send the shark out on patrol and back',

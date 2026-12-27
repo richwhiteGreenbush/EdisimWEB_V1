@@ -23,7 +23,7 @@ export default [
     hello: 'Welcome to Ellis Island, 1907!',
     finds: [
       ['🗽', 'Look at Liberty’s feet for a broken chain'],
-      ['🚢', 'A steamship is tied up at the pier'],
+      ['🚢', 'A steamship is waiting just off the pier'],
       ['🧳', 'Spot the baggage heaped on the dock'],
     ],
     code: 'Bring the steamship in to the pier',
@@ -45,12 +45,12 @@ export default [
   {
     key: 'greenbush',
     title: 'Greenbush Science Center',
-    tagline: 'Fifteen exhibits and five robots inside',
+    tagline: 'Fifteen exhibits and five robots to meet',
     presenter: 'toon-robo',
     accent: '#3fb37f',
     hello: 'Welcome to Greenbush!',
     finds: [
-      ['🌍', 'Spot the globe on top of the brick tower'],
+      ['🌍', 'Spot the globe on the front of the brick tower'],
       ['🚪', 'Walk in through the door under the canopy'],
       ['🤖', 'Five robots wait along the back wall'],
     ],
@@ -92,7 +92,7 @@ export default [
     accent: '#e05fc4',
     hello: 'Welcome to the lab!',
     finds: [
-      ['🔥', 'A Bunsen burner stands over a tripod'],
+      ['🔥', 'A Bunsen burner heats a beaker on a tripod'],
       ['🧪', 'A rack of test tubes in indicator colours'],
       ['🧲', 'An electromagnet holds up paper clips'],
     ],
@@ -107,10 +107,10 @@ export default [
     hello: 'Shh! Welcome to The Library.',
     finds: [
       ['📚', 'Find the Dewey Decimal signs on the stacks'],
-      ['🗄️', 'Open up the old card catalog'],
+      ['🗄️', 'Look in the open drawer of the old card catalog'],
       ['🪧', 'A billboard behind the hall leads to New York'],
     ],
-    code: 'Send the book cart back to the stacks',
+    code: 'Send the book cart along the shelves',
   },
   {
     key: 'london',
@@ -122,9 +122,9 @@ export default [
     finds: [
       ['🔔', 'Big Ben is the bell inside the tower'],
       ['🕰️', 'Read the clock: it uses IV, not IIII'],
-      ['🚌', 'Watch a London bus drive along the river'],
+      ['🚌', 'Watch a London bus drive over the bridge'],
     ],
-    code: 'Open the red bus and see it drive a square',
+    code: 'Open the red bus and see how it crosses the bridge',
   },
   {
     key: 'machupicchu',
@@ -150,7 +150,7 @@ export default [
     finds: [
       ['🚪', 'Walk in through the airlock to the dome'],
       ['🌱', 'Plants grow under lights inside the dome'],
-      ['🌪️', 'A dust devil crosses the red plain'],
+      ['🌪️', 'Dust devils wander across the red plain'],
     ],
     code: 'Fly the scout copter up, hover, and down',
   },

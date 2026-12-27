@@ -71,7 +71,7 @@ function ewd_inspect_world_json(string $raw): array
     }
 
     if (!isset($data['records']) || !is_array($data['records'])) {
-        return $fail('That file has no world records in it. Use Load World ▸ Save World in Edusim to make one.');
+        return $fail('That file has no world records in it. Press Save in Edusim to make one.');
     }
 
     $records = $data['records'];

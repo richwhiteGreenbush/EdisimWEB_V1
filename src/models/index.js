@@ -263,7 +263,12 @@ function openSightlines({ camera, blockers, x, z, ground, height, radius }) {
 //
 // The cheap scores are worked out first and the rays are only cast in that order, because a good
 // spot is usually among the first few and a raycast against merged props is not free.
-export function findPlacementSpot({ camera, registry, distance, radius, height = 0, groundHeightAt }) {
+//
+// WHERE NOTHING AHEAD WILL DO, IT LOOKS ALL ROUND. Students arrive in front of something (a gate, a building,
+// a map board), so from the spot where they are most likely to try a big model there may be no clear ground
+// ahead at any distance. With `mayTurn` the answer can carry `turn`, the bearing of a clear spot to the side or
+// behind, and the caller turns the student to face it.
+export function findPlacementSpot({ camera, registry, distance, radius, height = 0, groundHeightAt, mayTurn = false }) {
   const dir = new THREE.Vector3();
   camera.getWorldDirection(dir);
   dir.y = 0;
@@ -274,22 +279,23 @@ export function findPlacementSpot({ camera, registry, distance, radius, height =
   const bound = WORLD_BOUND_RADIUS - radius;
   const halfView = Math.atan(Math.tan(THREE.MathUtils.degToRad(35)) * Math.max(camera.aspect, 0.5));
 
-  const candidates = (bearingFrom) => {
+  const candidates = (bearingFrom, offs = [0, 12, -12, 24, -24, 36, -36], rings = [1, 1.2, 1.45, 1.75, 2.1, 2.5]) => {
     const list = [];
-    for (const [ringIndex, ring] of [1, 1.2, 1.45, 1.75, 2.1, 2.5].entries()) {
-      for (const off of [0, 12, -12, 24, -24, 36, -36]) {
+    for (const [ringIndex, ring] of rings.entries()) {
+      for (const off of offs) {
         const reach = distance * ring;
         const bearing = bearingFrom + THREE.MathUtils.degToRad(off);
         const x = camera.position.x + Math.sin(bearing) * reach;
         const z = camera.position.z + Math.cos(bearing) * reach;
         if (Math.hypot(x, z) > bound) continue;
         const outside = THREE.MathUtils.degToRad(Math.abs(off)) + Math.atan(radius / reach) > halfView;
+        const crowd = Math.min(overlapCount(scenery, x, z, radius), 4);
         const cost = (outside ? 200 : 0)
           + overlapCount(own, x, z, radius) * 300
-          + Math.min(overlapCount(scenery, x, z, radius), 4) * 30
+          + crowd * 30
           + ringIndex * 30
           + Math.abs(off) / 2;
-        list.push({ x, z, cost });
+        list.push({ x, z, cost, bearing, outside, crowd });
       }
     }
     return list;
@@ -304,20 +310,34 @@ export function findPlacementSpot({ camera, registry, distance, radius, height =
   }
   if (!list.length) return { x: camera.position.x, z: camera.position.z };
 
-  list.sort((a, b) => a.cost - b.cost);
-  let best = null;
-  for (const spot of list) {
-    if (best && spot.cost >= best.score) break;
-    const ground = groundHeightAt ? groundHeightAt(spot.x, spot.z) : 0;
-    const open = openSightlines({ camera, blockers, x: spot.x, z: spot.z, ground, height, radius });
-    const score = spot.cost + (5 - open) * 200;
-    if (!best || score < best.score) best = { x: spot.x, z: spot.z, score };
-    if (open === 5) break;
+  const seen = (spot) => openSightlines({ camera, blockers, x: spot.x, z: spot.z, ground: groundHeightAt ? groundHeightAt(spot.x, spot.z) : 0, height, radius });
+  const pick = (spots) => {
+    let best = null;
+    for (const spot of spots.sort((a, b) => a.cost - b.cost)) {
+      if (best && spot.cost >= best.score) break;
+      const open = seen(spot);
+      const score = spot.cost + (5 - open) * 200;
+      if (!best || score < best.score) best = { ...spot, open, score };
+      if (open === 5) break;
+    }
+    return best;
+  };
+  const ahead = pick(list);
+  if (!mayTurn || (ahead.open >= 4 && !ahead.outside && !ahead.crowd)) return { x: ahead.x, z: ahead.z };
+  // With clear ground to be had by turning, standing in the scenery costs more than it did: a castle in a park gate
+  // can be seen, and looks like a mistake.
+  const total = (spot) => spot.score + spot.crowd * (radius > 7 ? 110 : 40);
+  // The student will be facing whichever of these is chosen, so none of them is outside the frame. The cost of
+  // turning is the angle turned through, which keeps it to a small turn when there is a choice.
+  const round = [];
+  for (const turn of [48, -48, 72, -72, 96, -96, 120, -120, 150, -150, 180]) {
+    for (const spot of candidates(heading + THREE.MathUtils.degToRad(turn), [0], [1, 1.2, 1.45])) round.push({ ...spot, cost: spot.cost + 60 + Math.abs(turn) / 2 });
   }
-  return { x: best.x, z: best.z };
+  const aside = pick(round);
+  return aside && total(aside) < total(ahead) ? { x: aside.x, z: aside.z, turn: aside.bearing } : { x: ahead.x, z: ahead.z };
 }
 
-export async function placeCatalogModel({ id, scene, camera, registry, groundHeightAt }) {
+export async function placeCatalogModel({ id, scene, camera, registry, groundHeightAt, mayTurn = false }) {
   const entry = MODEL_BY_ID.get(id);
   const object3D = await buildCatalogModel(id);
   const scale = entry.scale ?? 1;
@@ -330,7 +350,7 @@ export async function placeCatalogModel({ id, scene, camera, registry, groundHei
   const eye = camera.position.y - groundHeightAt(camera.position.x, camera.position.z);
   const distance = framingDistance({ width: wide, height: size.y, depth: deep, eye, aspect: camera.aspect });
   const radius = Math.max(wide, deep) / 2 + 1;
-  const { x, z } = findPlacementSpot({ camera, registry, distance, radius, height: size.y, groundHeightAt });
+  const { x, z, turn } = findPlacementSpot({ camera, registry, distance, radius, height: size.y, groundHeightAt, mayTurn });
 
   // A prop's origin is its base centre, so ground height plus any hover is the whole of
   // seating it. Parts below the origin are meant to be there: an ankle in the dirt, a skirt of
@@ -346,7 +366,7 @@ export async function placeCatalogModel({ id, scene, camera, registry, groundHei
     rotation: [object3D.rotation.x, object3D.rotation.y, object3D.rotation.z],
     scale: object3D.scale.toArray(),
   });
-  return { object3D, record, tick: object3D.userData.tick };
+  return { object3D, record, tick: object3D.userData.tick, turn };
 }
 
 // One model's record, wherever it is going to stand: the panel's placement above, or the inspect

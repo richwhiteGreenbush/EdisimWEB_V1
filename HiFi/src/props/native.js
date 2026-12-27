@@ -20,24 +20,20 @@ import { LUNAR_NATIVE } from './Lunar.js';
 import { MARTIAN_NATIVE } from './Martian.js';
 import * as Turkle from './Turkle.js';
 
+// RETIRED ON PURPOSE (2026-12-26): the gate, the nature centre, the fountain, the planter, the puddingstone, the
+// blossom tree and every kind of flower had native models here until the main app's own were rebuilt and
+// overtook them. So did the Moon's experiments and plaque, and on Mars the greenhouse, the drill, the relay
+// dish and the weather mast. The bridge draws those now. A native model has to beat what it replaces or it goes.
 export const NATIVE = {
   'shade-tree': Trees.shadeTree,
   'conifer-tree': Trees.coniferTree,
-  'flowering-tree': Trees.floweringTree,
   'bench': Common.bench,
   'lamp-post': Common.lampPost,
-  'planter': Common.planter,
   'drinking-fountain': Common.drinkingFountain,
-  'park-gate': Park.parkGate,
-  'nature-centre': Park.natureCentre,
-  'stone-fountain': Park.stoneFountain,
   'park-pond': Park.parkPond,
   'pond-geese': Park.pondGeese,
   'canada-goose': Park.canadaGoose,
   'picnic-set': Park.picnicSet,
-  'puddingstone-outcrop': Park.puddingstoneOutcrop,
-  'flower-bed': Park.flowerBed,
-  'wildflowers': Park.wildflowers,
 
   // Dinosaur Island: the Cretaceous flora.
   'araucaria-tree': Flora.araucariaTree,
@@ -50,12 +46,10 @@ export const NATIVE = {
   // Machu Picchu: high-Andean scrub.
   'polylepis-tree': Trees.polylepisTree,
   'ichu-grass': Flora.ichuGrass,
-  'andean-flowers': Park.wildflowers,
   // A Rabbit's Den: the hedgerow.
   'hawthorn-tree': Trees.hawthornTree,
   'bramble-thicket': Flora.brambleThicket,
   'meadow-clump': Flora.meadowClump,
-  'meadow-flowers': Park.wildflowers,
   // The Neighborhood: street trees and clipped hedges.
   'nb-tree': Flora.nbTree,
   'nb-conifer': Flora.nbConifer,

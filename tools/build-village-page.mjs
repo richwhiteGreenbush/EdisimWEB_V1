@@ -54,7 +54,7 @@ const page = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gluten:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="guide.css" />
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 <style>
   .vk-group h3 { margin: 0.8rem 0 0.35rem; font-size: 1.05rem; }
   .vk-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.55rem; }
@@ -96,10 +96,10 @@ const page = `<!DOCTYPE html>
 
     <p class="howto"><strong>Getting there:</strong> open
       <a href="${MY_WORLD}" target="_blank" rel="noopener noreferrer">My World</a>, an empty field made for building.
-      Then tap <span class="key">☰ Menu</span> → <span class="key">Model Database</span> →
+      Then tap <span class="key">Models</span> →
       <span class="key">🏡 Build a Village</span>, pick a piece and press <span class="key">Place</span>.
       <span class="print-only">The address is <span class="mono">edusim3dweb.com/app/?world=8</span>.</span>
-      Opening a world link replaces the world you were in, so use <span class="key">Save World</span> first if you want to keep it.</p>
+      Opening a world link replaces the world you were in, so use <span class="key">Save</span> first if you want to keep it.</p>
 
     <p class="howto"><strong>Moving a piece:</strong> click the orange <span class="key">🔨</span> over it and choose
       <span class="key">Rotate/Move Shape</span>. Drag the box to slide it, and drag a ring to turn it. Everything is real size, so
@@ -161,7 +161,7 @@ ${kitRows}
       <h3>6. A day in the village</h3>
       <p>Give the <b>${title('schoolhouse')}</b> a program that starts by itself at dawn:</p>
       ${stack(['ctrl', 'when the sun comes up'], ['look', 'say "Time for school!"', 1])}
-      <p>Now open <span class="key">☰ Menu</span> → <span class="key">Look Around</span> and slide the <span class="key">Time of Day</span> from night to morning. Add other things that happen at sunset or when it gets dark. What does each job do at dusk? When your village is done, walk through it and tell someone its story, then use <span class="key">Save World</span> to keep it or to send it to a friend.</p>
+      <p>Now open <span class="key">Look</span> and slide the <span class="key">Time of Day</span> from night to morning. Add other things that happen at sunset or when it gets dark. What does each job do at dusk? When your village is done, walk through it and tell someone its story, then use <span class="key">Save</span> to keep it or to send it to a friend.</p>
     </section>
 
     <aside class="fact">

@@ -4,6 +4,10 @@ import {
   canvasTexture, signPanel, taperedTube, classicalColumn, pediment,
   seededRandom, randomIn,
 } from '../PropKit.js';
+import { reducedMotion } from '../Settings.js';
+
+// The building and the dome the world uses now. The two below them are kept for worlds already saved.
+export { capitolWestFront, capitolGreatDome } from './capitol/WestFront.js';
 
 // The United States Capitol, from the West Front looking up the Mall.
 //
@@ -228,28 +232,34 @@ export function capitolBuilding({ centreWidth = 46, wingWidth = 40, depth = 34, 
 // join two thirds of the way up is real: construction stopped for 23 years over the Civil
 // War, and the marble they went back to came from a different quarry and never matched.
 export function washingtonMonument({ height = 92, seed = 13 } = {}) {
-  const g = group();
-  const base = height * 0.101; // the real shaft is 55ft square at 555ft
+  // Its real figures: 55ft square at the foot and 34ft 5in at the top of the shaft, with a 55ft pyramid
+  // above that, on a height of 555ft. Work stopped at about 150ft.
+  const half = (feet) => (height * feet) / 555 / 2;
+  const at = (feet) => (height * feet) / 555;
+  const widthAt = (feet) => 55 - ((55 - 34.4) * feet) / 500;
   const parts = [];
-
-  const shaft = new THREE.CylinderGeometry(base * 0.72, base, height * 0.9, 4);
-  shaft.rotateY(Math.PI / 4);
-  parts.push({ geometry: shaft, color: MARBLE, position: [0, height * 0.45, 0] });
-
-  // The colour change, at exactly the height the work stopped.
-  const lower = new THREE.CylinderGeometry(base * 0.9, base * 1.004, height * 0.27, 4);
-  lower.rotateY(Math.PI / 4);
-  parts.push({ geometry: lower, color: 0xd6d0c0, position: [0, height * 0.135, 0] });
-
-  const cap = new THREE.CylinderGeometry(0, base * 0.72 * 1.42, height * 0.1, 4);
-  cap.rotateY(Math.PI / 4);
-  parts.push({ geometry: cap, color: MARBLE, position: [0, height * 0.95, 0] });
-
+  const stage = (from, to, w0, w1, color) => {
+    const g = new THREE.CylinderGeometry(half(w1) * Math.SQRT2, half(w0) * Math.SQRT2, at(to) - at(from), 4);
+    g.rotateY(Math.PI / 4);
+    parts.push({ geometry: g.toNonIndexed(), color, position: [0, (at(from) + at(to)) / 2, 0] });
+  };
+  stage(0, 152, widthAt(0), widthAt(152), 0xd8cfb8);
+  stage(152, 500, widthAt(152), widthAt(500), 0xece9e2);
+  stage(500, 555, 34.4, 0.4, 0xf0eee8);
+  // The observation windows, two to a face, just above the foot of the pyramid.
+  for (let f = 0; f < 4; f++) {
+    for (const s of [-1, 1]) {
+      const g = new THREE.BoxGeometry(at(3), at(4), at(2.6));
+      g.translate(s * at(4), at(506), half(34.4) - at(1.6));
+      g.rotateY((f * Math.PI) / 2);
+      parts.push({ geometry: g.toNonIndexed(), color: 0x2f3740 });
+    }
+  }
   // The aluminium apex -- when it was set in 1884 aluminium was a precious metal.
-  parts.push({ geometry: new THREE.ConeGeometry(base * 0.08, height * 0.02, 4), color: 0xd8dce0, position: [0, height * 1.005, 0] });
-
-  g.add(mergedMesh(parts, { roughness: 0.84, ...relief('stone', { seed, repeat: 9 }) }));
-  return g;
+  parts.push({ geometry: new THREE.ConeGeometry(at(1.6), at(4), 4).toNonIndexed(), color: 0xd8dce0, position: [0, at(555), 0] });
+  // The ring of fifty flags' plaza at its foot.
+  parts.push({ geometry: new THREE.CylinderGeometry(half(130), half(134), 0.5, 48).toNonIndexed(), color: 0xc9c4b6, position: [0, 0.25, 0] });
+  return group(mergedMesh(parts, { roughness: 0.84, ...relief('stone', { seed, repeat: 9 }) }));
 }
 
 // A long reflecting pool. The mirror is the point: it doubles the height of whatever
@@ -257,17 +267,22 @@ export function washingtonMonument({ height = 92, seed = 13 } = {}) {
 export function reflectingPool({ length = 90, width = 22, seed = 17 } = {}) {
   const g = group();
   const parts = [];
-  // Coping kerb.
-  parts.push({ geometry: new THREE.BoxGeometry(width + 3, 0.9, length + 3), color: MARBLE_SHADE, position: [0, 0.45, 0] });
-  parts.push({ geometry: new THREE.BoxGeometry(width, 0.7, length), color: 0x2f4a52, position: [0, 0.5, 0] });
+  // The coping is four lengths of stone, not one slab: a slab the size of the pool stands above its water
+  // and the pool reads as a paved terrace.
+  const kerb = 1.5;
+  for (const side of [-1, 1]) {
+    parts.push({ geometry: new THREE.BoxGeometry(kerb, 0.9, length + kerb * 2), color: MARBLE_SHADE, position: [side * (width + kerb) / 2, 0.45, 0] });
+    parts.push({ geometry: new THREE.BoxGeometry(width + 0.02, 0.9, kerb), color: MARBLE_SHADE, position: [0, 0.45, side * (length + kerb) / 2] });
+  }
+  parts.push({ geometry: new THREE.BoxGeometry(width + 0.1, 0.3, length + 0.1), color: 0x2f4a52, position: [0, 0.15, 0] });
   g.add(mergedMesh(parts, { roughness: 0.9, ...relief('stone', { seed, repeat: 5 }) }));
 
-  // The water: low roughness and high metalness is what makes it act as a mirror for the
-  // sky rather than as a flat blue rectangle.
+  // The water. There is no environment map in this app, so a mirror finish renders black: the sky it
+  // would have shown is its colour instead.
   const water = mesh(
-    new THREE.PlaneGeometry(width - 0.6, length - 0.6),
-    standard({ color: 0x86a8b8, roughness: 0.06, metalness: 0.85, transparent: true, opacity: 0.92 }),
-    0, 0.88, 0,
+    new THREE.PlaneGeometry(width + 0.04, length + 0.04),
+    standard({ color: 0x5d9cc4, roughness: 0.16, metalness: 0.12 }),
+    0, 0.66, 0,
   );
   water.rotation.x = -Math.PI / 2;
   water.castShadow = false;
@@ -279,29 +294,46 @@ export function reflectingPool({ length = 90, width = 22, seed = 17 } = {}) {
 // Placed in the open as a cutaway exhibit, since neither chamber is enterable here.
 export function chamberDesks({ rows = 5, seed = 19 } = {}) {
   const parts = [];
-  const wood = 0x6b4a2c;
+  const wood = 0x7a5230;
+  const dark = 0x553520;
+  // A solid turned to face the rostrum, `a` round from straight behind it.
+  const put = (geometry, color, a, radius, y, lx = 0) => {
+    geometry.translate(lx, y, -radius);
+    geometry.rotateY(-a);
+    parts.push({ geometry, color });
+  };
+  const span = Math.PI * 0.42;
   for (let r = 0; r < rows; r++) {
-    const radius = 8 + r * 4.2;
-    const count = 7 + r * 3;
+    const radius = 9 + r * 4.4;
+    const y = r * 0.6;
+    // The carpeted step each row stands on: a half ring, so no row stands inside another's.
+    // Three's half cylinder is open along its flat side, so a board closes it.
+    const R = radius + 2.9;
+    const carpet = r % 2 ? 0x2f4f7d : 0x345a8c;
+    parts.push({ geometry: new THREE.CylinderGeometry(R, R, y + 0.3, 40, 1, false, Math.PI / 2, Math.PI), color: carpet, position: [0, (y + 0.3) / 2, 0] });
+    parts.push({ geometry: new THREE.BoxGeometry(R * 2 - 0.02, y + 0.3, 0.2 + r * 0.02), color: carpet, position: [0, (y + 0.3) / 2, -0.08] });
+    const count = 6 + r * 3;
     for (let i = 0; i < count; i++) {
-      const a = -Math.PI * 0.42 + (i / (count - 1)) * Math.PI * 0.84;
-      const x = Math.sin(a) * radius;
-      const z = -Math.cos(a) * radius;
-      const y = r * 0.55;
-      parts.push({ geometry: new THREE.BoxGeometry(2.4, 0.24, 1.5), color: wood, position: [x, y + 2.5, z], rotation: [0, -a, 0] });
-      parts.push({ geometry: new THREE.BoxGeometry(2.4, 1.5, 0.2), color: 0x5a3d24, position: [x, y + 1.8, z - 0.65], rotation: [0, -a, 0] });
-      // Chair.
-      parts.push({ geometry: new THREE.BoxGeometry(1.5, 0.2, 1.4), color: 0x7d2f2f, position: [x + Math.sin(a) * 1.6, y + 1.6, z - Math.cos(a) * 1.6], rotation: [0, -a, 0] });
-      // The tier the row stands on.
-      if (i === 0) {
-        parts.push({ geometry: new THREE.CylinderGeometry(radius + 2.1, radius + 2.1, 0.55, 30, 1, false, -Math.PI * 0.5, Math.PI), color: 0x8a7a62, position: [0, y + 0.27, 0] });
-      }
+      const a = -span + (i / (count - 1)) * span * 2;
+      const f = y + 0.3;
+      // The desk: a sloped lid on a panelled front, with its two ends.
+      const lid = new THREE.BoxGeometry(2.7, 0.14, 1.5);
+      lid.rotateX(-0.16);
+      put(lid, wood, a, radius, f + 2.45);
+      put(new THREE.BoxGeometry(2.5, 1.5, 0.14), dark, a, radius - 0.62, f + 1.55);
+      for (const s of [-1, 1]) put(new THREE.BoxGeometry(0.14, 2.3, 1.25), dark, a, radius, f + 1.15, s * 1.18);
+      // Its chair, in red leather, facing the same way.
+      put(new THREE.BoxGeometry(1.5, 0.24, 1.35), 0x8f2f2c, a, radius + 1.75, f + 1.5);
+      const back = new THREE.BoxGeometry(1.5, 1.7, 0.2);
+      back.rotateX(0.14);
+      put(back, 0x8f2f2c, a, radius + 2.4, f + 2.3);
+      put(new THREE.CylinderGeometry(0.12, 0.5, 1.4, 10), dark, a, radius + 1.75, f + 0.7);
     }
   }
-  // The rostrum they all face.
-  parts.push({ geometry: new THREE.BoxGeometry(9, 3.2, 3.4), color: 0x5a3d24, position: [0, 1.6, 8] });
-  parts.push({ geometry: new THREE.BoxGeometry(10, 0.4, 4.2), color: wood, position: [0, 3.4, 8] });
-
+  // The rostrum they all face: three tiers, the highest at the back, and the presiding officer's chair.
+  for (const [w, h, d, z, color] of [[13, 1.2, 9, 8.6, 0x345a8c], [11, 3.4, 1.4, 5.4, dark], [11.6, 0.22, 2, 5.3, wood], [8, 5, 1.4, 8, dark], [8.6, 0.22, 2, 7.9, wood], [2.2, 6.6, 0.4, 11, 0x8f2f2c], [2.4, 3, 1.8, 10.4, dark]]) {
+    parts.push({ geometry: new THREE.BoxGeometry(w, h, d), color, position: [0, h < 0.3 ? (z < 6 ? 3.4 : 5) : h / 2, z] });
+  }
   return group(mergedMesh(parts, { roughness: 0.82, ...relief('wood', { seed, repeat: 5 }) }));
 }
 
@@ -362,14 +394,28 @@ export function flagPole({ height = 26, seed = 29 } = {}) {
       }
     }
   });
-  // A gentle wave, so it does not read as a decal on a stick.
-  const cloth = new THREE.PlaneGeometry(9.5, 5, 14, 2);
+  // It flies: a wave runs out along the cloth from the pole, held still at the pole itself.
+  const cloth = new THREE.PlaneGeometry(9.5, 5, 18, 3);
   const pos = cloth.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    pos.setZ(i, Math.sin((x + 4.75) * 0.9) * 0.55 * ((x + 4.75) / 9.5));
-  }
-  cloth.computeVertexNormals();
+  const wave = (t) => {
+    for (let i = 0; i < pos.count; i++) {
+      const u = (pos.getX(i) + 4.75) / 9.5;
+      pos.setZ(i, (Math.sin(u * 8.5 - t * 5.2) * 0.5 + Math.sin(u * 4.2 - t * 3.1 + pos.getY(i) * 0.3) * 0.34) * Math.min(1, u * 1.5));
+    }
+    pos.needsUpdate = true;
+    cloth.computeVertexNormals();
+  };
+  wave(seed);
+  cloth.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 6);
+  let clock = seed;
+  g.userData.tick = {
+    update: (dt) => {
+      if (reducedMotion()) return;
+      clock = (clock + Math.min(dt, 0.1)) % 628;
+      wave(clock);
+    },
+    dispose: () => {},
+  };
   const m = mesh(cloth, standard({ map: flag, roughness: 0.9, side: THREE.DoubleSide }), 4.9, height - 3.4, 0);
   g.add(m);
   return g;

@@ -65,7 +65,7 @@ const page = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gluten:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="guide.css" />
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 <style>
   .mc-toc { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 1rem 0 0.4rem; }
   .mc-type { margin-top: 1.6rem; }
@@ -158,8 +158,7 @@ const page = `<!DOCTYPE html>
       <button class="printbtn no-print" onclick="window.print()">🖨️ Print this page</button>
     </header>
 
-    <p class="howto"><strong>Getting there:</strong> open Edusim, tap <span class="key">☰ Menu</span> →
-      <span class="key">Model Database</span>. Search for a word or pick a type, then press
+    <p class="howto"><strong>Getting there:</strong> open Edusim, tap <span class="key">Models</span>. Search for a word or pick a type, then press
       <span class="key">Place</span>. The model lands in front of you with an orange
       <span class="key">🔨</span> floating over it. The address is <span class="mono">edusim3dweb.com/app</span>.</p>
 
@@ -185,10 +184,10 @@ const page = `<!DOCTYPE html>
 
     <h2 class="sec">A first project: your own museum</h2>
     <ol class="more">
-      <li><h4>Choose a theme</h4><p>Press <b>Clear World</b> for an empty field, or stay where you are. Then search for one topic, such as "Egypt", "space" or "music".</p></li>
+      <li><h4>Choose a theme</h4><p>Press <b>More</b>, then <b>Clear this world</b>, for an empty field, or stay where you are. Then search for one topic, such as "Egypt", "space" or "music".</p></li>
       <li><h4>Place three models</h4><p>Walk a few steps between each, so each has room to be walked around.</p></li>
       <li><h4>Label them</h4><p>Add an info sign to each. Then write one thing the sign does not say, using an activity from <a href="tutorials.html">the tutorials</a>.</p></li>
-      <li><h4>Share it</h4><p>Use <b>Save World</b> to download a file that a classmate can open, models and all.</p></li>
+      <li><h4>Share it</h4><p>Use <b>Save</b> to download a file that a classmate can open, models and all.</p></li>
     </ol>
 
     <h2 class="sec">A bigger project: your own village</h2>

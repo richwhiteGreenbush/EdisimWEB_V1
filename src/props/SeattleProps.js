@@ -7,6 +7,8 @@ import {
   chain, spike, dome, ball, tube, mergeParts, tintGeometry, weather, smoothNoise3,
   roundedOutline, lensOutline, ringPts, put, placed, smoothed,
 } from './LoftKit.js';
+import { reducedMotion } from '../Settings.js';
+import { shadeTree as leafTree, floweringTree, coniferTree } from './park/Foliage.js';
 
 // Seattle Center -- the 74-acre campus left behind by the 1962 Century 21 Exposition, with
 // the three things everybody actually goes for: the Space Needle, the International
@@ -380,6 +382,8 @@ export function internationalFountain({ seed = 62, jets = true } = {}) {
   const rng = seededRandom(seed);
   const parts = [];
   const water = [];
+  const column = [];
+  const arcs = [];
 
   const R_BERM = 36;
   const R_RIM = 26.5;
@@ -475,7 +479,7 @@ export function internationalFountain({ seed = 62, jets = true } = {}) {
     // A tall central column plus a ring of arcs leaning outward. Real jets reach 120ft; at
     // 1/3 that is 40, and a fountain whose plume is shorter than its own bowl is wide reads
     // as a garden feature rather than as the thing the campus is built around.
-    put(water, tube([[0, 5.4, 0], [0, 22, 0], [0, 34, 0], [0, 39.5, 0]],
+    put(column, tube([[0, 5.4, 0], [0, 22, 0], [0, 34, 0], [0, 39.5, 0]],
       [1.5, 0.95, 0.5, 0.06], { sides: 12 }), 0xdff2f7);
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2;
@@ -487,7 +491,7 @@ export function internationalFountain({ seed = 62, jets = true } = {}) {
       const peak = 17 + (i % 5) * 3;
       const cx = Math.cos(a);
       const cz = Math.sin(a);
-      put(water, tube([
+      put(arcs, tube([
         [cx * 4.6, 5.0, cz * 4.6],
         [cx * (4.6 + reach * 0.42), peak * 0.86, cz * (4.6 + reach * 0.42)],
         [cx * (4.6 + reach * 0.86), peak, cz * (4.6 + reach * 0.86)],
@@ -511,15 +515,32 @@ export function internationalFountain({ seed = 62, jets = true } = {}) {
     mergeParts(parts),
     standard({ vertexColors: true, roughness: 0.5, metalness: 0.34, ...relief('stone', { seed, repeat: 22 }) }),
   );
-  const pool = mesh(
-    mergeParts(water),
-    standard({
-      vertexColors: true, roughness: 0.12, metalness: 0.1,
-      transparent: true, opacity: 0.62, depthWrite: false,
-    }),
-  );
+  const wet = () => standard({
+    vertexColors: true, roughness: 0.12, metalness: 0.1,
+    transparent: true, opacity: 0.62, depthWrite: false,
+  });
+  const g = group(shell);
+  const pool = mesh(mergeParts(water), wet());
   pool.castShadow = false;
-  return group(shell, pool);
+  g.add(pool);
+  if (!jets) return g;
+  // The water DANCES, which is what the real one is famous for: the column and the ring of arcs rise and fall on
+  // their own two rhythms. Each is squashed towards the ground, so a jet always starts inside the dome and
+  // always lands where it landed before.
+  const high = mesh(mergeParts(column), wet());
+  const ring = mesh(mergeParts(arcs), wet());
+  for (const m of [high, ring]) { m.castShadow = false; g.add(m); }
+  let clock = 0;
+  g.userData.tick = {
+    update: (dt) => {
+      if (reducedMotion()) return;
+      clock = (clock + Math.min(dt, 0.1)) % (Math.PI * 200);
+      high.scale.y = 0.7 + 0.3 * Math.sin(clock * 0.9) * Math.cos(clock * 0.31);
+      ring.scale.y = 0.78 + 0.22 * Math.sin(clock * 0.62 + 1.4);
+    },
+    dispose: () => {},
+  };
+  return g;
 }
 
 // ---------------------------------------------------------------------------
@@ -1416,134 +1437,26 @@ export function sonicBloom({ seed = 62, count = 3, height = 22 } = {}) {
 // Planting
 // ---------------------------------------------------------------------------
 
-// A conifer whorl: branches sweep UP at the tip, which is the single thing that separates a
-// fir from a cone with a texture on it.
-function conifer(parts, { height, radius, colour, colourDark, rng, whorls = 9, perWhorl = 7 }) {
-  put(parts, solidLoft([
-    { d: -1, w: radius * 0.16, up: radius * 0.16, dn: radius * 0.16, round: 1.3 },
-    { d: height * 0.3, w: radius * 0.1, up: radius * 0.1, dn: radius * 0.1, round: 1.2 },
-    { d: height * 0.98, w: radius * 0.03, up: radius * 0.03, dn: radius * 0.03, round: 1.1 },
-  ], { sides: 10, samples: 10, axis: 'y' }), PLANT.cedarBark);
-
-  for (let w = 0; w < whorls; w++) {
-    const t = w / whorls;
-    const y = height * (0.16 + t * 0.8);
-    const reach = radius * (1 - Math.pow(t, 1.35)) * 0.98 + radius * 0.06;
-    for (let b = 0; b < perWhorl; b++) {
-      const a = (b / perWhorl) * Math.PI * 2 + w * 0.7;
-      const droop = -reach * 0.24 * (1 - t * 0.6);
-      const cx = Math.cos(a);
-      const cz = Math.sin(a);
-      // Each branch is a flattened solid: a bough is a spray, not a rod.
-      const g = solidSurface({
-        nu: 5, nv: 5,
-        point: (u, v) => {
-          const s = (u - 0.5) * 2;
-          const wid = Math.sin(Math.PI * Math.pow(v, 0.6)) * reach * 0.3;
-          const dy = droop * v * v + reach * 0.1 * Math.pow(v, 3);
-          return [s * wid, dy, v * reach];
-        },
-        thick: (u, v) => reach * 0.05 * Math.sin(Math.PI * v) * (1 - Math.abs(u - 0.5) * 1.2) + 0.02,
-        axis: [0, 1, 0],
-      });
-      put(parts, g, b % 3 === 0 ? colourDark : (b % 3 === 1 ? colour : PLANT.firPale),
-        [cx * reach * 0.06, y, cz * reach * 0.06], [0, Math.atan2(cx, cz), 0]);
-    }
-  }
-  void rng;
+// The three trees are the shared foliage (park/Foliage.js) at this campus's own sizes: leaves cut out of a painted
+// spray, where these were heaps of coloured balls. A tree there is sized by its height alone, so `spread` and
+// `radius` are baked into the vertices.
+function widened(tree, reach) {
+  const box = new THREE.Box3().setFromObject(tree);
+  const k = reach / Math.max(box.max.x, -box.min.x, box.max.z, -box.min.z, 0.1);
+  tree.traverse((o) => { if (o.isMesh) o.geometry.scale(k, 1, k); });
+  return tree;
 }
 
 export function douglasFir({ seed = 62, height = 46, radius = 11 } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  conifer(parts, {
-    height: height * randomIn(rng, 0.94, 1.06), radius, colour: PLANT.firMid,
-    colourDark: PLANT.firDark, rng, whorls: 14, perWhorl: 9,
-  });
-  return group(mesh(
-    mergeParts(parts),
-    standard({ vertexColors: true, roughness: 0.9, ...relief('bark', { seed, repeat: 8 }) }),
-  ));
-}
-
-// A broadleaf: crown mass first, then leaf sprays over it. Rows of leaves on a bare frame
-// read as bunting on a pole -- the shell supplies the silhouette and the sprays supply the
-// texture, and neither does the other's job.
-function broadleaf(parts, {
-  height, spread, trunkColour, canopy, rng, sprays = 46, lobes = 6,
-}) {
-  const trunkTop = height * 0.42;
-  put(parts, tube([
-    [0, -1, 0], [0, trunkTop * 0.45, 0], [0, trunkTop, 0],
-  ], [height * 0.045, height * 0.032, height * 0.024], { sides: 10 }), trunkColour);
-  // Main limbs, socketed at every node by `chain`, so no junction can be open.
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + 0.4;
-    const reach = spread * randomIn(rng, 0.4, 0.6);
-    chain(parts, trunkColour, [
-      { p: [0, trunkTop - 0.6, 0], r: height * 0.026 },
-      { p: [Math.cos(a) * reach * 0.5, trunkTop + height * 0.14, Math.sin(a) * reach * 0.5], r: height * 0.018 },
-      { p: [Math.cos(a) * reach, trunkTop + height * 0.24, Math.sin(a) * reach], r: height * 0.009 },
-    ], { sides: 8, capStart: false });
-  }
-  // MANY SMALL SPRAYS, NOT A FEW BIG ONES, and they have to be round.
-  //
-  // The first pass used 40 spheres of up to 5ft radius at 7 width segments, and a canopy
-  // built that way does not read as foliage at all -- it is a heap of faceted boulders the
-  // colour of blossom, and at 28ft from the spawn it filled half the arrival frame with
-  // them. A crown is a cloud: the individual mass has to be small enough that no single one
-  // is legible, and round enough that the ones on the silhouette do not show flats.
-  //
-  // `smoothed()` is deliberately NOT called here. It exists for PolyhedronGeometry, which is
-  // non-indexed and therefore cannot be smooth-shaded; SphereGeometry is already indexed
-  // with correct normals, so welding it again is pure cost.
-  for (let i = 0; i < sprays; i++) {
-    const a = randomIn(rng, 0, Math.PI * 2);
-    const r = spread * Math.pow(randomIn(rng, 0.05, 1), 0.5);
-    const y = trunkTop + height * randomIn(rng, 0.02, 0.46) - (r / spread) * height * 0.12;
-    const size = randomIn(rng, 0.34, 0.62) * spread * 0.3;
-    const g = ball(size, lobes);
-    g.scale(1, 0.72, 1);
-    put(parts, g, canopy[i % canopy.length], [Math.cos(a) * r, y, Math.sin(a) * r]);
-  }
+  return widened(coniferTree({ height, seed, needleColor: 0x2f6a48 }), radius);
 }
 
 export function japaneseMaple({ seed = 62, height = 15, spread = 11 } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  broadleaf(parts, {
-    height, spread, trunkColour: PLANT.bark, rng, sprays: 96, lobes: 10,
-    canopy: [PLANT.mapleRed, PLANT.mapleFlame, PLANT.mapleAmber, PLANT.mapleRed, 0x8c2a26, PLANT.mapleFlame],
-  });
-  return group(mesh(
-    mergeParts(parts),
-    standard({ vertexColors: true, roughness: 0.88, ...relief('bark', { seed, repeat: 7 }) }),
-  ));
+  return widened(leafTree({ height, seed, leafColor: seed % 2 ? 0xd2452b : 0xe0762c, trunkColor: 0x5d4a3e }), spread);
 }
 
 export function floweringCherry({ seed = 62, height = 22, spread = 15 } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  // Deeper pinks than instinct says, and some green in the mix. A cherry canopy painted in
-  // the pale pink of a single petal comes out WHITE at any distance -- a mass of blossom is
-  // much deeper than one flower, because most of what you see is the shaded inside of it.
-  broadleaf(parts, {
-    height, spread, trunkColour: PLANT.trunk, rng, sprays: 110, lobes: 10,
-    canopy: [PLANT.cherryBlossom, PLANT.cherryDeep, 0xe07ba4, PLANT.cherryDeep,
-      PLANT.cherryBlossom, 0x8fa86a],
-  });
-  // Fallen petals, which is half of what a cherry in flower looks like.
-  for (let i = 0; i < 22; i++) {
-    const a = randomIn(rng, 0, Math.PI * 2);
-    const r = randomIn(rng, 1, spread * 1.1);
-    const g = extrudeOutline(roundedOutline(randomIn(rng, 0.5, 1.3), randomIn(rng, 0.4, 1.0), 0.3, 3), 0.04);
-    put(parts, g, i % 3 ? PLANT.cherryBlossom : PLANT.cherryDeep,
-      [Math.cos(a) * r, 0.04, Math.sin(a) * r], [Math.PI / 2, randomIn(rng, 0, 3), 0]);
-  }
-  return group(mesh(
-    mergeParts(parts),
-    standard({ vertexColors: true, roughness: 0.86, ...relief('bark', { seed, repeat: 7 }) }),
-  ));
+  return widened(floweringTree({ height, seed, blossomColor: 0xf09cbf }), spread);
 }
 
 // Rhododendrons -- Washington's state flower, and what the campus is actually planted with.

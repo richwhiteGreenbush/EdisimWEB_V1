@@ -172,7 +172,8 @@ export const WIND_PROPS = new Map([
   ['douglas-fir', { top: 46, amount: 0.5 }],
   ['conifer-tree', { top: 26, amount: 0.6 }],
   ['nb-conifer', { top: 24, amount: 0.6 }],
-  ['shade-tree', { top: 24, amount: 0.8 }],
+  ['shade-tree', { top: 26, amount: 0.8 }],
+  ['red-maple', { top: 34, amount: 0.9 }],
   ['nb-tree', { top: 22, amount: 0.8 }],
   ['birch-tree', { top: 26, amount: 0.95 }],
   ['plane-tree', { top: 28, amount: 0.7 }],
@@ -199,14 +200,17 @@ export const WIND_PROPS = new Map([
 
   // Undergrowth: short, and the most flexible things in any world.
   ['fern-patch', { top: 4.5, amount: 1.5 }],
-  ['grass-clump', { top: 3.2, amount: 1.7 }],
+  ['grass-clump', { top: 46, amount: 2.2 }], // A Bug's Life: a clump is 46ft tall there, and it is the only world with one
   ['dry-grass', { top: 3.2, amount: 1.7 }],
   ['ichu-grass', { top: 3.5, amount: 1.6 }],
   ['wheat-patch', { top: 4.5, amount: 1.5 }],
   ['reed-bed', { top: 8, amount: 1.4 }],
-  ['terrace-crop', { top: 3.5, amount: 1.4 }],
+  ['terrace-crop', { top: 7.5, amount: 1.4 }],
   ['meadow-flowers', { top: 2.6, amount: 1.4 }],
   ['flower-bed', { top: 2.4, amount: 1.3 }],
+  ['wildflowers', { top: 2.2, amount: 1.3 }],
+  ['milkweed', { top: 38, amount: 1.2 }],
+  ['bee-balm', { top: 44, amount: 1.4 }],
   ['andean-flowers', { top: 2.4, amount: 1.3 }],
   ['chalk-flowers', { top: 4, amount: 1.2 }],
   ['wonder-flower', { top: 6, amount: 1.2 }],
@@ -248,5 +252,6 @@ export const WIND_PROPS = new Map([
   ['sea-fan', { top: 8, amount: 0.9 }],
   ['sea-anemone', { top: 3, amount: 1.4 }],
   ['staghorn-coral', { top: 6, amount: 0.45 }],
-  ['coral-garden', { top: 5, amount: 0.7 }],
+  ['coral-garden', { top: 12, amount: 0.7 }],
+  ['sea-weed-tall', { top: 15, amount: 2.2 }],
 ]);

@@ -114,7 +114,7 @@ export const MODELS = [
       'Mitochondria release the energy the rest of the cell runs on.',
     ],
     realSize: 'Around 10 to 30 micrometres across', shownAt: 'Enlarged thousands of times',
-    tryThis: 'Build a label for each organelle you can name using Create Model and an info sign.',
+    tryThis: 'Build a label for each organelle you can name using the Build shapes and an info sign.',
   },
   {
     id: 'dna-helix', title: 'DNA Double Helix', category: 'body', prop: 'dna-helix', scale: 0.4,
@@ -854,7 +854,7 @@ export const MODELS = [
     ],
     realSize: 'Everywhere the two astronauts walked fits inside a soccer field, about 105 by 68 m',
     shownAt: 'The plan is to scale, 1 foot to 6.5 m across and in depth, including the craters, the soccer field and the regolith in the cut face (about 4.4 m deep, a seismic estimate). The lander, flag and instruments are drawn 1.4 times larger, and the trails and field lines wider than real. The reflector and seismometer are placed from NASA site coordinates, and the flag, camera, solar wind foil and trails follow published traverse maps approximately. Everything they set up is shown at once, though the solar wind foil was packed up before they left',
-    tryThis: 'Find the end of Armstrong’s longest walk, then find the soccer field’s centre circle. How far did anyone go from the lander? Then open Look Around and lower the Time of Day to stretch the shadows, the way the low morning Sun did at the landing.',
+    tryThis: 'Find the end of Armstrong’s longest walk, then find the soccer field’s centre circle. How far did anyone go from the lander? Then press Look and lower the Time of Day to stretch the shadows, the way the low morning Sun did at the landing.',
     answer: 'About 60 m (200 ft), to the rim of Little West Crater. All of their walking fits inside the soccer field.',
   },
   {
@@ -2653,7 +2653,7 @@ export const MODELS = [
       'It contains an estimated 2.3 million stone blocks.',
     ],
     realSize: 'Originally about 481 feet tall', shownAt: 'About 1/24 of life size',
-    tryThis: 'A square base and four triangles: try building one yourself with Create Model.',
+    tryThis: 'A square base and four triangles: try building one yourself with Build.',
   },
   {
     id: 'colosseum', title: 'The Colosseum', category: 'landmarks', prop: 'colosseum', scale: 0.12, yaw: 0.3,
@@ -4228,7 +4228,7 @@ export const MODELS = [
       'Panels make no electricity at night, so a city also needs batteries or other power stations.',
     ],
     realSize: 'About 40 feet long and 20 feet deep', shownAt: 'Life size',
-    tryThis: 'Open Look Around and move the Time of Day slider. Which way should your panels face to catch the most sun?',
+    tryThis: 'Press Look and move the Time of Day slider. Which way should your panels face to catch the most sun?',
     answer: 'Toward the sun’s path across the sky, which in the United States is to the south.',
   },
   {
@@ -4315,7 +4315,7 @@ export const MODELS = [
       'A twisting shape breaks up the swirls of wind that make a tall building sway. The twist on Shanghai Tower in China cut the wind\u2019s push on it by about a quarter.',
     ],
     realSize: 'An imagined tower about 40 feet across and 170 feet tall', shownAt: 'Life size',
-    tryThis: 'Watch the solar petals on top. Move the Time of Day slider in Look Around. Which way do they need to face at noon?',
+    tryThis: 'Watch the solar petals on top. Press Look and move the Time of Day slider. Which way do they need to face at noon?',
   },
   {
     id: 'biodome-garden', title: 'Biodome Garden', category: 'futurecity', builder: 'futurehomes', grid: true, seat: true, scale: 1, grades: UP3_8,

@@ -3,10 +3,14 @@ import {
   standard, mesh, group, canvasTexture, seededRandom, randomIn, relief,
 } from '../PropKit.js';
 import {
-  solidLoft, revolve, extrudeOutline, sweepProfile, solidSurface,
-  ball, tube, chain, spike, dome, mergeParts, tintGeometry, placed, xformed,
-  roundedOutline, lensOutline, put, smoothNoise3, grooveAt,
+  solidLoft, revolve, extrudeOutline, solidSurface, ball, spike, dome, mergeParts,
+  placed, xformed, roundedOutline, lensOutline, put, smoothNoise3, grooveAt,
 } from './LoftKit.js';
+import { sweepProfile, tube, chain } from './OutwardKit.js';
+import { leafTexture, leafPuff, backlit } from './Foliage.js';
+import {
+  Sculpt, polygonize, ellipsoidP, curveP, boxP, tintVertices, lin, mix, sstep, tube as closedTube,
+} from '../models/ModelKit.js';
 
 // Alice in Wonderland -- four hero characters read at SIX FEET (Alice, the Cheshire Cat,
 // the Mad Hatter, the White Rabbit), the mad tea party they belong to, and the dream
@@ -87,8 +91,8 @@ export const WONDER = {
   ink: 0x2c2733,
   wood: 0x8a5f3c,
   woodDeep: 0x60401f,
-  bark: 0x4c3a4a,
-  barkDeep: 0x352637,
+  bark: 0x7a5a70,
+  barkDeep: 0x553c50,
   leaf: 0x3f8a55,
   leafDeep: 0x2e6b46,
   canopyTeal: 0x2f6e5e,
@@ -246,6 +250,10 @@ const mixCol = (a, b, t) => col(a).lerp(col(b), t);
 // about a fifth of her height), cornflower dress with the white pinafore painted onto
 // the SAME loft by tint -- one solid, two garments, no seam to open -- and a wave,
 // because a greeter with both arms at her sides reads as a mannequin.
+// Noise round a loft that MEETS ITSELF. smoothNoise3(t, u) does not: u = 0 and u = 1 are one line on the
+// surface with two different values, and the loft opens along it in a hairline crack.
+const roundNoise = (t, u, k, seed) => smoothNoise3(Math.cos(u * Math.PI * 2) * k + 7, Math.sin(u * Math.PI * 2) * k + 7, t + seed);
+
 export function alice({ seed = 5, height = 4.7 } = {}) {
   const rng = seededRandom(seed);
   const skin = [];   // skin + hair: soft matte
@@ -495,7 +503,7 @@ export function alice({ seed = 5, height = 4.7 } = {}) {
     chain(cloth, WONDER.stocking, [
       { p: [sx * 0.24, 2.20, 0], r: 0.095 },
       { p: [sx * 0.245, 1.35, 0.02], r: 0.082 },
-      { p: [sx * 0.24, 0.42, 0.01], r: 0.062 },
+      { p: [sx * 0.24, 0.13, 0.03], r: 0.062 }, // down INTO the shoe
     ], { sides: 12 });
     // Mary Jane: a closed little loft with a rounded toe, a strap and a buckle.
     put(cloth, solidLoft([
@@ -556,7 +564,7 @@ export function cheshireCat({ seed = 7, length = 5.6 } = {}) {
     { d: 1.55, w: 0.62, up: 0.60, dn: 0.52, b: 0.95, round: 1 },
   ], {
     sides: 56, samples: 44, axis: 'x',
-    warp: (t, u) => smoothNoise3(t * 6.5, u * 6.5, 3.1) * 0.05 - 0.025,
+    warp: (t, u) => roundNoise(t * 6.5, u, 1.1, 3.1) * 0.05 - 0.025,
   }), 0xffffff, null, null, { keepColor: true, tint: stripes(WONDER.fur) });
 
   // Haunch mound over the hip, and a folded hind paw peeking out.
@@ -574,7 +582,7 @@ export function cheshireCat({ seed = 7, length = 5.6 } = {}) {
   const HEAD_RADII = [HR * 1.14, HR * 0.94, HR * 0.80];
   put(fur, solidLoft(headStations(HR, { rows: 26, front: 0.80, wide: 1.14, tall: 0.94 }), {
     sides: 64, samples: 48, axis: 'y',
-    warp: (t, u) => smoothNoise3(t * 5.5, u * 5.5, 7.7) * 0.045 - 0.02,
+    warp: (t, u) => roundNoise(t * 5.5, u, 0.9, 7.7) * 0.045 - 0.02,
   }), 0xffffff, HC, null, {
     keepColor: true,
     tint: (p) => {
@@ -600,17 +608,20 @@ export function cheshireCat({ seed = 7, length = 5.6 } = {}) {
     }
   }
 
-  // Ears: rooted cones with pink inner studs -- BIG, the reference cat's ears are
-  // half the drama of his silhouette.
+  // Ears -- BIG, the reference cat's ears are half the drama of his silhouette. Flattened, with their
+  // roots deep in the head: a cone as wide as this stood its own open-looking base out past the crown.
   for (const sx of [-1, 1]) {
-    spike(fur, WONDER.furStripe, {
-      length: 1.15, radius: 0.44, at: [HC[0] + sx * 0.80, HC[1] + 1.22, HC[2] - 0.30],
-      rot: [-0.10, 0, sx * 0.46], sides: 10,
+    const ear = (k, z) => placed(solidLoft([
+      { d: -0.45, w: 0.50 * k, up: 0.20 * k, dn: 0.16 * k, round: 1 },
+      { d: 0.10, w: 0.47 * k, up: 0.17 * k, dn: 0.15 * k, round: 1 },
+      { d: 0.65, w: 0.28 * k, up: 0.12 * k, dn: 0.11 * k, round: 1 },
+      { d: 1.05, w: 0.10 * k, up: 0.07 * k, dn: 0.07 * k, round: 1 },
+      { d: 1.22 - (1 - k) * 0.5, w: 0.02, up: 0.02, dn: 0.02, round: 1 },
+    ], { sides: 22, samples: 18, axis: 'y' }), {
+      pos: [HC[0] + sx * 0.78, HC[1] + 0.80, HC[2] - 0.10 + z], rot: [0.06, 0, -sx * 0.34],
     });
-    stud(fur, WONDER.earPink, {
-      at: [HC[0] + sx * 0.70, HC[1] + 1.12, HC[2] - 0.04], normal: [sx * 0.28, 0.40, 1],
-      radius: 0.19, rise: 0.06, long: 1.6, sink: 0.35,
-    });
+    put(fur, ear(1, 0), WONDER.furStripe);
+    put(fur, ear(0.66, 0.085), WONDER.earPink);
   }
 
   // --- THE EYES: huge, gold, lit, with vertical slit pupils -----------------
@@ -701,16 +712,14 @@ export function cheshireCat({ seed = 7, length = 5.6 } = {}) {
         r: 0.26 - (i / 20) * 0.10,
       });
     }
-    chain(fur, 0xffffff, pts, {
-      sides: 14,
-      base: {
-        keepColor: true,
-        tint: (p) => {
-          const a = Math.atan2(p.y - C[1], p.x - C[0]);
-          const band = Math.floor(((a - a0) / (a1 - a0)) * 8);
-          const c = col(band % 2 ? WONDER.furStripe : (band % 4 === 0 ? WONDER.furRose : WONDER.fur));
-          return [c.r, c.g, c.b];
-        },
+    // One sweep, not a chain: it has no joints to socket, and both its ends are buried.
+    put(fur, tube(pts.map((q) => q.p), pts.map((q) => q.r), { sides: 16, tubular: 72 }), 0xffffff, null, null, {
+      keepColor: true,
+      tint: (p) => {
+        const a = Math.atan2(p.y - C[1], p.x - C[0]);
+        const band = Math.floor(((a - a0) / (a1 - a0)) * 8);
+        const c = col(band % 2 ? WONDER.furStripe : (band % 4 === 0 ? WONDER.furRose : WONDER.fur));
+        return [c.r, c.g, c.b];
       },
     });
     // The fluffy tip.
@@ -1047,7 +1056,7 @@ export function whiteRabbit({ seed = 13, height = 5.5 } = {}) {
   // --- head, muzzle, buck teeth ---------------------------------------------
   put(fur, solidLoft(headStations(HEAD_R, { rows: 24, front: 0.85, wide: 1.02, tall: 0.98 }), {
     sides: 56, samples: 40, axis: 'y',
-    warp: (t, u) => smoothNoise3(t * 5, u * 5, 4.4) * 0.03 - 0.015,
+    warp: (t, u) => roundNoise(t * 5, u, 0.8, 4.4) * 0.03 - 0.015,
   }), WONDER.rabbitFur, HEAD_C);
   // Muzzle: a soft wide stud low on the face; nose; split upper lip; two buck teeth.
   {
@@ -1462,7 +1471,7 @@ export function giantMushroom({
     { d: capBase + H * 0.06, w: H * 0.14, h: H * 0.14, a: stemLean, round: 1 },
   ], {
     sides: 24, samples: 20, axis: 'y',
-    warp: (t, u) => smoothNoise3(u * 2.5, t * 4, seed) * H * 0.014,
+    warp: (t, u) => roundNoise(t * 4, u, 0.5, seed) * H * 0.014,
   }), WONDER.mushroomCream);
   // The skirt ring under the cap.
   put(parts, new THREE.TorusGeometry(H * 0.145, H * 0.035, 10, 20), 0xe0d0b0,
@@ -1566,7 +1575,7 @@ export function wonderTree({
     { d: H * 0.82, w: H * 0.02, h: H * 0.02, round: 1 },
   ], {
     sides: 26, samples: 30, axis: 'y',
-    warp: (t, u) => grooveAt(((u * 5 + t * 1.2) % 1) - 0.5, 0.13, H * 0.012) + smoothNoise3(u * 4, t * 7, seed) * H * 0.008,
+    warp: (t, u) => grooveAt(((u * 5 + t * 1.2) % 1) - 0.5, 0.13, H * 0.012) + roundNoise(t * 7, u, 0.7, seed) * H * 0.008,
   }), 0xffffff, null, null, {
     keepColor: true,
     tint: (p) => {
@@ -1607,37 +1616,31 @@ export function wonderTree({
     ], { sides: 8 });
   }
 
+  const leaves = [];
   if (canopy !== 'bare') {
-    const base = canopy === 'blossom' ? WONDER.blossom : WONDER.canopyTeal;
-    const deep = canopy === 'blossom' ? WONDER.blossomDeep : 0x224f42;
-    const crownTint = {
-      keepColor: true,
-      tint: (p) => {
-        const k = smoothNoise3(p.x * 0.9 + seed, p.y * 0.9, p.z * 0.9);
-        const c = mixCol(deep, base, 0.35 + k * 0.65);
-        return [c.r, c.g, c.b];
-      },
-    };
+    const [deep, lit] = canopy === 'blossom' ? [0xf79ac8, 0xfff0f7] : [0x35937c, 0x93e6c4];
     // Puffs pulled IN toward the crown so every pair overlaps -- a canopy of separate
     // balls with daylight between them is a bunch of balloons, not a tree -- plus one
-    // central mass that bridges the trunk top into the cluster.
-    for (const e of limbEnds) {
-      const rr = H * randomIn(rng, 0.18, 0.24);
-      put(parts, ball(rr, 20), 0xffffff, [e[0] * 0.68, e[1] - rr * 0.08, e[2] * 0.68], null, {
-        scale: [1.2, 0.85, 1.15], ...crownTint,
-      });
+    // central mass that bridges the trunk top into the cluster, and small ones to break its outline.
+    limbEnds.forEach((e, k) => leafPuff(leaves, rng, [e[0] * 0.68, e[1] - H * 0.015, e[2] * 0.68], H * randomIn(rng, 0.2, 0.255), 0.8, seed + k, deep, lit));
+    leafPuff(leaves, rng, [0, H * 0.80, 0], H * 0.255, 0.78, seed + 5, deep, lit);
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.39996 + twist, d = H * (0.13 + 0.02 * i), rr = H * randomIn(rng, 0.09, 0.13);
+      leafPuff(leaves, rng, [Math.cos(a) * d, H * (1.0 - 0.018 * i), Math.sin(a) * d], rr, 0.85, seed + i * 1.7, deep, lit);
     }
-    put(parts, ball(H * 0.21, 20), 0xffffff, [0, H * 0.80, 0], null, {
-      scale: [1.25, 0.9, 1.2], ...crownTint,
-    });
   }
   // Moss skirt at the base.
   put(parts, ball(H * 0.11, 14), WONDER.leafDeep, [0, 0, 0], null, { scale: [1.5, 0.3, 1.5] });
 
-  return group(mesh(mergeParts(parts), standard({
+  const g = group(mesh(mergeParts(parts), standard({
     vertexColors: true, roughness: 0.85, metalness: 0,
     ...relief('bark', { seed, repeat: 4, strength: 0.8 }),
   })));
+  if (leaves.length) {
+    const map = leafTexture(seed);
+    g.add(mesh(backlit(mergeParts(leaves), 1.4), standard({ vertexColors: true, map, bumpMap: map, bumpScale: 2.5, roughness: 0.9 })));
+  }
+  return g;
 }
 
 // A giant dreaming flower: a curved stem, two leaf blades with real thickness, and a
@@ -1729,17 +1732,10 @@ export function roseBush({ seed = 43, size = 3.2, painted = false } = {}) {
   const parts = [];
   const R = size / 2;
 
-  // The bush body: three overlapping lumpy balls.
-  for (const [dx, dz, rr] of [[-R * 0.4, 0, R * 0.75], [R * 0.42, R * 0.15, R * 0.68], [0, -R * 0.3, R * 0.7]]) {
-    put(parts, ball(rr, 18), 0xffffff, [dx, rr * 0.75, dz], null, {
-      keepColor: true,
-      tint: (p) => {
-        const k = smoothNoise3(p.x * 1.4 + seed, p.y * 1.4, p.z * 1.4);
-        const c = mixCol(WONDER.leafDeep, WONDER.hedge, 0.3 + k * 0.7);
-        return [c.r, c.g, c.b];
-      },
-    });
-  }
+  // The bush body: three overlapping masses of leaves.
+  const leaves = [];
+  [[-R * 0.4, 0, R * 0.75], [R * 0.42, R * 0.15, R * 0.68], [0, -R * 0.3, R * 0.7]]
+    .forEach(([dx, dz, rr], k) => leafPuff(leaves, rng, [dx, rr * 0.75, dz], rr, 1, seed + k, 0x23603a, 0x63b05c));
   // Roses: a swirl-tinted ball with a five-stud petal collar, seated on the bush.
   const roses = 8;
   for (let i = 0; i < roses; i++) {
@@ -1782,9 +1778,11 @@ export function roseBush({ seed = 43, size = 3.2, painted = false } = {}) {
       radius: 0.06, rise: 0.05, sink: 0.3, detail: 6,
     });
   }
-  return group(mesh(mergeParts(parts), standard({
-    vertexColors: true, roughness: 0.8, ...relief('soil', { seed, repeat: 5, strength: 0.5 }),
-  })));
+  const map = leafTexture(seed);
+  return group(
+    mesh(mergeParts(leaves), standard({ vertexColors: true, map, bumpMap: map, bumpScale: 4, roughness: 0.9 })),
+    mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.8 })),
+  );
 }
 
 // A run of clipped hedge with heart finials -- the Queen's garden wall.
@@ -1800,7 +1798,7 @@ export function heartHedge({ seed = 47, length = 9, height = 3.2 } = {}) {
     { d: hl, w: 0.02, up: 0.02, dn: 0.02, round: 0.6 },
   ], {
     sides: 30, samples: 30, axis: 'x',
-    warp: (t, u) => smoothNoise3(t * 9 + seed, u * 3.2, 2.2) * 0.10 - 0.05,
+    warp: (t, u) => roundNoise(t * 9, u, 0.6, seed) * 0.10 - 0.05,
   }), 0xffffff, [0, height * 0.52, 0], null, {
     keepColor: true,
     tint: (p) => {
@@ -1831,74 +1829,58 @@ export function heartHedge({ seed = 47, length = 9, height = 3.2 } = {}) {
 // THE SET
 // ---------------------------------------------------------------------------
 
-// The rabbit hole: a grassy mound built VOID FIRST -- the dark recess is five real
-// faces, the mound is placed around it, and a little arched door with a brass knob
-// stands open at the back of the dark, going down.
+// The rabbit hole: a grassy bank with a real mouth sculpted out of it, and a small arched door with a
+// brass knob standing ajar beside the dark, going down.
 export function rabbitHole({ seed = 53, width = 7 } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  const R = width / 2;
-
-  // THE OPENING IS BUILT FORWARD, NOT CARVED BACK -- the Machu Picchu niche rule. The
-  // funnel warped into the mound below shades the approach, but what actually reads as
-  // "hole" from thirty feet is a near-black ARCH standing inside it, with the tiny
-  // door ajar on its face and a dark tongue of floor running out of it.
-  const VW = R * 0.40;
-  const VH = R * 0.52;
-  const dark = 0x120d16;
-  const archPts = [
-    [-VW * 1.1, 0], [VW * 1.1, 0], [VW * 1.1, VH * 1.15], [VW * 0.7, VH * 1.75],
-    [0, VH * 2.0], [-VW * 0.7, VH * 1.75], [-VW * 1.1, VH * 1.15],
-  ];
-  put(parts, extrudeOutline(archPts, 0.16), dark, [0, 0, -R * 0.05]);
-  put(parts, new THREE.BoxGeometry(VW * 2, 0.1, R * 0.9), dark, [0, 0.03, R * 0.30], [-0.16, 0, 0]);
-  // The tiny door, ajar on the face of the dark.
-  const doorPts = [[-0.5, 0], [0.5, 0], [0.5, 0.75], [0.35, 1.05], [0, 1.18], [-0.35, 1.05], [-0.5, 0.75]];
-  put(parts, extrudeOutline(doorPts, 0.09), WONDER.wood, [0.35, 0.02, -R * 0.05 + 0.16], [0, -0.4, 0]);
-  stud(parts, WONDER.gold, { at: [0.12, 0.55, -R * 0.05 + 0.24], normal: [-0.3, 0.1, 1], radius: 0.055, rise: 0.05, sink: 0.3, detail: 8 });
-
-  // The mound around the void: a TALL rounded hummock with the mouth bitten into its
-  // FACE. Height matters: at 0.7R the opening had nowhere to live but the top, and the
-  // whole thing read as a bunker.
-  put(parts, solidLoft([
-    { d: -R, w: 0.03, h: 0.03, round: 0.8 },
-    { d: -R * 0.55, w: R * 0.85, up: R * 0.88, dn: R * 0.4, round: 0.68 },
-    { d: R * 0.1, w: R, up: R * 1.0, dn: R * 0.4, round: 0.66 },
-    { d: R * 0.68, w: R * 0.68, up: R * 0.66, dn: R * 0.4, round: 0.72 },
-    { d: R, w: 0.03, h: 0.03, round: 0.8 },
-  ], {
-    sides: 44, samples: 30, axis: 'x',
-    warp: (t, u) => {
-      // The mouth: a deep bite where the mound faces +Z at ground level.
-      const local = { t: (t - 0.5) * 2 };
-      const uu = Math.min(Math.abs(u), Math.abs(u - 1));
-      const mouth = Math.exp(-(uu ** 2) / 0.013) * Math.exp(-(local.t ** 2) / 0.2);
-      return smoothNoise3(t * 5, u * 5, seed) * R * 0.05 - mouth * R * 0.82;
-    },
-  }), 0xffffff, [0, 0, -R * 0.22], null, {
-    keepColor: true,
-    tint: (p) => {
-      const soil = p.y < 0.9 && p.z > -0.4;
-      const k = smoothNoise3(p.x * 1.1, p.y * 1.1, p.z * 1.1 + seed);
-      const c = soil ? mixCol(0x4a3524, 0x6b5138, k) : mixCol(WONDER.leafDeep, WONDER.hedge, 0.25 + k * 0.75);
-      return [c.r, c.g, c.b];
-    },
+  const rng = seededRandom(seed), R = width / 2;
+  const s = new Sculpt(R * 0.06);
+  s.add(ellipsoidP([0, 0, -R * 0.35], [R * 1.05, R * 1.3, R * 0.95]), 0);
+  s.add(ellipsoidP([-R * 0.72, -R * 0.1, -R * 0.2], [R * 0.6, R * 0.72, R * 0.7]), 0, { k: R * 0.3 });
+  s.add(ellipsoidP([R * 0.75, -R * 0.12, -R * 0.3], [R * 0.55, R * 0.55, R * 0.65]), 0, { k: R * 0.3 });
+  s.add(ellipsoidP([0, -R * 0.13, R * 0.95], [R * 0.75, R * 0.22, R * 0.7]), 0, { k: R * 0.25 });
+  const mouth = [0, R * 0.5];
+  s.sub(curveP([[0, R * 0.56, R * 1.2], [0, mouth[1], R * 0.45], [0, R * 0.42, -R * 0.1], [R * 0.1, R * 0.3, -R * 0.6]], [R * 0.44, R * 0.44, R * 0.38, R * 0.3]), null, { k: R * 0.08 });
+  s.sub(boxP([0, -R * 1.62, 0], [R * 3, R * 1.5, R * 3])); // nothing kept far under the grass
+  const bank = polygonize(s, { uvScale: 0.5 });
+  const n = bank.attributes.normal, soil = lin(0x9a7049), dark = lin(0x1d1220), turf = lin(0x6fb04c), shade = lin(0x3f8a4a);
+  tintVertices(bank, (x, y, z, out, i) => {
+    const r = Math.hypot(x, y - mouth[1]);
+    const deep = (1 - sstep(z, -R * 0.05, R * 0.5)) * (1 - sstep(r, R * 0.42, R * 0.5));
+    const earth = Math.max(1 - sstep(r, R * 0.5, R * 0.62), sstep(z, R * 0.55, R * 0.9) * (1 - sstep(Math.abs(x), R * 0.45, R * 0.72)));
+    const k = 0.5 + 0.5 * Math.sin(x * 1.9 + Math.sin(z * 2.3) * 2) * Math.sin(y * 2.7 + x);
+    for (let c = 0; c < 3; c++) out[c] = mix(mix(mix(shade[c], turf[c], k * (0.5 + 0.5 * Math.max(0, n.getY(i)))), soil[c], sstep(earth, 0.3, 0.7)), dark[c], deep);
   });
-  // Roots framing the mouth -- thick enough to silhouette against the dark.
-  for (const [sx, rr] of [[-1, 0.24], [1, 0.20]]) {
-    chain(parts, WONDER.bark, [
-      { p: [sx * VW * 1.45, 0.05, 0.7], r: rr },
-      { p: [sx * VW * 1.22, VH * 0.95, 0.05], r: rr * 0.82 },
-      { p: [sx * VW * 0.42, VH * 1.42, -0.65], r: rr * 0.65 },
-      { p: [-sx * VW * 0.48, VH * 1.36, -0.85], r: rr * 0.5 },
-    ], { sides: 9 });
-  }
-  // A trodden dirt apron out the front.
-  put(parts, lathed(closed([[VW * 1.5, 0], [VW * 1.5, 0.05]]), { segments: 20 }), 0x5c452e, [0, 0.02, 0.8]);
 
-  return group(mesh(mergeParts(parts), standard({
-    vertexColors: true, roughness: 0.85, ...relief('soil', { seed, repeat: 5, strength: 0.6 }),
-  })));
+  const parts = [];
+  // Two old roots arching over the mouth, meeting at the top.
+  for (const sx of [-1, 1]) {
+    parts.push({
+      geometry: closedTube([
+        [sx * R * 0.78, -0.1, R * 0.62], [sx * R * 0.57, R * 0.42, R * 0.58], [sx * R * 0.4, R * 0.86, R * 0.46], [-sx * R * 0.12, R * 1.08, R * 0.34], [-sx * R * 0.4, R * 1.02, R * 0.2],
+      ], [R * 0.1, R * 0.075, R * 0.065, R * 0.05, R * 0.02], { sides: 10, steps: 22, round: 2 }),
+      color: WONDER.bark,
+    });
+  }
+  // The door, hinged on the right-hand root and standing open.
+  const dw = R * 0.5, dh = R * 0.62, door = (k) => {
+    const pts = [[-dw * k / 2, dh * (1 - k) * 0.5]];
+    pts.push([dw * k / 2, dh * (1 - k) * 0.5]);
+    for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI; pts.push([Math.cos(a) * dw * k / 2, dh * (0.5 + k * 0.12) + Math.sin(a) * dw * k / 2]); }
+    return pts;
+  };
+  const hung = (geometry) => { geometry.translate(-dw / 2, 0, 0); geometry.rotateY(1.05); geometry.translate(R * 0.5, R * 0.1, R * 0.62); return geometry; };
+  put(parts, hung(extrudeOutline(door(1), 0.14)), 0x8a5a33);
+  put(parts, hung(extrudeOutline(door(0.8), 0.2)), 0xb8743f);
+  const knob = ball(R * 0.035, 12); knob.translate(-dw * 0.3, dh * 0.45, 0.13); put(parts, hung(knob), WONDER.gold);
+  // Grass along the brow, where it hangs over the dark.
+  for (let i = 0; i < 70; i++) {
+    const a = Math.PI * (0.08 + 0.84 * (i / 69)), q = R * (0.6 + rng() * 0.12), h = R * (0.09 + rng() * 0.1), x = Math.cos(a) * q, y = mouth[1] + Math.sin(a) * q;
+    parts.push({ geometry: closedTube([[x, y - 0.1, R * 0.42], [x * 1.03, y + h * 0.55, R * 0.45], [x * 1.08, y + h * 0.95, R * 0.5 + h * 0.25]], [R * 0.018, R * 0.014, 0.004], { sides: 4, steps: 4, round: 0 }), color: i % 2 ? 0x6fb04c : 0x4d8f45 });
+  }
+  return group(
+    mesh(bank, standard({ vertexColors: true, roughness: 0.95, ...relief('soil', { seed, repeat: 2, strength: 0.7 }) })),
+    mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 0.75 })),
+  );
 }
 
 // A card soldier: a walking playing card. The card is a real solid with a white edge;

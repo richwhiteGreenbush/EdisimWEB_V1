@@ -203,6 +203,7 @@ if (!in_array($status, ['any', 'pending', 'published', 'hidden'], true)) {
 
 $page = max(1, (int)($_GET['page'] ?? 1));
 $result = ewd_list_worlds([
+    'mainFirst' => false,
     'status'  => $status,
     'search'  => trim((string)($_GET['q'] ?? '')),
     'sort'    => $status === 'pending' ? 'oldest' : 'new',

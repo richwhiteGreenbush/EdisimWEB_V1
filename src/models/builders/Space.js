@@ -46,15 +46,9 @@ function rod(a, b, r, { r2 = r, sides = 10 } = {}) {
   return g;
 }
 
-// A curved swept tube wound outward. LoftKit's tube() is wound inward (see CLAUDE.md), so its
-// triangles are reversed here rather than in the shared kit.
 function pipe(points, radii, { sides = 10, tubular = null } = {}) {
   const steps = tubular ?? Math.max(6, points.length * 5);
-  const g = tube(points, radii, { tubular: steps, sides });
-  const ix = g.index.array;
-  for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
-  g.computeVertexNormals();
-  return weldSeam(g, sides + 1, steps + 1);
+  return weldSeam(tube(points, radii, { tubular: steps, sides }), sides + 1, steps + 1);
 }
 
 // Straight spans with a socket ball at every interior node and a cap at each open end.

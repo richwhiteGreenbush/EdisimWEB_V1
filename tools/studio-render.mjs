@@ -9,6 +9,8 @@
 //   node tools/studio-render.mjs --template museum --collection science-history --length 60 \
 //        --formats reel,portrait,square,landscape --music discovery
 //   ... --samples ~/Music/track.wav    # cut that recording up and re-arrange it to the video
+//   node tools/studio-render.mjs --template stats --build-world park --length 30 \
+//        --stat1 "6,000+" --stat2 "3,000+" --music upbeat   # monthly numbers, robot between
 //
 // Every option the studio's own panel has is a flag here; anything not given falls back to
 // the studio's defaults. Each video lands in studio-output/ with a .captions.txt beside it
@@ -72,7 +74,7 @@ const outDir = resolve(ROOT, args.out || 'studio-output');
 
 // The studio reads its options from localStorage at boot, so the CLI writes them there.
 const words = {};
-for (const k of ['hook', 'sub', 'band']) if (typeof args[k] === 'string') words[k] = args[k];
+for (const k of ['hook', 'sub', 'band', 'chip', 'stat1', 'stat1Label', 'stat2', 'stat2Label']) if (typeof args[k] === 'string') words[k] = args[k];
 const end = {};
 for (const k of ['tagline', 'url', 'cta', 'small']) if (typeof args[k] === 'string') end[k] = args[k];
 const opts = {

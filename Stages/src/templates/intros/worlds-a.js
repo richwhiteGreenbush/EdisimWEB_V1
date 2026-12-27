@@ -9,7 +9,7 @@ export default [
     hello: 'Hi! Welcome to The Park!',
     finds: [
       ['🦆', 'Two Canada geese paddle on the pond'],
-      ['🌉', 'Walk over the old stone arch bridge'],
+      ['🌉', 'Walk under the old stone arch bridge'],
       ['🪧', 'A secret sign behind the nature centre leads under the sea'],
     ],
     code: 'Program the geese to paddle round the pond',

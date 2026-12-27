@@ -89,7 +89,7 @@ export function introUrl(key) {
 
 // The intro stage record for a world, or null if it has no spot.
 export function introRecord(key, { label, spawn, groundHeightAt, at = INTRO_SPOTS[key] }) {
-  if (!at) return null;
+  if (!at || !INTRO_SPOTS[key]) return null; // INTRO_SPOTS is also the list of worlds that have one
   const [x, z, y] = at;
   const sx = spawn?.x || 0;
   const sz = spawn?.z || 0;

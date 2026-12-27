@@ -637,6 +637,9 @@ a { color: inherit; }
 
 /* ---------- the gallery grid ---------- */
 
+.world-section { margin: 34px 0 14px; font-size: 1.55rem; }
+.filter-count + .world-section { margin-top: 18px; }
+
 .world-grid {
   display: grid;
   gap: 28px;

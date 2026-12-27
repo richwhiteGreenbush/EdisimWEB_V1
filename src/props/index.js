@@ -1,4 +1,6 @@
+import { withMenuWords } from '../MenuWords.js';
 import { blockBoard } from './BlockBoard.js';
+import { trailMap, trailStop, trailPath } from './TrailProps.js';
 import * as Midway from './MidwayProps.js';
 import * as Optics from './OpticsProps.js';
 import * as Atom from './AtomProps.js';
@@ -6,11 +8,26 @@ import * as EarthSky from './EarthSkyProps.js';
 import * as Common from './CommonProps.js';
 import { LAB_EQUIPMENT } from './LabEquipmentProps.js';
 import { LAB_BUILDING } from './LabBuildingProps.js';
+import { BODY_PLACE } from './body/index.js';
+import { ROBOT_ARENA } from './robots/index.js';
 import * as Museum from './MuseumProps.js';
+import { HALLS } from './halls/index.js';
 import * as Library from './LibraryProps.js';
 import * as Moon from './MoonProps.js';
 import * as Mars from './MarsProps.js';
+import * as Space from './space/index.js';
 import * as Dino from './DinoProps.js';
+import { tyrannosaurus } from './dino/tyrannosaurus.js';
+import { triceratops } from './dino/triceratops.js';
+import { ankylosaurus } from './dino/ankylosaurus.js';
+import { edmontosaurus } from './dino/edmontosaurus.js';
+import { pachycephalosaurus } from './dino/pachycephalosaurus.js';
+import { quetzalcoatlus } from './dino/quetzalcoatlus.js';
+import { alamosaurus } from './dino/alamosaurus.js';
+import { dinoNest, dinoHatchling } from './dino/nest.js';
+import * as Jungle from './dino/plants.js';
+import * as Island from './dino/island.js';
+import * as Dig from './dino/dig.js';
 import * as Park from './ParkProps.js';
 import * as Body from './BodyProps.js';
 import * as City from './CityProps.js';
@@ -63,6 +80,10 @@ import { applyWind, WIND_PROPS } from '../Wind.js';
 // uses it; add a new key instead.
 export const PROP_BUILDERS = {
   // Shared
+  // How a student finds their way round any world: src/trail/ and worlds/kit.js.
+  'trail-map': trailMap,
+  'trail-stop': trailStop,
+  'trail-path': trailPath,
   'info-placard': Common.infoPlacard,
   'wall-placard': Common.wallPlacard,
   'standing-sign': Common.standingSign,
@@ -142,25 +163,25 @@ export const PROP_BUILDERS = {
   'mars-rocks': Mars.marsRocks,
 
   // Dinosaur Island
-  tyrannosaurus: Dino.tyrannosaurus,
-  triceratops: Dino.triceratops,
-  ankylosaurus: Dino.ankylosaurus,
-  edmontosaurus: Dino.edmontosaurus,
-  pachycephalosaurus: Dino.pachycephalosaurus,
-  quetzalcoatlus: Dino.quetzalcoatlus,
-  'dino-nest': Dino.dinoNest,
-  'tree-fern': Dino.treeFern,
-  cycad: Dino.cycad,
-  'ginkgo-tree': Dino.ginkgoTree,
-  'araucaria-tree': Dino.araucariaTree,
-  'horsetail-patch': Dino.horsetailPatch,
-  'fern-patch': Dino.fernPatch,
-  'magnolia-shrub': Dino.magnoliaShrub,
-  'field-camp': Dino.fieldCamp,
-  'fossil-dig': Dino.fossilDig,
-  boardwalk: Dino.boardwalk,
-  'dino-tracks': Dino.dinoTracks,
-  'jungle-rocks': Dino.jungleRocks,
+  tyrannosaurus,
+  triceratops,
+  ankylosaurus,
+  edmontosaurus,
+  pachycephalosaurus,
+  quetzalcoatlus,
+  'dino-nest': dinoNest,
+  'tree-fern': Jungle.treeFern,
+  cycad: Jungle.cycad,
+  'ginkgo-tree': Jungle.ginkgoTree,
+  'araucaria-tree': Jungle.araucariaTree,
+  'horsetail-patch': Jungle.horsetailPatch,
+  'fern-patch': Jungle.fernPatch,
+  'magnolia-shrub': Jungle.magnoliaShrub,
+  'field-camp': Dig.fieldCamp,
+  'fossil-dig': Dig.fossilDig,
+  boardwalk: Dig.boardwalk,
+  'dino-tracks': Dig.dinoTracks,
+  'jungle-rocks': Island.jungleRocks,
   'volcanic-smoke': Dino.volcanicSmoke,
 
   // Fantastic Voyage (human body)
@@ -325,6 +346,8 @@ export const PROP_BUILDERS = {
   // both moved onto this one; The Neighborhood and Greenbush keep the bare key, which is
   // the builder they have always actually been getting.
   'capitol-flag-pole': Capitol.flagPole,
+  'capitol-west-front': Capitol.capitolWestFront,
+  'capitol-great-dome': Capitol.capitolGreatDome,
 
   // The Great Barrier Reef
   'sea-turtle': Barrier.seaTurtle,
@@ -462,6 +485,10 @@ export const PROP_BUILDERS = {
   'phone-box': London.phoneBox,
   routemaster: London.routemaster,
   'plane-tree': London.planeTree,
+  'great-dial': London.greatDial,
+  'thames-pier': London.thamesPier,
+  'thames-wheel': London.thamesWheel,
+  'london-terrace': London.londonTerrace,
 
   // A Rabbit's Den
   rabbit: Warren.rabbit,
@@ -710,6 +737,8 @@ export const PROP_BUILDERS = {
   'chalk-butterfly': Chalk.chalkButterfly,
   'chalk-blackboard': Chalk.chalkBlackboard,
   'chalk-easel': Chalk.chalkEasel,
+  'chalk-path': Chalk.chalkPath,
+  'reef-horizon': Barrier.reefHorizon,
 
   // Alice in Wonderland
   alice: Wonder.alice,
@@ -858,6 +887,24 @@ export const PROP_BUILDERS = {
   'xmas-lantern-row': Xmas.lanternRow,
   'xmas-snow-path': Xmas.snowPath,
   'xmas-snow-mound': Xmas.snowMound,
+  // Under the Sea, rebuilt
+  'sea-caustics': Sea.seaCaustics,
+  'barrel-sponge': Sea.barrelSponge,
+  'coral-colony': Sea.coralColony,
+  'silver-school': Sea.silverSchool,
+  'reef-fish': Sea.reefFish,
+  'green-turtle': Sea.greenTurtle,
+  'manta-glide': Sea.mantaGlide,
+  'jellyfish-drift': Sea.jellyfishDrift,
+  'sea-horse': Sea.seahorse,
+  'reef-crab': Sea.reefCrab,
+  'sea-weed-tall': Sea.seaWeedTall,
+  'sea-shipwreck': Sea.shipwreck,
+  'treasure-chest': Sea.treasureChest,
+  'sunken-cannon': Sea.sunkenCannon,
+  'sunken-anchor': Sea.sunkenAnchor,
+  'sea-submersible': Sea.submersible,
+  'dive-platform': Sea.divePlatform,
   'xmas-falling-snow': Xmas.fallingSnow,
   // micro:bit Lab (MicrobitProps.js). The rover itself is the Robot Challenge World's `robot`.
   'mb-rover-pad': Microbit.roverPad,
@@ -870,9 +917,85 @@ export const PROP_BUILDERS = {
   'mb-clear-button': Microbit.marksClearButton,
   'mb-giant-microbit': Microbit.giantMicrobit,
   'mb-lab-yard': Microbit.labYard,
+  // A Bug's Life (BugProps.js, bugs/).
+  'ant-line': Bug.antLine,
+  'aphid-stem': Bug.aphidStem,
+  'scent-circle': Bug.scentCircle,
+  'mycelium-net': Bug.myceliumNet,
+  'tall-grass': Bug.tallGrass,
+  'meadow-wall': Bug.meadowWall,
+  'bee-balm': Bug.beeBalm,
+  'milkweed': Bug.milkweed,
+  'meadow-bee': Bug.meadowBee,
+  'meadow-snail': Bug.meadowSnail,
+  'woodlouse': Bug.woodlouse,
+  'grasshopper': Bug.grasshopper,
+  'dragonfly': Bug.dragonfly,
+  'dew-web': Bug.dewWeb,
+  'meadow-floor': Bug.meadowFloor,
+  'giant-cookie': Bug.giantCookie,
+  'lolly-stick': Bug.lollyStick,
+  'giant-coin': Bug.giantCoin,
+  'picnic-cloth': Bug.picnicCloth,
+  'giant-flowerpot': Bug.giantFlowerpot,
+  'garden-trowel': Bug.gardenTrowel,
+  'fence-foot': Bug.fenceFoot,
+  // The Moon and Mars (props/space/).
+  'astronaut': Space.astronaut,
+  'lunar-buggy': Space.lunarBuggy,
+  'buggy-circuit': Space.buggyCircuit,
+  'moon-base': Space.moonBase,
+  'moon-highlands': Space.moonHighlands,
+  'moon-crater-bowl': Space.moonCraterBowl,
+  'split-boulder': Space.splitBoulder,
+  'mars-dome-garden': Space.domeGarden,
+  'rover-garage': Space.roverGarage,
+  'crew-rover': Space.crewRover,
+  'crew-rover-circuit': Space.crewRoverCircuit,
+  'scout-copter': Space.scoutCopter,
+  'landing-pad': Space.landingPad,
+  'mars-horizon': Space.marsHorizon,
+  // The Park (park/). `bird-flock` is for any world with a sky.
+  'bird-flock': Park.birdFlock,
+  'great-blue-heron': Park.greatBlueHeron,
+  'pond-dragonflies': Park.dragonflies,
+  'park-plaza': Park.parkPlaza,
+  'red-maple': Park.redMaple,
   // The Laboratory (LabEquipmentProps.js, LabBuildingProps.js).
   ...LAB_EQUIPMENT,
   ...LAB_BUILDING,
+  // The Museum and the Library (halls/).
+  ...HALLS,
+  // Dinosaur Island (dino/).
+  alamosaurus,
+  'dino-hatchling': dinoHatchling,
+  'jungle-wall': Jungle.jungleWall,
+  'island-floor': Island.islandFloor,
+  'island-sea': Island.islandSea,
+  'rock-shelf': Island.rockShelf,
+  'island-volcano': Island.islandVolcano,
+  'dino-lagoon': Island.dinoLagoon,
+  'pterosaur-flock': Island.pterosaurFlock,
+  dragonflies: Island.dragonflies,
+  'island-boat': Dig.islandBoat,
+  'lookout-rail': Dig.lookoutRail,
+  // Fantastic Voyage (body/).
+  ...BODY_PLACE,
+  // Robot Challenge World (robots/).
+  ...ROBOT_ARENA,
+  // Ancient Pompeii.
+  'pompeii-temple': Pompeii.romanTemple,
+  'pompeii-fountain': Pompeii.streetFountain,
+  'pompeii-square': Pompeii.townSquare,
+  'pompeii-dog-mosaic': Pompeii.dogMosaic,
+  'pompeii-ash-column': Pompeii.ashColumn,
+  'pompeii-vineyard': Pompeii.vineyard,
+  'pompeii-garden-wall': Pompeii.gardenWall,
+  'gladiator-yard': Rome.gladiatorYard,
+  'taj-inlay-panel': Taj.inlayPanel,
+  'rhine-bridge': Cologne.rhineBridge,
+  'onion-dome': Moscow.onionDome,
+  'kremlin-cathedrals': Moscow.kremlinCathedrals,
 };
 
 // Rebuilds a preset prop from its saved record. Throws on an unknown name rather than
@@ -881,7 +1004,8 @@ export const PROP_BUILDERS = {
 export function buildProp(name, options = {}) {
   const builder = PROP_BUILDERS[name];
   if (!builder) throw new Error(`Unknown preset prop: "${name}"`);
-  const object3D = builder(options);
+  // Boards written before the menu became a bar of buttons name places that are gone (MenuWords.js).
+  const object3D = builder(withMenuWords(options));
   object3D.userData.presetProp = name;
   // The wind is applied HERE, by key, rather than from inside each builder: one place, no
   // edits to forty prop files, and opt-in by name so nothing sways that should not. A

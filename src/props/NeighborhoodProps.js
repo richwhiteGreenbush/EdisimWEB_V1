@@ -1971,10 +1971,42 @@ export function nbTractor({ seed = 14, colour = 0x3a5a8c } = {}) {
 // PLANTING, THE ROCK HILL, AND STREET FURNITURE
 // ---------------------------------------------------------------------------
 
+// Leaves, as a near-white tile the crown's own colours multiply: thousands of small overlapping dabs, light
+// over dark, at a scale no vertex tint could reach.
+function leafTile(seed) {
+  const tile = canvasTexture(128, 128, (ctx) => {
+    const rng = seededRandom(seed * 53 + 7);
+    ctx.fillStyle = '#8f8f8f';
+    ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 620; i++) {
+      const x = rng() * 128;
+      const y = rng() * 128;
+      const v = Math.round(130 + (i / 620) * 100 + rng() * 25);
+      const turn = rng() * Math.PI;
+      const ax = Math.cos(turn) * 6;
+      const ay = Math.sin(turn) * 6;
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      // Drawn at every wrap, so the tile has no seam.
+      for (const dx of [-128, 0, 128]) {
+        for (const dy of [-128, 0, 128]) {
+          ctx.beginPath();
+          ctx.moveTo(x + dx - ax, y + dy - ay);
+          ctx.quadraticCurveTo(x + dx - ay, y + dy + ax, x + dx + ax, y + dy + ay);
+          ctx.quadraticCurveTo(x + dx + ay, y + dy - ax, x + dx - ax, y + dy - ay);
+          ctx.fill();
+        }
+      }
+    }
+  });
+  tile.wrapS = THREE.RepeatWrapping;
+  tile.wrapT = THREE.RepeatWrapping;
+  return tile;
+}
+
 // A street tree, cheap on purpose: this world plants forty of them, and the araucaria
 // lesson says a background prop's cost is multiplied by its placement count. A short
-// forked trunk and five overlapping canopy masses pulled toward a bridging centre ball
-// (the wonder-tree lesson: separate balls read as balloons), dappled by tint.
+// forked trunk and a crown of many small ragged masses pulled toward a bridging centre one
+// (the wonder-tree lesson: separate balls read as balloons), dark underneath and light on top.
 // Variants: 'green' | 'autumn' | 'gold'.
 export function nbTree({ seed = 15, height = 24, variant = 'green' } = {}) {
   const rng = seededRandom(seed);
@@ -2003,29 +2035,46 @@ export function nbTree({ seed = 15, height = 24, variant = 'green' } = {}) {
   const puffParts = [];
   const crownY = trunkH + height * 0.26;
   const crownR = height * 0.28;
-  put(puffParts, ball(crownR, 16), 0xffffff, [top[0] * 0.5, crownY, top[2] * 0.5], null, { scale: [1.35, 1.0, 1.3] });
-  const puffs = 5;
-  for (let i = 0; i < puffs; i++) {
-    const a = (i / puffs) * Math.PI * 2 + rng() * 0.8;
-    const rr = crownR * (0.58 + rng() * 0.2);
-    put(puffParts, ball(rr, 14), 0xffffff, [
-      top[0] * 0.5 + Math.cos(a) * crownR * 0.6,
-      crownY + (rng() - 0.4) * crownR * 0.5,
-      top[2] * 0.5 + Math.sin(a) * crownR * 0.58,
-    ], null, { scale: [1.08, 0.82, 1.08] });
+  // Every mass is pushed in and out by one field of its own position, so its outline is ragged and it stays a
+  // closed solid: two copies of a corner always move together.
+  const mass = (radius, segments, x, y, z, squash) => {
+    const g = ball(radius, segments);
+    g.scale(1, squash, 1);
+    const at = g.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < at.count; i++) {
+      v.fromBufferAttribute(at, i);
+      const k = 1 + (smoothNoise3((v.x + x) * 0.9 + seed, (v.y + y) * 0.9, (v.z + z) * 0.9) - 0.5) * 0.42;
+      at.setXYZ(i, v.x * k, v.y * k, v.z * k);
+    }
+    g.computeVertexNormals();
+    put(puffParts, g, 0xffffff, [x, y, z]);
+  };
+  const cx = top[0] * 0.5;
+  const cz = top[2] * 0.5;
+  mass(crownR * 0.98, 16, cx, crownY, cz, 0.9);
+  for (const [count, out, up, size] of [[7, 0.86, -0.22, 0.46], [6, 0.7, 0.3, 0.44], [3, 0.34, 0.72, 0.4]]) {
+    const start = rng() * 6;
+    for (let i = 0; i < count; i++) {
+      const a = start + ((i + rng() * 0.4) / count) * Math.PI * 2;
+      mass(crownR * size * (0.88 + rng() * 0.3), 11, cx + Math.cos(a) * crownR * out,
+        crownY + (up + (rng() - 0.5) * 0.2) * crownR, cz + Math.sin(a) * crownR * out, 0.86);
+    }
   }
-  const crown = mergeParts(puffParts.map((p) => ({ ...p, color: 0xffffff })));
+  const crown = mergeParts(puffParts);
   const lo = col(c2);
   const hi = col(c1);
   tintGeometry(crown, (p) => {
     const dap = smoothNoise3(p.x * 0.32 + seed, p.y * 0.32, p.z * 0.32);
     const t = THREE.MathUtils.clamp((p.y - trunkH) / (height - trunkH), 0, 1);
-    const c = lo.clone().lerp(hi, 0.3 + t * 0.45 + dap * 0.35);
+    const c = lo.clone().lerp(hi, 0.1 + t * 0.75 + dap * 0.4).multiplyScalar(1.12 + t * 0.6);
     return [c.r, c.g, c.b];
   });
+  const leaves = leafTile(seed);
+  leaves.repeat.set(5, 3);
   const g = group();
   g.add(mesh(trunkGeom, standard({ vertexColors: true, roughness: 0.9, ...relief('bark', { seed, repeat: 3 }) })));
-  g.add(mesh(crown, standard({ vertexColors: true, roughness: 0.92, ...relief('weave', { seed: seed + 1, repeat: 8, strength: 0.28 }) })));
+  g.add(mesh(crown, standard({ vertexColors: true, map: leaves, roughness: 0.95 })));
   return g;
 }
 

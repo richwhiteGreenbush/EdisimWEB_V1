@@ -107,9 +107,8 @@ async function clickHammer(id) {
 const menuButton = (name) => page.locator('#primitive-menu button', { hasText: name });
 
 // --- find it ------------------------------------------------------------------------
-await page.click('#menu-toggle');
-await page.click('.menu-btn-models');
-check('the menu row opens the panel', await page.locator('#modeldb-overlay').isVisible());
+await page.click('#menu [data-menu="models"]');
+check('the menu button opens the panel', await page.locator('#modeldb-overlay').isVisible());
 check('the panel lists every model', (await page.locator('.mdb-card').count()) === MODELS.length, String(await page.locator('.mdb-card').count()));
 check('there is a tab for each type plus All', (await page.locator('.mdb-rail-btn').count()) === MODEL_CATEGORIES.length + 1);
 await screen('01-panel');
@@ -133,8 +132,7 @@ check('the grade filter narrows them', kToTwo > 0 && kToTwo < sixToEight, `K-2 $
 await page.selectOption('.mdb-grade select', 'all');
 await page.keyboard.press('Escape');
 check('Escape closes the panel', !(await page.locator('#modeldb-overlay').isVisible()));
-await page.click('#menu-toggle');
-await page.click('.menu-btn-models');
+await page.click('#menu [data-menu="models"]');
 await page.fill('.mdb-search', 'rex');
 
 // Arrow keys must not walk the student around behind an open panel.
@@ -146,6 +144,9 @@ await page.keyboard.up('ArrowUp');
 check('arrow keys do not move the player behind the panel', near(before, await page.evaluate(() => window.__debug.camera.position.toArray()), 0.001));
 
 // --- place it -----------------------------------------------------------------------
+// The world on screen has Model Database models of its own, so everything below looks only at kinds it did not have.
+const theirs = new Set((await records('catalog-model')).map((r) => r.model));
+const placed = async () => (await records('catalog-model')).filter((r) => !theirs.has(r.model));
 await page.fill('.mdb-search', 'heart');
 await page.click('.mdb-card-open');
 await page.waitForTimeout(500);
@@ -156,7 +157,7 @@ await page.click('.mdb-place-big');
 await page.waitForFunction(() => document.querySelector('#modeldb-overlay').hidden, null, { timeout: 30000 });
 await page.waitForTimeout(800);
 check('placing adds one object', (await page.evaluate(() => window.__debug.registry.count)) === tris0 + 1);
-const [heart] = await records('catalog-model');
+const [heart] = await placed();
 check('the record stores an id, not geometry', heart.model === 'human-heart' && !heart.files);
 check('the record is tiny', JSON.stringify(heart).length < 400, `${JSON.stringify(heart).length} bytes`);
 const inFrame = await page.evaluate((p) => {
@@ -178,10 +179,15 @@ const hidden = await page.evaluate(async () => {
   const T = d.THREE;
   const ray = new T.Raycaster();
   const problems = [];
-  d.camera.updateMatrixWorld();
+  const yaw0 = d.player.yaw;
   for (const id of ['parthenon', 'medieval-castle', 'lunar-module', 'cutaway-volcano', 'taj-mahal', 'viking-longship', 'pyramid-of-giza', 'statue-of-liberty']) {
+    d.player.yaw = yaw0;
+    d.player.update(0);
+    d.camera.updateMatrixWorld();
     await d.modelDatabase.place(id);
-    await new Promise((r) => setTimeout(r, 40));
+    // Where there is no clear ground ahead the student is turned to face the model, over 0.7 seconds.
+    await new Promise((r) => setTimeout(r, 900));
+    d.camera.updateMatrixWorld();
     const item = [...d.registry.items.values()].filter((i) => i.record?.model === id).pop();
     item.object3D.updateMatrixWorld(true);
     const box = new T.Box3().setFromObject(item.object3D);
@@ -206,6 +212,7 @@ const hidden = await page.evaluate(async () => {
     d.registry.remove(item.record.id);
     await d.worldStore.deleteObject(item.record.id);
   }
+  d.player.yaw = yaw0;
   return problems;
 });
 check('big models land where the student can see them', hidden.length === 0, hidden.join(', '));
@@ -224,14 +231,14 @@ const corner = await page.evaluate(() => {
   return top ? top.toArray() : null;
 });
 check('the stretch gizmo is up', !!corner);
-const scale0 = (await records('catalog-model'))[0].transform.scale;
+const scale0 = (await placed())[0].transform.scale;
 const start = await project(corner);
 await page.mouse.move(start.x, start.y);
 await page.mouse.down();
 await page.mouse.move(start.x + 40, start.y - 50, { steps: 8 });
 await page.mouse.up();
 await page.waitForTimeout(150);
-const scale1 = (await records('catalog-model'))[0].transform.scale;
+const scale1 = (await placed())[0].transform.scale;
 check('dragging a corner stretches it', !near(scale0, scale1), `${scale0} -> ${scale1}`);
 check('the stretch is not uniform', Math.abs(scale1[0] - scale1[1]) > 0.005 || Math.abs(scale1[1] - scale1[2]) > 0.005);
 await screen('05-stretched');
@@ -243,9 +250,9 @@ await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
 await page.reload({ waitUntil: 'load' });
 await boot();
 // Records rehydrate one after another, and a custom-built model's chunk loads on demand.
-await page.waitForFunction(() => [...window.__debug.registry.items.values()].some((i) => i.record?.kind === 'catalog-model'), null, { timeout: 60000 });
+await page.waitForFunction(() => [...window.__debug.registry.items.values()].some((i) => i.record?.model === 'human-heart'), null, { timeout: 60000 });
 await page.evaluate(() => window.__debug.cinema?.release?.());
-const [afterReload] = await records('catalog-model');
+const [afterReload] = await placed();
 check('it comes back after a refresh', !!afterReload && afterReload.model === 'human-heart');
 check('its stretch comes back too', afterReload && near(afterReload.transform.scale, scale1, 0.001));
 const live = await page.evaluate((id) => window.__debug.registry.get(id).object3D.scale.toArray(), afterReload.id);
@@ -254,7 +261,7 @@ check('the rebuilt object wears that stretch', near(live, scale1, 0.001));
 await clickHammer(afterReload.id);
 await menuButton('Reset Shape').click();
 await page.waitForTimeout(150);
-const [reset] = await records('catalog-model');
+const [reset] = await placed();
 check('Reset Shape restores the catalogue size', near(reset.transform.scale, [1, 1, 1], 0.001));
 
 // A world file round trip.
@@ -269,15 +276,15 @@ if (download) {
   const list = world.records ?? world.objects ?? world;
   check('the world file carries the model', list.some((r) => r.kind === 'catalog-model' && r.model === 'human-heart'));
   await page.setInputFiles('input[type=file][accept=".json"]', path);
-  await page.waitForFunction(() => [...window.__debug.registry.items.values()].some((i) => i.record?.kind === 'catalog-model'), null, { timeout: 60000 });
+  await page.waitForFunction(() => [...window.__debug.registry.items.values()].some((i) => i.record?.model === 'human-heart'), null, { timeout: 60000 });
   await settled();
-  check('it comes back from a world file', (await records('catalog-model')).length === 1);
+  check('it comes back from a world file', (await placed()).length === 1);
 } else {
   check('the world file exports', false, 'no download event');
 }
 
 // --- the About screen and its sign --------------------------------------------------------
-const aboutTarget = (await records('catalog-model'))[0];
+const aboutTarget = (await placed())[0];
 await faceObject(aboutTarget.id);
 const bodyPoint = await page.evaluate((id) => {
   const { registry, THREE } = window.__debug;
@@ -298,12 +305,11 @@ await screen('055-sign');
 await page.mouse.click(5, 400);
 
 // --- render a mixed cluster ------------------------------------------------------------
-const catalogId = (await records('catalog-model'))[0].id;
-await page.click('#menu-toggle');
-await page.locator('.menu-btn', { hasText: 'Create Model' }).click();
-await page.locator('.menu-subitem', { hasText: 'Cube' }).click();
+const catalogId = (await placed())[0].id;
+await page.click('#menu [data-menu="build"]');
+await page.click('#menu-build [data-menu="cube"]');
 await page.waitForTimeout(400);
-await page.click('#menu-toggle');
+await page.click('#menu [data-menu="build"]');
 const [cube] = await records('primitive');
 await page.evaluate(({ cubeId, modelId }) => {
   const { registry, worldStore } = window.__debug;
@@ -319,7 +325,7 @@ await clickHammer(cube.id);
 await menuButton('Render Model').click();
 await page.waitForTimeout(1500);
 const built = await records('built-model');
-check('a model and a cube render into one object', built.length === 1 && (await records('catalog-model')).length === 0);
+check('a model and a cube render into one object', built.length === 1 && (await placed()).length === 0);
 const part = built[0]?.parts?.find((p) => p.kind === 'catalog-model');
 check('the rendered model keeps the catalogue part', part?.model === 'human-heart');
 const partMeshes = await page.evaluate((id) => {
@@ -330,13 +336,12 @@ check('and does not turn it into a yellow cube', partMeshes.includes('human-hear
 await screen('06-rendered');
 
 // --- a lazy-chunk model, its starter program and the duplicate path ---------------------
-await page.click('#menu-toggle');
-await page.click('.menu-btn-models');
+await page.click('#menu [data-menu="models"]');
 await page.fill('.mdb-search', 'robot');
 await page.locator('.mdb-card-place').first().click();
 await page.waitForFunction(() => document.querySelector('#modeldb-overlay').hidden, null, { timeout: 30000 });
 await page.waitForTimeout(500);
-const robot = (await records('catalog-model')).find((r) => r.model === 'classroom-robot');
+const robot = (await placed()).find((r) => r.model === 'classroom-robot');
 check('a model with a starter program places it idle', !!robot?.program?.length && robot.programIdle === true);
 const running = await page.evaluate((id) => window.__debug.programManager.isRunning(id), robot.id);
 check('and it does not start by itself', !running);

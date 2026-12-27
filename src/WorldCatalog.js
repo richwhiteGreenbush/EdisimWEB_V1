@@ -59,14 +59,14 @@ function searchIndex(world) {
   return index;
 }
 
-// Two words, each in the title: "under the", "new york". Browsing never shows a secret world
-// and neither does one word, or a search for "sea" would hand over a door the student is
+// Two words, each in the title: "new york". Browsing never shows a secret world
+// and neither does one word, or a search for "york" would hand over a door the student is
 // meant to find by walking round the back of a building.
 function revealsSecret(words, index) {
   return words.length >= 2 && words.every((word) => fieldScore(word, index.title, 1) > 0);
 }
 
-/** Best match first. With no query, the order the server sent, which is most opened first. */
+/** Best match first. With no query, the order the server sent: the ten main worlds, then most opened first. */
 export function searchWorlds(query, worlds) {
   const words = wordsOf(query);
   if (!words.length) return worlds.filter((world) => !world.secret);

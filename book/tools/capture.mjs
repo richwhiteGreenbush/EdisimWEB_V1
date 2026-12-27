@@ -30,7 +30,7 @@ async function reset(page) {
     d.buildGizmo.deactivate();
     d.photoMode.close?.();
     d.drawTool.close();
-    d.menu.setCollapsed(true);
+    d.menu.close();
     d.player.setEyeHeight(5);
     d.menuActions.sunPhase(null);
   });
@@ -48,10 +48,10 @@ const UI = new Set(['app-ui', 'worlddb-panel', 'worlddb-detail', 'look-around-me
   'program-empty', 'program-hello', 'program-loop', 'program-glide', 'program-square', 'program-wander',
   'program-hat', 'program-sunset', 'program-street', 'program-timetable', 'program-say']);
 
+// `group` is a tray's own name: 'build', 'look' or 'more'. With none, just the bar.
 async function openMenu(page, group) {
   await chrome(page, { menu: true });
-  await page.evaluate(() => window.__debug.menu.setCollapsed(false));
-  if (group) await page.locator('#menu button', { hasText: group }).first().click();
+  await page.evaluate((id) => window.__debug.menu.open(id), group || null);
   await sleep(300);
 }
 
@@ -110,6 +110,7 @@ const PARK = {
   'app-ui': async (page) => {
     await look(page, { x: 0, z: 16, at: [0, 5.6, -20] });
     await openMenu(page);
+    await chrome(page, { menu: true, touch: true }); // the whole screen, walking keys and all
   },
   // The World Database needs a gallery behind the dev server: ./serve-local.sh running, which
   // vite proxies /worlds/ to.
@@ -132,7 +133,7 @@ const PARK = {
   },
   'look-around-menu': async (page) => {
     await look(page, { x: 0, z: -48, at: [0, 4, -70] });
-    await openMenu(page, 'Look Around');
+    await openMenu(page, 'look');
   },
   'park-bandstand': async (page) => {
     await look(page, { x: 4, z: -50, at: [0, 4.5, -70] });
@@ -247,11 +248,14 @@ const PARK = {
       const y = d.player.groundHeightAt(-3, -58) + 3;
       it.object3D.position.set(-3, y, -58);
       it.record.transform.position = [-3, y, -58];
+      // The purple of the daytime picture beside it: a new orb's colour depends on how much is in the world.
+      return import('/src/ColorTint.js').then((m) => m.applyColorTint(it.object3D, '#8a5cf5'));
     });
     await sleep(400);
-    await look(page, { x: 3, z: -48, at: [-1.5, 3.4, -62] });
-    await openMenu(page, 'Look Around');
-    await evalB(page, () => window.__debug.menuActions.sunPhase(0.8));
+    // Aimed to the right of the orb and above it, so it glows in the clear at the lower left of the tray.
+    await look(page, { x: 1, z: -49, at: [1.6, 6.6, -62] });
+    await openMenu(page, 'look');
+    await page.locator('#menu-look input[type=range]').evaluate((el) => { el.value = '0.8'; el.dispatchEvent(new Event('input', { bubbles: true })); });
     await sleep(800);
   },
 };
@@ -283,8 +287,10 @@ const MY = {
     await evalB(page, async () => {
       for (const s of ['cube', 'sphere', 'cylinder', 'tetrahedron']) await window.__debug.menuActions.createPrimitive(s);
     });
-    await frame(page, { az: 0, el: 14, fill: 0.42, pan: 14 });
-    await openMenu(page, 'Create Model');
+    await frame(page, { az: 0, el: 14, fill: 0.42, pan: -13 });
+    // Look up, so the four shapes stand below the open tray.
+    await evalB(page, () => { const p = window.__debug.player; p.resetTo({ x: p.camera.position.x, z: p.camera.position.z, yaw: p.yaw, pitch: p.pitch + 0.33 }); });
+    await openMenu(page, 'build');
   },
   'four-shapes': async (page) => {
     await clearBoards(page);
@@ -776,6 +782,7 @@ async function clearBoards(page) {
     const d = window.__debug;
     window.__book.removeKinds(['welcome-board', 'tutorial-board']);
     for (const [id, it] of [...d.registry.items.entries()]) {
+      if (it.record?.kind === 'stages-project') { d.registry.remove(id); continue; } // the intro stage
       const p = it.record?.transform?.position;
       if (/tree/.test(it.record?.prop || '') && p && Math.abs(p[0]) < 45 && p[2] > -45 && p[2] < 30) d.registry.remove(id);
     }

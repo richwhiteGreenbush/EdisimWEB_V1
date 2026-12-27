@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * The gallery: every shared world, newest first, with search, theme and tag filters.
+ * The gallery: the ten main worlds, then every shared world, newest first, with search, theme and tag filters.
  *
  * Every filter is a plain GET link built by ewd_url_with(), which rewrites the CURRENT
  * query string rather than a fresh one -- so filters compose (a tag AND a theme AND a
@@ -154,11 +154,21 @@ ewd_hero(
     </p>
 
     <?php if ($result['rows']): ?>
-      <div class="world-grid">
-        <?php foreach ($result['rows'] as $world): ?>
-          <?php ewd_world_card($world); ?>
-        <?php endforeach; ?>
-      </div>
+      <?php
+      // The main worlds come first in any list. Browsing, they get a heading of their own.
+      $main = array_filter($result['rows'], fn ($w) => ewd_main_rank((string)$w['slug']) > 0);
+      $sections = !$filtering && $main
+          ? ['The main worlds' => $main, 'More worlds' => array_diff_key($result['rows'], $main)]
+          : ['' => $result['rows']];
+      ?>
+      <?php foreach ($sections as $heading => $rows): if (!$rows) { continue; } ?>
+        <?php if ($heading !== ''): ?><h2 class="world-section"><?= e($heading) ?></h2><?php endif; ?>
+        <div class="world-grid">
+          <?php foreach ($rows as $world): ?>
+            <?php ewd_world_card($world); ?>
+          <?php endforeach; ?>
+        </div>
+      <?php endforeach; ?>
 
       <?php if ($result['pages'] > 1): ?>
         <nav class="pager" aria-label="Pages of worlds">
@@ -206,7 +216,7 @@ ewd_hero(
           <h3>No worlds have been shared yet</h3>
           <p>
             This is where worlds built in Edusim end up. Build something, save it with
-            <strong>Load World ▸ Save World</strong>, and be the first one here.
+            <strong>Save</strong>, and be the first one here.
           </p>
           <div class="hero-cta-row on-paper">
             <a class="btn btn-primary" href="share.php">Share the first world</a>

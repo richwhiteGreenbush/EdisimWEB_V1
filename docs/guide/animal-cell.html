@@ -17,7 +17,7 @@
      identifiers, no third-party script. See docs/assets/edusim-analytics.js. Relative rather
      than root-absolute, because docs/ is ALSO published to GitHub Pages under a subdirectory. -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 <nav class="gnav no-print">
@@ -50,11 +50,11 @@
     <p class="howto"><strong>Getting there:</strong>
       <a class="gbtn gbtn-world" href="https://edusim3dweb.com/app/?world=25" target="_blank" rel="noopener noreferrer">▶ Open Inside an Animal Cell</a>
       <a class="gbtn gbtn-world gbtn-classroom" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fapp%2F%3Fworld%3D25" target="_blank" rel="noopener noreferrer" title="Post this world to a Google Classroom class">🎓 Assign in Google Classroom</a>
-      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">☰ Menu</span> → <span class="key">World Database</span> and search for <span class="key">Inside an Animal Cell</span>.
-      You arrive with the nucleus straight ahead of you and the welcome board in front of it. The two ⚡ ACTIVITY boards stand either side of the welcome board, and every organelle has a floating name tag giving its real size.
+      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">Worlds</span> and search for <span class="key">Inside an Animal Cell</span>.
+      You arrive with the nucleus straight ahead of you. ⚡ Activity 1 is on the right, near the Golgi body (stop 3), and Activity 2 is on the left, by the big mitochondrion (stop 5). Every organelle has a floating name tag giving its real size.
       <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/app/?world=25</span></span>
       <span class="howto-warn">Opening a world replaces whatever is currently in your copy — save first with
-      <span class="key">☰ Menu</span> → <span class="key">Save World</span> if you have something you want to keep.</span></p>
+      <span class="key">Save</span> if you have something you want to keep.</span></p>
 
     <div class="shots">
       <figure class="shot">
@@ -62,12 +62,12 @@
         <figcaption>Arriving inside the cell, with the nucleus straight ahead.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/animal-cell_2.jpg" alt="Activity 1, with the nucleus behind it." loading="lazy" />
-        <figcaption>Activity 1, with the nucleus behind it.</figcaption>
+        <img src="shots/animal-cell_2.jpg" alt="Activity 1, beside a green vesicle, with the cell membrane behind it." loading="lazy" />
+        <figcaption>Activity 1, beside a green vesicle, with the cell membrane behind it.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/animal-cell_3.jpg" alt="Activity 2, beside the organelles on the right." loading="lazy" />
-        <figcaption>Activity 2, beside the organelles on the right.</figcaption>
+        <img src="shots/animal-cell_3.jpg" alt="Activity 2, beside the cut-open mitochondrion." loading="lazy" />
+        <figcaption>Activity 2, beside the cut-open mitochondrion.</figcaption>
       </figure>
     </div>
 
@@ -109,7 +109,7 @@
             <li class="blk ctrl d0">forever</li>
             <li class="blk look d1">change size by 6 %</li>
             <li class="blk ctrl d1">wait 0.4 seconds</li>
-            <li class="blk look d1">change size by -6 %</li>
+            <li class="blk look d1">set size to 100 %</li>
             <li class="blk ctrl d1">wait 0.4 seconds</li>
         </ol>
         <p class="qs-tip">💡 Mitochondria really do change shape — they stretch, split and join up all day. Change the 6 to 20 and watch it get out of hand.</p>
@@ -118,13 +118,13 @@
             <div><span class="typed-level">Basic Beginner</span><pre class="typed-code">forever
     change size by 6%
     wait 0.4 seconds
-    change size by -6%
+    set size to 100%
     wait 0.4 seconds
 </pre></div>
             <div><span class="typed-level">Basic Pro</span><pre class="typed-code">forever
     change size by 6
     wait 0.4
-    change size by -6
+    set size to 100
     wait 0.4
 </pre></div>
           </div>
@@ -149,7 +149,7 @@
         </li>
         <li>
           <h4>A lysosome on patrol</h4>
-          <p>A lysosome digests worn-out parts. Click one of the three lysosomes and send it round a triangle, looking for something to clear up.</p>
+          <p>A lysosome digests worn-out parts. Click one of the two lysosomes and send it round a triangle, looking for something to clear up.</p>
           <ol class="blocks mini">
             <li class="blk ctrl d0">forever</li>
             <li class="blk motion d1">glide 8 feet over 3 seconds</li>
@@ -159,7 +159,7 @@
         </li>
         <li>
           <h4>Split a mitochondrion</h4>
-          <p>The board says mitochondria stretch, split and join up all day. Click the smaller mitochondrion and make it split into three. Then click a copy, choose <span class="key">Program</span>, and use <b>glide</b> to move it somewhere tidier.</p>
+          <p>The board says mitochondria stretch, split and join up all day. Click one of the smaller mitochondria and make it split into three. Then click a copy, choose <span class="key">Program</span>, and use <b>glide</b> to move it somewhere tidier.</p>
           <ol class="blocks mini">
             <li class="blk look d0">say splitting!</li>
             <li class="blk ctrl d0">wait 1 seconds</li>
@@ -176,7 +176,7 @@
 
     <aside class="fact build-with-it">
       <h4>🔨 Build something here</h4>
-      <p>Open <span class="key">☰ Menu</span> → <span class="key">Model Database</span> and place the Plant Cell model somewhere you can see it from here. Walk between the two and list what a plant cell has that this one does not.</p>
+      <p>A plant cell, an animal cell and a bacterium stand together at stop 7. List what the plant cell has that this one does not, then open <span class="key">Build</span> and build one of those parts.</p>
     </aside>
 
     <section class="legend">

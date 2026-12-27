@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/helpers.php';
 
 /*
  * SQLite connection + schema bootstrap.
@@ -284,6 +285,16 @@ function ewd_list_worlds(array $opts = []): array
         'oldest'    => 'w.created_at ASC',
         default     => 'w.created_at DESC',
     };
+
+    // The main worlds first whatever the sort, except in the teacher tools, where a list is for finding
+    // what just arrived. The slugs are this project's own constants, not input.
+    if ($opts['mainFirst'] ?? true) {
+        $rank = '';
+        foreach (EWD_MAIN_WORLDS as $i => $slug) {
+            $rank .= " WHEN '" . $slug . "' THEN " . $i;
+        }
+        $orderBy = 'CASE w.slug' . $rank . ' ELSE 99 END, ' . $orderBy;
+    }
 
     $db = ewd_db();
 

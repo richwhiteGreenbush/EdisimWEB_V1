@@ -8,11 +8,11 @@ export default [
     accent: '#3d8bf2',
     hello: 'Ready? The Sun is this way!',
     finds: [
-      ['🌍', 'Stand Earth next to giant Jupiter and compare'],
+      ['🌍', 'Stand by Earth, then by giant Jupiter, and compare'],
       ['🪐', 'Find Uranus, tipped right over on its side'],
       ['☄️', 'Spot a comet whose tail points away from the Sun'],
     ],
-    code: 'Spin Jupiter, then send a comet past the Sun',
+    code: 'Spin Jupiter, then send a comet in and back out',
   },
   {
     key: 'standonearth',
@@ -107,10 +107,10 @@ export default [
     hello: 'You have been shrunk! Come in!',
     finds: [
       ['🫀', 'Find the heart, red on one side, blue on the other'],
-      ['🫁', 'Step inside a giant lung to see its airways'],
-      ['🦴', 'Walk under the rib cage on the way in'],
+      ['🫁', 'Look inside a giant lung to see its airways'],
+      ['🦴', 'Look up: you are standing inside the ribs'],
     ],
-    code: 'Make the heart beat, or launch the micro-sub',
+    code: 'Make the heart beat faster, or launch the micro-sub',
   },
   {
     key: 'warren',

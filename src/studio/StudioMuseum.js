@@ -7,6 +7,7 @@ import { createLightOrb } from '../LightOrb.js';
 import { createShapeMesh } from '../Primitives.js';
 import { PRIMITIVE_SIZE } from '../config.js';
 import { uuid } from '../Uuid.js';
+import { ICONS } from '../MenuIcons.js';
 import { collectionById } from './StudioCollections.js';
 import { makeGizmo, fitBox, travel, burst } from './StudioScripts.js';
 import {
@@ -17,7 +18,7 @@ import {
 // through what was built.
 //
 // The rule the studio keeps is that a video cannot show anything the app cannot do, so every
-// step here is the app's own. The hall is cubes stretched the way Create Model stretches them,
+// step here is the app's own. The hall is cubes stretched the way the Build tray's are stretched,
 // each exhibit is a real catalog-model record built by the real builder, an exhibit's motion is
 // the model's own tick, and the finale is its real starter program under the real runner.
 //
@@ -472,55 +473,55 @@ function drawModelDb(ctx, L, M, { alpha = 1, query = '', caret = false, scroll =
   ctx.restore();
 }
 
-// Menu.js's panel, top-level rows in their real order.
-const MENU_ROWS = ['Save World', 'Load World File', 'World Database', 'Model Database', 'Create Model', 'Look Around', 'Clear World', 'VR Headset View', 'Settings'];
+// Menu.js's bar: its left-hand buttons in their real order, with its own pictures and colours.
+const BAR_BUTTONS = [
+  ['Worlds', 'worlds', '#8fe0b5'], ['Models', 'models', '#a3d0ff'], ['Build', 'build', '#ffc46b'], ['Look', 'look', '#cdb8ff'],
+].map(([label, icon, tint]) => {
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(ICONS[icon].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" '))}`;
+  return { label, image, tint };
+});
 
-function menuBox(L) {
+function barBox(L) {
   const { safe, u } = L;
   const s = (L.portrait ? 2.5 : 2.1) * u;
-  const rowH = 36 * s;
-  const w = 190 * s;
-  const h = rowH * MENU_ROWS.length + 20 * s;
-  return { x: safe.x0, y: L.top + (L.portrait ? 118 : 104) * u, w, h, s, rowH };
+  return { x: safe.x0, y: L.top + (L.portrait ? 118 : 104) * u, s, w: 80 * s, h: 74 * s, step: 89 * s };
 }
 
 function drawAppMenu(ctx, L, { alpha = 1, hover = null, pressed = false }) {
   if (alpha <= 0.001) return;
-  const box = menuBox(L);
-  const { s, rowH } = box;
+  const box = barBox(L);
+  const { s } = box;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = 'rgba(20, 24, 28, 0.9)';
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 18 * s;
-  rr(ctx, box.x, box.y, box.w, box.h, 10 * s);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  MENU_ROWS.forEach((label, i) => {
-    const y = box.y + 10 * s + i * rowH;
-    const h = rowH - 6 * s;
+  BAR_BUTTONS.forEach(({ label, image, tint }, i) => {
     const on = hover === label;
-    const file = label === 'Save World' || label === 'Load World File';
-    const db = label === 'World Database' || label === 'Model Database';
-    ctx.fillStyle = on
-      ? (pressed ? '#84e2ee' : 'rgba(92, 211, 226, 0.5)')
-      : file ? 'rgba(242, 165, 65, 0.22)' : db ? 'rgba(63, 179, 127, 0.25)' : 'rgba(255,255,255,0.06)';
-    rr(ctx, box.x + 10 * s, y, box.w - 20 * s, h, 7 * s);
+    const x = box.x + i * box.step;
+    const y = box.y + (on && pressed ? 4 * s : 0);
+    ctx.fillStyle = 'rgba(30, 42, 58, 0.5)';
+    rr(ctx, x, box.y + 7 * s, box.w, box.h, 20 * s);
     ctx.fill();
-    ctx.strokeStyle = on ? '#5cd3e2' : 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = (on ? 2 : 1) * s;
+    ctx.fillStyle = tint;
+    rr(ctx, x, y, box.w, box.h, 20 * s);
+    ctx.lineWidth = (on ? 11 : 8) * s; // the white sticker ring, outside the ink
+    ctx.strokeStyle = on ? '#ffffff' : 'rgba(255, 255, 255, 0.85)';
     ctx.stroke();
-    font(ctx, 700, 13.5 * s);
-    ctx.fillStyle = on && pressed ? '#0e2a2e' : '#f2f5f7';
-    ctx.fillText(label, box.x + 20 * s, y + h * 0.66);
+    ctx.fill();
+    ctx.lineWidth = 3 * s;
+    ctx.strokeStyle = '#1e2a3a';
+    ctx.stroke();
+    if (image.complete && image.naturalWidth) ctx.drawImage(image, x + 20 * s, y + 8 * s, 40 * s, 40 * s);
+    font(ctx, 700, 16 * s);
+    ctx.fillStyle = '#1e2a3a';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x + box.w / 2, y + 65 * s);
   });
   ctx.restore();
 }
 
-function menuRowCentre(L, label) {
-  const box = menuBox(L);
-  const i = MENU_ROWS.indexOf(label);
-  return { x: box.x + box.w * 0.6, y: box.y + 10 * box.s + i * box.rowH + (box.rowH - 6 * box.s) / 2 };
+function barButtonCentre(L, label) {
+  const box = barBox(L);
+  return { x: box.x + BAR_BUTTONS.findIndex((b) => b.label === label) * box.step + box.w * 0.55, y: box.y + box.h * 0.6 };
 }
 
 // PrimitiveMenu's root screen for a catalogue model, rows in their real order, or any short
@@ -848,11 +849,11 @@ function openPanelBeat({ collection, dur }) {
     },
     pose(S, t) { return poseBetween(t / this.dur, this.a, this.b); },
     draw(ctx, L, S, t) {
-      drawStep(ctx, L, { n: 2, text: 'Menu ▸ Model Database', t, start: 0.05, end: this.dur });
-      const row = menuRowCentre(L, 'Model Database');
+      drawStep(ctx, L, { n: 2, text: 'Press Models', t, start: 0.05, end: this.dur });
+      const row = barButtonCentre(L, 'Models');
       const menuAlpha = Math.min(clamp01(t / 0.25), clamp01((clickAt + 0.3 - t) / 0.25));
       const hovering = t > clickAt - 0.45;
-      drawAppMenu(ctx, L, { alpha: menuAlpha, hover: hovering ? 'Model Database' : null, pressed: t > clickAt });
+      drawAppMenu(ctx, L, { alpha: menuAlpha, hover: hovering ? 'Models' : null, pressed: t > clickAt });
       const panelAlpha = clamp01((t - clickAt - 0.05) / 0.3);
       const scroll = smooth((t - clickAt - 0.8) / Math.max(0.4, this.dur - clickAt - 0.8)) * panelBox(L).s * 760;
       drawModelDb(ctx, L, this.M, { alpha: panelAlpha, scroll });

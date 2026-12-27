@@ -33,12 +33,13 @@ require_once __DIR__ . '/lib/teaching.php';
 // response; the panel says so if it is ever reached.
 const EWD_CATALOG_LIMIT = 500;
 
-// The two worlds whose only door is a billboard inside another world. `hidden: true` in
-// WorldPresets.js records the same fact. Browsing the panel does not show them, because a
+// The one world whose only door is a billboard inside another world. `hidden: true` in
+// WorldPresets.js records the same fact. Browsing the panel does not show it, because a
 // list of everything is the one thing that spoils a secret door; typing the name does.
+// (Under the Sea was the other until it became one of the main worlds.)
 function ewd_catalog_secret(string $slug): bool
 {
-    return in_array($slug, ['1940-s-new-york', 'under-the-sea'], true);
+    return $slug === '1940-s-new-york';
 }
 
 // "Grades 3–8" as the panel's four grade bands, which are the Model Database's.
@@ -92,7 +93,7 @@ function ewd_catalog_world(array $w): array
         'title'       => (string)$w['title'],
         'creator'     => (string)$w['creator'],
         'group'       => (string)$w['group_name'],
-        'description' => (string)$w['description'],
+        'description' => ewd_menu_words((string)$w['description']),
         'place'       => ewd_theme_label((string)$w['theme']),
         'objects'     => (int)$w['record_count'],
         'tags'        => array_values(array_diff($w['tags'], ['official', 'hifi'])),
@@ -105,6 +106,7 @@ function ewd_catalog_world(array $w): array
         'standards'   => $teach['standards'] ?? '',
         'lessons'     => ewd_catalog_lessons($id, $teach),
         'secret'      => ewd_catalog_secret($slug),
+        'main'        => ewd_main_rank($slug),
     ];
 }
 
@@ -112,7 +114,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 try {
-    // Most opened first: it puts the worlds people actually come back to at the top, and
+    // The main ten (ewd_list_worlds puts them first), then most opened: it puts the worlds people actually come back to at the top, and
     // download.php is what counts an opening.
     $result = ewd_list_worlds([
         'status'  => 'published',

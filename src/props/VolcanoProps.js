@@ -8,6 +8,7 @@ import {
   ball, tube, chain, spike, dome, mergeParts, tintGeometry, weather, placed, xformed,
   roundedOutline, ringPts, put, smoothNoise3, smoothed,
 } from './LoftKit.js';
+import { reducedMotion } from '../Settings.js';
 
 // Volcanoes & Rocks -- a cut-away stratovolcano with its plumbing exposed, the lava it is
 // making, and the twelve rocks of the rock cycle laid out where a student can walk round
@@ -593,24 +594,48 @@ export function cutawayVolcano({
 export function ashPlume({ seed = 9, height = 120, radius = 16, puffs = 34 } = {}) {
   const rng = seededRandom(seed);
   const parts = [];
+  // OPAQUE, because an ash column is: it is rock dust thick enough to turn day into night. Seen
+  // through, thirty overlapping balls were thirty outlines. What makes it read is the cauliflower,
+  // billows on billows, so every puff is itself lumpy, dark where it leaves the vent and in its folds.
+  const dark = new THREE.Color(0x4a4340), mid = new THREE.Color(STEAM.plume), pale = new THREE.Color(0xd8d0c4), c = new THREE.Color();
+  const v = new THREE.Vector3();
   for (let i = 0; i < puffs; i++) {
     const t = i / puffs;
-    const y = Math.pow(t, 0.78) * height;
     const spread = radius * (0.25 + t * 1.9);
     const lean = t * t * 22;
-    const r = ball(spread * randomIn(rng, 0.42, 0.72), 9);
-    r.scale(1, randomIn(rng, 0.7, 0.95), 1);
-    const c = new THREE.Color(STEAM.plume).lerp(new THREE.Color(STEAM.plumePale), t * 0.8);
-    put(parts, r, c.getHex(), [
-      randomIn(rng, -spread, spread) * 0.5 + lean,
-      y,
-      randomIn(rng, -spread, spread) * 0.5,
-    ]);
+    const size = spread * randomIn(rng, 0.5, 0.78);
+    const ox = rng() * 50, oy = rng() * 50;
+    const puff = smoothed(new THREE.IcosahedronGeometry(1, 7).deleteAttribute('uv').deleteAttribute('normal'));
+    const pos = puff.attributes.position, color = new Float32Array(pos.count * 3);
+    for (let k = 0; k < pos.count; k++) {
+      v.fromBufferAttribute(pos, k).normalize();
+      // |noise| folds inward to a crease, which is the seam between two billows.
+      const a = Math.abs(smoothNoise3(v.x * 1.7 + ox, v.y * 1.7 + oy, v.z * 1.7) * 2 - 1);
+      const b = Math.abs(smoothNoise3(v.x * 3.6 + oy, v.y * 3.6, v.z * 3.6 + ox) * 2 - 1);
+      const r = size * (0.74 + a * 0.34 + b * 0.17);
+      pos.setXYZ(k, v.x * r, v.y * r * 0.88, v.z * r);
+      const light = THREE.MathUtils.clamp(0.16 + t * 0.42 + a * 0.38 + b * 0.22 + v.y * 0.2, 0, 1);
+      c.copy(dark).lerp(mid, Math.min(1, light * 1.7)).lerp(pale, Math.max(0, light - 0.5) * 1.5);
+      color.set([c.r, c.g, c.b], k * 3);
+    }
+    puff.setAttribute('color', new THREE.BufferAttribute(color, 3));
+    puff.computeVertexNormals();
+    put(parts, puff, 0xffffff, [randomIn(rng, -spread, spread) * 0.45 + lean, Math.pow(t, 0.78) * height, randomIn(rng, -spread, spread) * 0.45], null, { keepColor: true });
   }
-  return group(mesh(mergeParts(parts), standard({
-    vertexColors: true, roughness: 1, metalness: 0,
-    transparent: true, opacity: 0.42, depthWrite: false,
-  })));
+  const column = mesh(mergeParts(parts), standard({ vertexColors: true, roughness: 1, metalness: 0 }));
+  column.castShadow = false; // a hundred feet of ash would put the whole cut face in the dark
+  column.receiveShadow = false;
+  const g = group(column);
+  let time = 0;
+  g.userData.tick = {
+    update(dt) { // it rolls as it climbs
+      if (reducedMotion()) return;
+      time += Math.min(dt, 0.1);
+      column.rotation.y = time * 0.045;
+      column.scale.y = 1 + 0.015 * Math.sin(time * 0.7);
+    },
+  };
+  return g;
 }
 
 // A COOLING-CONTRACTION CRACK NETWORK, painted as an EMISSIVE MAP.
@@ -926,32 +951,51 @@ export function lavaFountain({ seed = 17, height = 26, clots = 26, spread = 5 } 
 export function fumarole({ seed = 19, height = 14, radius = 3 } = {}) {
   const rng = seededRandom(seed);
   const rock = [];
-  const steam = [];
   put(rock, lathed(closed([
-    [radius + 1.6, 0], [radius + 1.1, 0.7], [radius * 0.7, 1.4], [radius * 0.55, 1.9],
-  ]), { segments: 22 }), 0xffffff, null, null, {
+    [radius + 1.6, 0], [radius + 1.3, 0.35], [radius + 0.9, 0.8], [radius * 0.85, 1.25], [radius * 0.62, 1.75], [radius * 0.5, 1.9], [radius * 0.42, 1.7], [radius * 0.36, 0.9],
+  ]), { segments: 56 }), 0xffffff, null, null, {
     keepColor: true,
     tint: (p) => {
+      const d = Math.hypot(p.x, p.z) / radius;
+      const n = smoothNoise3(p.x * 1.5 + seed, p.y * 1.5, p.z * 1.5);
       const c = new THREE.Color(ROCK.tuff).lerp(new THREE.Color(STEAM.sulphur),
-        THREE.MathUtils.clamp(1.4 - Math.hypot(p.x, p.z) / radius, 0, 0.75));
+        THREE.MathUtils.clamp(1.5 - d + (n - 0.5) * 1.1, 0, 0.85));
+      if (d < 0.46) c.multiplyScalar(0.12); // down the throat
       return [c.r, c.g, c.b];
     },
   });
-  for (let i = 0; i < 12; i++) {
-    const t = i / 12;
-    const g = ball(radius * (0.35 + t * 1.1) * randomIn(rng, 0.6, 1), 8);
-    put(steam, g, STEAM.plumePale, [
-      randomIn(rng, -1, 1) * t * radius + t * t * 4, 1.8 + Math.pow(t, 0.8) * height, randomIn(rng, -1, 1) * t * radius,
-    ]);
-  }
-  return group(
-    mesh(mergeParts(rock), standard({
-      vertexColors: true, roughness: 0.96, ...relief('stone', { seed, repeat: 6, strength: 0.9 }),
-    })),
-    mesh(mergeParts(steam), standard({
-      color: STEAM.plumePale, roughness: 1, transparent: true, opacity: 0.3, depthWrite: false,
-    })),
-  );
+  const g = group(mesh(mergeParts(rock), standard({
+    vertexColors: true, roughness: 0.96, ...relief('stone', { seed, repeat: 6, strength: 0.9 }),
+  })));
+
+  // Steam: four soft puffs that rise, spread and thin out, one after another.
+  const map = canvasTexture(128, 128, (ctx, w) => {
+    for (let i = 0; i < 16; i++) {
+      const a = rng() * 6.28, d = rng() * w * 0.2, r = w * randomIn(rng, 0.14, 0.27);
+      const x = w / 2 + Math.cos(a) * d, y = w / 2 + Math.sin(a) * d;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, 'rgba(255,252,246,0.3)');
+      grad.addColorStop(1, 'rgba(255,252,246,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, w);
+    }
+  });
+  const puffs = [0, 1, 2, 3].map(() => {
+    const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xe9e2d6, transparent: true, depthWrite: false }));
+    g.add(puff);
+    return puff;
+  });
+  let time = 0;
+  const place = () => puffs.forEach((puff, i) => {
+    const t = (time * 0.11 + i / 4) % 1;
+    puff.position.set(t * t * 5 + Math.sin(i * 2.4 + time * 0.3) * t * radius * 0.4, 1.6 + t * height, Math.cos(i * 1.9) * t * radius * 0.4);
+    puff.scale.setScalar(radius * (0.9 + t * 3.6));
+    puff.material.opacity = 0.85 * Math.min(1, t * 6) * (1 - t) ** 0.8;
+    puff.material.rotation = i * 1.3 + time * 0.06;
+  });
+  place();
+  g.userData.tick = { update(dt) { if (!reducedMotion()) { time += Math.min(dt, 0.1); place(); } } };
+  return g;
 }
 
 // ---------------------------------------------------------------------------
@@ -1448,16 +1492,16 @@ export function scoriaField({ seed = 29, radius = 16, blocks = 26 } = {}) {
     const r = Math.sqrt(rng()) * radius;
     const s = randomIn(rng, 0.5, 2.2);
     put(parts, boulder(s, seed + i * 7, {
-      rough: 0.3, flatten: randomIn(rng, 0.5, 0.85), detail: 18, facets: 8, angular: 0.86,
-    }), hues[Math.floor(rng() * hues.length)],
+      rough: 0.42, flatten: randomIn(rng, 0.5, 0.85), detail: 26, facets: 11, angular: 0.62,
+    }), new THREE.Color(hues[Math.floor(rng() * hues.length)]).lerp(new THREE.Color(ROCK.basaltWarm), 0.38).getHex(),
     [Math.cos(a) * r, s * randomIn(rng, 0.3, 0.55), Math.sin(a) * r],
     [rng() * 3, rng() * 3, rng() * 3], {
       // Oxidation is a SURFACE thing, so it is strongest on the block's upper faces: the
       // side that was facing the sky while the flow was still steaming.
       tint: (q) => {
         const up = THREE.MathUtils.clamp(0.55 + q.y / Math.max(0.3, s), 0, 1);
-        const n = smoothNoise3(q.x * 1.4 + i, q.y * 1.4, q.z * 1.4);
-        return [1 + up * n * 0.12, 1 - up * n * 0.05, 1 - up * n * 0.1];
+        const n = smoothNoise3(q.x * 1.4 + i, q.y * 1.4, q.z * 1.4), k = 0.55 + smoothNoise3(q.x * 3.1, q.y * 3.1 + i, q.z * 3.1) * 0.8;
+        return [k * (1 + up * n * 0.16), k * (1 - up * n * 0.05), k * (1 - up * n * 0.1)];
       },
     });
   }
@@ -1478,7 +1522,7 @@ export function volcanicBomb({ seed = 31, length = 5, girth = 1.6 } = {}) {
     { d: 0, w: girth, up: girth * 0.92, dn: girth * 0.92, round: 1 },
     { d: length * 0.26, w: girth * 0.6, up: girth * 0.55, dn: girth * 0.55, round: 1 },
     { d: length / 2, w: 0.03, up: 0.03, dn: 0.03, round: 1 },
-  ], { sides: 26, samples: 40, axis: 'z', warp: (t, u) => Math.sin(u * Math.PI * 2 * 3 + t * 7) * girth * 0.06 });
+  ], { sides: 56, samples: 84, axis: 'z', warp: (t, u) => (Math.sin(u * Math.PI * 2 * 3 + t * 7) * 0.07 + Math.sin(u * Math.PI * 2 * 2 - t * 13) * 0.05) * girth });
   put(parts, g, ROCK.scoria, [0, girth * 0.82, 0], [0.12, 0.6, 0.08], {
     tint: (p) => {
       // Bread-crust cracks: the skin chilled in the air while the inside was still
@@ -1487,9 +1531,9 @@ export function volcanicBomb({ seed = 31, length = 5, girth = 1.6 } = {}) {
       // frequency is bounded by the loft's sample spacing -- at the 6.4 cycles per foot the
       // first pass used, on a loft sampling every 0.9ft, it produced nothing at all and the
       // bomb rendered as a smooth red egg.
-      const n = smoothNoise3(p.x * 0.5 + seed, p.y * 0.5, p.z * 0.28);
-      const e = Math.abs(((n * 2.4) % 1) - 0.5);
-      const c = new THREE.Color(ROCK.scoria)
+      const n = smoothNoise3(p.x * 0.9 + seed, p.y * 0.9, p.z * 0.6);
+      const e = Math.abs(((n * 3.2) % 1) - 0.5);
+      const c = new THREE.Color(ROCK.basaltWarm)
         .lerp(new THREE.Color(ROCK.oxide), smoothNoise3(p.x * 0.7, p.y * 0.7 + seed, p.z * 0.5) * 0.7)
         .lerp(new THREE.Color(0x241a16), THREE.MathUtils.clamp(1 - e / 0.13, 0, 1) * 0.85);
       return [c.r, c.g, c.b];
@@ -1528,9 +1572,14 @@ export function rockCycleChart({ seed = 37, width = 20, height = 13 } = {}) {
       ctx.fillStyle = fill; ctx.fill();
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
       ctx.fillStyle = '#14151a';
-      ctx.font = 'bold 40px "Helvetica Neue", Arial, sans-serif';
+      const fit = (text, px, weight, room) => {
+        ctx.font = `${weight} ${px}px "Helvetica Neue", Arial, sans-serif`;
+        const wide = ctx.measureText(text).width;
+        if (wide > room) ctx.font = `${weight} ${Math.floor((px * room) / wide)}px "Helvetica Neue", Arial, sans-serif`;
+      };
+      fit(title, 40, 'bold', r * 1.84);
       ctx.fillText(title, x, y - 10);
-      ctx.font = '26px "Helvetica Neue", Arial, sans-serif';
+      fit(sub, 26, '', r * 1.7);
       ctx.fillText(sub, x, y + 28);
     };
     // A CURVED arrow, because the cycle is a loop -- straight lines between four circles
@@ -1551,10 +1600,10 @@ export function rockCycleChart({ seed = 37, width = 20, height = 13 } = {}) {
       ctx.fillText(label, mx, my - 6);
     };
     const IG = '#e0455f'; const SED = '#f2a541'; const MET = '#8a5cf5'; const MAG = '#ff7a1e';
-    node(340, 300, 108, IG, 'IGNEOUS', 'cooled melt');
-    node(1060, 300, 108, SED, 'SEDIMENTARY', 'settled grains');
-    node(1060, 690, 108, MET, 'METAMORPHIC', 'cooked & squeezed');
-    node(340, 690, 108, MAG, 'MAGMA', 'molten rock');
+    node(340, 300, 124, IG, 'IGNEOUS', 'cooled melt');
+    node(1060, 300, 124, SED, 'SEDIMENTARY', 'settled grains');
+    node(1060, 690, 124, MET, 'METAMORPHIC', 'cooked & squeezed');
+    node(340, 690, 124, MAG, 'MAGMA', 'molten rock');
 
     arc(448, 300, 952, 300, 1, 'weathering & erosion', '#cfc7b6');
     arc(1060, 408, 1060, 582, 1, 'heat & pressure', '#cfc7b6');

@@ -24,6 +24,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withMenuWords } from '../src/MenuWords.js';
 
 // Assign in Google Classroom: Classroom's own share page, a plain link (src/Classroom.js says why).
 const CLASSROOM = 'https://classroom.google.com/share?url=';
@@ -174,7 +175,7 @@ ${canonical ? `<link rel="canonical" href="https://edusim3dweb.com/guide/${canon
      identifiers, no third-party script. See docs/assets/edusim-analytics.js. Relative rather
      than root-absolute, because docs/ is ALSO published to GitHub Pages under a subdirectory. -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 <nav class="gnav no-print">
@@ -272,7 +273,7 @@ function lessonHtml(l, { title, emoji, accent, links, id, where }) {
 function seedBoards(key) {
   const file = resolve(ROOT, `EdusimWorldDatabase/seed/worlds/${key}.json`);
   if (!existsSync(file)) { fail(`world ${key}: no seed file ${file}`); return { activities: [], builds: [] }; }
-  const records = JSON.parse(readFileSync(file, 'utf8')).records;
+  const records = withMenuWords(JSON.parse(readFileSync(file, 'utf8'))).records;
   const opts = (p) => records.filter((r) => r.kind === 'preset-prop' && r.prop === p).map((r) => r.options || {});
   return {
     activities: opts('activity-board').sort((a, b) => (a.number || 0) - (b.number || 0)),
@@ -358,11 +359,11 @@ function worldCard(w, i) {
     <p class="howto"><strong>Getting there:</strong>
       <a class="gbtn gbtn-world" href="${url}" target="_blank" rel="noopener noreferrer">▶ Open ${esc(w.title)}</a>
       <a class="gbtn gbtn-world gbtn-classroom" href="${CLASSROOM}${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" title="Post this world to a Google Classroom class">🎓 Assign in Google Classroom</a>
-      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">☰ Menu</span> → <span class="key">World Database</span> and search for <span class="key">${esc(w.title)}</span>.
+      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">Worlds</span> and search for <span class="key">${esc(w.title)}</span>.
       ${H(w.arrive)}
       <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/app/?world=${w.id}</span></span>
       <span class="howto-warn">Opening a world replaces whatever is currently in your copy — save first with
-      <span class="key">☰ Menu</span> → <span class="key">Save World</span> if you have something you want to keep.</span></p>
+      <span class="key">Save</span> if you have something you want to keep.</span></p>
 
     <div class="shots">
 ${shots}
@@ -374,7 +375,7 @@ ${activities.length ? `
 ${quick}` : ''}
 ${builds.length ? `
     <h2 class="sec">Build challenges — the 🔨 BUILD IT boards</h2>
-    <p class="sec-note">Each one is a board in the world. <span class="key">☰ Menu</span> → <span class="key">Create Model</span>, then the hammer over each piece. <a href="builder.html">The Model Builder card</a> shows every handle.</p>
+    <p class="sec-note">Each one is a board in the world. <span class="key">Build</span>, then the hammer over each piece. <a href="builder.html">The Model Builder card</a> shows every handle.</p>
 ${buildBoards}` : ''}
 
     <h2 class="sec">Then try these three</h2>
@@ -389,7 +390,7 @@ ${more}
 
     <aside class="fact build-with-it">
       <h4>🔨 Build something here</h4>
-      <p>${H(w.build || `Every world is a place to build in, not just to look at. Open <span class="key">☰ Menu</span> → <span class="key">Create Model</span> to add shapes of your own, or <span class="key">☰ Menu</span> → <span class="key">Model Database</span> to place a ready-made model, then click it and program it like everything else.`)}</p>
+      <p>${H(w.build || `Every world is a place to build in, not just to look at. Open <span class="key">Build</span> to add shapes of your own, or <span class="key">Models</span> to place a ready-made model, then click it and program it like everything else.`)}</p>
     </aside>
 
     ${LEGEND}

@@ -36,6 +36,10 @@ const TEXTURE_SLOTS = [['map', 'color'], ['emissiveMap', 'color'], ['bumpMap', '
 const SIGN_BRIGHTNESS = 0.82;
 const SWEEP_AFTER = 600; // frames a material or texture may go unused before it is freed
 
+// A light orb (1.4) is barely a light at all in the main app, and x38 is what makes one glow here. A lamp that
+// really lights a room there (40 to 260) is already close to the right number, and x38 turned rooms white.
+const lampIntensity = (i) => (i <= 2 ? i * 38 : 76 + (i - 2) * 3);
+
 export class ThreeBridge {
   constructor({ scene, threeScene, pipeline, lights, natives, registry, ignore = [] }) {
     Object.assign(this, { scene, threeScene, pipeline, lights, natives, registry });
@@ -117,7 +121,7 @@ export class ThreeBridge {
   create(obj, parentNode) {
     if (obj.isPointLight) {
       const light = this.lights.add(new Vector3(), {
-        color: obj.color.getHex(), intensity: obj.intensity * 38, range: Math.max(18, (obj.distance || 16) * 2.2), always: 1,
+        color: obj.color.getHex(), intensity: lampIntensity(obj.intensity), range: Math.max(18, (obj.distance || 16) * 2.2), always: 1,
       }, true);
       return { node: null, light, parentNode };
     }

@@ -66,7 +66,7 @@ const page = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gluten:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="guide.css" />
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 <style>
   .vk-group h3 { margin: 0.8rem 0 0.35rem; font-size: 1.05rem; }
   .vk-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.55rem; }
@@ -109,10 +109,10 @@ const page = `<!DOCTYPE html>
 
     <p class="howto"><strong>Getting there:</strong> open
       <a href="${MY_WORLD}" target="_blank" rel="noopener noreferrer">My World</a>, an empty field made for building.
-      Then tap <span class="key">☰ Menu</span> → <span class="key">Model Database</span> →
+      Then tap <span class="key">Models</span> →
       <span class="key">🚦 Build a City</span>, pick a piece and press <span class="key">Place</span>.
       <span class="print-only">The address is <span class="mono">edusim3dweb.com/app/?world=8</span>.</span>
-      Opening a world link replaces the world you were in, so use <span class="key">Save World</span> first if you want to keep it.</p>
+      Opening a world link replaces the world you were in, so use <span class="key">Save</span> first if you want to keep it.</p>
 
     <p class="howto"><strong>Moving a piece:</strong> click the orange <span class="key">🔨</span> over it and choose
       <span class="key">Rotate/Move Shape</span>. Drag the box to slide it, and drag a ring to turn it. Everything is real size, so
@@ -173,9 +173,9 @@ ${kitRows}
         <div><b>${title('fire-station')}</b>${stack(['ctrl', 'when an object says "Fire at the library!"'], ['ctrl', 'wait 1 seconds', 1], ['look', 'say "Engine 1 on the way!"', 1])}</div>
         <div><b>${title('fire-engine')}</b>${stack(['ctrl', 'when an object says "Engine 1 on the way!"'], ['motion', 'glide 120 feet over 8 seconds', 1])}</div>
       </div>
-      <p>Then give the <b>${title('street-lamp')}</b> a program that starts by itself, and slide <span class="key">☰ Menu</span> → <span class="key">Look Around</span> → <span class="key">Time of Day</span> to dusk:</p>
+      <p>Then give the <b>${title('street-lamp')}</b> a program that starts by itself, and slide <span class="key">Look</span> → <span class="key">Time of Day</span> to dusk:</p>
       ${stack(['ctrl', 'when the sun goes down'], ['look', 'say "Lights on!"', 1])}
-      <p class="vk-think"><b>Think:</b> what else in your city should happen at sunrise, at noon or at night? Read the <b>${title('water-tower')}</b>\u2019s and the <b>${title('solar-panel-array')}</b>\u2019s cards: where does your city\u2019s water and power come from? When your city is done, walk through it and tell someone its story, then use <span class="key">Save World</span> to keep it or send it to a friend.</p>
+      <p class="vk-think"><b>Think:</b> what else in your city should happen at sunrise, at noon or at night? Read the <b>${title('water-tower')}</b>\u2019s and the <b>${title('solar-panel-array')}</b>\u2019s cards: where does your city\u2019s water and power come from? When your city is done, walk through it and tell someone its story, then use <span class="key">Save</span> to keep it or send it to a friend.</p>
     </section>
 
     <aside class="fact">

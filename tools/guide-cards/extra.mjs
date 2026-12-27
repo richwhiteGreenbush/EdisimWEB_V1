@@ -90,7 +90,7 @@ export const EXTRA_PLANS = [
       standards: 'ISTE 1.3 Knowledge Constructor, 1.6 Creative Communicator · NGSS MS-LS1-1 or MS-ESS1-1 as the models chosen fit',
       objective: 'Students find, place and read a ready-made model, check one fact on its card against another source, and explain it to others with an info sign.',
       hook: 'Place one model on the board (a heart, the Saturn V or a city diorama) and walk round it. Then open its card with <span class="key">About this Model</span> and read the real size aloud.',
-      explore: 'In My World, students open ☰ Menu → Model Database, search for a topic you are teaching, and place two models. They use <span class="key">Zoom To</span> to walk up to each.',
+      explore: 'In My World, students open Models, search for a topic you are teaching, and place two models. They use <span class="key">Zoom To</span> to walk up to each.',
       build: 'Each student chooses one model, places an info sign beside it with <span class="key">Place an Info Sign</span>, and writes three facts on paper: one from the card, one from another source, and one question the model raises. A model with a starter program has a green ▶: press it, then open Program and change one number.',
       share: 'A gallery walk round the class\'s world. Visitors read each sign and ask the builder the question on their paper.',
       questions: [

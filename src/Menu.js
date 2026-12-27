@@ -1,4 +1,28 @@
 import { PRIMITIVE_SHAPES, SHAPE_LABELS } from './Primitives.js';
+import { ICONS, HAZEL, iconInner } from './MenuIcons.js';
+import { isTouchFirst, walkPicture } from './TouchNav.js';
+
+// THE MENU IS A BAR OF PICTURE BUTTONS ACROSS THE TOP, per Rich (2026-12-26). It replaced a dark
+// column of eleven text rows behind a "☰ Menu" button, which a child had to open and then read.
+//
+//   left:  Help (Hazel)  Worlds  Models  Build  Look        what can I do here
+//   right: Save  Share  More                                what about the world I have made
+//
+// Everything the old menu did is still here, and each thing is at most two presses away:
+//   Build  the four shapes, then what used to be Load Object, then 2D Stage (was Create Stage)
+//   Look   photo, fly, VR, the three sizes, the time of day
+//   More   open a saved world, settings, hide the buttons, clear this world
+//
+// A tray is ONE row under the bar and nothing nests, so most of the world stays in view while a
+// student builds. One tray is open at a time, and a press on the world closes it.
+//
+// The tooltips name the old buttons on purpose: copies of the print book already sold say Create
+// Model and Load Object, and cannot be changed. Boards inside worlds are handled by MenuWords.js.
+//
+// `#menu` holds all of it, because everything that hides the menu (photo mode, VR, the studio, the
+// inspect space, HiFi's ?ui=0 and the capture tools) does so by that id.
+
+const SHAPE_TITLE = (name) => `Add a ${name.toLowerCase()} to build with, then click the hammer above it to change it`;
 
 export class Menu {
   constructor({
@@ -14,413 +38,403 @@ export class Menu {
     onSaveWorldClick,
     onShareWorldClick,
     onLoadWorldClick,
-    onLoadPresetClick,
     onVRClick,
     onPhotoClick,
     onFlyClick,
     onEyeHeightClick,
     onSunPhaseChange,
     onSettingsClick,
+    // How tall the student is now, so Look can show which size is on. A getter, not a copy: a world
+    // that opens puts them back to five feet without going through this menu.
+    getEyeHeight,
   }) {
-    this.root = document.createElement('div');
-    this.root.id = 'menu';
+    this.getEyeHeight = getEyeHeight;
+    this.onSunPhaseChange = onSunPhaseChange;
 
-    this.toggleBtn = document.createElement('button');
-    this.toggleBtn.type = 'button';
-    this.toggleBtn.id = 'menu-toggle';
-    this.toggleBtn.className = 'menu-btn';
-    this.toggleBtn.title = 'Menu';
-    this.toggleBtn.addEventListener('click', () => this.toggle());
+    this.root = this._el('<div id="menu" class="mb"></div>');
+    this.bar = this._el('<div id="menu-bar"><div class="mb-set"></div><div class="mb-set"></div></div>');
+    const [left, right] = this.bar.children;
 
-    this.panel = document.createElement('div');
-    this.panel.id = 'menu-panel';
-    this.panel.hidden = true;
-
-    // The top level reads in the order a student actually needs it: "Load World" (go
-    // somewhere), "Create Model" (make something there), then Clear World and the VR
-    // toggle. "Load Object" is no longer top-level -- it is a dropdown INSIDE Create
-    // Model, because importing a model, drawing a balloon, dropping a light orb and
-    // hanging a browser panel are all the same job as building a shape: putting a thing
-    // of your own into the world.
-    //
-    // Two levels of group, therefore, tracked separately. `setGroupOpen` closes every
-    // other top-level group so the panel never shows two trees at once; a NESTED group
-    // must not take part in that, or opening it would close the parent it lives inside
-    // and hide itself along with it.
-    this.groups = [];
-    this.nestedGroups = [];
-
-    // Kept as a field: main.js flips it via setImportEnabled() while a load is running.
-    this.importBtn = this._button(
-      'Import',
-      'Add a model (.gltf/.glb/.obj) or image (.png/.jpg/.gif) — or drag files anywhere onto the window'
+    // --- the bar ----------------------------------------------------------------------------
+    this.buttons = {};
+    this.trays = {};
+    this.openTray = null;
+    left.append(
+      this._barButton('help', 'Help', HAZEL, 'How to move, look and build', () => this.showHelp()),
+      this._barButton('worlds', 'Worlds', ICONS.worlds,
+        'Browse and search ready-made worlds, and open one here (this used to be World Database, and before that Get More Worlds)',
+        () => onWorldDatabaseClick?.()),
+      this._barButton('models', 'Models', ICONS.models,
+        'Browse and search ready-made models, and place them in this world (this used to be Model Database)',
+        () => onModelDatabaseClick?.()),
+      this._barButton('build', 'Build', ICONS.build,
+        'Make something of your own out of shapes, drawings, lights and pictures (this used to be Create Model)'),
+      this._barButton('look', 'Look', ICONS.look,
+        'See this world another way: take a photo, fly, change your size or the time of day (this used to be Look Around)'),
     );
-    this.importBtn.addEventListener('click', () => onImportClick?.());
-
-    const drawBtn = this._button('Draw', 'Freehand-sketch a shape that inflates into a 3D balloon figure');
-    drawBtn.addEventListener('click', () => onDrawClick?.());
-
-    const lightOrbBtn = this._button('Light Orb', 'Place a glowing orb of light in front of you');
-    lightOrbBtn.addEventListener('click', () => onLightOrbClick?.());
-
-    const webBrowserBtn = this._button(
-      'Web Browser',
-      'Place a live, interactive web page in front of you — some sites block being embedded'
+    right.append(
+      this._barButton('save', 'Save', ICONS.save,
+        'Download this world as a file, to keep or to send to someone (this used to be Save World)',
+        () => onSaveWorldClick?.()),
+      // SHARE, per Rich (2026-11-28): the same job as Save, done with a link instead of a file. Nothing
+      // leaves the computer until the student presses "Create my link" in the box it opens.
+      this._barButton('share', 'Share', ICONS.share,
+        'Make a link to this world that anyone can open: friends, your teacher, anyone',
+        () => onShareWorldClick?.()),
+      this._barButton('more', 'More', ICONS.more, 'Open a saved world, settings, hide the buttons, or start over'),
     );
-    webBrowserBtn.addEventListener('click', () => onWebBrowserClick?.());
+    // A red dot while there is work that has not been saved to a file. setUnsaved() moves it.
+    this.unsavedDot = this._el('<i class="mb-dot" hidden></i>');
+    this.buttons.save.append(this.unsavedDot);
 
-    // A video panel is a browser panel with its address already filled in, so it sits
-    // next to Web Browser rather than anywhere else. It exists as its own button because
-    // the link a student has in their hand -- the youtube.com/watch one out of the
-    // address bar -- will not frame, and pasting it into the panel's own bar would give
-    // them a blank rectangle with nothing to explain it. This asks for the link, rewrites
-    // it to the embeddable form, and says so if it was not a video link at all.
-    const youTubeBtn = this._button(
-      'YouTube Video',
-      'Paste a YouTube link and hang the video in front of you as a panel you can watch'
-    );
-    youTubeBtn.addEventListener('click', () => onYouTubeClick?.());
+    // --- Build ------------------------------------------------------------------------------
+    // The tray stays open after a shape or a light, because a build is several of them.
+    // Kept as a field: main.js flips it through setImportEnabled() while a load is running.
+    this.importBtn = this._tile('import', 'My file', ICONS.picture,
+      'Add a model (.gltf/.glb/.obj) or picture (.png/.jpg/.gif) from this computer, or drag files onto the window',
+      () => onImportClick?.());
+    this._tray('build', [
+      this._section('Shapes to build with', PRIMITIVE_SHAPES.map((shape) => this._tile(
+        shape, SHAPE_LABELS[shape].replace('Tetrahedron', 'Tetra\u00adhedron'), ICONS[shape],
+        SHAPE_TITLE(SHAPE_LABELS[shape]), () => onCreatePrimitiveClick?.(shape), { tint: '#fff3d2' },
+      ))),
+      this._section('Add to my world', [
+        this._tile('draw', 'Draw', ICONS.draw, 'Sketch a shape and it puffs up into a 3D balloon',
+          () => { this.close(); onDrawClick?.(); }),
+        this._tile('light', 'Light', ICONS.orb, 'Place a glowing ball of light in front of you (a light orb)',
+          () => onLightOrbClick?.()),
+        this.importBtn,
+        this._tile('web', 'Web page', ICONS.web, 'Hang a live web page in front of you. Some sites do not allow it',
+          () => { this.close(); onWebBrowserClick?.(); }),
+        // Its own button because the youtube.com/watch link a student has in their hand will not
+        // frame. This asks for the link and rewrites it to the form that does.
+        this._tile('youtube', 'YouTube', ICONS.video, 'Paste a YouTube link and watch it on a panel in this world',
+          () => { this.close(); onYouTubeClick?.(); }),
+      ]),
+      // CREATE STAGE, per Rich (2026-11-28), now 2D Stage: Edusim Stages (/stages/, a sibling of /app/
+      // and /hifi/) in a NEW TAB, so the student's world stays open behind it. Resolved against this
+      // page, so it works from either edition.
+      this._section('Make a game', [
+        this._tile('stage', '2D Stage', ICONS.stage,
+          'Open Edusim Stages in a new tab: make a game, story or animation with blocks, then turn it into a 3D world (this used to be Create Stage)',
+          () => { this.close(); window.open(new URL('../stages/', location.href).href, '_blank', 'noopener'); },
+          { tint: '#ffe1e6', corner: ICONS.out }),
+      ]),
+    ]);
 
-    const loadObject = this._group(
-      'Load Object',
-      'Add something to the world in front of you',
-      [this.importBtn, drawBtn, lightOrbBtn, webBrowserBtn, youTubeBtn],
-      { nested: true }
-    );
-
-    // Create Model: each button drops one construction piece in front of the student.
-    // Built from PRIMITIVE_SHAPES so the shape list lives in exactly one place.
-    const shapeButtons = PRIMITIVE_SHAPES.map((shape) => {
-      const btn = this._button(
-        SHAPE_LABELS[shape],
-        `Add a ${SHAPE_LABELS[shape].toLowerCase()} to build with — click the hammer above it to change it`
-      );
-      btn.addEventListener('click', () => onCreatePrimitiveClick?.(shape));
-      return btn;
+    // --- Look -------------------------------------------------------------------------------
+    this.vrBtn = this._tile('vr', 'VR', ICONS.vr,
+      'Split the screen for a VR headset, or use a connected headset if there is one',
+      () => { this.close(); onVRClick?.(); });
+    // Three sizes rather than a slider: a slider invites a student to sit at 2.7ft, which is nothing
+    // in particular. Ant, person and giant are three places worth standing.
+    this.sizeTiles = [['ant', 'Ant', 0.3, 'See the world from four inches off the ground'],
+      ['me', 'Me', null, 'Back to normal, five feet tall'],
+      ['giant', 'Giant', 22, 'Tower over the whole world']].map(([id, label, feet, title]) => {
+      const tile = this._tile(id, label, ICONS[id], title, () => { onEyeHeightClick?.(feet); this.paintSize(); });
+      tile.feet = feet;
+      return tile;
     });
+    this._tray('look', [
+      this._section('Fun ways to look', [
+        this._tile('photo', 'Photo', ICONS.photo, 'Frame a picture, then save it or hang it up in the world',
+          () => { this.close(); onPhotoClick?.(); }),
+        this._tile('fly', 'Fly', ICONS.fly, 'Lift off the ground. Look up and go forward to climb',
+          () => { this.close(); onFlyClick?.(); }),
+        this.vrBtn,
+      ]),
+      this._section('My size', this.sizeTiles, 'mb-seg'),
+      this._section('Time of day', [this._sunSlider(), this._tile('sun-reset', 'Put it back', ICONS.reset,
+        'Put the world back to its own time of day', () => { this.resetSunSlider(); onSunPhaseChange?.(null); })]),
+    ]);
 
-    // The four shapes come first because they are what this group is for; Load Object
-    // follows as a dropdown of its own. Its toggle AND its panel are handed over as
-    // ordinary children -- _group() appends whatever it is given and only tags the
-    // buttons, which is what lets one group sit inside another with no other plumbing.
-    const createModel = this._group(
-      'Create Model',
-      'Build your own model out of simple shapes, then render it into one object',
-      [...shapeButtons, loadObject.toggle, loadObject.panel]
-    );
+    // --- More -------------------------------------------------------------------------------
+    const helpRow = this._row('help', 'Help', 'How to move and build', HAZEL, '#fff', () => this.showHelp());
+    helpRow.classList.add('mb-phone-only'); // on a phone the bar has no room for it
+    this._tray('more', [
+      helpRow,
+      this._row('open', 'Open a saved world', 'From a file on this computer', ICONS.open, '#fff0d6',
+        () => { this.close(); onLoadWorldClick?.(); },
+        'Open a world file. It replaces everything in this world (this used to be Load World File)'),
+      this._row('settings', 'Settings', 'Movement and comfort', ICONS.settings, '#eef4fb',
+        () => { this.close(); onSettingsClick?.(); }, 'Turn movement, head bob and camera fly-arounds down or off'),
+      this._row('hide', 'Hide the buttons', 'See the whole world', ICONS.hide, '#eef4fb', () => this.setHidden(true)),
+      this._el('<hr>'),
+      this._row('clear', 'Clear this world', 'Take everything away', ICONS.clear, '#ffe1e6',
+        () => { this.close(); onClearClick?.(); }, 'Take everything out of this world. It asks first (this used to be Clear World)'),
+    ]);
 
-    // CREATE STAGE, per Rich (2026-11-28): straight above Create Model, the 2D way to make
-    // something. It opens Edusim Stages (/stages/, a sibling of /app/ and /hifi/) in a NEW TAB,
-    // so the student's world stays open behind it, and a stage converted with Open in Edusim
-    // arrives in a tab of its own. Resolved against this page, so it works from either edition.
-    const createStageBtn = this._button(
-      'Create Stage',
-      'Open Edusim Stages: make a game, story or animation with blocks, then turn it into a 3D world'
-    );
-    createStageBtn.classList.add('menu-btn-stage');
-    createStageBtn.addEventListener('click', () => {
-      this.closeGroups();
-      this.setCollapsed(true);
-      window.open(new URL('../stages/', location.href).href, '_blank', 'noopener');
-    });
+    this.showBtn = this._el(`<button type="button" class="mb-btn" id="menu-show" aria-label="Show the buttons">${ICONS.more}<b>Buttons</b></button>`);
+    this.showBtn.addEventListener('click', () => this.setHidden(false));
 
-    // Above Create Model, because it answers the same question with less work: "I need a
-    // heart in this world" is a search away, where building one is an afternoon. It opens a
-    // panel, not a dropdown, because a hundred pictures do not fit in this column.
-    const modelDatabaseBtn = this._button(
-      'Model Database',
-      'Browse and search ready-made educational models, and place them in this world'
-    );
-    modelDatabaseBtn.classList.add('menu-btn-models');
-    modelDatabaseBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onModelDatabaseClick?.();
-    });
-
-    // THE LOAD WORLD DROPDOWN IS GONE, and with it the short list of presets it held. The
-    // World Database is the way into a world now: every published one, searchable, against
-    // the four this menu could ever show. It opens a panel for the same reason the Model
-    // Database beneath it does, and it replaced Get More Worlds, which left the app for a
-    // new tab to do the same job.
-    //
-    // WHAT THE DROPDOWN COST, stated because it is easy to rediscover as a bug: there is no
-    // "fresh copy of the boot world" button here. The Park in the World Database is that.
-    // `loadPreset` stays wired up regardless, because world portals call it.
-    //
-    // The tooltip names the old button on purpose. The print book says Get More Worlds, and
-    // copies already sold cannot be changed.
-    const worldDatabaseBtn = this._button(
-      'World Database',
-      'Browse and search ready-made worlds, and open one here (this used to be Get More Worlds)'
-    );
-    worldDatabaseBtn.classList.add('menu-btn-worlds');
-    worldDatabaseBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onWorldDatabaseClick?.();
-    });
-
-    // The .json file pair, save above load. They wear their own COLOUR rather than a
-    // quieter version of the ordinary button -- these two are a different kind of action
-    // entirely. Every other button in this menu changes what is on screen; these move a
-    // world between people, and one of them changes nothing on screen at all. Both halves
-    // have to be here: a student who can only load a file can receive someone else's world
-    // but never send their own.
-    const saveWorldBtn = this._button(
-      'Save World',
-      'Download this world as a file — keep it, or send it to someone else to open'
-    );
-    saveWorldBtn.classList.add('menu-btn-file');
-    saveWorldBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onSaveWorldClick?.();
-    });
-
-    // SHARE MY WORLD, per Rich (2026-11-28): straight after the file pair, because it is the same
-    // job done with a link instead of a file. It opens src/share/ShareDialog.js, and nothing leaves
-    // the computer until the student presses "Create my link" there.
-    const shareWorldBtn = this._button(
-      'Share My World',
-      'Make a link to this world that anyone can open: friends, your teacher, anyone'
-    );
-    shareWorldBtn.classList.add('menu-btn-share');
-    shareWorldBtn.addEventListener('click', () => {
-      this.closeGroups();
-      this.setCollapsed(true);
-      onShareWorldClick?.();
-    });
-
-    const loadWorldFileBtn = this._button(
-      'Load World File',
-      'Open a world file you saved earlier, or one someone sent you — this replaces everything currently placed'
-    );
-    loadWorldFileBtn.classList.add('menu-btn-file');
-    loadWorldFileBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onLoadWorldClick?.();
-    });
-
-    // LOOK AROUND. Everything about how you SEE the world, behind one door -- the same
-    // argument Create Model makes about everything you put INTO it. Without a group these
-    // would be four more top-level rows in a menu whose whole design note is that it is
-    // short enough to read.
-    const photoBtn = this._button(
-      'Take a Photo',
-      'Hide everything and frame a picture — save it, or hang it up in the world where you took it'
-    );
-    photoBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onPhotoClick?.();
-    });
-
-    const flyBtn = this._button(
-      'Fly Around',
-      'Lift off the ground and fly — look up and press forward to climb. Esc to come back down'
-    );
-    flyBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onFlyClick?.();
-    });
-
-    // Three sizes rather than a slider: a slider invites a student to sit at 2.7ft, which
-    // is nothing in particular. Ant, person and giant are three places worth standing.
-    const sizeRow = document.createElement('div');
-    sizeRow.className = 'menu-size-row';
-    for (const [label, feet, title] of [
-      ['🐜 Ant', 0.3, 'See the world from four inches off the ground'],
-      ['🧍 Me', null, 'Back to normal — five feet tall'],
-      ['🗿 Giant', 22, 'Tower over the whole world'],
-    ]) {
-      const btn = this._button(label, title);
-      btn.classList.add('menu-size-btn');
-      btn.addEventListener('click', () => {
-        this.closeGroups();
-        onEyeHeightClick?.(feet);
-      });
-      sizeRow.appendChild(btn);
-    }
-
-    // TIME OF DAY. A slider rather than a draggable sun, and deliberately: a slider is
-    // operable by keyboard and by touch, and dragging a disc in the sky is neither. It
-    // also does not have to fight PlayerController for the pointer -- the look-drag is
-    // registered on the canvas at boot, and stopImmediatePropagation from a later listener
-    // on the same element cannot suppress an earlier one, which is why BuildGizmo has to
-    // use capture-phase window listeners for its own grabs.
-    //
-    // What it teaches is the whole reason it is here: the sun visibly swings, and every
-    // shadow in the world swings with it.
-    const sunWrap = document.createElement('label');
-    sunWrap.className = 'menu-slider';
-    const sunLabel = document.createElement('span');
-    sunLabel.textContent = 'Time of day';
-    this.sunSlider = document.createElement('input');
-    this.sunSlider.type = 'range';
-    this.sunSlider.min = '0';
-    this.sunSlider.max = '1';
-    this.sunSlider.step = '0.01';
-    this.sunSlider.value = '0.5';
-    this.sunSlider.title = 'Drag to move the sun across the sky and watch the shadows swing';
-    this.sunSlider.addEventListener('input', () => onSunPhaseChange?.(Number(this.sunSlider.value)));
-    sunWrap.append(sunLabel, this.sunSlider);
-
-    const sunReset = this._button('Back to this world\u2019s own time', 'Undo the time of day and put the world back to the light its author gave it');
-    sunReset.classList.add('menu-subtle');
-    sunReset.addEventListener('click', () => {
-      this.sunSlider.value = '0.5';
-      onSunPhaseChange?.(null);
-    });
-
-    const lookAround = this._group(
-      'Look Around',
-      'See this world another way — from the air, from an ant\u2019s eye, or through a camera',
-      [photoBtn, flyBtn, sizeRow, sunWrap, sunReset]
-    );
-
-    this.clearBtn = this._button('Clear World', 'Remove everything you have placed');
-    this.clearBtn.addEventListener('click', () => onClearClick?.());
-
-    this.vrBtn = this._button(
-      'VR Headset View',
-      'Split the screen into a left-eye and right-eye image for a VR headset — uses a connected headset if it finds one'
-    );
-    this.vrBtn.classList.add('menu-btn-vr');
-    this.vrBtn.addEventListener('click', () => onVRClick?.());
-
-    // Last, and deliberately quiet. It is the only row nobody needs on a first visit and
-    // the only one somebody might need urgently -- a student who feels unwell wants the
-    // motion switch, and wants it findable rather than pretty.
-    this.settingsBtn = this._button(
-      'Settings',
-      'Turn movement, head bob and camera fly-arounds down or off'
-    );
-    this.settingsBtn.classList.add('menu-btn-settings');
-    this.settingsBtn.addEventListener('click', () => {
-      this.closeGroups();
-      onSettingsClick?.();
-    });
-
-    const hint = document.createElement('div');
-    hint.className = 'menu-hint';
-    hint.textContent = 'Arrow keys to walk & turn · drag to look';
-
-    // The file pair, then the two databases side by side, then Create Model carrying Load
-    // Object inside it, then the whole-session actions. loadObject's own toggle and panel are
-    // NOT appended here; they are already inside createModel's panel.
-    this.panel.append(
-      saveWorldBtn,
-      loadWorldFileBtn,
-      shareWorldBtn,
-      worldDatabaseBtn,
-      modelDatabaseBtn,
-      createStageBtn,
-      createModel.toggle,
-      createModel.panel,
-      lookAround.toggle,
-      lookAround.panel,
-      this.clearBtn,
-      this.vrBtn,
-      this.settingsBtn,
-      hint
-    );
-    this.root.append(this.toggleBtn, this.panel);
+    this.root.append(this.bar, ...Object.values(this.trays), this.showBtn);
     document.body.appendChild(this.root);
+
+    // Escape closes the open tray and nothing else: capture phase, or the same press would also come
+    // down from flying or leave the VR view.
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !this.openTray) return;
+      e.stopImmediatePropagation();
+      const from = this.buttons[this.openTray];
+      this.close();
+      from.focus();
+    }, true);
+    window.addEventListener('resize', () => this.openTray && this._place(this.openTray));
+    document.addEventListener('pointerdown', (e) => {
+      if (this.openTray && e.target.id === 'scene') this.close();
+    }, true);
 
     this.toastHost = document.createElement('div');
     this.toastHost.id = 'toast-host';
     document.body.appendChild(this.toastHost);
-
-    this.setCollapsed(true);
   }
 
-  _button(label, title) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'menu-btn';
-    btn.textContent = label;
-    if (title) btn.title = title;
+  // --- building the parts -------------------------------------------------------------------
+
+  _el(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+
+  // Every button carries data-menu, which is what the check tools and the book's capture script
+  // look for. Labels are for students and may change; these should not.
+  _barButton(id, label, icon, title, onClick) {
+    const btn = this._el(`<button type="button" class="mb-btn mb-${id}" data-menu="${id}">${icon}<b>${label}</b></button>`);
+    btn.title = title;
+    btn.addEventListener('click', () => {
+      if (!onClick) return this.toggle(id);
+      this.close();
+      return onClick();
+    });
+    this.buttons[id] = btn;
     return btn;
   }
 
-  // A button that expands to reveal its own list of actions. The label is stored
-  // separately from the button's text because the text carries the ▸/▾ marker and gets
-  // rewritten every time the group opens or closes.
-  //
-  // `children` may hold another group's toggle and panel, which is how Load Object sits
-  // inside Create Model. Only BUTTONS are tagged as sub-items: a nested group's panel is
-  // a div, and giving it a button's styling would draw a box round the whole subtree.
-  _group(label, title, children, { nested = false } = {}) {
-    const toggle = this._button(`${label} ▸`, title);
-    if (nested) toggle.classList.add('menu-subitem-group');
-
-    const panel = document.createElement('div');
-    panel.className = nested ? 'menu-submenu menu-submenu-nested' : 'menu-submenu';
-    panel.hidden = true;
-    for (const child of children) {
-      if (child.tagName === 'BUTTON') child.classList.add('menu-subitem');
-      panel.appendChild(child);
+  _tile(id, label, icon, title, onClick, { tint, corner } = {}) {
+    const btn = this._el(`<button type="button" class="mb-tile" data-menu="${id}">${icon}<b>${label}</b></button>`);
+    btn.title = title;
+    if (tint) btn.style.setProperty('--tint', tint);
+    if (corner) {
+      const mark = this._el(corner);
+      mark.classList.add('mb-corner');
+      btn.append(mark);
     }
+    btn.addEventListener('click', () => onClick());
+    return btn;
+  }
 
-    const group = { label, toggle, panel, nested };
-    if (nested) {
-      this.nestedGroups.push(group);
-      toggle.addEventListener('click', () => this.setNestedOpen(group, panel.hidden));
-    } else {
-      this.groups.push(group);
-      toggle.addEventListener('click', () => this.setGroupOpen(group, panel.hidden));
+  _row(id, label, sub, icon, tint, onClick, title) {
+    const btn = this._el(`<button type="button" class="mb-row" data-menu="${id}" style="--tint:${tint}">${icon}<span><b>${label}</b><span>${sub}</span></span></button>`);
+    if (title) btn.title = title;
+    btn.addEventListener('click', () => onClick());
+    return btn;
+  }
+
+  _section(heading, children, extra = '') {
+    const el = this._el(`<div class="mb-sec ${extra}" role="group" aria-label="${heading}"><h3>${heading}</h3><div class="mb-tiles"></div></div>`);
+    el.lastElementChild.append(...children);
+    return el;
+  }
+
+  _tray(id, children) {
+    const tray = this._el(`<div class="mb-tray" id="menu-${id}" hidden></div>`);
+    tray.append(...children);
+    this.trays[id] = tray;
+    this.buttons[id].setAttribute('aria-expanded', 'false');
+    this.buttons[id].setAttribute('aria-controls', tray.id);
+  }
+
+  // TIME OF DAY is a real range input under a painted sky, not a sun that has to be dragged: a
+  // slider works from the keyboard and by touch, and it does not have to win the pointer from
+  // PlayerController's look-drag.
+  _sunSlider() {
+    const wrap = this._el(`<div class="mb-sun">${ICONS.sun}<span>Morning</span><span>Night</span>
+      <input type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Time of day" title="Drag to move the sun across the sky and watch the shadows swing"></div>`);
+    wrap.firstElementChild.classList.add('mb-orb');
+    this.sunOrb = wrap.firstElementChild;
+    this.sunSlider = wrap.querySelector('input');
+    this.sunSlider.addEventListener('input', () => {
+      this._paintSun();
+      this.onSunPhaseChange?.(Number(this.sunSlider.value));
+    });
+    // Let go of it once it has been dragged, or the arrow keys would go on moving the sun instead of
+    // the student. Tabbing to it still works.
+    for (const type of ['pointerup', 'pointercancel']) this.sunSlider.addEventListener(type, () => this.sunSlider.blur());
+    this._paintSun();
+    return wrap;
+  }
+
+  _paintSun() {
+    const phase = Number(this.sunSlider.value);
+    this.sunOrb.style.left = `${10 + phase * 80}%`;
+    this.sunOrb.style.top = `${62 - Math.sin(Math.PI * phase) * 33}%`;
+  }
+
+  // --- opening and closing ------------------------------------------------------------------
+
+  toggle(id) {
+    this.open(this.openTray === id ? null : id);
+  }
+
+  open(id) {
+    this.openTray = id;
+    for (const [name, tray] of Object.entries(this.trays)) {
+      const on = name === id;
+      tray.hidden = !on;
+      this.buttons[name].classList.toggle('is-on', on);
+      this.buttons[name].setAttribute('aria-expanded', String(on));
     }
-    return group;
+    if (id === 'look') this.paintSize();
+    if (id) this._place(id);
   }
 
-  _paintToggle(group, isOpen) {
-    group.panel.hidden = !isOpen;
-    group.toggle.textContent = `${group.label} ${isOpen ? '▾' : '▸'}`;
-    group.toggle.classList.toggle('menu-btn-open', isOpen);
+  close() {
+    if (this.openTray) this.open(null);
   }
 
-  // Opens `group` and closes every other one. Passing null (see closeGroups) closes
-  // them all, since no group can match.
-  //
-  // Nested groups always collapse with it: whichever top-level tree is being shown, a
-  // sub-dropdown left open inside a hidden one would spring back the next time its
-  // parent opened, in a state the student did not leave it in.
-  setGroupOpen(group, open) {
-    for (const candidate of this.nestedGroups) this._paintToggle(candidate, false);
-    for (const candidate of this.groups) this._paintToggle(candidate, open && candidate === group);
+  // Under its own button, inside the window, with the little point under the button's middle. A tray
+  // that has wrapped onto two rows is closed up round what is in it. On a phone the stylesheet lays
+  // it edge to edge and only the point is placed here.
+  _place(id) {
+    const tray = this.trays[id];
+    const at = this.buttons[id].getBoundingClientRect();
+    const middle = at.left + at.width / 2;
+    const phone = window.innerWidth <= 560;
+    tray.style.width = '';
+    tray.style.left = '';
+    if (!phone) {
+      if (id !== 'more') {
+        const right = Math.max(...[...tray.children].map((s) => s.getBoundingClientRect().right));
+        const pad = parseFloat(getComputedStyle(tray).paddingRight) + 3;
+        tray.style.width = `${Math.ceil(right - tray.getBoundingClientRect().left + pad)}px`;
+      }
+      const width = tray.offsetWidth;
+      tray.style.left = `${Math.max(14, Math.min(window.innerWidth - width - 14, middle - Math.min(width / 2, 120)))}px`;
+    }
+    tray.style.setProperty('--point', `${middle - tray.getBoundingClientRect().left - 15}px`);
   }
 
-  // The same one-at-a-time rule among nested groups, without touching their parent.
-  setNestedOpen(group, open) {
-    for (const candidate of this.nestedGroups) this._paintToggle(candidate, open && candidate === group);
+  setHidden(hidden) {
+    this.close();
+    this.root.classList.toggle('is-away', hidden);
+    (hidden ? this.showBtn : this.buttons.more).focus({ preventScroll: true });
   }
 
-  closeGroups() {
-    this.setGroupOpen(null, false);
+  // --- keeping up with the app --------------------------------------------------------------
+
+  setUnsaved(unsaved) {
+    this.unsavedDot.hidden = !unsaved;
+    this.buttons.save.setAttribute('aria-label', unsaved ? 'Save. You have changes that are not saved' : 'Save');
   }
 
-  setCollapsed(collapsed) {
-    this.panel.hidden = collapsed;
-    this.toggleBtn.textContent = collapsed ? '☰ Menu' : '✕ Close';
-    this.root.classList.toggle('menu-collapsed', collapsed);
-    if (collapsed) this.closeGroups();
-  }
-
-  toggle() {
-    this.setCollapsed(!this.panel.hidden);
+  paintSize() {
+    const feet = this.getEyeHeight?.() ?? 5;
+    const now = feet < 1 ? 'ant' : feet > 10 ? 'giant' : 'me';
+    for (const tile of this.sizeTiles) {
+      const on = tile.dataset.menu === now;
+      tile.classList.toggle('is-on', on);
+      tile.setAttribute('aria-pressed', String(on));
+    }
   }
 
   // A new world starts at its own hour, so the slider has to stop claiming otherwise.
   resetSunSlider() {
     this.sunSlider.value = '0.5';
+    this._paintSun();
   }
 
   setImportEnabled(enabled) {
     this.importBtn.disabled = !enabled;
   }
 
-  // The VR button doubles as the way back out, so its label has to track the state --
-  // including when the headset itself ends the session, which never touches this menu.
+  // The VR button doubles as the way back out, so its label has to track the state -- including
+  // when the headset itself ends the session, which never touches this menu.
   setVRActive(active) {
-    this.vrBtn.textContent = active ? 'Exit VR Headset View' : 'VR Headset View';
-    this.vrBtn.classList.toggle('menu-btn-open', active);
+    this.vrBtn.querySelector('b').textContent = active ? 'Leave VR' : 'VR';
+    this.vrBtn.classList.toggle('is-on', active);
+  }
+
+  // --- the two cards ------------------------------------------------------------------------
+
+  // `answer(value)` closes the card. Escape and a press outside answer null. Capture phase and
+  // stopImmediatePropagation, so that Escape is this card's alone (UrlPrompt.js's rule).
+  _card(label, html, wire) {
+    return new Promise((resolve) => {
+      const veil = this._el(`<div class="mb mb-veil"><div class="mb-card" role="dialog" aria-modal="true" aria-label="${label}">${html}</div></div>`);
+      const before = document.activeElement;
+      const answer = (value) => {
+        window.removeEventListener('keydown', onKey, true);
+        veil.remove();
+        before?.focus?.({ preventScroll: true });
+        resolve(value);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          answer(null);
+        } else if (e.key === 'Tab') {
+          // Keep Tab inside the card, since what is behind it cannot be pressed.
+          const stops = [...veil.querySelectorAll('button:not([hidden])')];
+          const next = stops[(stops.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + stops.length) % stops.length];
+          e.preventDefault();
+          next.focus();
+        } else if (e.code?.startsWith('Arrow')) {
+          e.stopImmediatePropagation(); // no walking about behind it
+        }
+      };
+      window.addEventListener('keydown', onKey, true);
+      veil.addEventListener('click', (e) => e.target === veil && answer(null));
+      document.body.append(veil);
+      wire(veil, answer);
+      veil.querySelector('button').focus({ preventScroll: true });
+    });
+  }
+
+  showHelp() {
+    this.close();
+    const touch = isTouchFirst();
+    return this._card('How to get around', `<h2>How to get around</h2>
+      <div class="mb-how">
+        <div style="--tint:#dff5e8">${walkPicture(touch)}<b>Walk</b><span>${touch ? 'Press the round arrows. Slide your thumb to turn.' : 'Press the arrow keys to walk and turn.'}</span></div>
+        <div style="--tint:#ece4ff"><svg viewBox="0 0 120 92" aria-hidden="true"><g fill="none" stroke="#1e2a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22h92M24 12L13 22l11 10M96 12l11 10-11 10"/></g><g transform="translate(36 32) scale(1.15)">${iconInner(ICONS.hand)}</g></svg><b>Look</b><span>Drag anywhere on the world.</span></div>
+        <div style="--tint:#ffeccb"><svg viewBox="0 0 120 92" aria-hidden="true"><g transform="translate(14 2) scale(1.3)">${iconInner(ICONS.cube)}</g><g transform="translate(56 34) scale(1.1)">${iconInner(ICONS.hand)}</g></svg><b>Code it</b><span>${touch ? 'Tap' : 'Click'} anything, then pick Program.</span></div>
+      </div>
+      <div class="mb-go mb-go-middle"><button type="button" class="mb-big" style="--tint:var(--mb-green)">Let’s go!</button></div>`,
+    (veil, answer) => {
+      veil.querySelector('.mb-big').addEventListener('click', () => answer(true));
+    });
+  }
+
+  // CLEARING ASKS FIRST, per Rich (2026-12-26). There is no undo in this app, and until now one press
+  // took everything away. Resolves true only for "Clear it".
+  //
+  // `save` is the app's own Save, which resolves true once the file is on its way. The question then
+  // stays up: a browser can still block or lose a download, so clearing is always its own press.
+  askClear({ save }) {
+    this.close();
+    return this._card('Clear this world?', `<h2>Clear this world?</h2>
+      <p>Everything in it will go away, and you can’t get it back.</p>
+      <div class="mb-go">
+        <button type="button" class="mb-big" data-answer="keep" style="--tint:var(--mb-green)">Keep my world</button>
+        <button type="button" class="mb-big" data-answer="save" style="--tint:var(--mb-yellow)">${ICONS.save}Save first</button>
+        <button type="button" class="mb-big" data-answer="clear" style="--tint:var(--mb-pink)">${ICONS.clear}Clear it</button>
+      </div>`,
+    (veil, answer) => {
+      const button = (name) => veil.querySelector(`[data-answer=${name}]`);
+      button('keep').addEventListener('click', () => answer(false));
+      button('clear').addEventListener('click', () => answer(true));
+      button('save').addEventListener('click', async () => {
+        button('save').disabled = true;
+        const saved = await save();
+        button('save').disabled = false;
+        if (!saved) return;
+        veil.querySelector('p').textContent = 'Your world is saved. Look for the file in your downloads.';
+        button('save').hidden = true;
+        button('keep').focus();
+      });
+    }).then((value) => value === true);
   }
 
   toast(message, { tone = 'info', duration = 4000 } = {}) {

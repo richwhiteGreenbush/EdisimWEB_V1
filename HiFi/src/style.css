@@ -23,5 +23,8 @@ html, body { background: #0b1220; }
 .hf-worlds button { text-align: left; padding: 6px 10px; border-radius: 7px; border: 0; background: rgba(86, 160, 242, 0.16); color: #fff; font: 600 13px inherit; cursor: pointer; }
 .hf-worlds button:hover { background: rgba(86, 160, 242, 0.4); }
 .hf-hud { margin-top: 10px; font: 600 11px ui-monospace, Menlo, monospace; opacity: 0.7; }
+/* On a tablet the look control has the bottom-left corner (src/menu.css says how tall it is). */
+body[data-nav='touch'] #hifi-panel { bottom: calc(var(--nav-top) + 4px); }
+body[data-nav='touch'] .hf-body { max-height: calc(100vh - var(--nav-top) - 160px); }
 body.vr-active #hifi-panel { display: none; }
 body.hifi-noui #menu, body.hifi-noui #hifi-panel, body.hifi-noui #touch-nav { display: none !important; }

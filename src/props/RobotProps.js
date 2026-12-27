@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import {
-  standard, mesh, group, canvasTexture, seededRandom, randomIn, relief,
+  standard, mesh, group, canvasTexture, seededRandom, relief,
 } from '../PropKit.js';
 import {
   solidLoft, grooveAt, revolve, solidSurface, extrudeOutline, gearWheel,
   ball, tube, chain, spike, mergeParts, tintGeometry, placed, xformed,
   roundedOutline, lensOutline, ringPts, put,
 } from './LoftKit.js';
+
+export { chargeDock, partsCrate, toolBench } from './robots/Workshop.js';
 
 // The Robot Challenge World -- five programmable machines standing on painted test pads,
 // with the workshop that services them planted round the edges.
@@ -48,9 +50,8 @@ export const ROBOT_SKINS = {
   violet: { body: 0x8352d9, shade: 0x6539ad, accent: 0xb7e04a, accentDeep: 0x8fb133 },
 };
 
-// The workshop the robots live in. Deliberately LOW SATURATION across the board: the five
-// shells and the planting are the only saturated things in this world, and a workbench or a
-// crate painted as brightly as a robot competes with the thing it is meant to serve.
+// What the pads and the older pieces are made of. Low in saturation, so that a robot standing on a pad is
+// the brightest thing on it. The arena and the workshop have a palette of their own (robots/shared.js).
 const SHOP = {
   deck: 0xc3bdae,
   deckShade: 0xaba695,
@@ -625,119 +626,8 @@ export function robotPad({
 // The workshop
 // ---------------------------------------------------------------------------
 
-// A charging dock: a curved back shield, a ramp a robot could actually drive up, two
-// contacts and a status lamp.
-export function chargeDock({ seed = 11, accent = 0x3d8bf2, height = 5.4 } = {}) {
-  const parts = [];
-  const glow = [];
-  const h = height;
-
-  // The back shield is a partial lathe, which means its two radial faces have to be capped
-  // or the shield is a hole seen edge-on. `revolve` closes them itself for any sweep under a
-  // full turn -- the reason nothing here reaches for a half cylinder.
-  //
-  // IT IS SWEPT ABOUT -Z, NOT +Z, so its CONCAVE side faces the ramp and the student. Swept
-  // about +Z the shell arcs forward over the ramp and presents its smooth convex back to
-  // everyone walking up -- a featureless grey slab with the accent stripe and all three
-  // lamps hidden behind it. That is MarsProps' relay dish and the station's antenna dish for
-  // the third and fourth time, and it is worth stating as a rule: a partial lathe has a side
-  // it is meant to be read from, and `start` decides which.
-  put(parts, lathed([
-    [2.5, 0], [2.66, 0.5], [2.66, h * 0.72], [2.5, h * 0.9], [2.16, h],
-    [1.98, h], [2.3, h * 0.86], [2.3, 0.5], [2.16, 0], [2.5, 0],
-  ], { segments: 26, start: Math.PI - 1.15, sweep: 2.30 }), SHOP.steelBright, [0, 0, 0.55]);
-
-  // The base and the ramp.
-  // Mid grey, not steelDark. The base and the two ramp treads are all UPWARD-facing plates
-  // at the foot of a shield that shadows them, so they take almost no direct sun -- painted
-  // at the dark tone they read as one black wedge lying on the grass in front of the dock.
-  slab(parts, SHOP.steel, { halfW: 2.9, halfD: 2.5, thick: 0.42, at: [0, 0.42, 0.6], ease: 0.5 });
-  put(parts, extrudeOutline([[-2.6, 0], [2.6, 0], [2.6, 0.42], [-2.6, 0.42]], 2.2), SHOP.steelBright,
-    [0, 0.21, 2.35], [0, 0, 0]);
-  put(parts, extrudeOutline([[-2.6, 0], [2.6, 0], [2.2, 0.42], [-2.2, 0.42]], 1.5), SHOP.steelBright,
-    [0, 0.21, 3.9], [0, 0, 0]);
-
-  // Two contact rails and the accent stripe that says which bay this is.
-  for (const sx of [-1, 1]) {
-    put(parts, extrudeOutline(roundedOutline(0.22, 1.1, 0.14, 2), 0.14), SHOP.brass,
-      [sx * 1.1, 0.49, 0.6], [Math.PI / 2, 0, 0]);
-  }
-  put(parts, extrudeOutline(roundedOutline(1.75, 0.28, 0.14, 2), 0.14), accent,
-    [0, h * 0.62, 1.28], [0, 0, 0]);
-  stud(glow, 0xf4f8ff, { at: [0, h * 0.82, 1.22], normal: [0, 0.2, 1], radius: 0.36, rise: 0.2, sink: 0.4 });
-  for (let i = 0; i < 3; i++) {
-    stud(glow, 0xf4f8ff, { at: [-0.8 + i * 0.8, h * 0.42, 1.24], normal: [0, 0, 1], radius: 0.16, rise: 0.1, sink: 0.4 });
-  }
-
-  return group(
-    mesh(mergeParts(parts), standard({
-      vertexColors: true, roughness: 0.44, metalness: 0.4,
-      ...relief('metal', { seed, repeat: 5, strength: 0.5 }),
-    })),
-    mesh(mergeParts(glow), standard({
-      vertexColors: true, roughness: 0.2, emissive: 0xbfe4ff, emissiveIntensity: 0.75,
-    })),
-  );
-}
-
-// A crate of spare parts: wheels, gears, bolts and offcuts. The gizmo colours are used at
-// full strength here, because a crate of parts is exactly where a robotics room keeps its
-// colour.
-export function partsCrate({ seed = 21, size = 3.6, open = true } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  const half = size / 2;
-  const wall = 0.16;
-  const h = size * 0.62;
-
-  // Built as four walls and a floor, never as a box with a hole: a crate whose inside is the
-  // back faces of a solid is invisible from above, which is the only angle anybody sees it
-  // from.
-  slab(parts, SHOP.timberDark, { halfW: half, halfD: half, thick: 0.2, at: [0, 0.2, 0], ease: 0.12 });
-  for (const [dx, dz, w, d] of [
-    [0, -half + wall / 2, half, wall / 2], [0, half - wall / 2, half, wall / 2],
-    [-half + wall / 2, 0, wall / 2, half], [half - wall / 2, 0, wall / 2, half],
-  ]) {
-    put(parts, extrudeOutline(roundedOutline(w, d, 0.05, 1), h), SHOP.timber,
-      [dx, 0.2 + h / 2, dz], [-Math.PI / 2, 0, 0]);
-  }
-  // A lip round the top, mitred by overlap.
-  for (const [dx, dz, rot] of [[0, -half, 0], [0, half, 0], [-half, 0, Math.PI / 2], [half, 0, Math.PI / 2]]) {
-    put(parts, laid(extrudeOutline(roundedOutline(half + 0.1, 0.16, 0.06, 1), 0.18), rot), SHOP.timberDark,
-      [dx, 0.2 + h + 0.09, dz]);
-  }
-
-  if (open) {
-    // The contents. Everything sits BELOW the lip and overlaps its neighbours, so the crate
-    // reads as full rather than as a box with six ornaments balanced in it.
-    for (let i = 0; i < 7; i++) {
-      const c = GIZMO[Math.floor(rng() * GIZMO.length)];
-      const x = randomIn(rng, -half + 0.5, half - 0.5);
-      const z = randomIn(rng, -half + 0.5, half - 0.5);
-      const kind = i % 3;
-      if (kind === 0) {
-        const g = gearWheel(randomIn(rng, 0.45, 0.62), 11, 0.16, { hub: 0.16, spokes: 4, spokeWidth: 0.1 });
-        g.rotateX(Math.PI / 2);
-        put(parts, g, c, [x, 0.2 + h * randomIn(rng, 0.82, 1.06), z], [randomIn(rng, -0.5, 0.5), rng() * 3, 0]);
-      } else if (kind === 1) {
-        const g = new THREE.TorusGeometry(0.42, 0.16, 8, 18);
-        put(parts, g, SHOP.rubber, [x, 0.2 + h * randomIn(rng, 0.8, 1.02), z], [randomIn(rng, -1, 1), rng() * 3, 0.4]);
-      } else {
-        put(parts, new THREE.CylinderGeometry(0.11, 0.11, randomIn(rng, 0.7, 1.1), 8), SHOP.steelBright,
-          [x, 0.2 + h * randomIn(rng, 0.85, 1.08), z], [randomIn(rng, -1.4, 1.4), rng() * 3, randomIn(rng, -1.4, 1.4)]);
-      }
-    }
-  }
-
-  return group(mesh(mergeParts(parts), standard({
-    vertexColors: true, roughness: 0.68, metalness: 0.2,
-    ...relief('wood', { seed, repeat: 4, strength: 0.7 }),
-  })));
-}
-
-// The kinetic ornament: three gears on one mast, and it ships already turning. The first
-// thing anybody sees in this world is therefore a program running, which no amount of
-// signage says as well -- the lesson the twister and the carousel both taught.
+// The kinetic ornament: three gears on one mast. No longer in Robot Challenge World, whose `gear-wall`
+// has gears that really mesh, but saved copies of that world still hold it.
 export function gearPylon({ seed = 31, height = 13, gears = 3 } = {}) {
   const rng = seededRandom(seed);
   const parts = [];
@@ -824,61 +714,6 @@ export function coneMarker({ seed = 51, height = 2.4, colour = 0xe8663f } = {}) 
   slab(parts, SHOP.paintDark, { halfW: 0.95, halfD: 0.95, thick: 0.14, at: [0, 0.14, 0], ease: 0.2 });
   return group(mesh(mergeParts(parts), standard({
     vertexColors: true, roughness: 0.62, metalness: 0.05,
-  })));
-}
-
-// The workbench: a top, a frame, a vice and a pegboard of tools. The frame goes through
-// `chain`, which puts a socket ball at every interior node -- four legs and two rails is
-// eight junctions, and eight junctions hand-built is eight chances to leave one open.
-export function toolBench({ seed = 61, length = 8, depth = 3.2, height = 3.4 } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  const hl = length / 2;
-  const hd = depth / 2;
-
-  slab(parts, SHOP.timber, { halfW: hl, halfD: hd, thick: 0.3, at: [0, height, 0], ease: 0.16 });
-  slab(parts, SHOP.timberDark, { halfW: hl + 0.1, halfD: hd + 0.1, thick: 0.12, at: [0, height - 0.28, 0], ease: 0.16 });
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      chain(parts, SHOP.steelDark, [
-        { p: [sx * (hl - 0.5), 0.05, sz * (hd - 0.4)], r: 0.13 },
-        { p: [sx * (hl - 0.5), height - 0.34, sz * (hd - 0.4)], r: 0.13 },
-      ], { sides: 10 });
-    }
-    chain(parts, SHOP.steelDark, [
-      { p: [sx * (hl - 0.5), 0.85, -(hd - 0.4)], r: 0.1 },
-      { p: [sx * (hl - 0.5), 0.85, hd - 0.4], r: 0.1 },
-    ], { sides: 8 });
-  }
-  // A lower shelf with a couple of boxes on it.
-  slab(parts, SHOP.timberDark, { halfW: hl - 0.6, halfD: hd - 0.5, thick: 0.16, at: [0, 1.0, 0], ease: 0.12 });
-  for (let i = 0; i < 3; i++) {
-    put(parts, extrudeOutline(roundedOutline(0.55, 0.45, 0.12, 2), 0.6), GIZMO[(i * 2) % GIZMO.length],
-      [-hl + 1.4 + i * 1.7, 1.3, 0], [-Math.PI / 2, 0, 0]);
-  }
-  // The pegboard, and tools hanging on it.
-  put(parts, extrudeOutline(roundedOutline(hl - 0.2, 1.5, 0.15, 2), 0.14), SHOP.deckShade,
-    [0, height + 1.62, -hd + 0.2], [0, 0, 0]);
-  for (let i = 0; i < 6; i++) {
-    const x = -hl + 1.1 + i * ((length - 2.2) / 5);
-    const c = GIZMO[(i * 3 + 2) % GIZMO.length];
-    chain(parts, c, [
-      { p: [x, height + 0.95, -hd + 0.3], r: 0.085 },
-      { p: [x, height + 2.0, -hd + 0.3], r: 0.085 },
-    ], { sides: 8 });
-    put(parts, new THREE.TorusGeometry(0.2, 0.075, 6, 14), c, [x, height + 2.1, -hd + 0.3], [0, 0, 0]);
-  }
-  // The vice: the one thing on a bench with a recognisable silhouette.
-  put(parts, extrudeOutline(roundedOutline(0.5, 0.42, 0.12, 2), 0.9), SHOP.steel,
-    [hl - 1.3, height + 0.42, 0.2], [-Math.PI / 2, 0, 0]);
-  chain(parts, SHOP.steelBright, [
-    { p: [hl - 1.3, height + 0.5, 0.2], r: 0.1 },
-    { p: [hl - 1.3, height + 0.5, 1.25], r: 0.1 },
-  ], { sides: 8 });
-
-  return group(mesh(mergeParts(parts), standard({
-    vertexColors: true, roughness: 0.62, metalness: 0.22,
-    ...relief('wood', { seed, repeat: 5, strength: 0.6 }),
   })));
 }
 

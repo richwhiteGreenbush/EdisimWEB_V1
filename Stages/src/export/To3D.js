@@ -154,7 +154,7 @@ async function downloadWorld(app, state) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  toast('Saved. Open it in Edusim with Load World File.');
+  toast('Saved. In Edusim, press More, then Open a saved world.');
 }
 
 // A small picture of the result: the stage standing on grass as a set, or lying on it as a board,

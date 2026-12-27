@@ -3,9 +3,11 @@ import {
   standard, mesh, group, seededRandom, relief,
 } from '../PropKit.js';
 import {
-  solidLoft, revolve, solidSurface, extrudeOutline, ball, tube, chain, spike, dome,
-  mergeParts, tintGeometry, placed, xformed, put, smoothNoise3, splineAt,
+  solidLoft, revolve, solidSurface, extrudeOutline, ball, spike, dome, mergeParts,
+  tintGeometry, placed, xformed, put, smoothNoise3, splineAt,
 } from './LoftKit.js';
+import { tube, chain } from './OutwardKit.js';
+import { backlit } from './Foliage.js';
 
 // The Butterfly Garden -- a planted nectar garden at twelve times life size, five
 // species of butterfly flying through it, and the monarch's life cycle laid out along a
@@ -1077,7 +1079,7 @@ const DETAIL = {
 // walk across the garden over a term with no way to put it back.
 export function butterfly({
   species = 'monarch', size = null, seed = 5, detail = 'hero', pose = 'fly',
-  range = 22, ceiling = 14, floor = 4, speed = 1, flapRate = null,
+  range = 22, ceiling = 14, floor = 4, speed = 1, flapRate = null, tilt = 0,
 } = {}) {
   const cfg = SPECIES[species] || SPECIES.monarch;
   const D = DETAIL[detail] || DETAIL.hero;
@@ -1341,6 +1343,8 @@ export function butterfly({
   const root = group();
   const rig = new THREE.Group();
   rig.scale.setScalar(S);
+  // A pinned specimen tipped toward the reader. Level at eye height, its wings are two lines.
+  if (pose === 'spread') rig.rotation.x = tilt;
   root.add(rig);
 
   const bodyGeo = mergeParts(body);
@@ -1366,6 +1370,8 @@ export function butterfly({
     flapRate: flapRate || cfg.flapHz,
   });
   root.userData.species = species;
+  // Up in the air and away from the paths, a butterfly's shadow is a second copy of it nobody sees.
+  if (detail !== 'hero') root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
   return root;
 }
 
@@ -2029,7 +2035,7 @@ export function lifecyclePlinth({
     map: plate, roughness: 0.8, side: THREE.DoubleSide,
     emissive: new THREE.Color(0xffffff), emissiveMap: plate, emissiveIntensity: 0.16,
   }));
-  panel.position.set(0, height * 0.62, radius * 1.02);
+  panel.position.set(0, height * 0.58, radius * 1.02 + panelW * 0.115); // its raked top clears the drum's lip
   panel.rotation.x = -0.34;
   g.add(panel);
   return g;
@@ -2600,7 +2606,7 @@ function flowerParts(parts, D, cfg, {
         bandUV(blade, FLORA.leaf);
         tintPN(blade, (p, nr) => {
           const c = lerpCol(BF.leaf, BF.leafDeep, clamp01(0.45 - nr.y * 0.45));
-          c.lerp(col(BF.leafPale), clamp01(nr.y) * 0.22);
+          c.lerp(col(BF.leafPale), clamp01(nr.y) * 0.22 + clamp01(-nr.y) * 0.55); // a milkweed leaf is paler underneath
           return [c.r, c.g, c.b];
         });
         put(parts, aimed(blade, {
@@ -2645,7 +2651,7 @@ export function gardenFlower({
   flowerParts(parts, D, cfg, {
     height: height ?? cfg.height, seed, bloom, lean, leanZ, heads,
   });
-  return group(mesh(mergeParts(parts), floraMaterial(seed)));
+  return group(mesh(backlit(mergeParts(parts)), floraMaterial(seed)));
 }
 
 // A BED of them, merged. A background prop's cost is multiplied by its placement count --
@@ -2676,7 +2682,9 @@ export function nectarBed({
       at: [Math.sin(a) * rr, 0, Math.cos(a) * rr],
     });
   }
-  return group(mesh(mergeParts(parts), floraMaterial(seed)));
+  const bed = mesh(backlit(mergeParts(parts)), floraMaterial(seed));
+  if (detail === 'far') bed.castShadow = false; // scenery behind the planting anybody walks up to
+  return group(bed);
 }
 
 // ---------------------------------------------------------------------------

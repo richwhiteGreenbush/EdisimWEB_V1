@@ -1,3 +1,6 @@
+/* The menu bar and the walking controls have a sheet of their own. */
+@import './menu.css';
+
 * {
   box-sizing: border-box;
 }
@@ -20,37 +23,6 @@ html, body {
      start and then die a few pixels in -- and a double-tap would zoom the page rather
      than reaching the world underneath. */
   touch-action: none;
-}
-
-#menu {
-  position: fixed;
-  top: 14px;
-  left: 14px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-#menu-toggle {
-  font-weight: 600;
-}
-
-#menu-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  width: 190px;
-  background: rgba(20, 24, 28, 0.72);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-}
-
-#menu-panel[hidden] {
-  display: none;
 }
 
 .menu-btn {
@@ -76,90 +48,6 @@ html, body {
   opacity: 0.45;
   cursor: default;
   pointer-events: none;
-}
-
-.menu-btn-open {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-/* The nested list under an expanding menu group (Load Object, Load World). Indented
-   behind a rule so its entries read as children of the button that opened them rather
-   than as more top-level menu actions. */
-.menu-submenu {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin: -2px 0 2px 8px;
-  padding-left: 8px;
-  border-left: 2px solid rgba(125, 211, 252, 0.4);
-}
-
-.menu-submenu[hidden] {
-  display: none;
-}
-
-.menu-subitem {
-  font-size: 13px;
-  padding: 7px 9px;
-  background: rgba(125, 211, 252, 0.1);
-  border-color: rgba(125, 211, 252, 0.28);
-}
-
-.menu-subitem:hover {
-  background: rgba(125, 211, 252, 0.22);
-}
-
-/* Save World / Load World File, now top-level. Amber against the ordinary button, because
-   these are not more worlds -- they are the file pair, and one of them is the only button
-   in the menu that does not change what is on screen. This used to be a DIMMER grey, which
-   is the visual language of a disabled control: the two buttons a student needs in order to
-   hand work in were the two that looked switched off. */
-.menu-btn-file {
-  background: rgba(242, 165, 65, 0.16);
-  border-color: rgba(242, 165, 65, 0.5);
-  color: #ffd9a3;
-}
-
-.menu-btn-file:hover {
-  background: rgba(242, 165, 65, 0.3);
-}
-
-/* A group nested inside another group (Load Object, inside Create Model). It keeps the
-   sub-item's blue so it reads as one of the items in the list it sits in, and takes the
-   open state's brighter fill from .menu-btn-open like any other group toggle. */
-.menu-subitem-group {
-  font-weight: 600;
-}
-
-/* Indented one step further than its parent, and in a warmer rule colour, so two open
-   levels are visibly two levels rather than one long list. */
-.menu-submenu-nested {
-  margin-left: 6px;
-  padding-left: 8px;
-  border-left-color: rgba(196, 165, 255, 0.45);
-}
-
-.menu-submenu-nested .menu-subitem {
-  background: rgba(196, 165, 255, 0.1);
-  border-color: rgba(196, 165, 255, 0.28);
-}
-
-.menu-submenu-nested .menu-subitem:hover {
-  background: rgba(196, 165, 255, 0.22);
-}
-
-.menu-link {
-  color: #7dd3fc;
-  border-color: rgba(125, 211, 252, 0.35);
-}
-
-.menu-hint {
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.55);
-  padding: 0 2px;
 }
 
 #toast-host {
@@ -479,85 +367,6 @@ html, body {
 
 .om-close {
   opacity: 0.6;
-}
-
-#touch-nav {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 15;
-}
-
-/* Every measurement here is 70% of what it was, written out rather than done with a
-   transform: scale(). The pad's layout box is its own hit area, and a scaled-down pad
-   leaves the full-size box behind as an invisible region that still swallows the
-   look-drags a student aims at the sky just above it. */
-#touch-nav-pad {
-  position: relative;
-  display: grid;
-  grid-template-columns: 29.4px 29.4px 29.4px;
-  grid-template-rows: 29.4px 29.4px 29.4px;
-  grid-template-areas:
-    '.    up    .'
-    'left hub   right'
-    '.    down  .';
-  gap: 2.1px;
-  padding: 4.2px;
-  background: rgba(20, 24, 28, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10.5px;
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  touch-action: none;
-}
-
-.touch-nav-btn {
-  position: relative;
-  appearance: none;
-  border: none;
-  background: transparent;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  touch-action: none;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.touch-nav-up { grid-area: up; }
-.touch-nav-down { grid-area: down; }
-.touch-nav-left { grid-area: left; }
-.touch-nav-right { grid-area: right; }
-
-.touch-nav-shape {
-  position: absolute;
-  inset: 2.1px;
-  background: #f2f5f7;
-  border: 1.2px solid rgba(15, 18, 21, 0.55);
-  pointer-events: none;
-  transition: background 0.1s ease, border-color 0.1s ease;
-}
-
-.touch-nav-up .touch-nav-shape { clip-path: polygon(50% 8%, 8% 92%, 92% 92%); }
-.touch-nav-down .touch-nav-shape { clip-path: polygon(50% 92%, 8% 8%, 92% 8%); }
-.touch-nav-left .touch-nav-shape { clip-path: polygon(8% 50%, 92% 8%, 92% 92%); }
-.touch-nav-right .touch-nav-shape { clip-path: polygon(92% 50%, 8% 8%, 8% 92%); }
-
-.touch-nav-btn.touch-nav-active .touch-nav-shape {
-  background: #7dd3fc;
-  border-color: rgba(15, 18, 21, 0.65);
-}
-
-.touch-nav-hub {
-  grid-area: hub;
-  align-self: center;
-  justify-self: center;
-  width: 60%;
-  height: 60%;
-  border-radius: 50%;
-  border: 1.2px solid rgba(255, 255, 255, 0.4);
-  pointer-events: none;
 }
 
 #program-overlay {
@@ -1196,7 +1005,7 @@ body:has(.mbx-root:not([hidden]) .mbx-panel:not([hidden])) #program-panel {
    positioned with CSS 3D transforms to line up with objects in the WebGL scene.
    pointer-events:none here so empty areas never block canvas mouse-look; each
    .wb-panel below re-enables it for itself. Sits above the plain canvas but below
-   the app's own UI chrome (menu=10, touch-nav=15, object-menu=25, modals=30+,
+   the app's own UI chrome (menu=12, touch-nav=15, object-menu=25, modals=30+,
    toast=50) so administrative UI always wins a click over in-world content. */
 #css3d-layer {
   position: fixed;
@@ -1235,16 +1044,6 @@ body.vr-active .stretch-done-chip {
 body.vr-active #toast-host {
   bottom: auto;
   top: 16px;
-}
-
-.menu-btn-vr {
-  margin-top: 2px;
-  border-color: rgba(167, 139, 250, 0.4);
-  background: rgba(167, 139, 250, 0.12);
-}
-
-.menu-btn-vr:hover {
-  background: rgba(167, 139, 250, 0.24);
 }
 
 .wb-panel {
@@ -1317,50 +1116,6 @@ body.vr-active #toast-host {
   color: rgba(255, 255, 255, 0.5);
   font-size: 11px;
   text-align: center;
-}
-
-/* World Database, directly above the Model Database. Green beside its teal, so the two read as
-   a pair of doors rather than one row printed twice. */
-.menu-btn-worlds {
-  background: rgba(63, 179, 127, 0.16);
-  border-color: rgba(63, 179, 127, 0.5);
-  color: #a6ecc9;
-}
-
-.menu-btn-worlds:hover {
-  background: rgba(63, 179, 127, 0.3);
-}
-
-.menu-btn-models {
-  background: rgba(45, 178, 196, 0.16);
-  border-color: rgba(45, 178, 196, 0.55);
-  color: #a9edf5;
-}
-
-.menu-btn-models:hover {
-  background: rgba(45, 178, 196, 0.3);
-}
-
-/* Share My World, after the file pair: a warm pink, the one button that sends a world out by link. */
-.menu-btn-share {
-  background: rgba(224, 69, 95, 0.18);
-  border-color: rgba(224, 69, 95, 0.6);
-  color: #ffc4cf;
-}
-
-.menu-btn-share:hover {
-  background: rgba(224, 69, 95, 0.32);
-}
-
-/* Create Stage, above Create Model: Edusim Stages' own blue, so it reads as a door to the other app. */
-.menu-btn-stage {
-  background: rgba(76, 151, 255, 0.16);
-  border-color: rgba(76, 151, 255, 0.55);
-  color: #bcd6ff;
-}
-
-.menu-btn-stage:hover {
-  background: rgba(76, 151, 255, 0.3);
 }
 
 /* The Model Database panel. z-index 35 with the Program panel, so the toast host at 50 still
@@ -1531,6 +1286,13 @@ body.vr-active #toast-host {
   padding: 14px;
   overflow-y: auto;
 }
+
+.wdb-section {
+  margin: 20px 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.wdb-section:first-child { margin-top: 2px; }
 
 .mdb-grid {
   display: grid;
@@ -2230,13 +1992,6 @@ body.vr-active #toast-host {
   display: none;
 }
 
-/* While a rig owns the eyes, the D-pad is meaningless for walking -- except while
-   DRIVING, where the arrow keys steer the object, so TouchNav has to stay reachable.
-   Hiding it outright would strand a tablet student with no way to drive at all. */
-body.cinema-active #menu {
-  opacity: 0.35;
-}
-
 /* The six motion stickers, three to a row. A grid rather than a column because six
    stacked buttons push Back off the bottom of a short screen. */
 .om-grid {
@@ -2470,27 +2225,6 @@ body.cinema-active #menu {
   font-weight: 600;
 }
 
-/* The three size buttons sit on one row inside Look Around -- they are one choice with
-   three values, not three separate actions, and stacking them says otherwise. */
-.menu-size-row {
-  display: flex;
-  gap: 4px;
-  margin: 3px 0;
-}
-
-.menu-size-row .menu-size-btn {
-  flex: 1 1 0;
-  margin: 0;
-  padding: 7px 2px;
-  font-size: 11.5px;
-  text-align: center;
-}
-
-.menu-btn-settings {
-  border-color: rgba(148, 163, 184, 0.45);
-  color: rgba(226, 232, 240, 0.85);
-}
-
 /* --- Photo mode ---------------------------------------------------------------- */
 
 /* z-index 28: above the CSS3D layer (5) and the object menu (25), below the draw and
@@ -2722,36 +2456,6 @@ body.photo-mode .stretch-done-chip {
   border-color: #4ade80;
   color: #06251a;
   font-weight: 600;
-}
-
-/* A slider row inside a menu dropdown. Laid out like a menu button so the group reads as
-   one list rather than as buttons with a stray form control dropped among them. */
-.menu-slider {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 3px 0;
-  padding: 7px 10px;
-  font-size: 12px;
-  color: rgba(226, 232, 240, 0.9);
-  background: rgba(148, 163, 184, 0.1);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 8px;
-}
-
-.menu-slider span {
-  flex: 0 0 auto;
-}
-
-.menu-slider input[type='range'] {
-  flex: 1 1 0;
-  min-width: 0;
-  accent-color: #fbbf24;
-}
-
-.menu-subtle {
-  font-size: 11px;
-  opacity: 0.75;
 }
 
 /* ---------------------------------------------------------------- the inspect space

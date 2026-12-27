@@ -31,6 +31,10 @@ Decide these and state them. Ask only if the answer really changes the video.
 | A Stages project that becomes a 3D world | `stages` | `tools/studio-stages-prep.mjs` first |
 | Pop-Up World: a 2D countdown launches a 3D rocket | `popup` | `tools/studio-stages-prep.mjs` first |
 
+**A Wonderhalls video cannot use the studio**: the museums are Babylon.js, not the three.js app. Use the rig in
+`WonderHalls/promotionalVideos/make/` (its README), which films both museums on a virtual clock and reuses the
+studio's soundtrack and muxer.
+
 Something none of these covers gets a new file of beats, like `StudioMuseum.js`: a beat is data plus
 `setup/update/pose/draw/teardown` (top of `StudioScripts.js`), and `buildPlan` gets a branch for it.
 Prefer data over a new template.

@@ -1,16 +1,12 @@
 import * as THREE from 'three';
 import {
   standard,
-  mesh,
   box,
   cyl,
   group,
-  mergedMesh,
   cardTexture,
   signPanel,
   canvasTexture,
-  seededRandom,
-  randomIn,
   relief,
   wrapText,
   wrapLines,
@@ -20,47 +16,7 @@ import { CATEGORIES } from '../BlockDefs.js';
 // Props shared by more than one preset world: the info placards that carry each
 // world's teaching text, plain signage, benches, and lamp posts.
 
-// A slanted reading label on a short stand -- the museum-label form factor, reused in
-// all three worlds. Angled ~30 degrees off vertical so the text faces a standing
-// 5ft reader looking slightly down at it.
-// Two meshes: everything metal merges into one, and the printed face stays separate
-// because it is the only part that needs its own canvas texture. There are 13 of these
-// in the Park, so the merge is worth doing even though each is small.
-export function infoPlacard({ title, body, eyebrow, accent = '#8c6b3f', height = 3.2, width = 2.2 } = {}) {
-  const g = group();
-  const metalColor = 0x3a3f45;
-  const faceHeight = width * 0.625;
-  const tilt = -Math.PI / 6;
-  const headY = height + faceHeight * 0.28;
-
-  g.add(
-    mergedMesh(
-      [
-        { geometry: new THREE.CylinderGeometry(0.55, 0.62, 0.12, 20), position: [0, 0.06, 0], color: metalColor },
-        {
-          geometry: new THREE.CylinderGeometry(0.11, 0.13, height - 0.12, 14),
-          position: [0, (height - 0.12) / 2 + 0.12, 0],
-          color: metalColor,
-        },
-        {
-          geometry: new THREE.BoxGeometry(width + 0.1, faceHeight + 0.1, 0.09),
-          rotation: [tilt, 0, 0],
-          position: [0, headY, 0],
-          color: metalColor,
-        },
-      ],
-      // Cast, not machined: a placard stand that is perfectly smooth reads as plastic.
-      { roughness: 0.5, metalness: 0.6, ...relief('metal', { seed: 31, repeat: 2 }) }
-    )
-  );
-
-  const face = signPanel(width, faceHeight, cardTexture({ title, body, eyebrow, accent }));
-  face.position.set(0, headY + Math.sin(-tilt) * 0.051, Math.cos(tilt) * 0.051);
-  face.rotation.x = tilt;
-  g.add(face);
-
-  return g;
-}
+export { bench, lampPost, planter, infoPlacard } from './park/Furniture.js';
 
 // A flat wall-mounted plaque (no stand) -- for hanging next to artwork or on a
 // building. `depth` pushes it off whatever surface it is placed against.
@@ -142,140 +98,7 @@ export function standingSign({
   return g;
 }
 
-// Park/gallery bench: slatted seat and back on two cast legs. ~1.5ft seat height,
-// which reads correctly against the 5ft player.
-// Merged to one mesh. There are nine of these in the Park alone and fifteen slats and
-// legs apiece, so leaving them unmerged costs ~250 draw calls across the main and
-// shadow passes for nothing but park furniture.
-export function bench({ length = 5, woodColor = 0x8a5a32 } = {}) {
-  const parts = [];
-  const iron = 0x2c2f33;
-
-  for (const side of [-1, 1]) {
-    const x = side * (length / 2 - 0.4);
-    parts.push({ geometry: new THREE.BoxGeometry(0.16, 1.45, 0.16), position: [x, 0.725, -0.55], color: iron });
-    parts.push({ geometry: new THREE.BoxGeometry(0.16, 1.45, 0.16), position: [x, 0.725, 0.55], color: iron });
-    parts.push({ geometry: new THREE.BoxGeometry(0.16, 0.16, 1.3), position: [x, 1.45, 0], color: iron });
-    parts.push({ geometry: new THREE.BoxGeometry(0.14, 1.4, 0.14), position: [x, 2.1, -0.55], color: iron });
-  }
-
-  for (let i = 0; i < 4; i++) {
-    parts.push({ geometry: new THREE.BoxGeometry(length, 0.11, 0.28), position: [0, 1.56, -0.5 + i * 0.34], color: woodColor });
-  }
-  for (let i = 0; i < 3; i++) {
-    parts.push({ geometry: new THREE.BoxGeometry(length, 0.3, 0.1), position: [0, 2.0 + i * 0.38, -0.62], color: woodColor });
-  }
-
-  // One bump map over the whole merge, so the grain runs across the cast legs as well
-  // as the slats. That is not wrong -- cast iron of this period is visibly grainy too --
-  // and it is the price of the merge that keeps a bench at one draw call.
-  return group(mergedMesh(parts, { roughness: 0.75, ...relief('wood', { seed: 23, repeat: 5 }) }));
-}
-
-// Lamp post with a real PointLight inside the globe, so it genuinely lights the
-// ground under it rather than only looking lit.
-//
-// `lit` is the one option worth knowing about, and it defaults to TRUE so every world
-// saved before it existed behaves exactly as it did. Pass false in a DAYTIME world.
-// A point light is a per-fragment forward-pass cost -- the most expensive thing an
-// integrated GPU is asked for here -- and a street furnished with a dozen lamps was
-// spending a dozen of them lighting a scene the sun already lights. Ellis Island is set
-// on a bright cold morning and was carrying ten, which was more point lights than any
-// other world in the app including the ones set at night. Unlit, the globe is plain
-// glass rather than emissive, which is also what a lamp looks like in daylight.
-export function lampPost({ height = 11, color = 0xffe6b0, intensity = 1.6, lit = true } = {}) {
-  const g = group();
-
-  // The ironwork merges to ONE mesh. Three `cyl` calls added to a group is three draw
-  // calls, and these are placed by the dozen.
-  const iron = [];
-  iron.push({ geometry: new THREE.CylinderGeometry(0.32, 0.44, 0.5, 18), color: 0x24272b, position: [0, 0.25, 0] });
-  iron.push({ geometry: new THREE.CylinderGeometry(0.14, 0.2, height, 16), color: 0x2b2f34, position: [0, height / 2 + 0.4, 0] });
-  iron.push({ geometry: new THREE.CylinderGeometry(0.32, 0.12, 0.5, 16), color: 0x24272b, position: [0, height + 1.35, 0] });
-  g.add(mergedMesh(iron, { roughness: 0.55, metalness: 0.5, ...relief('metal', { seed: 41, repeat: 3 }) }));
-
-  const globe = new THREE.Mesh(
-    new THREE.SphereGeometry(0.6, 20, 14),
-    lit
-      ? standard({ color: 0xfff4d8, emissive: new THREE.Color(color), emissiveIntensity: 2.4, roughness: 0.4 })
-      : standard({ color: 0xe8eef0, roughness: 0.28, metalness: 0.1 }),
-  );
-  globe.position.y = height + 0.7;
-  if (lit) globe.userData.isGlowMesh = true;
-  g.add(globe);
-
-  if (lit) {
-    const light = new THREE.PointLight(color, intensity, 34, 2);
-    light.position.y = height + 0.7;
-    g.add(light);
-  }
-
-  return g;
-}
-
-// A full-grown shade tree, ~22ft, built from a tapered forked trunk and overlapping
-// low-poly foliage masses. Generated rather than loaded so its height is exact against
-// the 5ft player (a real street tree is four or five times a person, not the 5ft the
-// import pipeline would normalize a downloaded model to).
-// Trunk, limbs AND canopy all merge into a SINGLE vertex-colored mesh. A tree built
-// the obvious way -- one mesh per canopy blob -- costs seven draw calls, and the park
-// alone plants twenty-odd of them; merging takes the whole world from ~1200 calls to
-// something a school Chromebook can hold at 60fps. Flat shading does the work that
-// separate materials would otherwise have done.
-export function shadeTree({ height = 22, seed = 4, leafColor = 0x4c7d33, trunkColor = 0x5d4530 } = {}) {
-  const rng = seededRandom(seed);
-  const parts = [];
-  const trunkHeight = height * 0.42;
-
-  parts.push({
-    geometry: new THREE.CylinderGeometry(height * 0.026, height * 0.055, trunkHeight, 10),
-    position: [0, trunkHeight / 2, 0],
-    color: trunkColor,
-  });
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2 + randomIn(rng, -0.3, 0.3);
-    const lean = randomIn(rng, 0.5, 0.9);
-    const limbLength = height * randomIn(rng, 0.2, 0.3);
-    parts.push({
-      geometry: new THREE.CylinderGeometry(height * 0.012, height * 0.024, limbLength, 8),
-      rotation: [Math.sin(angle) * lean, 0, -Math.cos(angle) * lean],
-      position: [
-        Math.cos(angle) * limbLength * 0.38,
-        trunkHeight + limbLength * 0.34,
-        Math.sin(angle) * limbLength * 0.38,
-      ],
-      color: trunkColor,
-    });
-  }
-
-  const crownY = trunkHeight + height * 0.24;
-  const crownRadius = height * 0.3;
-  const shade = new THREE.Color(leafColor);
-  // Detail 2 on the main mass only. At detail 1 a 6-7ft-radius crown is a visibly
-  // twenty-sided lump from underneath, which is exactly where a student stands; the
-  // satellite blobs are small enough that the extra 240 triangles each would buy
-  // nothing.
-  parts.push({ geometry: new THREE.IcosahedronGeometry(crownRadius, 2), position: [0, crownY, 0], color: leafColor });
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2 + 0.6;
-    parts.push({
-      geometry: new THREE.IcosahedronGeometry(crownRadius * randomIn(rng, 0.5, 0.72), 1),
-      rotation: [rng() * 3, rng() * 3, rng() * 3],
-      position: [
-        Math.cos(angle) * crownRadius * 0.85,
-        crownY + randomIn(rng, -0.35, 0.4) * crownRadius,
-        Math.sin(angle) * crownRadius * 0.85,
-      ],
-      color: shade.clone().multiplyScalar(randomIn(rng, 0.82, 1.14)).getHex(),
-    });
-  }
-
-  // Bark relief over the whole merge. On the trunk and limbs it is doing its real job;
-  // on the canopy the same fibres read as leaf clutter, which is a bonus rather than a
-  // compromise -- a flat-shaded blob is the one part of this tree that most gives away
-  // that it was generated.
-  return group(mergedMesh(parts, { roughness: 0.9, flatShading: true, ...relief('bark', { seed, repeat: 3 }) }));
-}
+export { shadeTree } from './park/Foliage.js';
 
 // A "your turn" board: a big, bright sign setting a programming challenge for one
 // particular object in the world, with the exact blocks to snap together.
@@ -341,47 +164,49 @@ export function activityBoard({
     ctx.fillText(String(number), w - 46, 98);
     ctx.textAlign = 'left';
 
-    let y = 208;
-    ctx.fillStyle = '#241f1a';
-    ctx.font = 'bold 50px Georgia, "Times New Roman", serif';
-    y = wrapText(ctx, title, 46, y, w - 92, 58);
-
-    if (target) {
-      ctx.fillStyle = '#5d5348';
-      ctx.font = '30px "Helvetica Neue", Arial, sans-serif';
-      y = wrapText(ctx, target, 46, y + 26, w - 92, 38) + 14;
-    }
-
-    // The blocks, drawn as the chips they will look like in the editor. Indented by
-    // depth, because a student's first real difficulty with a C-block is not knowing
-    // that "inside" is a place.
-    for (const step of steps) {
-      const depth = step.depth || 0;
-      const x = 46 + depth * 40;
-      ctx.font = 'bold 30px "Helvetica Neue", Arial, sans-serif';
-      const chipWidth = Math.min(w - 92 - depth * 40, ctx.measureText(step.text).width + 52);
-      const fill = CATEGORIES[step.cat]?.fill || '#8d8d8d';
-      const dark = CATEGORIES[step.cat]?.dark || '#5f5f5f';
-      ctx.fillStyle = dark;
-      round(x, y + 5, chipWidth, 52, 16);
-      ctx.fill();
-      ctx.fillStyle = fill;
-      round(x, y, chipWidth, 52, 16);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(step.text, x + 26, y + 36);
-      y += 66;
-    }
-
-    if (tip) {
-      const top = Math.max(y + 16, h - 132);
-      ctx.fillStyle = 'rgba(0,0,0,0.055)';
-      round(30, top, w - 60, h - top - 30, 18);
-      ctx.fill();
-      ctx.fillStyle = '#4a4137';
-      ctx.font = 'italic 27px Georgia, "Times New Roman", serif';
-      wrapText(ctx, tip, 56, top + 46, w - 112, 34);
-    }
+    // One pass measures and the same pass draws, so what fits is what is painted: a board with little on
+    // it gets big type, and a long tip shrinks the lot rather than running off the bottom.
+    const SANS = '"Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+    const lay = (k, paint) => {
+      const text = (body, font, size, lead, x, y, room, color) => {
+        ctx.font = `${font[0]} ${size}px ${font[1]}`;
+        const lines = wrapLines(ctx, body, room);
+        if (paint) { ctx.fillStyle = color; lines.forEach((line, i) => ctx.fillText(line, x, y + size * 0.8 + i * lead)); }
+        return y + lines.length * lead;
+      };
+      let y = 132 + 26 * k;
+      y = text(title, ['bold', SERIF], 50 * k, 57 * k, 46, y, w - 92, '#241f1a') + 8 * k;
+      if (target) y = text(target, ['', SANS], 31 * k, 38 * k, 46, y, w - 92, '#4a4137') + 14 * k;
+      // The blocks, drawn as the chips they will look like in the editor. Indented by
+      // depth, because a student's first real difficulty with a C-block is not knowing
+      // that "inside" is a place.
+      for (const step of steps) {
+        const x = 46 + (step.depth || 0) * 42, room = w - 46 - x;
+        let size = 32 * k;
+        ctx.font = `bold ${size}px ${SANS}`;
+        const wide = ctx.measureText(step.text).width;
+        if (wide > room - 48) { size *= (room - 48) / wide; ctx.font = `bold ${size}px ${SANS}`; }
+        if (paint) {
+          const chip = Math.min(room, wide + 48), high = 54 * k;
+          ctx.fillStyle = CATEGORIES[step.cat]?.dark || '#5f5f5f'; round(x, y + 5, chip, high, 16); ctx.fill();
+          ctx.fillStyle = CATEGORIES[step.cat]?.fill || '#8d8d8d'; round(x, y, chip, high, 16); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillText(step.text, x + 24, y + high / 2 + size * 0.36);
+        }
+        y += 66 * k;
+      }
+      if (!tip) return y + 20;
+      const size = Math.min(36, 29 * k), lead = size * 1.24;
+      ctx.font = `italic ${size}px ${SERIF}`;
+      const high = wrapLines(ctx, tip, w - 112).length * lead + 34, top = paint ? h - 28 - high : y + 10;
+      if (paint) {
+        ctx.fillStyle = 'rgba(0,0,0,0.055)'; round(30, top, w - 60, high, 18); ctx.fill();
+        text(tip, ['italic', SERIF], size, lead, 56, top + 17, w - 112, '#3f372e');
+      }
+      return top + high + 28;
+    };
+    let k = 1.5;
+    while (k > 0.5 && lay(k, false) > h) k -= 0.03;
+    lay(k, true);
   });
 
   // Self-lit, using its own artwork as the emissive map.
@@ -886,29 +711,5 @@ export function worldPortal({
   g.add(box(width + 0.3, height + 0.3, 0.16, post, 0, panelY, -0.09), panel);
 
   g.userData.portalWorld = world;
-  return g;
-}
-
-// A shallow planter box with a simple shrub -- softens the plaza edges outdoors.
-export function planter({ size = 3, shrubColor = 0x3f7a3a } = {}) {
-  const stone = standard({ color: 0xb9b3a6, roughness: 0.95, ...relief('stone', { seed: 13, repeat: 2 }) });
-  const soil = standard({ color: 0x3a2d21, roughness: 1, ...relief('soil', { seed: 19, repeat: 3 }) });
-  const leaf = standard({ color: shrubColor, roughness: 0.9, flatShading: true });
-  const g = group();
-
-  const wall = 0.22;
-  for (const [dx, dz, w, d] of [
-    [0, size / 2 - wall / 2, size, wall],
-    [0, -size / 2 + wall / 2, size, wall],
-    [size / 2 - wall / 2, 0, wall, size - wall * 2],
-    [-size / 2 + wall / 2, 0, wall, size - wall * 2],
-  ]) {
-    g.add(box(w, 1.5, d, stone, dx, 0.75, dz));
-  }
-  g.add(box(size - wall * 2, 1.3, size - wall * 2, soil, 0, 0.65, 0));
-
-  g.add(mesh(new THREE.IcosahedronGeometry(size * 0.42, 1), leaf, 0, 1.3 + size * 0.3, 0));
-  g.add(mesh(new THREE.IcosahedronGeometry(size * 0.28, 1), leaf, size * 0.22, 1.3 + size * 0.16, -size * 0.16));
-
   return g;
 }

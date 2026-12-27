@@ -429,7 +429,7 @@ export function sweepProfile(points, profile, {
       const b = i * n + ((j + 1) % n);
       const c = (i + 1) * n + ((j + 1) % n);
       const d = (i + 1) * n + j;
-      indices.push(a, b, c, a, c, d);
+      indices.push(a, c, b, a, d, c);
     }
   }
   if (!closed) {
@@ -449,8 +449,8 @@ export function sweepProfile(points, profile, {
       uvs.push(0.5, 0.5);
       const base = end * n;
       for (const [, b, c] of capFan(outline, centre)) {
-        if (flip) indices.push(centre, base + c, base + b);
-        else indices.push(centre, base + b, base + c);
+        if (flip) indices.push(centre, base + b, base + c);
+        else indices.push(centre, base + c, base + b);
       }
     }
   }
@@ -596,6 +596,26 @@ export function extrudeOutline(outline, depth, { capStart = true, capEnd = true,
   return geometry;
 }
 
+// Turns a solid the right way out, by its signed volume. For something with an inside: a flat sheet has no volume
+// to go by, and a ceiling meant to be seen from below would be turned to face the roof.
+export function faceOut(geometry) {
+  const p = geometry.attributes.position.array; const { index } = geometry;
+  const count = index ? index.count : p.length / 3; const at = index ? (i) => index.getX(i) * 3 : (i) => i * 3;
+  let cx = 0, cy = 0, cz = 0;
+  for (let i = 0; i < p.length; i += 3) { cx += p[i]; cy += p[i + 1]; cz += p[i + 2]; }
+  const n = p.length / 3; cx /= n; cy /= n; cz /= n;
+  let volume = 0;
+  for (let i = 0; i < count; i += 3) {
+    const a = at(i), b = at(i + 1), c = at(i + 2);
+    const ax = p[a] - cx, ay = p[a + 1] - cy, az = p[a + 2] - cz, bx = p[b] - cx, by = p[b + 1] - cy, bz = p[b + 2] - cz, ux = p[c] - cx, uy = p[c + 1] - cy, uz = p[c + 2] - cz;
+    volume += ax * (by * uz - bz * uy) + ay * (bz * ux - bx * uz) + az * (bx * uy - by * ux);
+  }
+  if (volume >= 0 || !index) return geometry;
+  for (let i = 0; i < index.count; i += 3) { const b = index.getX(i + 1); index.setX(i + 1, index.getX(i + 2)); index.setX(i + 2, b); }
+  const normal = geometry.attributes.normal; if (normal) for (let i = 0; i < normal.array.length; i++) normal.array[i] = -normal.array[i];
+  return geometry;
+}
+
 // A surface of revolution from a `[radius, y]` profile. `sweep` under a full turn leaves
 // an open pie slice, so it also closes the two radial faces -- a partial lathe with a hole
 // in its side is the commonest way a dome or a bowl reads as broken.
@@ -658,7 +678,12 @@ export function revolve(profile, { segments = 24, start = 0, sweep = Math.PI * 2
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
-  return geometry;
+  // Which way a turned solid faces used to depend on whether its profile was written upwards or downwards, and a
+  // post written from the ground up came out inside out. A whole, closed one is turned the right way now. An open
+  // profile still goes by its direction, because a dome seen from inside is one of those.
+  const [first, last] = [profile[0], profile[n - 1]];
+  const shut = capEnds || (first[0] < 1e-3 && last[0] < 1e-3) || (Math.abs(first[0] - last[0]) < 1e-6 && Math.abs(first[1] - last[1]) < 1e-6);
+  return full && shut ? faceOut(geometry) : geometry;
 }
 
 // ---------------------------------------------------------------------------
@@ -807,7 +832,7 @@ export function tube(points, radii, { tubular = null, sides = 14 } = {}) {
       const b = ring * i + (j - 1);
       const c = ring * i + j;
       const d = ring * (i - 1) + j;
-      indices.push(a, d, b, b, d, c);
+      indices.push(a, b, d, b, c, d); // counter-clockwise from OUTSIDE: see check-winding.mjs
     }
   }
   const geometry = new THREE.BufferGeometry();
@@ -848,7 +873,7 @@ export function chain(list, color, nodes, {
     const u = new THREE.Vector3(...nodes[i].p).sub(new THREE.Vector3(...nodes[i - 1].p)).normalize();
     const v = new THREE.Vector3(...nodes[i + 1].p).sub(new THREE.Vector3(...nodes[i].p)).normalize();
     const phi = Math.acos(THREE.MathUtils.clamp(u.dot(v), -1, 1));
-    push(ball((nodes[i].r * 1.02) / Math.max(0.62, Math.cos(phi / 2)), detail), nodes[i].p);
+    push(ball((nodes[i].r * 0.974) / Math.max(0.62, Math.cos(phi / 2)), detail), nodes[i].p);
   }
   if (capStart && nodes[0].r > 0) push(ball(nodes[0].r * 1.02, detail), nodes[0].p);
   const last = nodes[nodes.length - 1];

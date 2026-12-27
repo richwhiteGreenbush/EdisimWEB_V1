@@ -18,7 +18,7 @@
      it keeps. Relative rather than root-absolute, because docs/ is ALSO published to
      GitHub Pages under a subdirectory, where a leading slash is a 404. -->
 <script defer src="../assets/edusim-analytics.js"></script>
-<script defer src="../assets/edusim-feedback.js?v=20261128"></script>
+<script defer src="../assets/edusim-feedback.js?v=20261226"></script>
 </head>
 <body>
 <nav class="gnav no-print">
@@ -50,24 +50,24 @@
     <p class="howto"><strong>Getting there:</strong>
       <a class="gbtn gbtn-world" href="https://edusim3dweb.com/app/?world=1" target="_blank" rel="noopener noreferrer">▶ Open The Park</a>
       <a class="gbtn gbtn-world gbtn-classroom" href="https://classroom.google.com/share?url=https%3A%2F%2Fedusim3dweb.com%2Fapp%2F%3Fworld%3D1" target="_blank" rel="noopener noreferrer" title="Post this world to a Google Classroom class">🎓 Assign in Google Classroom</a>
-      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">☰ Menu</span> → <span class="key">World Database</span> and search for <span class="key">The Park</span>.
-      You will be set down at the front gate. Look for the bright <span class="key">⚡ ACTIVITY</span> boards — there are two of them.
+      One click — nothing to download and no account. Or open Edusim yourself, tap <span class="key">Worlds</span> and search for <span class="key">The Park</span>.
+      You will be set down just outside the front gate. Look for the bright <span class="key">⚡ ACTIVITY</span> boards — there are two of them. Press <span class="key">Next</span> to go to stop 3, The Pond, and stop 5, The Big Maple.
       <span class="print-only">Type it in: <span class="mono">edusim3dweb.com/app/?world=1</span></span>
       <span class="howto-warn">Opening a world replaces whatever is currently in your copy — save first with
-      <span class="key">☰ Menu</span> → <span class="key">Save World</span> if you have something you want to keep.</span></p>
+      <span class="key">Save</span> if you have something you want to keep.</span></p>
 
     <div class="shots">
       <figure class="shot">
-        <img src="shots/park_1.jpg" alt="Standing at the gate. The path runs straight down to the bandstand — everything else branches off it." loading="lazy" />
-        <figcaption>Standing at the gate. The path runs straight down to the bandstand — everything else branches off it.</figcaption>
+        <img src="shots/park_1.jpg" alt="Standing outside the gate. The path runs straight to the fountain, with the bandstand behind it." loading="lazy" />
+        <figcaption>Standing outside the gate. The path runs straight to the fountain, with the bandstand behind it.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/park_2.jpg" alt="Activity 1 waits by the pond, over on the west side past the arch bridge." loading="lazy" />
-        <figcaption>Activity 1 waits by the pond, over on the west side past the arch bridge.</figcaption>
+        <img src="shots/park_2.jpg" alt="Activity 1 waits by the pond at stop 3, next to the arch bridge." loading="lazy" />
+        <figcaption>Activity 1 waits by the pond at stop 3, next to the arch bridge.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="shots/park_3.jpg" alt="Activity 2 stands out on the meadow, near the tall maple." loading="lazy" />
-        <figcaption>Activity 2 stands out on the meadow, near the tall maple.</figcaption>
+        <img src="shots/park_3.jpg" alt="Activity 2 stands at stop 5, between the bandstand and the big red maple." loading="lazy" />
+        <figcaption>Activity 2 stands at stop 5, between the bandstand and the big red maple.</figcaption>
       </figure>
     </div>
 
@@ -92,11 +92,12 @@
           <div><h3>Grow the maple from a sapling</h3><p class="qs-target">Click the big maple tree → Program</p></div>
         </div>
         <ol class="blocks">
+            <li class="blk look d0">set size to 25 %</li>
             <li class="blk ctrl d0">repeat 12 times</li>
-            <li class="blk look d1">change size by 8 %</li>
+            <li class="blk look d1">change size by 12 %</li>
             <li class="blk ctrl d1">wait 0.2 seconds</li>
         </ol>
-        <p class="qs-tip">💡 8% of a big tree is more than 8% of a small one, so it speeds up as it goes — which is exactly what real growth does. Use <b>-7 %</b> to shrink it back.</p>
+        <p class="qs-tip">💡 <b>set size to</b> starts it from a sapling every time you press play. After that, 12% of a big tree is more than 12% of a small one, so it speeds up as it goes — which is exactly what real growth does.</p>
       </section>
 
     <h2 class="sec">Then try these three</h2>
@@ -111,7 +112,7 @@
         </li>
         <li>
           <h4>Sunset over the pond</h4>
-          <p>Click one of the glowing light orbs and make it fade between two colours. Stand back at dusk distance and see what it does to the water.</p>
+          <p>Click the glowing light orb in the shelter across the pond and make it change between two colours. Stand back and see what it does to the shelter.</p>
           <ol class="blocks mini">
             <li class="blk ctrl d0">forever</li>
             <li class="blk look d1">change color to orange</li>
@@ -139,7 +140,7 @@
     <aside class="fact build-with-it">
       <h4>🔨 Build something here</h4>
       <p>Every world is a place to build in, not just to look at. Open
-        <span class="key">☰ Menu</span> → <span class="key">Create Model</span> and add something of your
+        <span class="key">Build</span> and add something of your
         own to this one — then click it and program it like everything else.
         <a href="builder.html">The Model Builder card</a> shows you how, and
         <a href="tutorials.html">the tutorials</a> walk you through four projects step by step.</p>
